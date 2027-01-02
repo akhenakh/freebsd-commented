@@ -1,0 +1,958 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-114">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">sysctl_stats_reset</h3>
+          <div class="function-sig"><code>static int sysctl_stats_reset(SYSCTL_HANDLER_ARGS)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L114">line 114</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Handler for kern.sched.stats.reset. Writing any non-zero value zeroes every scheduler statistic; writing 0 is a no-op so that a plain read of the node does not disturb the counters. <a class="ref sym-ref" href="kern_sysctl.c.p3.html#fn-1775" title="sysctl_handle_int" data-pop="function sysctl_handle_int&#10;sys/kern/kern_sysctl.c:1775&#10;int sysctl_handle_int(SYSCTL_HANDLER_ARGS)">sysctl_handle_int</a>() performs the transfer to and from user space and returns early when req-&gt;newptr is NULL (a read). The traversal relies on the sysctl framework holding the MIB lock, and on each stat leaf carrying its counter's DPCPU offset in oid_arg1.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="kern_sysctl.c.p3.html#fn-1775" data-pop="int sysctl_handle_int(SYSCTL_HANDLER_ARGS)">sysctl_handle_int</a> <code>sys/kern/kern_sysctl.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-136">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">i</h3>
+          <div class="function-sig"><code>CPU_FOREACH(i)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L136">line 136</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-157">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">choosethread_panic</h3>
+          <div class="function-sig"><code><a class="ref sym-ref" href="../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> * choosethread_panic(struct <a class="ref sym-ref" href="../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          <span class="pill attr-pill" title="Clang attribute">UnexposedAttr</span>
+          <a class="pill pill-link" href="#L157">line 157</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Runnability manipulation from a thread's point of view: choosing which thread the CPU should run next.</p><p>Panic-mode variant of the thread chooser. Once panicstr is set the scheduler must not run arbitrary user threads, because they may block on locks held by the panicking thread or by threads that will never run again. The loop therefore repeatedly asks sched_choose() for a candidate and, if it is neither a <a class="ref sym-ref" href="../sys/proc.h.html#L834" title="P_SYSTEM" data-pop="macro P_SYSTEM&#10;sys/sys/proc.h:834&#10;#define P_SYSTEM 0x00000200 /* System proc: no sigs or stats. */">P_SYSTEM</a> process nor a thread already marked <a class="ref sym-ref" href="../sys/proc.h.html#L452" title="TDF_INPANIC" data-pop="macro TDF_INPANIC&#10;sys/sys/proc.h:452&#10;#define TDF_INPANIC 0x00000002 /* Caused a panic, let it drive crashdump. */">TDF_INPANIC</a>, marks it <a class="ref sym-ref" href="../sys/proc.h.html#L646" title="TD_SET_CAN_RUN" data-pop="macro TD_SET_CAN_RUN&#10;sys/sys/proc.h:646&#10;#define TD_SET_CAN_RUN(td) TD_SET_STATE(td, TDS_CAN_RUN)">TD_SET_CAN_RUN</a> (it is no longer on the run queue and must not be left in the RUNNING state) and picks again. The retry loop terminates because the panicking thread itself carries <a class="ref sym-ref" href="../sys/proc.h.html#L452" title="TDF_INPANIC" data-pop="macro TDF_INPANIC&#10;sys/sys/proc.h:452&#10;#define TDF_INPANIC 0x00000002 /* Caused a panic, let it drive crashdump. */">TDF_INPANIC</a>. <a class="ref sym-ref" href="../sys/cdefs.h.html#L269" title="__noinline" data-pop="macro __noinline&#10;sys/sys/cdefs.h:269&#10;#define __noinline __attribute__ ((__noinline__))">__noinline</a> keeps this cold path out of the fast path of <a class="ref sym-ref" href="kern_switch.c.html#fn-178" title="choosethread" data-pop="function choosethread&#10;sys/kern/kern_switch.c:178&#10;struct thread * choosethread(void)">choosethread</a>().</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="kern_switch.c.html#fn-178" data-pop="struct thread * choosethread(void)">choosethread</a> <code>sys/kern/kern_switch.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-178">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">choosethread</h3>
+          <div class="function-sig"><code>struct <a class="ref sym-ref" href="../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> * choosethread(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L178">line 178</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>choosethread(9): select the thread that this CPU will run next. It is called by the scheduler switch routines -- <a class="ref sym-ref" href="sched_4bsd.c.p2.html#fn-1013" title="sched_4bsd_switch" data-pop="function sched_4bsd_switch&#10;sys/kern/sched_4bsd.c:1013&#10;static void sched_4bsd_switch(struct thread *td, int flags)">sched_4bsd_switch</a>() and <a class="ref sym-ref" href="sched_4bsd.c.p3.html#fn-1672" title="sched_throw_tail" data-pop="function sched_throw_tail&#10;sys/kern/sched_4bsd.c:1672&#10;static void sched_throw_tail(struct thread *td)">sched_throw_tail</a>() in <a class="ref file-ref" href="sched_4bsd.c.html">sys/kern/sched_4bsd.c</a>, <a class="ref sym-ref" href="sched_ule.c.p4.html#fn-2325" title="sched_ule_switch" data-pop="function sched_ule_switch&#10;sys/kern/sched_ule.c:2325&#10;static void sched_ule_switch(struct thread *td, int flags)">sched_ule_switch</a>() and <a class="ref sym-ref" href="sched_ule.c.p6.html#fn-3225" title="sched_throw_grab" data-pop="function sched_throw_grab&#10;sys/kern/sched_ule.c:3225&#10;static struct thread * sched_throw_grab(struct tdq *tdq)">sched_throw_grab</a>() in <a class="ref file-ref" href="sched_ule.c.html">sys/kern/sched_ule.c</a> -- with the scheduler's run-queue lock held and the outgoing thread's lock held or blocked. sched_choose() dispatches to the registered scheduler's choose operation, which removes the chosen thread from the run queue and returns it (or the per-CPU idle thread when the queue is empty). <a class="ref sym-ref" href="../sys/proc.h.html#L644" title="TD_SET_RUNNING" data-pop="macro TD_SET_RUNNING&#10;sys/sys/proc.h:644&#10;#define TD_SET_RUNNING(td) TD_SET_STATE(td, TDS_RUNNING)">TD_SET_RUNNING</a>() then records the state transition; the caller must not call this with the thread lock of the chosen thread held.</p></div>
+      
+      <div class="function-man">
+        <span class="call-title">Man page</span>
+        <a class="man-link" href="../../../man9/runqueue.html" title="manage the queue of runnable processes">runqueue(9)</a>
+      </div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../sys/proc.h.html#L1183"><code>sys/sys/proc.h:1183</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">4</span></div>
+          <ul><li><a href="sched_4bsd.c.p2.html#fn-1013" data-pop="static void sched_4bsd_switch(struct thread *td, int flags)">sched_4bsd_switch</a> <code>sys/kern/sched_4bsd.c</code></li><li><a href="sched_ule.c.p6.html#fn-3225" data-pop="static struct thread * sched_throw_grab(struct tdq *tdq)">sched_throw_grab</a> <code>sys/kern/sched_ule.c</code></li><li><a href="sched_4bsd.c.p3.html#fn-1672" data-pop="static void sched_throw_tail(struct thread *td)">sched_throw_tail</a> <code>sys/kern/sched_4bsd.c</code></li><li><a href="sched_ule.c.p4.html#fn-2325" data-pop="static void sched_ule_switch(struct thread *td, int flags)">sched_ule_switch</a> <code>sys/kern/sched_ule.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="kern_switch.c.html#fn-157" data-pop="thread * choosethread_panic(struct thread *td)">choosethread_panic</a> <code>sys/kern/kern_switch.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-202">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">critical_enter_KBI</h3>
+          <div class="function-sig"><code>void critical_enter_KBI(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L202">line 202</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Kernel thread preemption implementation.  Critical sections mark regions of code in which preemptions are not allowed. It might seem a good idea to inline <a class="ref sym-ref" href="../sys/systm.h.html#L178" title="critical_enter" data-pop="macro critical_enter&#10;sys/sys/systm.h:178&#10;#define critical_enter() critical_enter_KBI()">critical_enter</a>() but, in order to prevent instructions reordering by the compiler, a <a class="ref sym-ref" href="../sys/cdefs.h.html#L87" title="__compiler_membar" data-pop="macro __compiler_membar&#10;sys/sys/cdefs.h:87&#10;#define __compiler_membar() __asm __volatile(&quot; &quot; : : : &quot;memory&quot;)">__compiler_membar</a>() would have to be used here (the same as <a class="ref sym-ref" href="../sys/sched.h.html#fn-408" title="sched_pin" data-pop="function sched_pin&#10;sys/sys/sched.h:408&#10;static __inline void sched_pin(void)">sched_pin</a>()).  The performance penalty imposed by the membar could, then, produce slower code than the function call itself, for most cases.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../sys/systm.h.html#L163"><code>sys/sys/systm.h:163</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../sys/systm.h.html#fn-183" data-pop="static __inline void critical_enter(void)">critical_enter</a> <code>sys/sys/systm.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-213">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">critical_exit_preempt</h3>
+          <div class="function-sig"><code>void __noinline critical_exit_preempt(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          <span class="pill attr-pill" title="Clang attribute">UnexposedAttr</span>
+          <a class="pill pill-link" href="#L213">line 213</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Deferred preemption path, called from <a class="ref sym-ref" href="../sys/systm.h.html#L179" title="critical_exit" data-pop="macro critical_exit&#10;sys/sys/systm.h:179&#10;#define critical_exit() critical_exit_KBI()">critical_exit</a>() in <a class="ref file-ref" href="../sys/systm.h.html">sys/sys/systm.h</a> when td_critnest has just reached zero and td_owepreempt is set. The two early returns are the important invariants: if the thread is still inside a nested critical section the preemption must wait for the outermost exit, and if the debugger is active no context switch is performed at all. As the leading comment notes, a thread can be preempted again before reaching the switch, in which case td_owepreempt may already have been cleared -- that is rare and harmless.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../sys/systm.h.html#L165"><code>sys/sys/systm.h:165</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../sys/systm.h.html#fn-193" data-pop="static __inline void critical_exit(void)">critical_exit</a> <code>sys/sys/systm.h</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="kern_mutex.c.html#fn-851" data-pop="void _thread_lock(struct thread *td) #endif">_thread_lock</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="kern_synch.c.html#fn-467" data-pop="void mi_switch(int flags)">mi_switch</a> <code>sys/kern/kern_synch.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-247">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">critical_exit_KBI</h3>
+          <div class="function-sig"><code>void critical_exit_KBI(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L247">line 247</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Out-of-line <a class="ref sym-ref" href="../sys/systm.h.html#L179" title="critical_exit" data-pop="macro critical_exit&#10;sys/sys/systm.h:179&#10;#define critical_exit() critical_exit_KBI()">critical_exit</a>() for module and KTR builds: decrements td_critnest and, when it reaches zero with td_owepreempt set, calls <a class="ref sym-ref" href="kern_switch.c.html#fn-213" title="critical_exit_preempt" data-pop="function critical_exit_preempt&#10;sys/kern/kern_switch.c:213&#10;void __noinline critical_exit_preempt(void)&#10;Attributes: UnexposedAttr">critical_exit_preempt</a>() to perform the deferred switch.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../sys/systm.h.html#L164"><code>sys/sys/systm.h:164</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../sys/systm.h.html#fn-193" data-pop="static __inline void critical_exit(void)">critical_exit</a> <code>sys/sys/systm.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-291">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">runq_init</h3>
+          <div class="function-sig"><code>void runq_init(struct <a class="ref sym-ref" href="../sys/runq.h.html#L98" title="runq" data-pop="struct runq&#10;sys/sys/runq.h:98&#10;struct runq { ... }&#10;Layout: sizeof 4128 B, align 8, 2 fields">runq</a> *rq)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L291">line 291</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Initialize a run structure.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../sys/runq.h.html#L103"><code>sys/sys/runq.h:103</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="sched_4bsd.c.html#fn-191" data-pop="static void setup_runqs(void)">setup_runqs</a> <code>sys/kern/sched_4bsd.c</code></li><li><a href="sched_ule.c.p3.html#fn-1599" data-pop="static void tdq_setup(struct tdq *tdq, int id)">tdq_setup</a> <code>sys/kern/sched_ule.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../lib/libc/aarch64/string/bzero.c.html#fn-10" data-pop="void bzero(void *b, size_t len)">bzero</a> <code>lib/libc/aarch64/string/bzero.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-308">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">runq_sw_apply</h3>
+          <div class="function-sig"><code>static inline uintptr_t runq_sw_apply(struct <a class="ref sym-ref" href="../sys/runq.h.html#L98" title="runq" data-pop="struct runq&#10;sys/sys/runq.h:98&#10;struct runq { ... }&#10;Layout: sizeof 4128 B, align 8, 2 fields">runq</a> *rq, int idx, <a class="ref sym-ref" href="kern_switch.c.html#L270" title="runq_sw_op" data-pop="typedef runq_sw_op&#10;sys/kern/kern_switch.c:270&#10;typedef uintptr_t runq_sw_op(int idx, int sw_idx, rqsw_t sw_bit, rqsw_t *swp);&#10;Canonical: unsigned long (int, int, unsigned long, unsigned long *) (sizeof 1 B, align 4 B)">runq_sw_op</a> *op)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L308">line 308</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Helper to implement functions operating on a particular status word bit. The operator is passed the initial 'idx', the corresponding status word index in '<a class="ref sym-ref" href="../sys/runq.h.html#L90" title="rq_status" data-pop="struct rq_status&#10;sys/sys/runq.h:90&#10;struct rq_status { ... }&#10;Layout: sizeof 32 B, align 8, 1 fields">rq_status</a>' in 'sw_idx', a status word with only that bit set in 'sw_bit' and a pointer to the corresponding status word in 'swp'.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="kern_switch.c.html#L272"><code>sys/kern/kern_switch.c:272</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">3</span></div>
+          <ul><li><a href="kern_switch.c.html#fn-383" data-pop="static inline bool runq_sw_is_empty(struct runq *rq, int idx)">runq_sw_is_empty</a> <code>sys/kern/kern_switch.c</code></li><li><a href="kern_switch.c.html#fn-367" data-pop="static inline void runq_sw_set_empty(struct runq *rq, int idx)">runq_sw_set_empty</a> <code>sys/kern/kern_switch.c</code></li><li><a href="kern_switch.c.html#fn-342" data-pop="static inline void runq_sw_set_not_empty(struct runq *rq, int idx)">runq_sw_set_not_empty</a> <code>sys/kern/kern_switch.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-324">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">runq_sw_set_not_empty_op</h3>
+          <div class="function-sig"><code>static inline uintptr_t runq_sw_set_not_empty_op(int idx, int sw_idx, <a class="ref sym-ref" href="../sys/runq.h.html#L61" title="rqsw_t" data-pop="typedef rqsw_t&#10;sys/sys/runq.h:61&#10;typedef unsigned long rqsw_t;&#10;Alias: rqsw_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">rqsw_t</a> sw_bit, <a class="ref sym-ref" href="../sys/runq.h.html#L61" title="rqsw_t" data-pop="typedef rqsw_t&#10;sys/sys/runq.h:61&#10;typedef unsigned long rqsw_t;&#10;Alias: rqsw_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">rqsw_t</a> *swp)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L324">line 324</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Set the bit for one queue, marking it non-empty. The old word value is captured only for the <a class="ref sym-ref" href="../sys/ktr_class.h.html#L66" title="KTR_RUNQ" data-pop="macro KTR_RUNQ&#10;sys/sys/ktr_class.h:66&#10;#define KTR_RUNQ 0x00400000 /* Run queue */">KTR_RUNQ</a> trace, which is why it is marked <a class="ref sym-ref" href="../sys/cdefs.h.html#L150" title="__unused" data-pop="macro __unused&#10;sys/sys/cdefs.h:150&#10;#define __unused __attribute__((__unused__))">__unused</a>.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="kern_switch.c.html#L275"><code>sys/kern/kern_switch.c:275</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="kern_switch.c.html#L345"><code>sys/kern/kern_switch.c:345</code> · runq_sw_set_not_empty()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-342">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">runq_sw_set_not_empty</h3>
+          <div class="function-sig"><code>static inline void runq_sw_set_not_empty(struct <a class="ref sym-ref" href="../sys/runq.h.html#L98" title="runq" data-pop="struct runq&#10;sys/sys/runq.h:98&#10;struct runq { ... }&#10;Layout: sizeof 4128 B, align 8, 2 fields">runq</a> *rq, int idx)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L342">line 342</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Modify the status words to indicate that some queue is not empty. Sets the status bit corresponding to the queue at index 'idx'.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="kern_switch.c.html#L283"><code>sys/kern/kern_switch.c:283</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="kern_switch.c.html#fn-410" data-pop="void runq_add_idx(struct runq *rq, struct thread *td, int idx, int flags)">runq_add_idx</a> <code>sys/kern/kern_switch.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="kern_switch.c.html#fn-308" data-pop="static inline uintptr_t runq_sw_apply(struct runq *rq, int idx, runq_sw_op *op)">runq_sw_apply</a> <code>sys/kern/kern_switch.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-349">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">runq_sw_set_empty_op</h3>
+          <div class="function-sig"><code>static inline uintptr_t runq_sw_set_empty_op(int idx, int sw_idx, <a class="ref sym-ref" href="../sys/runq.h.html#L61" title="rqsw_t" data-pop="typedef rqsw_t&#10;sys/sys/runq.h:61&#10;typedef unsigned long rqsw_t;&#10;Alias: rqsw_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">rqsw_t</a> sw_bit, <a class="ref sym-ref" href="../sys/runq.h.html#L61" title="rqsw_t" data-pop="typedef rqsw_t&#10;sys/sys/runq.h:61&#10;typedef unsigned long rqsw_t;&#10;Alias: rqsw_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">rqsw_t</a> *swp)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L349">line 349</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Clear the bit for one queue, marking it empty. Only called when the tail queue has actually become empty, preserving the invariant that the bitmap agrees with the queues.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="kern_switch.c.html#L277"><code>sys/kern/kern_switch.c:277</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="kern_switch.c.html#L370"><code>sys/kern/kern_switch.c:370</code> · runq_sw_set_empty()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-367">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">runq_sw_set_empty</h3>
+          <div class="function-sig"><code>static inline void runq_sw_set_empty(struct <a class="ref sym-ref" href="../sys/runq.h.html#L98" title="runq" data-pop="struct runq&#10;sys/sys/runq.h:98&#10;struct runq { ... }&#10;Layout: sizeof 4128 B, align 8, 2 fields">runq</a> *rq, int idx)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L367">line 367</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Modify the status words to indicate that some queue is empty. Clears the status bit corresponding to the queue at index 'idx'.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="kern_switch.c.html#L284"><code>sys/kern/kern_switch.c:284</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="kern_switch.c.html#fn-437" data-pop="bool runq_remove(struct runq *rq, struct thread *td)">runq_remove</a> <code>sys/kern/kern_switch.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="kern_switch.c.html#fn-308" data-pop="static inline uintptr_t runq_sw_apply(struct runq *rq, int idx, runq_sw_op *op)">runq_sw_apply</a> <code>sys/kern/kern_switch.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-374">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">runq_sw_is_empty_op</h3>
+          <div class="function-sig"><code>static inline uintptr_t runq_sw_is_empty_op(int idx, int sw_idx, <a class="ref sym-ref" href="../sys/runq.h.html#L61" title="rqsw_t" data-pop="typedef rqsw_t&#10;sys/sys/runq.h:61&#10;typedef unsigned long rqsw_t;&#10;Alias: rqsw_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">rqsw_t</a> sw_bit, <a class="ref sym-ref" href="../sys/runq.h.html#L61" title="rqsw_t" data-pop="typedef rqsw_t&#10;sys/sys/runq.h:61&#10;typedef unsigned long rqsw_t;&#10;Alias: rqsw_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">rqsw_t</a> *swp)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L374">line 374</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Test the bit for one queue. Returns non-zero when the bit is clear, i.e. when the queue is empty.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="kern_switch.c.html#L279"><code>sys/kern/kern_switch.c:279</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="kern_switch.c.html#L385"><code>sys/kern/kern_switch.c:385</code> · runq_sw_is_empty()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-383">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">runq_sw_is_empty</h3>
+          <div class="function-sig"><code>static inline bool runq_sw_is_empty(struct <a class="ref sym-ref" href="../sys/runq.h.html#L98" title="runq" data-pop="struct runq&#10;sys/sys/runq.h:98&#10;struct runq { ... }&#10;Layout: sizeof 4128 B, align 8, 2 fields">runq</a> *rq, int idx)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L383">line 383</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Returns whether the status words indicate that some queue is empty.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="kern_switch.c.html#L285"><code>sys/kern/kern_switch.c:285</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="kern_switch.c.html#fn-392" data-pop="bool runq_is_queue_empty(struct runq *rq, int idx)">runq_is_queue_empty</a> <code>sys/kern/kern_switch.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="kern_switch.c.html#fn-308" data-pop="static inline uintptr_t runq_sw_apply(struct runq *rq, int idx, runq_sw_op *op)">runq_sw_apply</a> <code>sys/kern/kern_switch.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-392">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">runq_is_queue_empty</h3>
+          <div class="function-sig"><code>bool runq_is_queue_empty(struct <a class="ref sym-ref" href="../sys/runq.h.html#L98" title="runq" data-pop="struct runq&#10;sys/sys/runq.h:98&#10;struct runq { ... }&#10;Layout: sizeof 4128 B, align 8, 2 fields">runq</a> *rq, int idx)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L392">line 392</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Returns whether a particular queue is empty.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../sys/runq.h.html#L104"><code>sys/sys/runq.h:104</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="sched_ule.c.html#fn-584" data-pop="static inline void tdq_advance_ts_deq_off(struct tdq *tdq, bool deq_queue_known_empty)">tdq_advance_ts_deq_off</a> <code>sys/kern/sched_ule.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="kern_switch.c.html#fn-383" data-pop="static inline bool runq_sw_is_empty(struct runq *rq, int idx)">runq_sw_is_empty</a> <code>sys/kern/kern_switch.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-403">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">runq_add</h3>
+          <div class="function-sig"><code>void runq_add(struct <a class="ref sym-ref" href="../sys/runq.h.html#L98" title="runq" data-pop="struct runq&#10;sys/sys/runq.h:98&#10;struct runq { ... }&#10;Layout: sizeof 4128 B, align 8, 2 fields">runq</a> *rq, struct <a class="ref sym-ref" href="../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, int flags)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L403">line 403</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Add the thread to the queue specified by its priority, and set the corresponding status bit.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../sys/runq.h.html#L105"><code>sys/sys/runq.h:105</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="sched_4bsd.c.p3.html#fn-1321" data-pop="static void sched_4bsd_add(struct thread *td, int flags) #ifdef SMP">sched_4bsd_add</a> <code>sys/kern/sched_4bsd.c</code></li><li><a href="sched_ule.c.html#fn-510" data-pop="static inline void tdq_runq_add(struct tdq *tdq, struct thread *td, int flags)">tdq_runq_add</a> <code>sys/kern/sched_ule.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="kern_switch.c.html#fn-410" data-pop="void runq_add_idx(struct runq *rq, struct thread *td, int idx, int flags)">runq_add_idx</a> <code>sys/kern/kern_switch.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-410">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">runq_add_idx</h3>
+          <div class="function-sig"><code>void runq_add_idx(struct <a class="ref sym-ref" href="../sys/runq.h.html#L98" title="runq" data-pop="struct runq&#10;sys/sys/runq.h:98&#10;struct runq { ... }&#10;Layout: sizeof 4128 B, align 8, 2 fields">runq</a> *rq, struct <a class="ref sym-ref" href="../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, int idx, int flags)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L410">line 410</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Enqueue a thread on an explicitly chosen queue index. ULE uses this to place batch-priority threads on a rotated queue inside the timeshare range; everything else goes through <a class="ref sym-ref" href="kern_switch.c.html#fn-403" title="runq_add" data-pop="function runq_add&#10;sys/kern/kern_switch.c:403&#10;void runq_add(struct runq *rq, struct thread *td, int flags)">runq_add</a>(). The index is recorded in td-&gt;td_rqindex so that <a class="ref sym-ref" href="kern_switch.c.html#fn-437" title="runq_remove" data-pop="function runq_remove&#10;sys/kern/kern_switch.c:437&#10;bool runq_remove(struct runq *rq, struct thread *td)">runq_remove</a>() can find the thread again without searching, and the status bit is set before the thread is linked in so that a concurrent chooser can never see a non-empty queue with no members.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../sys/runq.h.html#L106"><code>sys/sys/runq.h:106</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="kern_switch.c.html#fn-403" data-pop="void runq_add(struct runq *rq, struct thread *td, int flags)">runq_add</a> <code>sys/kern/kern_switch.c</code></li><li><a href="sched_ule.c.html#fn-510" data-pop="static inline void tdq_runq_add(struct tdq *tdq, struct thread *td, int flags)">tdq_runq_add</a> <code>sys/kern/sched_ule.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="kern_switch.c.html#fn-342" data-pop="static inline void runq_sw_set_not_empty(struct runq *rq, int idx)">runq_sw_set_not_empty</a> <code>sys/kern/kern_switch.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-437">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">runq_remove</h3>
+          <div class="function-sig"><code>bool runq_remove(struct <a class="ref sym-ref" href="../sys/runq.h.html#L98" title="runq" data-pop="struct runq&#10;sys/sys/runq.h:98&#10;struct runq { ... }&#10;Layout: sizeof 4128 B, align 8, 2 fields">runq</a> *rq, struct <a class="ref sym-ref" href="../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L437">line 437</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Remove the thread from the queue specified by its priority, and clear the corresponding status bit if the queue becomes empty. Returns whether the corresponding queue is empty after removal.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../sys/runq.h.html#L107"><code>sys/sys/runq.h:107</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">3</span></div>
+          <ul><li><a href="sched_4bsd.c.p3.html#fn-1498" data-pop="static struct thread * sched_4bsd_choose(void)">sched_4bsd_choose</a> <code>sys/kern/sched_4bsd.c</code></li><li><a href="sched_4bsd.c.p3.html#fn-1468" data-pop="static void sched_4bsd_rem(struct thread *td)">sched_4bsd_rem</a> <code>sys/kern/sched_4bsd.c</code></li><li><a href="sched_ule.c.p2.html#fn-608" data-pop="static inline void tdq_runq_rem(struct tdq *tdq, struct thread *td)">tdq_runq_rem</a> <code>sys/kern/sched_ule.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="kern_switch.c.html#fn-367" data-pop="static inline void runq_sw_set_empty(struct runq *rq, int idx)">runq_sw_set_empty</a> <code>sys/kern/kern_switch.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-458">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">runq_findq_status_word</h3>
+          <div class="function-sig"><code>static inline int runq_findq_status_word(struct <a class="ref sym-ref" href="../sys/runq.h.html#L98" title="runq" data-pop="struct runq&#10;sys/sys/runq.h:98&#10;struct runq { ... }&#10;Layout: sizeof 4128 B, align 8, 2 fields">runq</a> *const rq, const int w_idx, const <a class="ref sym-ref" href="../sys/runq.h.html#L61" title="rqsw_t" data-pop="typedef rqsw_t&#10;sys/sys/runq.h:61&#10;typedef unsigned long rqsw_t;&#10;Alias: rqsw_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">rqsw_t</a> w, <a class="ref sym-ref" href="../sys/runq.h.html#L113" title="runq_pred_t" data-pop="typedef runq_pred_t&#10;sys/sys/runq.h:113&#10;typedef bool runq_pred_t(int _idx, struct rq_queue *, void *_data);&#10;Canonical: _Bool (int, struct rq_queue *, void *) (sizeof 1 B, align 4 B)">runq_pred_t</a> *const pred, void *const pred_data)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L458">line 458</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Scan one status word and return the index of the first non-empty queue accepted by pred(), or -1. The invariant asserted here -- a set bit always means a non-empty queue -- is what makes it safe to dereference <a class="ref sym-ref" href="../sys/queue.h.html#L904" title="TAILQ_FIRST" data-pop="macro TAILQ_FIRST&#10;sys/sys/queue.h:904&#10;#define TAILQ_FIRST(head) ((head)-&gt;tqh_first)">TAILQ_FIRST</a>() without checking. Each candidate queue's bit is cleared from the local copy tw as it is rejected, so the loop terminates after at most <a class="ref sym-ref" href="../sys/runq.h.html#L62" title="RQSW_BPW" data-pop="macro RQSW_BPW&#10;sys/sys/runq.h:62&#10;#define RQSW_BPW (sizeof(rqsw_t) * NBBY) /* Bits per runq word. */">RQSW_BPW</a> iterations.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="kern_switch.c.html#fn-493" data-pop="int runq_findq(struct runq *const rq, const int lvl_min, const int lvl_max, runq_pred_t *const pred, void *const pred_data)">runq_findq</a> <code>sys/kern/kern_switch.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../sys/libkern.h.html#fn-142" data-pop="static __inline __pure2 int ffsl(long mask)">ffsl</a> <code>sys/sys/libkern.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-493">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">runq_findq</h3>
+          <div class="function-sig"><code>int runq_findq(struct <a class="ref sym-ref" href="../sys/runq.h.html#L98" title="runq" data-pop="struct runq&#10;sys/sys/runq.h:98&#10;struct runq { ... }&#10;Layout: sizeof 4128 B, align 8, 2 fields">runq</a> *const rq, const int lvl_min, const int lvl_max, <a class="ref sym-ref" href="../sys/runq.h.html#L113" title="runq_pred_t" data-pop="typedef runq_pred_t&#10;sys/sys/runq.h:113&#10;typedef bool runq_pred_t(int _idx, struct rq_queue *, void *_data);&#10;Canonical: _Bool (int, struct rq_queue *, void *) (sizeof 1 B, align 4 B)">runq_pred_t</a> *const pred, void *const pred_data)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L493">line 493</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Find in the passed range (bounds included) the index of the first (i.e., having lower index) non-empty queue that passes pred(). Considered queues are those with index 'lvl_min' up to 'lvl_max' (bounds included).  If no queue matches, returns -1. This is done by scanning the status words (a set bit indicates a non-empty queue) and calling pred() with corresponding queue indices.  pred() must return whether the corresponding queue is accepted.  It is passed private data through 'pred_data', which can be used both for extra input and output.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../sys/runq.h.html#L114"><code>sys/sys/runq.h:114</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">3</span></div>
+          <ul><li><a href="kern_switch.c.html#fn-653" data-pop="struct thread * runq_choose_fuzz(struct runq *rq, int fuzz)">runq_choose_fuzz</a> <code>sys/kern/kern_switch.c</code></li><li><a href="kern_switch.c.html#fn-553" data-pop="extern inline struct thread * runq_first_thread_range(struct runq *const rq, const int lvl_min, const int lvl_max)">runq_first_thread_range</a> <code>sys/kern/kern_switch.c</code></li><li><a href="sched_ule.c.p3.html#fn-1286" data-pop="static inline struct thread * runq_steal_range(struct runq *const rq, const int lvl_min, const int lvl_max, int cpu)">runq_steal_range</a> <code>sys/kern/sched_ule.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="kern_switch.c.html#fn-458" data-pop="static inline int runq_findq_status_word(struct runq *const rq, const int w_idx, const rqsw_t w, runq_pred_t *const pred, void *const pred_data)">runq_findq_status_word</a> <code>sys/kern/kern_switch.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-539">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">runq_first_thread_pred</h3>
+          <div class="function-sig"><code>static bool runq_first_thread_pred(const int idx, struct rq_queue *const q, void *const data)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L539">line 539</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Trivial predicate that accepts the first non-empty queue it is offered and returns its head thread through pred_data. It always returns true, so <a class="ref sym-ref" href="kern_switch.c.html#fn-493" title="runq_findq" data-pop="function runq_findq&#10;sys/kern/kern_switch.c:493&#10;int runq_findq(struct runq *const rq, const int lvl_min, const int lvl_max, runq_pred_t *const pred, void *const pred_data)">runq_findq</a>() stops at the lowest-index non-empty queue.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="kern_switch.c.html#L558"><code>sys/kern/kern_switch.c:558</code> · runq_first_thread_range()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-553">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">runq_first_thread_range</h3>
+          <div class="function-sig"><code>extern inline struct <a class="ref sym-ref" href="../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> * runq_first_thread_range(struct <a class="ref sym-ref" href="../sys/runq.h.html#L98" title="runq" data-pop="struct runq&#10;sys/sys/runq.h:98&#10;struct runq { ... }&#10;Layout: sizeof 4128 B, align 8, 2 fields">runq</a> *const rq, const int lvl_min, const int lvl_max)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L553">line 553</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Inline this function for the benefit of this file's internal uses, but make sure it has an external definition as it is exported.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../sys/runq.h.html#L117"><code>sys/sys/runq.h:117</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">4</span></div>
+          <ul><li><a href="sched_ule.c.p3.html#fn-1559" data-pop="static inline struct thread * runq_choose_idle(struct runq *const rq)">runq_choose_idle</a> <code>sys/kern/sched_ule.c</code></li><li><a href="sched_ule.c.p3.html#fn-1537" data-pop="static inline struct thread * runq_choose_realtime(struct runq *const rq)">runq_choose_realtime</a> <code>sys/kern/sched_ule.c</code></li><li><a href="sched_ule.c.p3.html#fn-1544" data-pop="static struct thread * runq_choose_timeshare(struct runq *const rq, int off)">runq_choose_timeshare</a> <code>sys/kern/sched_ule.c</code></li><li><a href="kern_switch.c.html#fn-563" data-pop="static inline struct thread * runq_first_thread(struct runq *const rq)">runq_first_thread</a> <code>sys/kern/kern_switch.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="kern_switch.c.html#fn-493" data-pop="int runq_findq(struct runq *const rq, const int lvl_min, const int lvl_max, runq_pred_t *const pred, void *const pred_data)">runq_findq</a> <code>sys/kern/kern_switch.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-563">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">runq_first_thread</h3>
+          <div class="function-sig"><code>static inline struct <a class="ref sym-ref" href="../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> * runq_first_thread(struct <a class="ref sym-ref" href="../sys/runq.h.html#L98" title="runq" data-pop="struct runq&#10;sys/sys/runq.h:98&#10;struct runq { ... }&#10;Layout: sizeof 4128 B, align 8, 2 fields">runq</a> *const rq)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L563">line 563</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Search the whole priority range, i.e. the highest priority runnable thread on this run queue, or NULL if there is none.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="kern_switch.c.html#fn-599" data-pop="struct thread * runq_choose(struct runq *rq)">runq_choose</a> <code>sys/kern/kern_switch.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="kern_switch.c.html#fn-553" data-pop="extern inline struct thread * runq_first_thread_range(struct runq *const rq, const int lvl_min, const int lvl_max)">runq_first_thread_range</a> <code>sys/kern/kern_switch.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-575">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">runq_not_empty</h3>
+          <div class="function-sig"><code>bool runq_not_empty(struct <a class="ref sym-ref" href="../sys/runq.h.html#L98" title="runq" data-pop="struct runq&#10;sys/sys/runq.h:98&#10;struct runq { ... }&#10;Layout: sizeof 4128 B, align 8, 2 fields">runq</a> *rq)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L575">line 575</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Return true if there are some processes of any priority on the run queue, false otherwise.  Has no side effects.  Supports racy lookups (required by 4BSD).</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../sys/runq.h.html#L120"><code>sys/sys/runq.h:120</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="sched_4bsd.c.p2.html#fn-699" data-pop="static bool sched_4bsd_runnable(void)">sched_4bsd_runnable</a> <code>sys/kern/sched_4bsd.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-599">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">runq_choose</h3>
+          <div class="function-sig"><code>struct <a class="ref sym-ref" href="../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> * runq_choose(struct <a class="ref sym-ref" href="../sys/runq.h.html#L98" title="runq" data-pop="struct runq&#10;sys/sys/runq.h:98&#10;struct runq { ... }&#10;Layout: sizeof 4128 B, align 8, 2 fields">runq</a> *rq)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L599">line 599</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Find the highest priority process on the run queue.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../sys/runq.h.html#L121"><code>sys/sys/runq.h:121</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="sched_4bsd.c.p3.html#fn-1498" data-pop="static struct thread * sched_4bsd_choose(void)">sched_4bsd_choose</a> <code>sys/kern/sched_4bsd.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="kern_switch.c.html#fn-563" data-pop="static inline struct thread * runq_first_thread(struct runq *const rq)">runq_first_thread</a> <code>sys/kern/kern_switch.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-619">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">runq_fuzz_pred</h3>
+          <div class="function-sig"><code>static bool runq_fuzz_pred(const int idx, struct rq_queue *const q, void *const data)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L619">line 619</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Predicate implementing 4BSD's run queue fuzz. It always accepts the first non-empty queue, but when fuzz is greater than one it walks up to 'fuzz' entries of that queue and prefers one whose td_lastcpu equals the current CPU, keeping the thread on the CPU whose caches it last warmed. This is the mechanism behind the kern.sched.4bsd.<a class="ref sym-ref" href="sched_4bsd.c.html#L253" title="runq_fuzz" data-pop="variable runq_fuzz&#10;sys/kern/sched_4bsd.c:253&#10;static int runq_fuzz = 1;">runq_fuzz</a> tunable; ULE instead relies on explicit affinity and load balancing.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="kern_switch.c.html#L661"><code>sys/kern/kern_switch.c:661</code> · runq_choose_fuzz()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-653">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">runq_choose_fuzz</h3>
+          <div class="function-sig"><code>struct <a class="ref sym-ref" href="../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> * runq_choose_fuzz(struct <a class="ref sym-ref" href="../sys/runq.h.html#L98" title="runq" data-pop="struct runq&#10;sys/sys/runq.h:98&#10;struct runq { ... }&#10;Layout: sizeof 4128 B, align 8, 2 fields">runq</a> *rq, int fuzz)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L653">line 653</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Find the highest priority process on the run queue.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../sys/runq.h.html#L122"><code>sys/sys/runq.h:122</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="sched_4bsd.c.p3.html#fn-1498" data-pop="static struct thread * sched_4bsd_choose(void)">sched_4bsd_choose</a> <code>sys/kern/sched_4bsd.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="kern_switch.c.html#fn-493" data-pop="int runq_findq(struct runq *const rq, const int lvl_min, const int lvl_max, runq_pred_t *const pred, void *const pred_data)">runq_findq</a> <code>sys/kern/kern_switch.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

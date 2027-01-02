@@ -1,0 +1,741 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-389">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipu_dmamap_cb</h3>
+          <div class="function-sig"><code>static void ipu_dmamap_cb(void *arg, <a class="ref sym-ref" href="../../../sys/bus_dma.h.html#L137" title="bus_dma_segment_t" data-pop="typedef bus_dma_segment_t&#10;sys/sys/bus_dma.h:137&#10;typedef struct bus_dma_segment { bus_addr_t ds_addr; /* DMA address */ bus_size_t ds_len; /* length of transfer */ } bus_dma_segment_t;&#10;Canonical: struct bus_dma_segment (sizeof 1 B, align 1 B)">bus_dma_segment_t</a> *segs, int nseg, int <a class="ref sym-ref" href="../../../dev/mrsas/mrsas.h.html#L139" title="err" data-pop="enum err&#10;sys/dev/mrsas/mrsas.h:139&#10;enum err { ... }">err</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L389">line 389</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="../../../kern/subr_bus_dma.c.html#fn-325" title="bus_dmamap_load" data-pop="function bus_dmamap_load&#10;sys/kern/subr_bus_dma.c:325&#10;int bus_dmamap_load(bus_dma_tag_t dmat, bus_dmamap_t map, void *buf, bus_size_t buflen, bus_dmamap_callback_t *callback, void *callback_arg, int flags)">bus_dmamap_load</a>() completion callback for the framebuffer allocation. It records only the bus address of the first segment in *addr and ignores nseg, which is safe because <a class="ref sym-ref" href="imx6_ipu.c.html#fn-958" title="ipu_init" data-pop="function ipu_init&#10;sys/arm/freescale/imx/imx6_ipu.c:958&#10;static int ipu_init(struct ipu_softc *sc)">ipu_init</a>() creates the DMA tag with nsegments 1 and maxsegsize equal to the whole allocation, so the buffer is always one physically contiguous segment. On error it returns without touching *addr, leaving sc-&gt;sc_fb_phys at its previous value; the caller detects failure through the error returned by <a class="ref sym-ref" href="../../../kern/subr_bus_dma.c.html#fn-325" title="bus_dmamap_load" data-pop="function bus_dmamap_load&#10;sys/kern/subr_bus_dma.c:325&#10;int bus_dmamap_load(bus_dma_tag_t dmat, bus_dmamap_t map, void *buf, bus_size_t buflen, bus_dmamap_callback_t *callback, void *callback_arg, int flags)">bus_dmamap_load</a>() rather than through this callback.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="imx6_ipu.c.html#L1012"><code>sys/arm/freescale/imx/imx6_ipu.c:1012</code> · ipu_init()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-401">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipu_ch_param_set_value</h3>
+          <div class="function-sig"><code>static void ipu_ch_param_set_value(struct <a class="ref sym-ref" href="imx6_ipu.c.html#L250" title="ipu_cpmem_ch_param" data-pop="struct ipu_cpmem_ch_param&#10;sys/arm/freescale/imx/imx6_ipu.c:250&#10;struct ipu_cpmem_ch_param { ... }&#10;Layout: sizeof 64 B, align 4, 1 fields">ipu_cpmem_ch_param</a> *<a class="ref sym-ref" href="../../../dev/liquidio/lio_rss.h.html#L45" title="param" data-pop="struct param&#10;sys/dev/liquidio/lio_rss.h:45&#10;struct param { ... }&#10;Layout: sizeof 16 B, align 8, 5 fields">param</a>, int <a class="ref sym-ref" href="../../../libkern/bcopy.c.html#L49" title="word" data-pop="typedef word&#10;sys/libkern/bcopy.c:49&#10;typedef long word;&#10;Alias: word → long&#10;Canonical: long (sizeof 8 B, align 8 B)">word</a>, unsigned int offset, int len, uint32_t value)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L401">line 401</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Inserts a bit field into one of the two channel parameter words. offset is a bit position counted from the start of the word, so datapos selects which of the five 32-bit fields holds the field's low bits and bitpos the bit within it. The field is cleared with ~(mask &amp;lt;&amp;lt; bitpos) and then OR'd in; if it straddles a 32-bit boundary the remainder is written into data[datapos + 1], where the existing word is masked with the low bits only so the upper bits are preserved. KASSERT rejects len greater than 32, but the mask expression (1 &amp;lt;&amp;lt; len) - 1 uses an int literal, so len equal to 32 would shift by the width of int; no caller here uses a field that wide, the widest being the 29-bit EBA0 and EBA1.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="imx6_ipu.c.html#fn-866" data-pop="static void ipu_init_buffer(struct ipu_softc *sc)">ipu_init_buffer</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-430">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipu_ch_param_get_value</h3>
+          <div class="function-sig"><code>static uint32_t ipu_ch_param_get_value(struct <a class="ref sym-ref" href="imx6_ipu.c.html#L250" title="ipu_cpmem_ch_param" data-pop="struct ipu_cpmem_ch_param&#10;sys/arm/freescale/imx/imx6_ipu.c:250&#10;struct ipu_cpmem_ch_param { ... }&#10;Layout: sizeof 64 B, align 4, 1 fields">ipu_cpmem_ch_param</a> *<a class="ref sym-ref" href="../../../dev/liquidio/lio_rss.h.html#L45" title="param" data-pop="struct param&#10;sys/dev/liquidio/lio_rss.h:45&#10;struct param { ... }&#10;Layout: sizeof 16 B, align 8, 5 fields">param</a>, int <a class="ref sym-ref" href="../../../libkern/bcopy.c.html#L49" title="word" data-pop="typedef word&#10;sys/libkern/bcopy.c:49&#10;typedef long word;&#10;Alias: word → long&#10;Canonical: long (sizeof 8 B, align 8 B)">word</a>, unsigned int offset, int len)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L430">line 430</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Extracts a bit field from one of the two channel parameter words, the inverse of <a class="ref sym-ref" href="imx6_ipu.c.html#fn-401" title="ipu_ch_param_set_value" data-pop="function ipu_ch_param_set_value&#10;sys/arm/freescale/imx/imx6_ipu.c:401&#10;static void ipu_ch_param_set_value(struct ipu_cpmem_ch_param *param, int word, unsigned int offset, int len, uint32_t value)">ipu_ch_param_set_value</a>(). It shifts the containing word down by bitpos, masks, and if the field straddles into the next word ORs in the high part shifted back up. Only <a class="ref sym-ref" href="imx6_ipu.c.html#fn-456" title="ipu_print_channel" data-pop="function ipu_print_channel&#10;sys/arm/freescale/imx/imx6_ipu.c:456&#10;static void ipu_print_channel(struct ipu_cpmem_ch_param *param)">ipu_print_channel</a>() calls it.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="imx6_ipu.c.html#fn-456" data-pop="static void ipu_print_channel(struct ipu_cpmem_ch_param *param)">ipu_print_channel</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-456">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipu_print_channel</h3>
+          <div class="function-sig"><code>static void ipu_print_channel(struct <a class="ref sym-ref" href="imx6_ipu.c.html#L250" title="ipu_cpmem_ch_param" data-pop="struct ipu_cpmem_ch_param&#10;sys/arm/freescale/imx/imx6_ipu.c:250&#10;struct ipu_cpmem_ch_param { ... }&#10;Layout: sizeof 64 B, align 4, 1 fields">ipu_cpmem_ch_param</a> *<a class="ref sym-ref" href="../../../dev/liquidio/lio_rss.h.html#L45" title="param" data-pop="struct param&#10;sys/dev/liquidio/lio_rss.h:45&#10;struct param { ... }&#10;Layout: sizeof 16 B, align 8, 5 fields">param</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L456">line 456</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Debug dump of a channel parameter block: it prints both raw words, then walks the offset0 and offset1 tables to decode every field boundary in turn, and finally prints the named fields through the CH_PARAM_GET_* macros. The tables are terminated by a -1 sentinel, so the loops read offset[i + 1] to compute each field length. Called from <a class="ref sym-ref" href="imx6_ipu.c.html#fn-866" title="ipu_init_buffer" data-pop="function ipu_init_buffer&#10;sys/arm/freescale/imx/imx6_ipu.c:866&#10;static void ipu_init_buffer(struct ipu_softc *sc)">ipu_init_buffer</a>() under DEBUG to verify what was actually programmed.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="imx6_ipu.c.html#fn-866" data-pop="static void ipu_init_buffer(struct ipu_softc *sc)">ipu_init_buffer</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="imx6_ipu.c.html#fn-430" data-pop="static uint32_t ipu_ch_param_get_value(struct ipu_cpmem_ch_param *param, int word, unsigned int offset, int len)">ipu_ch_param_get_value</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li><li><a href="../../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-507">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipu_di_enable</h3>
+          <div class="function-sig"><code>static void ipu_di_enable(struct <a class="ref sym-ref" href="imx6_ipu.c.html#L366" title="ipu_softc" data-pop="struct ipu_softc&#10;sys/arm/freescale/imx/imx6_ipu.c:366&#10;struct ipu_softc { ... }&#10;Layout: sizeof 336 B, align 8, 15 fields">ipu_softc</a> *sc, int di)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L507">line 507</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Releases the DI counter chain by setting <a class="ref sym-ref" href="imx6_ipu.c.html#L111" title="DISP_GEN_DI0_CNTR_RELEASE" data-pop="macro DISP_GEN_DI0_CNTR_RELEASE&#10;sys/arm/freescale/imx/imx6_ipu.c:111&#10;#define DISP_GEN_DI0_CNTR_RELEASE (1 &lt;&lt; 24)">DISP_GEN_DI0_CNTR_RELEASE</a> (or the DI1 bit) in <a class="ref sym-ref" href="imx6_ipu.c.html#L109" title="IPU_DISP_GEN" data-pop="macro IPU_DISP_GEN&#10;sys/arm/freescale/imx/imx6_ipu.c:109&#10;#define IPU_DISP_GEN 0x2000C4">IPU_DISP_GEN</a>. This is the last hardware step of <a class="ref sym-ref" href="imx6_ipu.c.html#fn-958" title="ipu_init" data-pop="function ipu_init&#10;sys/arm/freescale/imx/imx6_ipu.c:958&#10;static int ipu_init(struct ipu_softc *sc)">ipu_init</a>(): until it runs the DI timing generators are held in reset, so no pixel clock or sync is produced and the display stays blank even though the DC and DMFC are already running.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="imx6_ipu.c.html#fn-958" data-pop="static int ipu_init(struct ipu_softc *sc)">ipu_init</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-518">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipu_config_wave_gen_0</h3>
+          <div class="function-sig"><code>static void ipu_config_wave_gen_0(struct <a class="ref sym-ref" href="imx6_ipu.c.html#L366" title="ipu_softc" data-pop="struct ipu_softc&#10;sys/arm/freescale/imx/imx6_ipu.c:366&#10;struct ipu_softc { ... }&#10;Layout: sizeof 336 B, align 8, 15 fields">ipu_softc</a> *sc, int di, int wave_gen, int run_value, int run_res, int offset_value, int offset_res)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L518">line 518</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Programs the run and offset half of one DI waveform generator unit. <a class="ref sym-ref" href="imx6_ipu.c.html#L519" title="wave_gen" data-pop="variable wave_gen&#10;sys/arm/freescale/imx/imx6_ipu.c:519&#10;int wave_gen">wave_gen</a> is a 1-based unit number, so the register address is the unit's SW_GEN0_1 base plus (<a class="ref sym-ref" href="imx6_ipu.c.html#L519" title="wave_gen" data-pop="variable wave_gen&#10;sys/arm/freescale/imx/imx6_ipu.c:519&#10;int wave_gen">wave_gen</a> - 1) words. <a class="ref sym-ref" href="imx6_ipu.c.html#L519" title="run_value" data-pop="variable run_value&#10;sys/arm/freescale/imx/imx6_ipu.c:519&#10;int run_value">run_value</a> is the count the generator runs to minus one and <a class="ref sym-ref" href="imx6_ipu.c.html#L519" title="run_res" data-pop="variable run_res&#10;sys/arm/freescale/imx/imx6_ipu.c:519&#10;int run_res">run_res</a> selects the resolution or source for that value; <a class="ref sym-ref" href="imx6_ipu.c.html#L520" title="offset_value" data-pop="variable offset_value&#10;sys/arm/freescale/imx/imx6_ipu.c:520&#10;int offset_value">offset_value</a> and <a class="ref sym-ref" href="imx6_ipu.c.html#L520" title="offset_res" data-pop="variable offset_res&#10;sys/arm/freescale/imx/imx6_ipu.c:520&#10;int offset_res">offset_res</a> do the same for the offset applied before counting starts. <a class="ref sym-ref" href="imx6_ipu.c.html#L520" title="offset_res" data-pop="variable offset_res&#10;sys/arm/freescale/imx/imx6_ipu.c:520&#10;int offset_res">offset_res</a> is OR'd in unshifted because the resolution field occupies the low bits of the register, which is why callers pass <a class="ref sym-ref" href="imx6_ipu.c.html#L241" title="DI_SYNC_NONE" data-pop="macro DI_SYNC_NONE&#10;sys/arm/freescale/imx/imx6_ipu.c:241&#10;#define DI_SYNC_NONE 0">DI_SYNC_NONE</a> or <a class="ref sym-ref" href="imx6_ipu.c.html#L242" title="DI_SYNC_CLK" data-pop="macro DI_SYNC_CLK&#10;sys/arm/freescale/imx/imx6_ipu.c:242&#10;#define DI_SYNC_CLK 1">DI_SYNC_CLK</a> directly.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="imx6_ipu.c.html#fn-646" data-pop="static void ipu_config_timing(struct ipu_softc *sc, int di)">ipu_config_timing</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-533">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipu_config_wave_gen_1</h3>
+          <div class="function-sig"><code>static void ipu_config_wave_gen_1(struct <a class="ref sym-ref" href="imx6_ipu.c.html#L366" title="ipu_softc" data-pop="struct ipu_softc&#10;sys/arm/freescale/imx/imx6_ipu.c:366&#10;struct ipu_softc { ... }&#10;Layout: sizeof 336 B, align 8, 15 fields">ipu_softc</a> *sc, int di, int wave_gen, int repeat_count, int cnt_clr_src, int cnt_polarity_gen_en, int cnt_polarity_clr_src, int cnt_polarity_trigger_src, int cnt_up, int cnt_down)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L533">line 533</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Programs the counter control half of a DI waveform generator unit together with its stop and repeat count. <a class="ref sym-ref" href="imx6_ipu.c.html#L534" title="cnt_clr_src" data-pop="variable cnt_clr_src&#10;sys/arm/freescale/imx/imx6_ipu.c:534&#10;int cnt_clr_src">cnt_clr_src</a>, <a class="ref sym-ref" href="imx6_ipu.c.html#L535" title="cnt_polarity_gen_en" data-pop="variable cnt_polarity_gen_en&#10;sys/arm/freescale/imx/imx6_ipu.c:535&#10;int cnt_polarity_gen_en">cnt_polarity_gen_en</a> and the two polarity selectors choose what clears the counter and how its output polarity is derived; <a class="ref sym-ref" href="imx6_ipu.c.html#L538" title="cnt_up" data-pop="variable cnt_up&#10;sys/arm/freescale/imx/imx6_ipu.c:538&#10;int cnt_up">cnt_up</a> and <a class="ref sym-ref" href="imx6_ipu.c.html#L538" title="cnt_down" data-pop="variable cnt_down&#10;sys/arm/freescale/imx/imx6_ipu.c:538&#10;int cnt_down">cnt_down</a> are the up and down counts, with <a class="ref sym-ref" href="imx6_ipu.c.html#L538" title="cnt_up" data-pop="variable cnt_up&#10;sys/arm/freescale/imx/imx6_ipu.c:538&#10;int cnt_up">cnt_up</a> again OR'd in unshifted as the resolution field. <a class="ref sym-ref" href="imx6_ipu.c.html#L534" title="repeat_count" data-pop="variable repeat_count&#10;sys/arm/freescale/imx/imx6_ipu.c:534&#10;int repeat_count">repeat_count</a> of 0 sets <a class="ref sym-ref" href="imx6_ipu.c.html#L142" title="DI_CNT_AUTO_RELOAD" data-pop="macro DI_CNT_AUTO_RELOAD&#10;sys/arm/freescale/imx/imx6_ipu.c:142&#10;#define DI_CNT_AUTO_RELOAD (1 &lt;&lt; 28)">DI_CNT_AUTO_RELOAD</a> so the counter free-runs instead of stopping. The repeat count itself lives in IPU_DIx_STP_REP, which packs two 16-bit counts per register: odd <a class="ref sym-ref" href="imx6_ipu.c.html#L533" title="wave_gen" data-pop="variable wave_gen&#10;sys/arm/freescale/imx/imx6_ipu.c:533&#10;int wave_gen">wave_gen</a> units use the low half and even ones the high half, which is why this is a read-modify-write.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="imx6_ipu.c.html#fn-646" data-pop="static void ipu_config_timing(struct ipu_softc *sc, int di)">ipu_config_timing</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-568">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipu_reset_wave_gen</h3>
+          <div class="function-sig"><code>static void ipu_reset_wave_gen(struct <a class="ref sym-ref" href="imx6_ipu.c.html#L366" title="ipu_softc" data-pop="struct ipu_softc&#10;sys/arm/freescale/imx/imx6_ipu.c:366&#10;struct ipu_softc { ... }&#10;Layout: sizeof 336 B, align 8, 15 fields">ipu_softc</a> *sc, int di, int wave_gen)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L568">line 568</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Stops and clears a waveform generator unit: both the run and offset register and the counter control register are zeroed, and the unit's 16-bit repeat count is cleared in the shared STP_REP register. <a class="ref sym-ref" href="imx6_ipu.c.html#fn-646" title="ipu_config_timing" data-pop="function ipu_config_timing&#10;sys/arm/freescale/imx/imx6_ipu.c:646&#10;static void ipu_config_timing(struct ipu_softc *sc, int di)">ipu_config_timing</a>() calls it for units 6 through 9, which this configuration does not use, so that state left over from the bootloader or a previous mode cannot make the DI emit spurious timing.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="imx6_ipu.c.html#fn-646" data-pop="static void ipu_config_timing(struct ipu_softc *sc, int di)">ipu_config_timing</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-592">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipu_init_microcode_template</h3>
+          <div class="function-sig"><code>static void ipu_init_microcode_template(struct <a class="ref sym-ref" href="imx6_ipu.c.html#L366" title="ipu_softc" data-pop="struct ipu_softc&#10;sys/arm/freescale/imx/imx6_ipu.c:366&#10;struct ipu_softc { ... }&#10;Layout: sizeof 336 B, align 8, 15 fields">ipu_softc</a> *sc, int di, int map)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L592">line 592</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Writes three DC microcode template entries starting at word (di ? 2 : 5) of the DC template area. Each entry is a pair of 32-bit words: word 1 selects the sync behaviour (TEMPLATE_SYNC(5)), the glue-logic hold state, waveform unit 0 and the DC map (map + 1), while word 2 is the WROD opcode with <a class="ref sym-ref" href="imx6_ipu.c.html#L101" title="TEMPLATE_STOP" data-pop="macro TEMPLATE_STOP&#10;sys/arm/freescale/imx/imx6_ipu.c:101&#10;#define TEMPLATE_STOP (1 &lt;&lt; 9)">TEMPLATE_STOP</a> set. The three entries differ only in the glue-logic field - keep asserted, keep negated, then neither - which is how the DC is told to hold the last written pixel data across line and frame boundaries. The operand word is left zero, so the template writes a fixed value rather than fetching from memory.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="imx6_ipu.c.html#fn-646" data-pop="static void ipu_config_timing(struct ipu_softc *sc, int di)">ipu_config_timing</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-626">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipu_calc_divisor</h3>
+          <div class="function-sig"><code>static uint32_t ipu_calc_divisor(uint32_t <a class="ref sym-ref" href="../../../contrib/openzfs/include/sys/zfs_refcount.h.html#L47" title="reference" data-pop="struct reference&#10;sys/contrib/openzfs/include/sys/zfs_refcount.h:47&#10;struct reference { ... }">reference</a>, uint32_t freq)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L626">line 626</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Searches integer divisors from 1 to 254 for the one whose quotient reference / i is closest to the requested freq, returning the best divisor or 255 if nothing improves on the initial guess. It is a brute-force linear scan using <a class="ref sym-ref" href="../../../dev/ath/ah_osdep.h.html#L74" title="abs" data-pop="macro abs&#10;sys/dev/ath/ah_osdep.h:74&#10;#define abs(_a) __builtin_abs(_a)">abs</a>() from <a class="ref file-ref" href="../../../sys/libkern.h.html">sys/sys/libkern.h</a>. min_delta is seeded with freq, so a divisor is only accepted if it beats producing zero. The fractional part of the burst-size clock generator is handled by the caller, which passes div % 2 as the fraction term.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="imx6_ipu.c.html#fn-646" data-pop="static void ipu_config_timing(struct ipu_softc *sc, int di)">ipu_config_timing</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../../lib/libc/stdlib/abs.c.html#fn-35" data-pop="int abs(int j)">abs</a> <code>lib/libc/stdlib/abs.c</code></li><li><a href="../../../sys/libkern.h.html#fn-112" data-pop="static __inline int abs(int a)">abs</a> <code>sys/sys/libkern.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-646">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipu_config_timing</h3>
+          <div class="function-sig"><code>static void ipu_config_timing(struct <a class="ref sym-ref" href="imx6_ipu.c.html#L366" title="ipu_softc" data-pop="struct ipu_softc&#10;sys/arm/freescale/imx/imx6_ipu.c:366&#10;struct ipu_softc { ... }&#10;Layout: sizeof 336 B, align 8, 15 fields">ipu_softc</a> *sc, int di)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L646">line 646</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Programs the whole DI timing chain for sc-&gt;sc_mode: the burst-size clock generator that derives the pixel clock from the IPU clock, the data width generator, the waveform generator counters that produce HSYNC, VSYNC and the active-data windows, the DC microcode template, the sync polarity, and finally the horizontal active width in <a class="ref sym-ref" href="imx6_ipu.c.html#L227" title="DC_DISP_CONF2" data-pop="macro DC_DISP_CONF2&#10;sys/arm/freescale/imx/imx6_ipu.c:227&#10;#define DC_DISP_CONF2(di) (0x002580E8 + (di) * 4)">DC_DISP_CONF2</a>. Called from <a class="ref sym-ref" href="imx6_ipu.c.html#fn-958" title="ipu_init" data-pop="function ipu_init&#10;sys/arm/freescale/imx/imx6_ipu.c:958&#10;static int ipu_init(struct ipu_softc *sc)">ipu_init</a>() after the framebuffer and DC are set up and before <a class="ref sym-ref" href="imx6_ipu.c.html#fn-507" title="ipu_di_enable" data-pop="function ipu_di_enable&#10;sys/arm/freescale/imx/imx6_ipu.c:507&#10;static void ipu_di_enable(struct ipu_softc *sc, int di)">ipu_di_enable</a>() releases the counters. All timing values come from struct videomode fields in pixel and line units; the DI counters run at twice the pixel rate, which is why sync widths are multiplied by two.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="imx6_ipu.c.html#fn-958" data-pop="static int ipu_init(struct ipu_softc *sc)">ipu_init</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">7</span></div>
+          <ul><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li><li><a href="imx6_ccm.c.html#fn-468" data-pop="uint32_t imx_ccm_ipu_hz(void)">imx_ccm_ipu_hz</a> <code>sys/arm/freescale/imx/imx6_ccm.c</code></li><li><a href="imx6_ipu.c.html#fn-626" data-pop="static uint32_t ipu_calc_divisor(uint32_t reference, uint32_t freq)">ipu_calc_divisor</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li><li><a href="imx6_ipu.c.html#fn-518" data-pop="static void ipu_config_wave_gen_0(struct ipu_softc *sc, int di, int wave_gen, int run_value, int run_res, int offset_value, int offset_res)">ipu_config_wave_gen_0</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li><li><a href="imx6_ipu.c.html#fn-533" data-pop="static void ipu_config_wave_gen_1(struct ipu_softc *sc, int di, int wave_gen, int repeat_count, int cnt_clr_src, int cnt_polarity_gen_en, int cnt_polarity_clr_src, int cnt_polarity_trigger_src, int cnt_up, int cnt_down)">ipu_config_wave_gen_1</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li><li><a href="imx6_ipu.c.html#fn-592" data-pop="static void ipu_init_microcode_template(struct ipu_softc *sc, int di, int map)">ipu_init_microcode_template</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li><li><a href="imx6_ipu.c.html#fn-568" data-pop="static void ipu_reset_wave_gen(struct ipu_softc *sc, int di, int wave_gen)">ipu_reset_wave_gen</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-761">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipu_dc_enable</h3>
+          <div class="function-sig"><code>static void ipu_dc_enable(struct <a class="ref sym-ref" href="imx6_ipu.c.html#L366" title="ipu_softc" data-pop="struct ipu_softc&#10;sys/arm/freescale/imx/imx6_ipu.c:366&#10;struct ipu_softc { ... }&#10;Layout: sizeof 336 B, align 8, 15 fields">ipu_softc</a> *sc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L761">line 761</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Switches the DC write channels into normal operation. Channel 1 is pointed at DI1, and channel 5 - the channel this driver uses - is changed from its reset type to <a class="ref sym-ref" href="imx6_ipu.c.html#L215" title="WRITE_CH_CONF_PROG_CHAN_NORMAL" data-pop="macro WRITE_CH_CONF_PROG_CHAN_NORMAL&#10;sys/arm/freescale/imx/imx6_ipu.c:215&#10;#define WRITE_CH_CONF_PROG_CHAN_NORMAL (4 &lt;&lt; 5)">WRITE_CH_CONF_PROG_CHAN_NORMAL</a>, which is what lets the DC start fetching and writing scan-out data. Called last in <a class="ref sym-ref" href="imx6_ipu.c.html#fn-958" title="ipu_init" data-pop="function ipu_init&#10;sys/arm/freescale/imx/imx6_ipu.c:958&#10;static int ipu_init(struct ipu_softc *sc)">ipu_init</a>(), after the IDMAC channel has been enabled.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="imx6_ipu.c.html#fn-958" data-pop="static int ipu_init(struct ipu_softc *sc)">ipu_init</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-775">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipu_dc_link_event</h3>
+          <div class="function-sig"><code>static void ipu_dc_link_event(struct <a class="ref sym-ref" href="imx6_ipu.c.html#L366" title="ipu_softc" data-pop="struct ipu_softc&#10;sys/arm/freescale/imx/imx6_ipu.c:366&#10;struct ipu_softc { ... }&#10;Layout: sizeof 336 B, align 8, 15 fields">ipu_softc</a> *sc, int event, int addr, int <a class="ref sym-ref" href="../../../sys/priority.h.html#L138" title="priority" data-pop="struct priority&#10;sys/sys/priority.h:138&#10;struct priority { ... }&#10;Layout: sizeof 4 B, align 1, 4 fields">priority</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L775">line 775</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Adds one entry to the DC event chain for channel 5. Events are stored two per 32-bit register, with odd event numbers in the high half, and each holds an 8-bit address plus a priority; the DC walks the chain in priority order. The register offset is <a class="ref sym-ref" href="imx6_ipu.c.html#L222" title="DC_RL0_CH_5" data-pop="macro DC_RL0_CH_5&#10;sys/arm/freescale/imx/imx6_ipu.c:222&#10;#define DC_RL0_CH_5 0x00258064">DC_RL0_CH_5</a> plus (event / 2) words and the value written is (addr &amp;lt;&amp;lt; 8) | priority.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="imx6_ipu.c.html#fn-836" data-pop="static void ipu_dc_init(struct ipu_softc *sc, int di_port)">ipu_dc_init</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-795">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipu_dc_setup_map</h3>
+          <div class="function-sig"><code>static void ipu_dc_setup_map(struct <a class="ref sym-ref" href="imx6_ipu.c.html#L366" title="ipu_softc" data-pop="struct ipu_softc&#10;sys/arm/freescale/imx/imx6_ipu.c:366&#10;struct ipu_softc { ... }&#10;Layout: sizeof 336 B, align 8, 15 fields">ipu_softc</a> *sc, int map, int <a class="ref sym-ref" href="../../../fs/udf/osta.h.html#L34" title="byte" data-pop="typedef byte&#10;sys/fs/udf/osta.h:34&#10;typedef unsigned char byte;&#10;Alias: byte → unsigned char&#10;Canonical: unsigned char (sizeof 1 B, align 1 B)">byte</a>, int offset, int mask)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L795">line 795</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Programs one DC map entry. A map is identified by map * 3 + byte, so each map has three byte lanes; <a class="ref sym-ref" href="imx6_ipu.c.html#L230" title="DC_MAP_CONF_VAL" data-pop="macro DC_MAP_CONF_VAL&#10;sys/arm/freescale/imx/imx6_ipu.c:230&#10;#define DC_MAP_CONF_VAL(map) (DC_MAP_CONF_15 + ((map) / 2) * sizeof(uint32_t))">DC_MAP_CONF_VAL</a> holds the 16-bit (offset &amp;lt;&amp;lt; 8 | mask) value for that lane and <a class="ref sym-ref" href="imx6_ipu.c.html#L232" title="DC_MAP_CONF_PTR" data-pop="macro DC_MAP_CONF_PTR&#10;sys/arm/freescale/imx/imx6_ipu.c:232&#10;#define DC_MAP_CONF_PTR(ptr) (DC_MAP_CONF_0 + ((ptr) / 2) * sizeof(uint32_t))">DC_MAP_CONF_PTR</a> holds the 5-bit pointer to the map that supplies it. Both registers pack two entries per word, selected by the odd and even tests on ptr and map respectively, which is why the shift is 16 for odd indices and 5 * byte within the pointer register.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="imx6_ipu.c.html#fn-958" data-pop="static int ipu_init(struct ipu_softc *sc)">ipu_init</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-822">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipu_dc_reset_map</h3>
+          <div class="function-sig"><code>static void ipu_dc_reset_map(struct <a class="ref sym-ref" href="imx6_ipu.c.html#L366" title="ipu_softc" data-pop="struct ipu_softc&#10;sys/arm/freescale/imx/imx6_ipu.c:366&#10;struct ipu_softc { ... }&#10;Layout: sizeof 336 B, align 8, 15 fields">ipu_softc</a> *sc, int map)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L822">line 822</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Clears the 16-bit value field of one DC map entry while leaving the pointer intact. <a class="ref sym-ref" href="imx6_ipu.c.html#fn-958" title="ipu_init" data-pop="function ipu_init&#10;sys/arm/freescale/imx/imx6_ipu.c:958&#10;static int ipu_init(struct ipu_softc *sc)">ipu_init</a>() calls it for map 0 before programming the three byte lanes, so a stale value from a previous mode cannot be used.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="imx6_ipu.c.html#fn-958" data-pop="static int ipu_init(struct ipu_softc *sc)">ipu_init</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-836">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipu_dc_init</h3>
+          <div class="function-sig"><code>static void ipu_dc_init(struct <a class="ref sym-ref" href="imx6_ipu.c.html#L366" title="ipu_softc" data-pop="struct ipu_softc&#10;sys/arm/freescale/imx/imx6_ipu.c:366&#10;struct ipu_softc { ... }&#10;Layout: sizeof 336 B, align 8, 15 fields">ipu_softc</a> *sc, int di_port)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L836">line 836</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Builds the DC event chain and configures write channel 5. <a class="ref sym-ref" href="imx6_ipu.c.html#L836" title="di_port" data-pop="variable di_port&#10;sys/arm/freescale/imx/imx6_ipu.c:836&#10;int di_port">di_port</a> selects the event slot base - 2 when non-zero, otherwise 5, matching the <a class="ref sym-ref" href="imx6_ipu.c.html#L217" title="DC_WRITE_CH_CONF_5" data-pop="macro DC_WRITE_CH_CONF_5&#10;sys/arm/freescale/imx/imx6_ipu.c:217&#10;#define DC_WRITE_CH_CONF_5 0x0025805C">DC_WRITE_CH_CONF_5</a> channel used below. NL, EOL and NEW_DATA are linked at addr, addr + 1 and addr + 2 with descending priorities 3, 2 and 1, while the frame-level events (NF, NFIELD, EOF, EOFIELD, NEW_CHAN, NEW_ADDR) are linked at address 0 with priority 0. The channel is then set to a two-pixel write size on <a class="ref sym-ref" href="imx6_ipu.c.html#L75" title="DI_PORT" data-pop="macro DI_PORT&#10;sys/arm/freescale/imx/imx6_ipu.c:75&#10;#define DI_PORT 0">DI_PORT</a> for both display and DI, given base address 0, and <a class="ref sym-ref" href="imx6_ipu.c.html#L223" title="DC_GEN" data-pop="macro DC_GEN&#10;sys/arm/freescale/imx/imx6_ipu.c:223&#10;#define DC_GEN 0x002580D4">DC_GEN</a> is programmed for synchronous high-priority operation.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="imx6_ipu.c.html#fn-958" data-pop="static int ipu_init(struct ipu_softc *sc)">ipu_init</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="imx6_ipu.c.html#fn-775" data-pop="static void ipu_dc_link_event(struct ipu_softc *sc, int event, int addr, int priority)">ipu_dc_link_event</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-866">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipu_init_buffer</h3>
+          <div class="function-sig"><code>static void ipu_init_buffer(struct <a class="ref sym-ref" href="imx6_ipu.c.html#L366" title="ipu_softc" data-pop="struct ipu_softc&#10;sys/arm/freescale/imx/imx6_ipu.c:366&#10;struct ipu_softc { ... }&#10;Layout: sizeof 336 B, align 8, 15 fields">ipu_softc</a> *sc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L866">line 866</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Builds the channel parameter block for <a class="ref sym-ref" href="imx6_ipu.c.html#L73" title="DMA_CHANNEL" data-pop="macro DMA_CHANNEL&#10;sys/arm/freescale/imx/imx6_ipu.c:73&#10;#define DMA_CHANNEL 23">DMA_CHANNEL</a>, programs the DMFC write path, and puts the channel into single-buffer mode. The parameter block describes the framebuffer geometry (FW and FH from hdisplay and vdisplay minus one, SLY as stride minus one), the buffer base address in 8-byte units, the RGB565 pixel format and colour layout, and a burst of 16 pixels. The DMFC section then sizes the write FIFOs and watermarks so the scan-out read path is not starved. Interlaced modes are explicitly unsupported, as the XXX comment notes.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="imx6_ipu.c.html#fn-958" data-pop="static int ipu_init(struct ipu_softc *sc)">ipu_init</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li><li><a href="../../../x86/include/bus.h.html#fn-658" data-pop="static __inline void bus_space_write_region_4(bus_space_tag_t tag, bus_space_handle_t bsh, bus_size_t offset, const u_int32_t *addr, size_t count)">bus_space_write_region_4</a> <code>sys/x86/include/bus.h</code></li><li><a href="imx6_ipu.c.html#fn-401" data-pop="static void ipu_ch_param_set_value(struct ipu_cpmem_ch_param *param, int word, unsigned int offset, int len, uint32_t value)">ipu_ch_param_set_value</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li><li><a href="imx6_ipu.c.html#fn-456" data-pop="static void ipu_print_channel(struct ipu_cpmem_ch_param *param)">ipu_print_channel</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-958">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipu_init</h3>
+          <div class="function-sig"><code>static int ipu_init(struct <a class="ref sym-ref" href="imx6_ipu.c.html#L366" title="ipu_softc" data-pop="struct ipu_softc&#10;sys/arm/freescale/imx/imx6_ipu.c:366&#10;struct ipu_softc { ... }&#10;Layout: sizeof 336 B, align 8, 15 fields">ipu_softc</a> *sc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L958">line 958</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Brings the whole display pipeline up for the currently selected sc-&gt;sc_mode. The sequence is: enable the DI in <a class="ref sym-ref" href="imx6_ipu.c.html#L103" title="IPU_CONF" data-pop="macro IPU_CONF&#10;sys/arm/freescale/imx/imx6_ipu.c:103&#10;#define IPU_CONF 0x200000">IPU_CONF</a>, reset the IPU memory and wait for completion, reset and program DC map 0, allocate a coherent zeroed DMA framebuffer, load its DMA map to learn the bus address, configure the DC and enable DMFC, DC and DP, program the DI timing, write the channel parameters and DMFC settings, enable the IDMAC channel and the DC, fill in sc_fb_info, then add and attach an fbd child device. It returns 0 on success or an errno; every failure jumps to the fail label, which returns err without undoing anything already acquired.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="imx6_ipu.c.html#fn-1108" data-pop="static void ipu_hdmi_event(void *arg, device_t hdmi_dev)">ipu_hdmi_event</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">21</span></div>
+          <ul><li><a href="../../arm/generic_timer.c.html#fn-889" data-pop="void DELAY(int usec)">DELAY</a> <code>sys/arm/arm/generic_timer.c</code></li><li><a href="../../../x86/x86/delay.c.html#fn-109" data-pop="void DELAY(int n)">DELAY</a> <code>sys/x86/x86/delay.c</code></li><li><a href="../../arm/busdma_machdep.c.html#fn-361" data-pop="int bus_dma_tag_create(bus_dma_tag_t parent, bus_size_t alignment, bus_addr_t boundary, bus_addr_t lowaddr, bus_addr_t highaddr, bus_dma_filter_t *filter, void *filterarg, bus_size_t maxsize, int nsegments, bus_size_t maxsegsz, int flags, bus_dma_lock_t *lockfunc, void *lockfuncarg, bus_dma_tag_t *d...">bus_dma_tag_create</a> <code>sys/arm/arm/busdma_machdep.c</code></li><li><a href="../../../riscv/riscv/busdma_machdep.c.html#fn-115" data-pop="int bus_dma_tag_create(bus_dma_tag_t parent, bus_size_t alignment, bus_addr_t boundary, bus_addr_t lowaddr, bus_addr_t highaddr, bus_dma_filter_t *filter, void *filterarg, bus_size_t maxsize, int nsegments, bus_size_t maxsegsz, int flags, bus_dma_lock_t *lockfunc, void *lockfuncarg, bus_dma_tag_t *d...">bus_dma_tag_create</a> <code>sys/riscv/riscv/busdma_machdep.c</code></li><li><a href="../../../kern/subr_bus_dma.c.html#fn-325" data-pop="int bus_dmamap_load(bus_dma_tag_t dmat, bus_dmamap_t map, void *buf, bus_size_t buflen, bus_dmamap_callback_t *callback, void *callback_arg, int flags)">bus_dmamap_load</a> <code>sys/kern/subr_bus_dma.c</code></li><li><a href="../../arm/busdma_machdep.c.html#fn-653" data-pop="int bus_dmamem_alloc(bus_dma_tag_t dmat, void **vaddr, int flags, bus_dmamap_t *mapp)">bus_dmamem_alloc</a> <code>sys/arm/arm/busdma_machdep.c</code></li><li><a href="../../../riscv/include/bus_dma.h.html#fn-42" data-pop="static inline int bus_dmamem_alloc(bus_dma_tag_t dmat, void** vaddr, int flags, bus_dmamap_t *mapp)">bus_dmamem_alloc</a> <code>sys/riscv/include/bus_dma.h</code></li><li><a href="../../../kern/subr_bus.c.p9.html#fn-5084" data-pop="bus_dma_tag_t bus_get_dma_tag(device_t dev)">bus_get_dma_tag</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li><li><a href="../../../kern/subr_bus.c.p3.html#fn-1461" data-pop="device_t device_add_child(device_t dev, const char *name, int unit)">device_add_child</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-1939" data-pop="const char * device_get_nameunit(device_t dev)">device_get_nameunit</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-1948" data-pop="int device_get_unit(device_t dev)">device_get_unit</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p5.html#fn-2567" data-pop="int device_probe_and_attach(device_t dev)">device_probe_and_attach</a> <code>sys/kern/subr_bus.c</code></li><li><a href="imx6_ipu.c.html#fn-646" data-pop="static void ipu_config_timing(struct ipu_softc *sc, int di)">ipu_config_timing</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li><li><a href="imx6_ipu.c.html#fn-761" data-pop="static void ipu_dc_enable(struct ipu_softc *sc)">ipu_dc_enable</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li><li><a href="imx6_ipu.c.html#fn-836" data-pop="static void ipu_dc_init(struct ipu_softc *sc, int di_port)">ipu_dc_init</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li><li><a href="imx6_ipu.c.html#fn-822" data-pop="static void ipu_dc_reset_map(struct ipu_softc *sc, int map)">ipu_dc_reset_map</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li><li><a href="imx6_ipu.c.html#fn-795" data-pop="static void ipu_dc_setup_map(struct ipu_softc *sc, int map, int byte, int offset, int mask)">ipu_dc_setup_map</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li><li><a href="imx6_ipu.c.html#fn-507" data-pop="static void ipu_di_enable(struct ipu_softc *sc, int di)">ipu_di_enable</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li><li><a href="imx6_ipu.c.html#fn-866" data-pop="static void ipu_init_buffer(struct ipu_softc *sc)">ipu_init_buffer</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1066">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipu_mode_is_valid</h3>
+          <div class="function-sig"><code>static int ipu_mode_is_valid(const struct <a class="ref sym-ref" href="../../../dev/videomode/videomode.h.html#L33" title="videomode" data-pop="struct videomode&#10;sys/dev/videomode/videomode.h:33&#10;struct videomode { ... }&#10;Layout: sizeof 56 B, align 8, 12 fields">videomode</a> *mode)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1066">line 1066</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Accepts a videomode only when its dot clock lies between 13.5 MHz and 216 MHz. The lower bound is the conventional minimum for VGA-style timings and the upper bound is far above what the DI can generate from the IPU clock, so the check mainly rejects modes whose pixel clock the burst-size clock generator cannot approximate.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="imx6_ipu.c.html#fn-1075" data-pop="static const struct videomode * ipu_pick_mode(struct edid_info *ei)">ipu_pick_mode</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1075">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipu_pick_mode</h3>
+          <div class="function-sig"><code>static const struct <a class="ref sym-ref" href="../../../dev/videomode/videomode.h.html#L33" title="videomode" data-pop="struct videomode&#10;sys/dev/videomode/videomode.h:33&#10;struct videomode { ... }&#10;Layout: sizeof 56 B, align 8, 12 fields">videomode</a> * ipu_pick_mode(struct <a class="ref sym-ref" href="../../../dev/videomode/edidvar.h.html#L62" title="edid_info" data-pop="struct edid_info&#10;sys/dev/videomode/edidvar.h:62&#10;struct edid_info { ... }">edid_info</a> *ei)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1075">line 1075</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Chooses a videomode from a parsed EDID. The monitor's preferred mode is tried first; if it is absent or fails <a class="ref sym-ref" href="imx6_ipu.c.html#fn-1066" title="ipu_mode_is_valid" data-pop="function ipu_mode_is_valid&#10;sys/arm/freescale/imx/imx6_ipu.c:1066&#10;static int ipu_mode_is_valid(const struct videomode *mode)">ipu_mode_is_valid</a>(), <a class="ref sym-ref" href="../../../dev/videomode/pickmode.c.html#fn-117" title="sort_modes" data-pop="function sort_modes&#10;sys/dev/videomode/pickmode.c:117&#10;void sort_modes(struct videomode *modes, struct videomode **preferred, int nmodes)">sort_modes</a>() in <a class="ref file-ref" href="../../../dev/videomode/pickmode.c.html">sys/dev/videomode/pickmode.c</a> orders ei-&gt;edid_modes and the first mode passing the validity check is returned. Returns NULL when nothing is usable, which <a class="ref sym-ref" href="imx6_ipu.c.html#fn-1108" title="ipu_hdmi_event" data-pop="function ipu_hdmi_event&#10;sys/arm/freescale/imx/imx6_ipu.c:1108&#10;static void ipu_hdmi_event(void *arg, device_t hdmi_dev)">ipu_hdmi_event</a>() treats as the signal to fall back to 640x480 at 60 Hz.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="imx6_ipu.c.html#fn-1108" data-pop="static void ipu_hdmi_event(void *arg, device_t hdmi_dev)">ipu_hdmi_event</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="imx6_ipu.c.html#fn-1066" data-pop="static int ipu_mode_is_valid(const struct videomode *mode)">ipu_mode_is_valid</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li><li><a href="../../../dev/videomode/pickmode.c.html#fn-117" data-pop="void sort_modes(struct videomode *modes, struct videomode **preferred, int nmodes)">sort_modes</a> <code>sys/dev/videomode/pickmode.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1108">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipu_hdmi_event</h3>
+          <div class="function-sig"><code>static void ipu_hdmi_event(void *arg, <a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> hdmi_dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1108">line 1108</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Eventhandler callback registered in <a class="ref sym-ref" href="imx6_ipu.c.html#fn-1172" title="ipu_attach" data-pop="function ipu_attach&#10;sys/arm/freescale/imx/imx6_ipu.c:1172&#10;static int ipu_attach(device_t dev)">ipu_attach</a>() for hdmi_event, called with the softc as arg and the HDMI device that raised the event. It asks the framer for the EDID with CRTC_GET_EDID(), parses it with <a class="ref sym-ref" href="../../../dev/videomode/edid.c.html#fn-509" title="edid_parse" data-pop="function edid_parse&#10;sys/dev/videomode/edid.c:509&#10;int edid_parse(uint8_t *data, struct edid_info *edid)">edid_parse</a>(), picks a mode with <a class="ref sym-ref" href="imx6_ipu.c.html#fn-1075" title="ipu_pick_mode" data-pop="function ipu_pick_mode&#10;sys/arm/freescale/imx/imx6_ipu.c:1075&#10;static const struct videomode * ipu_pick_mode(struct edid_info *ei)">ipu_pick_mode</a>(), falls back to pick_mode_by_ref(640, 480, 60) if that yields nothing, stores the result in sc-&gt;sc_mode, calls <a class="ref sym-ref" href="imx6_ipu.c.html#fn-958" title="ipu_init" data-pop="function ipu_init&#10;sys/arm/freescale/imx/imx6_ipu.c:958&#10;static int ipu_init(struct ipu_softc *sc)">ipu_init</a>() to (re)start the display, and finally tells the framer the chosen mode with CRTC_SET_VIDEOMODE(). A failure of CRTC_GET_EDID() is only reported and not fatal - edid stays NULL and the fallback mode is used - and the return value of <a class="ref sym-ref" href="imx6_ipu.c.html#fn-958" title="ipu_init" data-pop="function ipu_init&#10;sys/arm/freescale/imx/imx6_ipu.c:958&#10;static int ipu_init(struct ipu_softc *sc)">ipu_init</a>() is ignored, so a failed re-initialisation still leads to CRTC_SET_VIDEOMODE() being called.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../dev/videomode/edid.c.html#fn-509" data-pop="int edid_parse(uint8_t *data, struct edid_info *edid)">edid_parse</a> <code>sys/dev/videomode/edid.c</code></li><li><a href="../../../dev/videomode/edid.c.html#fn-145" data-pop="void edid_print(struct edid_info *edid)">edid_print</a> <code>sys/dev/videomode/edid.c</code></li><li><a href="imx6_ipu.c.html#fn-958" data-pop="static int ipu_init(struct ipu_softc *sc)">ipu_init</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li><li><a href="imx6_ipu.c.html#fn-1075" data-pop="static const struct videomode * ipu_pick_mode(struct edid_info *ei)">ipu_pick_mode</a> <code>sys/arm/freescale/imx/imx6_ipu.c</code></li><li><a href="../../../dev/videomode/pickmode.c.html#fn-68" data-pop="const struct videomode * pick_mode_by_ref(int width, int height, int refresh)">pick_mode_by_ref</a> <code>sys/dev/videomode/pickmode.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1154">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipu_probe</h3>
+          <div class="function-sig"><code>static int ipu_probe(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1154">line 1154</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Device probe for the IPU. It rejects the device if another IPU has already been attached (<a class="ref sym-ref" href="imx6_ipu.c.html#L61" title="have_ipu" data-pop="variable have_ipu&#10;sys/arm/freescale/imx/imx6_ipu.c:61&#10;static int have_ipu = 0;">have_ipu</a>), if the device tree node is marked unusable (<a class="ref sym-ref" href="../../../dev/ofw/ofw_bus_subr.c.html#fn-189" title="ofw_bus_status_okay" data-pop="function ofw_bus_status_okay&#10;sys/dev/ofw/ofw_bus_subr.c:189&#10;int ofw_bus_status_okay(device_t dev)">ofw_bus_status_okay</a>()), or if the compatible string is not fsl,imx6q-ipu. On success it sets the description and returns <a class="ref sym-ref" href="../../../sys/bus.h.html#L837" title="BUS_PROBE_DEFAULT" data-pop="macro BUS_PROBE_DEFAULT&#10;sys/sys/bus.h:837&#10;#define BUS_PROBE_DEFAULT (-20) /* Base OS default driver */">BUS_PROBE_DEFAULT</a>, the lowest-priority probe result, so a more specific driver would win if one existed.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../../kern/subr_bus.c.p4.html#fn-2104" data-pop="void device_set_desc(device_t dev, const char *desc)">device_set_desc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../dev/ofw/ofw_bus_subr.c.html#fn-265" data-pop="int ofw_bus_is_compatible(device_t dev, const char *onecompat)">ofw_bus_is_compatible</a> <code>sys/dev/ofw/ofw_bus_subr.c</code></li><li><a href="../../../dev/ofw/ofw_bus_subr.c.html#fn-189" data-pop="int ofw_bus_status_okay(device_t dev)">ofw_bus_status_okay</a> <code>sys/dev/ofw/ofw_bus_subr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1172">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipu_attach</h3>
+          <div class="function-sig"><code>static int ipu_attach(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1172">line 1172</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Attaches the IPU: allocates the memory and IRQ resources, brings up the video PLL and the IPU1 clock gates through the CCM driver, resets the IPU through the SRC driver, initialises the mutex and subscribes to hdmi_event. The actual display programming is deferred to <a class="ref sym-ref" href="imx6_ipu.c.html#fn-1108" title="ipu_hdmi_event" data-pop="function ipu_hdmi_event&#10;sys/arm/freescale/imx/imx6_ipu.c:1108&#10;static void ipu_hdmi_event(void *arg, device_t hdmi_dev)">ipu_hdmi_event</a>(), which runs when the HDMI framer reports its EDID. Each failure path releases the resources acquired so far and returns ENXIO, but the clock and reset steps are not undone once they succeed, and sc-&gt;sc_irq_res is allocated even though no interrupt handler is ever installed.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">11</span></div>
+          <ul><li><a href="../../../kern/kern_mutex.c.html#fn-1154" data-pop="void _mtx_init(volatile uintptr_t *c, const char *name, const char *type, int opts)">_mtx_init</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../../stand/kshim/bsd_kernel.c.html#fn-120" data-pop="struct resource * bus_alloc_resource_any(device_t dev, int type, int *rid, unsigned int flags)">bus_alloc_resource_any</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../../../kern/subr_bus.c.p8.html#fn-4793" data-pop="int bus_release_resource(device_t dev, struct resource *r)">bus_release_resource</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p9.html#fn-4804" data-pop="int bus_release_resource_old(device_t dev, int type, int rid, struct resource *r)">bus_release_resource_old</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-1939" data-pop="const char * device_get_nameunit(device_t dev)">device_get_nameunit</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_eventhandler.c.html#fn-142" data-pop="eventhandler_tag eventhandler_register(struct eventhandler_list *list, const char *name, void *func, void *arg, int priority)">eventhandler_register</a> <code>sys/kern/subr_eventhandler.c</code></li><li><a href="imx6_ccm.c.html#fn-442" data-pop="void imx_ccm_ipu_enable(int ipu)">imx_ccm_ipu_enable</a> <code>sys/arm/freescale/imx/imx6_ccm.c</code></li><li><a href="imx6_ccm.c.html#fn-395" data-pop="int imx_ccm_pll_video_enable(void)">imx_ccm_pll_video_enable</a> <code>sys/arm/freescale/imx/imx6_ccm.c</code></li><li><a href="imx6_src.c.html#fn-71" data-pop="int src_reset_ipu(void)">src_reset_ipu</a> <code>sys/arm/freescale/imx/imx6_src.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1232">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipu_detach</h3>
+          <div class="function-sig"><code>static int ipu_detach(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1232">line 1232</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Refuses to detach with EBUSY. The driver has no teardown path: it does not unregister the hdmi_event handler, release the DMA tag or framebuffer, or stop the display pipeline, so unloading it would leave the hardware running and the eventhandler pointing at freed softc memory.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1239">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipu_fb_getinfo</h3>
+          <div class="function-sig"><code>static struct <a class="ref sym-ref" href="../../../sys/fbio.h.html#L128" title="fb_info" data-pop="struct fb_info&#10;sys/sys/fbio.h:128&#10;struct fb_info { ... }&#10;Layout: sizeof 200 B, align 8, 22 fields">fb_info</a> * ipu_fb_getinfo(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1239">line 1239</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Implements the fb_getinfo device method by returning a pointer to the softc's struct <a class="ref sym-ref" href="../../../sys/fbio.h.html#L128" title="fb_info" data-pop="struct fb_info&#10;sys/sys/fbio.h:128&#10;struct fb_info { ... }&#10;Layout: sizeof 200 B, align 8, 22 fields">fb_info</a>, letting consumers read the framebuffer geometry and addresses without knowing anything about the IPU. The pointer refers to memory owned by the softc and is only valid while the device is attached, which <a class="ref sym-ref" href="imx6_ipu.c.html#fn-1232" title="ipu_detach" data-pop="function ipu_detach&#10;sys/arm/freescale/imx/imx6_ipu.c:1232&#10;static int ipu_detach(device_t dev)">ipu_detach</a>() prevents.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

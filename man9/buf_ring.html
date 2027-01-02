@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>buf_ring(9) · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../assets/chroma.css">
+<link rel="stylesheet" href="../assets/chroma-light.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-search-src="../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../index.html">Home</a>
+      <a class="" href="../boot.html">Boot Guide</a>
+      <a class="" href="../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="" href="../files.html">Source Files</a>
+      <a class="active" href="../manpages.html">Man Pages</a>
+      <a class="" href="../handbook.html">Developer Handbook</a>
+      <a class="" href="../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../index.html">Home</a><span class="sep">/</span><a href="../manpages.html">Man Pages</a><span class="sep">/</span><span>buf_ring(9)</span>
+</nav>
+<header class="page-head man-head">
+  <div class="eyebrow">FreeBSD kernel developer manual · section 9</div>
+  <h1>BUF_RING(9)</h1>
+  <p class="page-lede">multi-producer, {single, multi}-consumer lock-less ring buffer</p>
+  <div class="page-meta">
+    <span class="pill">September 27, 2012</span>
+    <span class="pill">10 documented names</span>
+    <a class="pill pill-link" href="../manpages.html">All man pages</a>
+  </div>
+</header>
+
+<article class="man-page">
+<h2 id="name">NAME</h2><p><strong><a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#L53" title="buf_ring" data-pop="struct buf_ring&#10;sys/sys/buf_ring.h:53&#10;struct buf_ring { ... }&#10;Layout: sizeof 128 B, align 64, 10 fields">buf_ring</a>,</strong> <strong><a class="ref sym-ref" href="../file/sys/kern/subr_bufring.c.html#fn-37" title="buf_ring_alloc" data-pop="function buf_ring_alloc&#10;sys/kern/subr_bufring.c:37&#10;struct buf_ring * buf_ring_alloc(int count, struct malloc_type *type, int flags, struct mtx *lock)">buf_ring_alloc</a>,</strong> <strong><a class="ref sym-ref" href="../file/sys/kern/subr_bufring.c.html#fn-59" title="buf_ring_free" data-pop="function buf_ring_free&#10;sys/kern/subr_bufring.c:59&#10;void buf_ring_free(struct buf_ring *br, struct malloc_type *type)">buf_ring_free</a>,</strong> <strong><a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#fn-74" title="buf_ring_enqueue" data-pop="function buf_ring_enqueue&#10;sys/sys/buf_ring.h:74&#10;static __inline int buf_ring_enqueue(struct buf_ring *br, void *buf)">buf_ring_enqueue</a>,</strong> <strong><a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#fn-143" title="buf_ring_dequeue_mc" data-pop="function buf_ring_dequeue_mc&#10;sys/sys/buf_ring.h:143&#10;static __inline void * buf_ring_dequeue_mc(struct buf_ring *br)">buf_ring_dequeue_mc</a>,</strong> <strong><a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#fn-192" title="buf_ring_dequeue_sc" data-pop="function buf_ring_dequeue_sc&#10;sys/sys/buf_ring.h:192&#10;static __inline void * buf_ring_dequeue_sc(struct buf_ring *br)">buf_ring_dequeue_sc</a>,</strong> <strong><a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#fn-348" title="buf_ring_count" data-pop="function buf_ring_count&#10;sys/sys/buf_ring.h:348&#10;static __inline int buf_ring_count(struct buf_ring *br)">buf_ring_count</a>,</strong> <strong><a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#fn-341" title="buf_ring_empty" data-pop="function buf_ring_empty&#10;sys/sys/buf_ring.h:341&#10;static __inline int buf_ring_empty(struct buf_ring *br)">buf_ring_empty</a>,</strong> <strong><a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#fn-334" title="buf_ring_full" data-pop="function buf_ring_full&#10;sys/sys/buf_ring.h:334&#10;static __inline int buf_ring_full(struct buf_ring *br)">buf_ring_full</a>,</strong> <strong><a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#fn-286" title="buf_ring_peek" data-pop="function buf_ring_peek&#10;sys/sys/buf_ring.h:286&#10;static __inline void * buf_ring_peek(struct buf_ring *br)">buf_ring_peek</a></strong> — multi-producer, {single, multi}-consumer lock-less ring buffer</p><h2 id="synopsis">SYNOPSIS</h2><div class="man-synopsis-line"><code>#include &lt;<a class="ref file-ref" href="../file/sys/sys/param.h.html">sys/param.h</a>&gt;</code></div><div class="man-synopsis-line"><code>#include &lt;<a class="ref file-ref" href="../file/sys/sys/buf_ring.h.html">sys/buf_ring.h</a>&gt;</code></div><div class="man-synopsis-line"><span class="man-type">struct <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#L53" title="buf_ring" data-pop="struct buf_ring&#10;sys/sys/buf_ring.h:53&#10;struct buf_ring { ... }&#10;Layout: sizeof 128 B, align 64, 10 fields">buf_ring</a> *</span> <a class="ref sym-ref" href="../file/sys/kern/subr_bufring.c.html#fn-37" data-pop="function buf_ring_alloc&#10;sys/kern/subr_bufring.c:37&#10;struct buf_ring * buf_ring_alloc(int count, struct malloc_type *type, int flags, struct mtx *lock)">buf_ring_alloc</a>(<var>int count</var>, <var>struct <a class="ref sym-ref" href="../file/sys/sys/malloc.h.html#L115" title="malloc_type" data-pop="struct malloc_type&#10;sys/sys/malloc.h:115&#10;struct malloc_type { ... }&#10;Layout: sizeof 112 B, align 8, 4 fields">malloc_type</a> *type</var>, <var>int flags</var>, <var>struct mtx *sc_lock</var>)</div><div class="man-synopsis-line"><span class="man-type">void</span> <a class="ref sym-ref" href="../file/sys/kern/subr_bufring.c.html#fn-59" data-pop="function buf_ring_free&#10;sys/kern/subr_bufring.c:59&#10;void buf_ring_free(struct buf_ring *br, struct malloc_type *type)">buf_ring_free</a>(<var>struct <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#L53" title="buf_ring" data-pop="struct buf_ring&#10;sys/sys/buf_ring.h:53&#10;struct buf_ring { ... }&#10;Layout: sizeof 128 B, align 64, 10 fields">buf_ring</a> *br</var>, <var>struct <a class="ref sym-ref" href="../file/sys/sys/malloc.h.html#L115" title="malloc_type" data-pop="struct malloc_type&#10;sys/sys/malloc.h:115&#10;struct malloc_type { ... }&#10;Layout: sizeof 112 B, align 8, 4 fields">malloc_type</a> *type</var>)</div><div class="man-synopsis-line"><span class="man-type">int</span> <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#fn-74" data-pop="function buf_ring_enqueue&#10;sys/sys/buf_ring.h:74&#10;static __inline int buf_ring_enqueue(struct buf_ring *br, void *buf)">buf_ring_enqueue</a>(<var>struct <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#L53" title="buf_ring" data-pop="struct buf_ring&#10;sys/sys/buf_ring.h:53&#10;struct buf_ring { ... }&#10;Layout: sizeof 128 B, align 64, 10 fields">buf_ring</a> *br</var>, <var>void *buf</var>)</div><div class="man-synopsis-line"><span class="man-type">void *</span> <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#fn-143" data-pop="function buf_ring_dequeue_mc&#10;sys/sys/buf_ring.h:143&#10;static __inline void * buf_ring_dequeue_mc(struct buf_ring *br)">buf_ring_dequeue_mc</a>(<var>struct <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#L53" title="buf_ring" data-pop="struct buf_ring&#10;sys/sys/buf_ring.h:53&#10;struct buf_ring { ... }&#10;Layout: sizeof 128 B, align 64, 10 fields">buf_ring</a> *br</var>)</div><div class="man-synopsis-line"><span class="man-type">void *</span> <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#fn-192" data-pop="function buf_ring_dequeue_sc&#10;sys/sys/buf_ring.h:192&#10;static __inline void * buf_ring_dequeue_sc(struct buf_ring *br)">buf_ring_dequeue_sc</a>(<var>struct <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#L53" title="buf_ring" data-pop="struct buf_ring&#10;sys/sys/buf_ring.h:53&#10;struct buf_ring { ... }&#10;Layout: sizeof 128 B, align 64, 10 fields">buf_ring</a> *br</var>)</div><div class="man-synopsis-line"><span class="man-type">int</span> <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#fn-348" data-pop="function buf_ring_count&#10;sys/sys/buf_ring.h:348&#10;static __inline int buf_ring_count(struct buf_ring *br)">buf_ring_count</a>(<var>struct <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#L53" title="buf_ring" data-pop="struct buf_ring&#10;sys/sys/buf_ring.h:53&#10;struct buf_ring { ... }&#10;Layout: sizeof 128 B, align 64, 10 fields">buf_ring</a> *br</var>)</div><div class="man-synopsis-line"><span class="man-type">int</span> <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#fn-341" data-pop="function buf_ring_empty&#10;sys/sys/buf_ring.h:341&#10;static __inline int buf_ring_empty(struct buf_ring *br)">buf_ring_empty</a>(<var>struct <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#L53" title="buf_ring" data-pop="struct buf_ring&#10;sys/sys/buf_ring.h:53&#10;struct buf_ring { ... }&#10;Layout: sizeof 128 B, align 64, 10 fields">buf_ring</a> *br</var>)</div><div class="man-synopsis-line"><span class="man-type">int</span> <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#fn-334" data-pop="function buf_ring_full&#10;sys/sys/buf_ring.h:334&#10;static __inline int buf_ring_full(struct buf_ring *br)">buf_ring_full</a>(<var>struct <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#L53" title="buf_ring" data-pop="struct buf_ring&#10;sys/sys/buf_ring.h:53&#10;struct buf_ring { ... }&#10;Layout: sizeof 128 B, align 64, 10 fields">buf_ring</a> *br</var>)</div><div class="man-synopsis-line"><span class="man-type">void *</span> <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#fn-286" data-pop="function buf_ring_peek&#10;sys/sys/buf_ring.h:286&#10;static __inline void * buf_ring_peek(struct buf_ring *br)">buf_ring_peek</a>(<var>struct <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#L53" title="buf_ring" data-pop="struct buf_ring&#10;sys/sys/buf_ring.h:53&#10;struct buf_ring { ... }&#10;Layout: sizeof 128 B, align 64, 10 fields">buf_ring</a> *br</var>)</div><h2 id="description">DESCRIPTION</h2><p>The <strong>buf_ring</strong> functions provide a lock-less multi-producer and lock-less multi-consumer as well as single-consumer ring buffer.</p><p>The <a class="ref sym-ref" href="../file/sys/kern/subr_bufring.c.html#fn-37" data-pop="function buf_ring_alloc&#10;sys/kern/subr_bufring.c:37&#10;struct buf_ring * buf_ring_alloc(int count, struct malloc_type *type, int flags, struct mtx *lock)">buf_ring_alloc</a>() function is used to allocate a <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#L53" title="buf_ring" data-pop="struct buf_ring&#10;sys/sys/buf_ring.h:53&#10;struct buf_ring { ... }&#10;Layout: sizeof 128 B, align 64, 10 fields">buf_ring</a> ring buffer with <var>count</var> slots using <a class="ref sym-ref" href="../file/sys/sys/malloc.h.html#L115" title="malloc_type" data-pop="struct malloc_type&#10;sys/sys/malloc.h:115&#10;struct malloc_type { ... }&#10;Layout: sizeof 112 B, align 8, 4 fields">malloc_type</a> <var>type</var> and memory flags <var>flags .</var> The single consumer interface is protected by <var>sc_lock .</var></p><p>The <a class="ref sym-ref" href="../file/sys/kern/subr_bufring.c.html#fn-59" data-pop="function buf_ring_free&#10;sys/kern/subr_bufring.c:59&#10;void buf_ring_free(struct buf_ring *br, struct malloc_type *type)">buf_ring_free</a>() function is used to free a <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#L53" title="buf_ring" data-pop="struct buf_ring&#10;sys/sys/buf_ring.h:53&#10;struct buf_ring { ... }&#10;Layout: sizeof 128 B, align 64, 10 fields">buf_ring</a>. The user is responsible for freeing any enqueued items.</p><p>The <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#fn-74" data-pop="function buf_ring_enqueue&#10;sys/sys/buf_ring.h:74&#10;static __inline int buf_ring_enqueue(struct buf_ring *br, void *buf)">buf_ring_enqueue</a>() function is used to enqueue a buffer to a <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#L53" title="buf_ring" data-pop="struct buf_ring&#10;sys/sys/buf_ring.h:53&#10;struct buf_ring { ... }&#10;Layout: sizeof 128 B, align 64, 10 fields">buf_ring</a>.</p><p>The <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#fn-143" data-pop="function buf_ring_dequeue_mc&#10;sys/sys/buf_ring.h:143&#10;static __inline void * buf_ring_dequeue_mc(struct buf_ring *br)">buf_ring_dequeue_mc</a>() function is a multi-consumer safe way of dequeueing elements from a <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#L53" title="buf_ring" data-pop="struct buf_ring&#10;sys/sys/buf_ring.h:53&#10;struct buf_ring { ... }&#10;Layout: sizeof 128 B, align 64, 10 fields">buf_ring</a>.</p><p>The <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#fn-192" data-pop="function buf_ring_dequeue_sc&#10;sys/sys/buf_ring.h:192&#10;static __inline void * buf_ring_dequeue_sc(struct buf_ring *br)">buf_ring_dequeue_sc</a>() function is a single-consumer interface to dequeue elements - requiring the user to serialize accesses with a lock.</p><p>The <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#fn-348" data-pop="function buf_ring_count&#10;sys/sys/buf_ring.h:348&#10;static __inline int buf_ring_count(struct buf_ring *br)">buf_ring_count</a>() function returns the number of elements in a <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#L53" title="buf_ring" data-pop="struct buf_ring&#10;sys/sys/buf_ring.h:53&#10;struct buf_ring { ... }&#10;Layout: sizeof 128 B, align 64, 10 fields">buf_ring</a>.</p><p>The <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#fn-341" data-pop="function buf_ring_empty&#10;sys/sys/buf_ring.h:341&#10;static __inline int buf_ring_empty(struct buf_ring *br)">buf_ring_empty</a>() function returns <code>TRUE</code> if the <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#L53" title="buf_ring" data-pop="struct buf_ring&#10;sys/sys/buf_ring.h:53&#10;struct buf_ring { ... }&#10;Layout: sizeof 128 B, align 64, 10 fields">buf_ring</a> is empty, <code>FALSE</code> otherwise.</p><p>The <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#fn-334" data-pop="function buf_ring_full&#10;sys/sys/buf_ring.h:334&#10;static __inline int buf_ring_full(struct buf_ring *br)">buf_ring_full</a>() function returns <code>TRUE</code> if no more items can be enqueued, <code>FALSE</code> otherwise.</p><p>The <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#fn-286" data-pop="function buf_ring_peek&#10;sys/sys/buf_ring.h:286&#10;static __inline void * buf_ring_peek(struct buf_ring *br)">buf_ring_peek</a>() function returns a pointer to the last element in the <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#L53" title="buf_ring" data-pop="struct buf_ring&#10;sys/sys/buf_ring.h:53&#10;struct buf_ring { ... }&#10;Layout: sizeof 128 B, align 64, 10 fields">buf_ring</a> if the <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#L53" title="buf_ring" data-pop="struct buf_ring&#10;sys/sys/buf_ring.h:53&#10;struct buf_ring { ... }&#10;Layout: sizeof 128 B, align 64, 10 fields">buf_ring</a> is not empty, <code>NULL</code> otherwise.</p><h2 id="return-values">RETURN VALUES</h2><p>The <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#fn-74" data-pop="function buf_ring_enqueue&#10;sys/sys/buf_ring.h:74&#10;static __inline int buf_ring_enqueue(struct buf_ring *br, void *buf)">buf_ring_enqueue</a>() function return <code>ENOBUFS</code> if there are no available slots in the <a class="ref sym-ref" href="../file/sys/sys/buf_ring.h.html#L53" title="buf_ring" data-pop="struct buf_ring&#10;sys/sys/buf_ring.h:53&#10;struct buf_ring { ... }&#10;Layout: sizeof 128 B, align 64, 10 fields">buf_ring</a>.</p><h2 id="history">HISTORY</h2><p>These functions were introduced in 8.0 .</p>
+</article>
+
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

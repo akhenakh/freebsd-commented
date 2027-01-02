@@ -1,0 +1,156 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-156">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">zfs_get_hdrmeta</h3>
+          <div class="function-sig"><code>static inline void zfs_get_hdrmeta(const <a class="ref sym-ref" href="zstd.h.html#L68" title="zfs_zstdhdr_t" data-pop="typedef zfs_zstdhdr_t&#10;sys/contrib/openzfs/include/sys/zstd/zstd.h:68&#10;typedef struct zfs_zstd_header { /* Compressed size of data */ uint32_t c_len; /* * Version and compression level * We used to use a union to reference compression level * and version easily, but as it turns out, relying on the * orderin...&#10;Canonical: struct zfs_zstd_header (sizeof 8 B, align 4 B)">zfs_zstdhdr_t</a> *blob, <a class="ref sym-ref" href="zstd.h.html#L76" title="zfs_zstdmeta_t" data-pop="typedef zfs_zstdmeta_t&#10;sys/contrib/openzfs/include/sys/zstd/zstd.h:76&#10;typedef struct zfs_zstd_meta { uint8_t level; uint32_t version; } zfs_zstdmeta_t;&#10;Canonical: struct zfs_zstd_meta (sizeof 8 B, align 4 B)">zfs_zstdmeta_t</a> *res)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L156">line 156</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Design note explaining the on-disk compatibility problem this header exists to solve. ZFS originally stored the level and version in a 32-bit bitfield, and because the C standard says nothing about bitfield ordering, little endian and big endian hosts produced different byte orders for the same logical value; after <a class="ref sym-ref" href="../../os/freebsd/spl/sys/byteorder.h.html#L81" title="BE_32" data-pop="macro BE_32&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/byteorder.h:81&#10;#define BE_32(x) BMASK_32(x)">BE_32</a>() the two serialized layouts differ as well. Rather than change the format, the code now always writes the little endian layout with <a class="ref sym-ref" href="../bitops.h.html#L53" title="BF32_SET" data-pop="macro BF32_SET&#10;sys/contrib/openzfs/include/sys/bitops.h:53&#10;#define BF32_SET(x, low, len, val) do { \">BF32_SET</a> and, on read, infers which layout a blob used by locating the zero byte (Vhigh is 0 for any version up to 6.55.35). The diagrams show the two layouts actually observed in the wild, and handlers exist for all four zero-byte positions.</p><p>Decodes raw_version_level into a <a class="ref sym-ref" href="zstd.h.html#L76" title="zfs_zstdmeta_t" data-pop="typedef zfs_zstdmeta_t&#10;sys/contrib/openzfs/include/sys/zstd/zstd.h:76&#10;typedef struct zfs_zstd_meta { uint8_t level; uint32_t version; } zfs_zstdmeta_t;&#10;Canonical: struct zfs_zstd_meta (sizeof 8 B, align 4 B)">zfs_zstdmeta_t</a>. The scan for the first zero byte identifies the layout: that position is where Vhigh lived, the remaining 24 bits are the version, and the byte opposite it holds the level. Cases 0 and 1 need <a class="ref sym-ref" href="../../os/freebsd/spl/sys/byteorder.h.html#L55" title="BSWAP_32" data-pop="macro BSWAP_32&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/byteorder.h:55&#10;#define BSWAP_32(x) ((x) &amp; 0xffffffff)">BSWAP_32</a>() first because those blobs were produced by hosts whose in-memory bitfield order differed from the canonical on-disk order, while cases 2 and 3 read the word directly. If no byte is zero the loop exits with shift == 4 and the default arm zeroes both fields, so a corrupt or unexpected header yields zeros instead of garbage.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="zstd.h.html#fn-193" data-pop="static inline uint8_t zfs_get_hdrlevel(const zfs_zstdhdr_t *blob)">zfs_get_hdrlevel</a> <code>sys/contrib/openzfs/include/sys/zstd/zstd.h</code></li><li><a href="zstd.h.html#fn-203" data-pop="static inline uint32_t zfs_get_hdrversion(const zfs_zstdhdr_t *blob)">zfs_get_hdrversion</a> <code>sys/contrib/openzfs/include/sys/zstd/zstd.h</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-193">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">zfs_get_hdrlevel</h3>
+          <div class="function-sig"><code>static inline uint8_t zfs_get_hdrlevel(const <a class="ref sym-ref" href="zstd.h.html#L68" title="zfs_zstdhdr_t" data-pop="typedef zfs_zstdhdr_t&#10;sys/contrib/openzfs/include/sys/zstd/zstd.h:68&#10;typedef struct zfs_zstd_header { /* Compressed size of data */ uint32_t c_len; /* * Version and compression level * We used to use a union to reference compression level * and version easily, but as it turns out, relying on the * orderin...&#10;Canonical: struct zfs_zstd_header (sizeof 8 B, align 4 B)">zfs_zstdhdr_t</a> *blob)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L193">line 193</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Convenience accessor returning only the compression level. It runs the full <a class="ref sym-ref" href="zstd.h.html#fn-156" title="zfs_get_hdrmeta" data-pop="function zfs_get_hdrmeta&#10;sys/contrib/openzfs/include/sys/zstd/zstd.h:156&#10;static inline void zfs_get_hdrmeta(const zfs_zstdhdr_t *blob, zfs_zstdmeta_t *res)">zfs_get_hdrmeta</a>() decode and discards the version, so callers that just need the level still pay for the whole layout heuristic.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="../../../cmd/zdb/zdb.c.p5.html#fn-2544" data-pop="static void snprintf_zstd_header(spa_t *spa, char *blkbuf, size_t buflen, const blkptr_t *bp)">snprintf_zstd_header</a> <code>sys/contrib/openzfs/cmd/zdb/zdb.c</code></li><li><a href="../../../module/zstd/zfs_zstd.c.html#fn-673" data-pop="static int zfs_zstd_decompress_level_buf(void *s_start, void *d_start, size_t s_len, size_t d_len, uint8_t *level)">zfs_zstd_decompress_level_buf</a> <code>sys/contrib/openzfs/module/zstd/zfs_zstd.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="zstd.h.html#fn-156" data-pop="static inline void zfs_get_hdrmeta(const zfs_zstdhdr_t *blob, zfs_zstdmeta_t *res)">zfs_get_hdrmeta</a> <code>sys/contrib/openzfs/include/sys/zstd/zstd.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-203">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">zfs_get_hdrversion</h3>
+          <div class="function-sig"><code>static inline uint32_t zfs_get_hdrversion(const <a class="ref sym-ref" href="zstd.h.html#L68" title="zfs_zstdhdr_t" data-pop="typedef zfs_zstdhdr_t&#10;sys/contrib/openzfs/include/sys/zstd/zstd.h:68&#10;typedef struct zfs_zstd_header { /* Compressed size of data */ uint32_t c_len; /* * Version and compression level * We used to use a union to reference compression level * and version easily, but as it turns out, relying on the * orderin...&#10;Canonical: struct zfs_zstd_header (sizeof 8 B, align 4 B)">zfs_zstdhdr_t</a> *blob)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L203">line 203</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Convenience accessor returning only the 24-bit format version and discarding the level. The version is what lets a future reader tell whether a block used the current zstd header encoding.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../../../cmd/zdb/zdb.c.p5.html#fn-2544" data-pop="static void snprintf_zstd_header(spa_t *spa, char *blkbuf, size_t buflen, const blkptr_t *bp)">snprintf_zstd_header</a> <code>sys/contrib/openzfs/cmd/zdb/zdb.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="zstd.h.html#fn-156" data-pop="static inline void zfs_get_hdrmeta(const zfs_zstdhdr_t *blob, zfs_zstdmeta_t *res)">zfs_get_hdrmeta</a> <code>sys/contrib/openzfs/include/sys/zstd/zstd.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-214">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">zfs_set_hdrversion</h3>
+          <div class="function-sig"><code>static inline void zfs_set_hdrversion(<a class="ref sym-ref" href="zstd.h.html#L68" title="zfs_zstdhdr_t" data-pop="typedef zfs_zstdhdr_t&#10;sys/contrib/openzfs/include/sys/zstd/zstd.h:68&#10;typedef struct zfs_zstd_header { /* Compressed size of data */ uint32_t c_len; /* * Version and compression level * We used to use a union to reference compression level * and version easily, but as it turns out, relying on the * orderin...&#10;Canonical: struct zfs_zstd_header (sizeof 8 B, align 4 B)">zfs_zstdhdr_t</a> *blob, uint32_t version)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L214">line 214</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Writes the format version into bits 0..23 of raw_version_level with <a class="ref sym-ref" href="../bitops.h.html#L53" title="BF32_SET" data-pop="macro BF32_SET&#10;sys/contrib/openzfs/include/sys/bitops.h:53&#10;#define BF32_SET(x, low, len, val) do { \">BF32_SET</a>, producing the canonical little-endian-on-disk encoding regardless of host byte order. The cppcheck-suppress comment is present because cppcheck cannot parse the <a class="ref sym-ref" href="../bitops.h.html#L53" title="BF32_SET" data-pop="macro BF32_SET&#10;sys/contrib/openzfs/include/sys/bitops.h:53&#10;#define BF32_SET(x, low, len, val) do { \">BF32_SET</a> macro expansion; it is not a hint about a defect in the code.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../../../module/zstd/zfs_zstd.c.html#fn-504" data-pop="static size_t zfs_zstd_compress_impl(void *s_start, void *d_start, size_t s_len, size_t d_len, int level)">zfs_zstd_compress_impl</a> <code>sys/contrib/openzfs/module/zstd/zfs_zstd.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-221">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">zfs_set_hdrlevel</h3>
+          <div class="function-sig"><code>static inline void zfs_set_hdrlevel(<a class="ref sym-ref" href="zstd.h.html#L68" title="zfs_zstdhdr_t" data-pop="typedef zfs_zstdhdr_t&#10;sys/contrib/openzfs/include/sys/zstd/zstd.h:68&#10;typedef struct zfs_zstd_header { /* Compressed size of data */ uint32_t c_len; /* * Version and compression level * We used to use a union to reference compression level * and version easily, but as it turns out, relying on the * orderin...&#10;Canonical: struct zfs_zstd_header (sizeof 8 B, align 4 B)">zfs_zstdhdr_t</a> *blob, uint8_t level)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L221">line 221</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Writes the compression level into bits 24..31 of raw_version_level, the complement of <a class="ref sym-ref" href="zstd.h.html#fn-214" title="zfs_set_hdrversion" data-pop="function zfs_set_hdrversion&#10;sys/contrib/openzfs/include/sys/zstd/zstd.h:214&#10;static inline void zfs_set_hdrversion(zfs_zstdhdr_t *blob, uint32_t version)">zfs_set_hdrversion</a>(). Together these two setters are the only supported way to build a header; assigning to the word directly would reintroduce the portability problem described above.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../../../module/zstd/zfs_zstd.c.html#fn-504" data-pop="static size_t zfs_zstd_compress_impl(void *s_start, void *d_start, size_t s_len, size_t d_len, int level)">zfs_zstd_compress_impl</a> <code>sys/contrib/openzfs/module/zstd/zfs_zstd.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

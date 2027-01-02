@@ -1,0 +1,657 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-38">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">kobject_create</h3>
+          <div class="function-sig"><code>struct <a class="ref sym-ref" href="../include/linux/kobject.h.html#L57" title="kobject" data-pop="struct kobject&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:57&#10;struct kobject { ... }&#10;Layout: sizeof 64 B, align 8, 7 fields">kobject</a> * kobject_create(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L38">line 38</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Allocate a bare kobject and give it the trivial release method. <a class="ref sym-ref" href="../include/linux/slab.h.html#L52" title="kzalloc" data-pop="macro kzalloc&#10;sys/compat/linuxkpi/common/include/linux/slab.h:52&#10;#define kzalloc(size, flags) kmalloc(size, (flags) | __GFP_ZERO)">kzalloc</a>() with <a class="ref sym-ref" href="../include/linux/gfp.h.html#L69" title="GFP_KERNEL" data-pop="macro GFP_KERNEL&#10;sys/compat/linuxkpi/common/include/linux/gfp.h:69&#10;#define GFP_KERNEL M_WAITOK">GFP_KERNEL</a> zeroes the whole struct kobject (64 bytes: parent, name, kref, ktype, entry, oidp, kset) and may sleep, so this must not be called from an interrupt or other non-sleepable context. The caller receives a refcount-1 object that still needs a name and publication before it appears in sysfs; NULL is returned on allocation failure, which is what <a class="ref sym-ref" href="../include/linux/kobject.h.html#fn-131" title="kobject_create_and_add" data-pop="function kobject_create_and_add&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:131&#10;static inline struct kobject * kobject_create_and_add(const char *name, struct kobject *parent)">kobject_create_and_add</a>() in <a class="ref file-ref" href="../include/linux/kobject.h.html">sys/compat/linuxkpi/common/include/linux/kobject.h</a> tests to fail the registration.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../include/linux/kobject.h.html#L125"><code>sys/compat/linuxkpi/common/include/linux/kobject.h:125</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../include/linux/kobject.h.html#fn-131" data-pop="static inline struct kobject * kobject_create_and_add(const char *name, struct kobject *parent)">kobject_create_and_add</a> <code>sys/compat/linuxkpi/common/include/linux/kobject.h</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../include/linux/slab.h.html#fn-152" data-pop="static inline void * kmalloc(size_t size, gfp_t flags)">kmalloc</a> <code>sys/compat/linuxkpi/common/include/linux/slab.h</code></li><li><a href="../include/linux/kobject.h.html#fn-97" data-pop="static inline void kobject_init(struct kobject *kobj, const struct kobj_type *ktype)">kobject_init</a> <code>sys/compat/linuxkpi/common/include/linux/kobject.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-52">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">kobject_set_name_vargs</h3>
+          <div class="function-sig"><code>int kobject_set_name_vargs(struct <a class="ref sym-ref" href="../include/linux/kobject.h.html#L57" title="kobject" data-pop="struct kobject&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:57&#10;struct kobject { ... }&#10;Layout: sizeof 64 B, align 8, 7 fields">kobject</a> *<a class="ref sym-ref" href="../../../../sys/kobj.h.html#L72" title="kobj" data-pop="struct kobj&#10;sys/sys/kobj.h:72&#10;struct kobj { ... }&#10;Layout: sizeof 8 B, align 8, 1 fields">kobj</a>, const char *fmt, <a class="ref sym-ref" href="../../../../sys/_stdarg.h.html#L38" title="va_list" data-pop="typedef va_list&#10;sys/sys/_stdarg.h:38&#10;typedef __builtin_va_list va_list;&#10;Alias: va_list → __builtin_va_list&#10;Canonical: struct __va_list_tag[1] (sizeof 24 B, align 8 B)">va_list</a> args)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L52">line 52</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Format a new name for the kobject from a <a class="ref sym-ref" href="../../../../sys/_stdarg.h.html#L38" title="va_list" data-pop="typedef va_list&#10;sys/sys/_stdarg.h:38&#10;typedef __builtin_va_list va_list;&#10;Alias: va_list → __builtin_va_list&#10;Canonical: struct __va_list_tag[1] (sizeof 24 B, align 8 B)">va_list</a>. The name is copied into freshly allocated memory, installed in kobj-&gt;name, and only then is the previous name freed, so a failed rename leaves the kobject in a consistent state. Returns 0, -EINVAL or -ENOMEM; callers such as <a class="ref sym-ref" href="linux_kobject.c.html#fn-139" title="kobject_add" data-pop="function kobject_add&#10;sys/compat/linuxkpi/common/src/linux_kobject.c:139&#10;int kobject_add(struct kobject *kobj, struct kobject *parent, const char *fmt, ...)">kobject_add</a>() and <a class="ref sym-ref" href="linux_kobject.c.html#fn-156" title="kobject_init_and_add" data-pop="function kobject_init_and_add&#10;sys/compat/linuxkpi/common/src/linux_kobject.c:156&#10;int kobject_init_and_add(struct kobject *kobj, const struct kobj_type *ktype, struct kobject *parent, const char *fmt, ...)">kobject_init_and_add</a>() propagate the error before touching sysfs.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../include/linux/kobject.h.html#L126"><code>sys/compat/linuxkpi/common/include/linux/kobject.h:126</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">5</span></div>
+          <ul><li><a href="linux_compat.c.html#fn-306" data-pop="struct device * device_create(struct class *class, struct device *parent, dev_t devt, void *drvdata, const char *fmt, ...)">device_create</a> <code>sys/compat/linuxkpi/common/src/linux_compat.c</code></li><li><a href="linux_compat.c.html#fn-327" data-pop="struct device * device_create_groups_vargs(struct class *class, struct device *parent, dev_t devt, void *drvdata, const struct attribute_group **groups, const char *fmt, va_list args)">device_create_groups_vargs</a> <code>sys/compat/linuxkpi/common/src/linux_compat.c</code></li><li><a href="linux_kobject.c.html#fn-139" data-pop="int kobject_add(struct kobject *kobj, struct kobject *parent, const char *fmt, ...)">kobject_add</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li><li><a href="linux_kobject.c.html#fn-156" data-pop="int kobject_init_and_add(struct kobject *kobj, const struct kobj_type *ktype, struct kobject *parent, const char *fmt, ...)">kobject_init_and_add</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li><li><a href="linux_kobject.c.html#fn-95" data-pop="int kobject_set_name(struct kobject *kobj, const char *fmt, ...)">kobject_set_name</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../include/linux/slab.h.html#fn-182" data-pop="static inline void kfree(const void *ptr)">kfree</a> <code>sys/compat/linuxkpi/common/include/linux/slab.h</code></li><li><a href="../include/linux/slab.h.html#fn-152" data-pop="static inline void * kmalloc(size_t size, gfp_t flags)">kmalloc</a> <code>sys/compat/linuxkpi/common/include/linux/slab.h</code></li><li><a href="../../../../kern/subr_prf.c.html#fn-568" data-pop="int vsnprintf(char *str, size_t size, const char *format, va_list ap)">vsnprintf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-95">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">kobject_set_name</h3>
+          <div class="function-sig"><code>int kobject_set_name(struct <a class="ref sym-ref" href="../include/linux/kobject.h.html#L57" title="kobject" data-pop="struct kobject&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:57&#10;struct kobject { ... }&#10;Layout: sizeof 64 B, align 8, 7 fields">kobject</a> *<a class="ref sym-ref" href="../../../../sys/kobj.h.html#L72" title="kobj" data-pop="struct kobj&#10;sys/sys/kobj.h:72&#10;struct kobj { ... }&#10;Layout: sizeof 8 B, align 8, 1 fields">kobj</a>, const char *fmt, ...)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L95">line 95</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Variadic wrapper around <a class="ref sym-ref" href="linux_kobject.c.html#fn-52" title="kobject_set_name_vargs" data-pop="function kobject_set_name_vargs&#10;sys/compat/linuxkpi/common/src/linux_kobject.c:52&#10;int kobject_set_name_vargs(struct kobject *kobj, const char *fmt, va_list args)">kobject_set_name_vargs</a>() for the many call sites that format a name inline, such as <a class="ref sym-ref" href="../include/linux/device.h.html#fn-387" title="class_register" data-pop="function class_register&#10;sys/compat/linuxkpi/common/include/linux/device.h:387&#10;static inline int class_register(struct class *class)">class_register</a>() and <a class="ref sym-ref" href="../include/linux/device.h.html#fn-455" title="device_add" data-pop="function device_add&#10;sys/compat/linuxkpi/common/include/linux/device.h:455&#10;static inline int device_add(struct device *dev)">device_add</a>() in <a class="ref file-ref" href="../include/linux/device.h.html">sys/compat/linuxkpi/common/include/linux/device.h</a> and <a class="ref sym-ref" href="linux_kobject.c.html#fn-243" title="kset_create" data-pop="function kset_create&#10;sys/compat/linuxkpi/common/src/linux_kobject.c:243&#10;static struct kset * kset_create(const char *name, const struct kset_uevent_ops *uevent_ops, struct kobject *parent_kobj)">kset_create</a>() below.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../include/linux/kobject.h.html#L157"><code>sys/compat/linuxkpi/common/include/linux/kobject.h:157</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">11</span></div>
+          <ul><li><a href="linux_compat.c.p5.html#fn-2717" data-pop="int __register_chrdev(unsigned int major, unsigned int baseminor, unsigned int count, const char *name, const struct file_operations *fops)">__register_chrdev</a> <code>sys/compat/linuxkpi/common/src/linux_compat.c</code></li><li><a href="linux_compat.c.p5.html#fn-2738" data-pop="int __register_chrdev_p(unsigned int major, unsigned int baseminor, unsigned int count, const char *name, const struct file_operations *fops, uid_t uid, gid_t gid, int mode)">__register_chrdev_p</a> <code>sys/compat/linuxkpi/common/src/linux_compat.c</code></li><li><a href="../../../../dev/bnxt/bnxt_en/bnxt_auxbus_compat.c.html#fn-60" data-pop="int auxiliary_device_init(struct auxiliary_device *auxdev)">auxiliary_device_init</a> <code>sys/dev/bnxt/bnxt_en/bnxt_auxbus_compat.c</code></li><li><a href="../include/linux/device.h.html#fn-387" data-pop="static inline int class_register(struct class *class)">class_register</a> <code>sys/compat/linuxkpi/common/include/linux/device.h</code></li><li><a href="../../../../ofed/drivers/infiniband/core/ib_sysfs.c.html#fn-1320" data-pop="int ib_device_register_sysfs(struct ib_device *device, int (*port_callback)(struct ib_device *, u8, struct kobject *))">ib_device_register_sysfs</a> <code>sys/ofed/drivers/infiniband/core/ib_sysfs.c</code></li><li><a href="../../../../ofed/drivers/infiniband/core/ib_ucm.c.html#fn-1254" data-pop="static void ib_ucm_add_one(struct ib_device *device)">ib_ucm_add_one</a> <code>sys/ofed/drivers/infiniband/core/ib_ucm.c</code></li><li><a href="../../../../ofed/drivers/infiniband/core/ib_user_mad.c.html#fn-1158" data-pop="static int ib_umad_init_port(struct ib_device *device, int port_num, struct ib_umad_device *umad_dev, struct ib_umad_port *port)">ib_umad_init_port</a> <code>sys/ofed/drivers/infiniband/core/ib_user_mad.c</code></li><li><a href="../../../../ofed/drivers/infiniband/core/ib_uverbs_main.c.html#fn-1040" data-pop="static void ib_uverbs_add_one(struct ib_device *device)">ib_uverbs_add_one</a> <code>sys/ofed/drivers/infiniband/core/ib_uverbs_main.c</code></li><li><a href="linux_kobject.c.html#fn-243" data-pop="static struct kset * kset_create(const char *name, const struct kset_uevent_ops *uevent_ops, struct kobject *parent_kobj)">kset_create</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li><li><a href="linux_compat.c.p5.html#fn-2896" data-pop="static void linux_compat_init(void *arg)">linux_compat_init</a> <code>sys/compat/linuxkpi/common/src/linux_compat.c</code></li><li><a href="../include/linux/miscdevice.h.html#fn-50" data-pop="static inline int misc_register(struct miscdevice *misc)">misc_register</a> <code>sys/compat/linuxkpi/common/include/linux/miscdevice.h</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="linux_kobject.c.html#fn-52" data-pop="int kobject_set_name_vargs(struct kobject *kobj, const char *fmt, va_list args)">kobject_set_name_vargs</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-108">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">kobject_add_complete</h3>
+          <div class="function-sig"><code>static int kobject_add_complete(struct <a class="ref sym-ref" href="../include/linux/kobject.h.html#L57" title="kobject" data-pop="struct kobject&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:57&#10;struct kobject { ... }&#10;Layout: sizeof 64 B, align 8, 7 fields">kobject</a> *<a class="ref sym-ref" href="../../../../sys/kobj.h.html#L72" title="kobj" data-pop="struct kobj&#10;sys/sys/kobj.h:72&#10;struct kobj { ... }&#10;Layout: sizeof 8 B, align 8, 1 fields">kobj</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L108">line 108</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Shared tail of the registration path used by <a class="ref sym-ref" href="linux_kobject.c.html#fn-139" title="kobject_add" data-pop="function kobject_add&#10;sys/compat/linuxkpi/common/src/linux_kobject.c:139&#10;int kobject_add(struct kobject *kobj, struct kobject *parent, const char *fmt, ...)">kobject_add</a>(), <a class="ref sym-ref" href="linux_kobject.c.html#fn-156" title="kobject_init_and_add" data-pop="function kobject_init_and_add&#10;sys/compat/linuxkpi/common/src/linux_kobject.c:156&#10;int kobject_init_and_add(struct kobject *kobj, const struct kobj_type *ktype, struct kobject *parent, const char *fmt, ...)">kobject_init_and_add</a>() and <a class="ref sym-ref" href="linux_kobject.c.html#fn-324" title="kset_register" data-pop="function kset_register&#10;sys/compat/linuxkpi/common/src/linux_kobject.c:324&#10;int kset_register(struct kset *kset)">kset_register</a>(). It joins the kset if the kobject belongs to one, creates the sysfs directory, creates any default_attrs files, and unwinds everything on failure so the caller is left with an unregistered but still valid kobject that can be freed with <a class="ref sym-ref" href="../include/linux/kobject.h.html#fn-109" title="kobject_put" data-pop="function kobject_put&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:109&#10;static inline void kobject_put(struct kobject *kobj)">kobject_put</a>().</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">3</span></div>
+          <ul><li><a href="linux_kobject.c.html#fn-139" data-pop="int kobject_add(struct kobject *kobj, struct kobject *parent, const char *fmt, ...)">kobject_add</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li><li><a href="linux_kobject.c.html#fn-156" data-pop="int kobject_init_and_add(struct kobject *kobj, const struct kobj_type *ktype, struct kobject *parent, const char *fmt, ...)">kobject_init_and_add</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li><li><a href="linux_kobject.c.html#fn-324" data-pop="int kset_register(struct kset *kset)">kset_register</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="linux_kobject.c.html#fn-271" data-pop="static void kset_join(struct kobject *kobj)">kset_join</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li><li><a href="linux_kobject.c.html#fn-287" data-pop="static void kset_leave(struct kobject *kobj)">kset_leave</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li><li><a href="../include/linux/sysfs.h.html#fn-465" data-pop="static inline int sysfs_create_dir(struct kobject *kobj)">sysfs_create_dir</a> <code>sys/compat/linuxkpi/common/include/linux/sysfs.h</code></li><li><a href="../include/linux/sysfs.h.html#fn-179" data-pop="static inline int sysfs_create_file(struct kobject *kobj, const struct attribute *attr)">sysfs_create_file</a> <code>sys/compat/linuxkpi/common/include/linux/sysfs.h</code></li><li><a href="../include/linux/sysfs.h.html#fn-480" data-pop="static inline void sysfs_remove_dir(struct kobject *kobj)">sysfs_remove_dir</a> <code>sys/compat/linuxkpi/common/include/linux/sysfs.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-139">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">kobject_add</h3>
+          <div class="function-sig"><code>int kobject_add(struct <a class="ref sym-ref" href="../include/linux/kobject.h.html#L57" title="kobject" data-pop="struct kobject&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:57&#10;struct kobject { ... }&#10;Layout: sizeof 64 B, align 8, 7 fields">kobject</a> *<a class="ref sym-ref" href="../../../../sys/kobj.h.html#L72" title="kobj" data-pop="struct kobj&#10;sys/sys/kobj.h:72&#10;struct kobj { ... }&#10;Layout: sizeof 8 B, align 8, 1 fields">kobj</a>, struct <a class="ref sym-ref" href="../include/linux/kobject.h.html#L57" title="kobject" data-pop="struct kobject&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:57&#10;struct kobject { ... }&#10;Layout: sizeof 64 B, align 8, 7 fields">kobject</a> *parent, const char *fmt, ...)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L139">line 139</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Set the parent, format the name and publish the kobject. This function does not initialize the kobject: the caller must already have run <a class="ref sym-ref" href="../include/linux/kobject.h.html#fn-97" title="kobject_init" data-pop="function kobject_init&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:97&#10;static inline void kobject_init(struct kobject *kobj, const struct kobj_type *ktype)">kobject_init</a>() (directly or through <a class="ref sym-ref" href="linux_kobject.c.html#fn-38" title="kobject_create" data-pop="function kobject_create&#10;sys/compat/linuxkpi/common/src/linux_kobject.c:38&#10;struct kobject * kobject_create(void)">kobject_create</a>()), otherwise the kref and <a class="ref sym-ref" href="../include/linux/types.h.html#L84" title="list_head" data-pop="struct list_head&#10;sys/compat/linuxkpi/common/include/linux/types.h:84&#10;struct list_head { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">list_head</a> would be garbage when <a class="ref sym-ref" href="linux_kobject.c.html#fn-108" title="kobject_add_complete" data-pop="function kobject_add_complete&#10;sys/compat/linuxkpi/common/src/linux_kobject.c:108&#10;static int kobject_add_complete(struct kobject *kobj)">kobject_add_complete</a>() links it into a kset.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../include/linux/kobject.h.html#L127"><code>sys/compat/linuxkpi/common/include/linux/kobject.h:127</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">4</span></div>
+          <ul><li><a href="../include/linux/device.h.html#fn-387" data-pop="static inline int class_register(struct class *class)">class_register</a> <code>sys/compat/linuxkpi/common/include/linux/device.h</code></li><li><a href="../include/linux/device.h.html#fn-455" data-pop="static inline int device_add(struct device *dev)">device_add</a> <code>sys/compat/linuxkpi/common/include/linux/device.h</code></li><li><a href="../include/linux/device.h.html#fn-498" data-pop="static inline int device_register(struct device *dev)">device_register</a> <code>sys/compat/linuxkpi/common/include/linux/device.h</code></li><li><a href="../include/linux/kobject.h.html#fn-131" data-pop="static inline struct kobject * kobject_create_and_add(const char *name, struct kobject *parent)">kobject_create_and_add</a> <code>sys/compat/linuxkpi/common/include/linux/kobject.h</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="linux_kobject.c.html#fn-108" data-pop="static int kobject_add_complete(struct kobject *kobj)">kobject_add_complete</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li><li><a href="linux_kobject.c.html#fn-52" data-pop="int kobject_set_name_vargs(struct kobject *kobj, const char *fmt, va_list args)">kobject_set_name_vargs</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-156">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">kobject_init_and_add</h3>
+          <div class="function-sig"><code>int kobject_init_and_add(struct <a class="ref sym-ref" href="../include/linux/kobject.h.html#L57" title="kobject" data-pop="struct kobject&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:57&#10;struct kobject { ... }&#10;Layout: sizeof 64 B, align 8, 7 fields">kobject</a> *<a class="ref sym-ref" href="../../../../sys/kobj.h.html#L72" title="kobj" data-pop="struct kobj&#10;sys/sys/kobj.h:72&#10;struct kobj { ... }&#10;Layout: sizeof 8 B, align 8, 1 fields">kobj</a>, const struct <a class="ref sym-ref" href="../include/linux/kobject.h.html#L48" title="kobj_type" data-pop="struct kobj_type&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:48&#10;struct kobj_type { ... }&#10;Layout: sizeof 32 B, align 8, 4 fields">kobj_type</a> *ktype, struct <a class="ref sym-ref" href="../include/linux/kobject.h.html#L57" title="kobject" data-pop="struct kobject&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:57&#10;struct kobject { ... }&#10;Layout: sizeof 64 B, align 8, 7 fields">kobject</a> *parent, const char *fmt, ...)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L156">line 156</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Convenience combination of <a class="ref sym-ref" href="../include/linux/kobject.h.html#fn-97" title="kobject_init" data-pop="function kobject_init&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:97&#10;static inline void kobject_init(struct kobject *kobj, const struct kobj_type *ktype)">kobject_init</a>(), naming and publication, which is the form most drivers use: <a class="ref sym-ref" href="linux_pci.c.html#fn-431" title="lkpifill_pci_dev" data-pop="function lkpifill_pci_dev&#10;sys/compat/linuxkpi/common/src/linux_pci.c:431&#10;static int lkpifill_pci_dev(device_t dev, struct pci_dev *pdev)">lkpifill_pci_dev</a>() in <a class="ref file-ref" href="linux_pci.c.html">sys/compat/linuxkpi/common/src/linux_pci.c</a>, <a class="ref sym-ref" href="../../../../dev/mlx4/mlx4_ib/mlx4_ib_sysfs.c.html#fn-638" title="add_port" data-pop="function add_port&#10;sys/dev/mlx4/mlx4_ib/mlx4_ib_sysfs.c:638&#10;static int add_port(struct mlx4_ib_dev *dev, int port_num, int slave)">add_port</a>() in <a class="ref file-ref" href="../../../../ofed/drivers/infiniband/core/ib_sysfs.c.html">sys/ofed/drivers/infiniband/core/ib_sysfs.c</a> and <a class="ref sym-ref" href="../../../../dev/drm2/ttm/ttm_page_alloc_dma.c.html#fn-1054" title="ttm_dma_page_alloc_init" data-pop="function ttm_dma_page_alloc_init&#10;sys/dev/drm2/ttm/ttm_page_alloc_dma.c:1054&#10;int ttm_dma_page_alloc_init(struct ttm_mem_global *glob, unsigned max_pages)">ttm_dma_page_alloc_init</a>() in <a class="ref file-ref" href="../../../../dev/drm2/ttm/ttm_page_alloc_dma.c.html">sys/dev/drm2/ttm/ttm_page_alloc_dma.c</a> all call it to embed a kobject at the head of their own structure.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../include/linux/kobject.h.html#L158"><code>sys/compat/linuxkpi/common/include/linux/kobject.h:158</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">5</span></div>
+          <ul><li><a href="../../../../dev/mlx4/mlx4_ib/mlx4_ib_sysfs.c.html#fn-638" data-pop="static int add_port(struct mlx4_ib_dev *dev, int port_num, int slave)">add_port</a> <code>sys/dev/mlx4/mlx4_ib/mlx4_ib_sysfs.c</code></li><li><a href="../../../../ofed/drivers/infiniband/core/ib_sysfs.c.html#fn-1032" data-pop="static int add_port(struct ib_device *device, int port_num, int (*port_callback)(struct ib_device *, u8, struct kobject *))">add_port</a> <code>sys/ofed/drivers/infiniband/core/ib_sysfs.c</code></li><li><a href="../../../../ofed/drivers/infiniband/core/ib_sysfs.c.html#fn-1407" data-pop="int ib_port_register_module_stat(struct ib_device *device, u8 port_num, struct kobject *kobj, struct kobj_type *ktype, const char *name)">ib_port_register_module_stat</a> <code>sys/ofed/drivers/infiniband/core/ib_sysfs.c</code></li><li><a href="linux_pci.c.html#fn-431" data-pop="static int lkpifill_pci_dev(device_t dev, struct pci_dev *pdev)">lkpifill_pci_dev</a> <code>sys/compat/linuxkpi/common/src/linux_pci.c</code></li><li><a href="../../../../dev/drm2/ttm/ttm_page_alloc_dma.c.html#fn-1054" data-pop="int ttm_dma_page_alloc_init(struct ttm_mem_global *glob, unsigned max_pages)">ttm_dma_page_alloc_init</a> <code>sys/dev/drm2/ttm/ttm_page_alloc_dma.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="linux_kobject.c.html#fn-108" data-pop="static int kobject_add_complete(struct kobject *kobj)">kobject_add_complete</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li><li><a href="../include/linux/kobject.h.html#fn-97" data-pop="static inline void kobject_init(struct kobject *kobj, const struct kobj_type *ktype)">kobject_init</a> <code>sys/compat/linuxkpi/common/include/linux/kobject.h</code></li><li><a href="linux_kobject.c.html#fn-52" data-pop="int kobject_set_name_vargs(struct kobject *kobj, const char *fmt, va_list args)">kobject_set_name_vargs</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-176">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linux_kobject_release</h3>
+          <div class="function-sig"><code>void linux_kobject_release(struct <a class="ref sym-ref" href="../include/linux/kref.h.html#L43" title="kref" data-pop="struct kref&#10;sys/compat/linuxkpi/common/include/linux/kref.h:43&#10;struct kref { ... }&#10;Layout: sizeof 4 B, align 4, 1 fields">kref</a> *<a class="ref sym-ref" href="../include/linux/kref.h.html#L43" title="kref" data-pop="struct kref&#10;sys/compat/linuxkpi/common/include/linux/kref.h:43&#10;struct kref { ... }&#10;Layout: sizeof 4 B, align 4, 1 fields">kref</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L176">line 176</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>kref release callback invoked by <a class="ref sym-ref" href="../include/linux/kobject.h.html#fn-109" title="kobject_put" data-pop="function kobject_put&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:109&#10;static inline void kobject_put(struct kobject *kobj)">kobject_put</a>() when the last reference goes away. It removes the sysfs directory, leaves the kset, then calls the ktype release method, which for driver objects is the function that frees the enclosing structure via <a class="ref sym-ref" href="../include/linux/container_of.h.html#L38" title="container_of" data-pop="macro container_of&#10;sys/compat/linuxkpi/common/include/linux/container_of.h:38&#10;#define container_of(ptr, type, member) \">container_of</a>(). The name is freed only after ktype-&gt;release returns, because a release method may still read <a class="ref sym-ref" href="../include/linux/kobject.h.html#fn-151" title="kobject_name" data-pop="function kobject_name&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:151&#10;static inline char * kobject_name(const struct kobject *kobj)">kobject_name</a>(). This function never frees the kobject itself unless the ktype says so, which is why <a class="ref sym-ref" href="linux_kobject.c.html#L196" title="linux_kfree_type" data-pop="variable linux_kfree_type&#10;sys/compat/linuxkpi/common/src/linux_kobject.c:196&#10;const struct kobj_type linux_kfree_type = { .release = linux_kobject_kfree };">linux_kfree_type</a> exists.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../include/linux/kobject.h.html#L106"><code>sys/compat/linuxkpi/common/include/linux/kobject.h:106</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="../include/linux/kobject.h.html#L113"><code>sys/compat/linuxkpi/common/include/linux/kobject.h:113</code> · kobject_put()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../include/linux/slab.h.html#fn-182" data-pop="static inline void kfree(const void *ptr)">kfree</a> <code>sys/compat/linuxkpi/common/include/linux/slab.h</code></li><li><a href="linux_kobject.c.html#fn-287" data-pop="static void kset_leave(struct kobject *kobj)">kset_leave</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li><li><a href="../include/linux/sysfs.h.html#fn-480" data-pop="static inline void sysfs_remove_dir(struct kobject *kobj)">sysfs_remove_dir</a> <code>sys/compat/linuxkpi/common/include/linux/sysfs.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-191">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linux_kobject_kfree</h3>
+          <div class="function-sig"><code>static void linux_kobject_kfree(struct <a class="ref sym-ref" href="../include/linux/kobject.h.html#L57" title="kobject" data-pop="struct kobject&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:57&#10;struct kobject { ... }&#10;Layout: sizeof 64 B, align 8, 7 fields">kobject</a> *<a class="ref sym-ref" href="../../../../sys/kobj.h.html#L72" title="kobj" data-pop="struct kobj&#10;sys/sys/kobj.h:72&#10;struct kobj { ... }&#10;Layout: sizeof 8 B, align 8, 1 fields">kobj</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L191">line 191</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Default release method for kobjects created by <a class="ref sym-ref" href="linux_kobject.c.html#fn-38" title="kobject_create" data-pop="function kobject_create&#10;sys/compat/linuxkpi/common/src/linux_kobject.c:38&#10;struct kobject * kobject_create(void)">kobject_create</a>(): the kobject is the whole allocation, so freeing it is the entire teardown.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="linux_kobject.c.html#L197"><code>sys/compat/linuxkpi/common/src/linux_kobject.c:197</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../include/linux/slab.h.html#fn-182" data-pop="static inline void kfree(const void *ptr)">kfree</a> <code>sys/compat/linuxkpi/common/include/linux/slab.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-201">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linux_kobject_kfree_name</h3>
+          <div class="function-sig"><code>void linux_kobject_kfree_name(struct <a class="ref sym-ref" href="../include/linux/kobject.h.html#L57" title="kobject" data-pop="struct kobject&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:57&#10;struct kobject { ... }&#10;Layout: sizeof 64 B, align 8, 7 fields">kobject</a> *<a class="ref sym-ref" href="../../../../sys/kobj.h.html#L72" title="kobj" data-pop="struct kobj&#10;sys/sys/kobj.h:72&#10;struct kobj { ... }&#10;Layout: sizeof 8 B, align 8, 1 fields">kobj</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L201">line 201</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Free only the name string of a kobject without going through the kref machinery. Used where a kobject is being abandoned rather than released: the error path of <a class="ref sym-ref" href="linux_kobject.c.html#fn-303" title="kset_create_and_add" data-pop="function kset_create_and_add&#10;sys/compat/linuxkpi/common/src/linux_kobject.c:303&#10;struct kset * kset_create_and_add(const char *name, const struct kset_uevent_ops *u, struct kobject *parent_kobj)">kset_create_and_add</a>() below and <a class="ref sym-ref" href="linux_compat.c.p6.html#fn-3054" title="linux_compat_uninit" data-pop="function linux_compat_uninit&#10;sys/compat/linuxkpi/common/src/linux_compat.c:3054&#10;static void linux_compat_uninit(void *arg)">linux_compat_uninit</a>() in <a class="ref file-ref" href="linux_compat.c.html">sys/compat/linuxkpi/common/src/linux_compat.c</a>, which tears down the static class and device roots at shutdown.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../include/linux/kobject.h.html#L208"><code>sys/compat/linuxkpi/common/include/linux/kobject.h:208</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="linux_kobject.c.html#fn-303" data-pop="struct kset * kset_create_and_add(const char *name, const struct kset_uevent_ops *u, struct kobject *parent_kobj)">kset_create_and_add</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li><li><a href="linux_compat.c.p6.html#fn-3054" data-pop="static void linux_compat_uninit(void *arg)">linux_compat_uninit</a> <code>sys/compat/linuxkpi/common/src/linux_compat.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../include/linux/slab.h.html#fn-182" data-pop="static inline void kfree(const void *ptr)">kfree</a> <code>sys/compat/linuxkpi/common/include/linux/slab.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-209">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">lkpi_kobj_attr_show</h3>
+          <div class="function-sig"><code>static ssize_t lkpi_kobj_attr_show(struct <a class="ref sym-ref" href="../include/linux/kobject.h.html#L57" title="kobject" data-pop="struct kobject&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:57&#10;struct kobject { ... }&#10;Layout: sizeof 64 B, align 8, 7 fields">kobject</a> *<a class="ref sym-ref" href="../../../../sys/kobj.h.html#L72" title="kobj" data-pop="struct kobj&#10;sys/sys/kobj.h:72&#10;struct kobj { ... }&#10;Layout: sizeof 8 B, align 8, 1 fields">kobj</a>, struct <a class="ref sym-ref" href="../include/linux/kobject.h.html#L69" title="attribute" data-pop="struct attribute&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:69&#10;struct attribute { ... }&#10;Layout: sizeof 24 B, align 8, 3 fields">attribute</a> *attr, char *<a class="ref sym-ref" href="../../../../sys/buf.h.html#L97" title="buf" data-pop="struct buf&#10;sys/sys/buf.h:97&#10;struct buf { ... }&#10;Layout: sizeof 344 B, align 8, 43 fields">buf</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L209">line 209</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Default sysfs show dispatcher for <a class="ref sym-ref" href="../include/linux/kobject.h.html#L77" title="kobj_attribute" data-pop="struct kobj_attribute&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:77&#10;struct kobj_attribute { ... }&#10;Layout: sizeof 40 B, align 8, 3 fields">kobj_attribute</a> objects. It recovers the enclosing <a class="ref sym-ref" href="../include/linux/kobject.h.html#L77" title="kobj_attribute" data-pop="struct kobj_attribute&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:77&#10;struct kobj_attribute { ... }&#10;Layout: sizeof 40 B, align 8, 3 fields">kobj_attribute</a> with <a class="ref sym-ref" href="../include/linux/container_of.h.html#L38" title="container_of" data-pop="macro container_of&#10;sys/compat/linuxkpi/common/include/linux/container_of.h:38&#10;#define container_of(ptr, type, member) \">container_of</a>() and returns -EIO when the attribute is write-only, matching the Linux behaviour; the return value is the number of bytes placed in buf.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="linux_kobject.c.html#L234"><code>sys/compat/linuxkpi/common/src/linux_kobject.c:234</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-221">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">lkpi_kobj_attr_store</h3>
+          <div class="function-sig"><code>static ssize_t lkpi_kobj_attr_store(struct <a class="ref sym-ref" href="../include/linux/kobject.h.html#L57" title="kobject" data-pop="struct kobject&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:57&#10;struct kobject { ... }&#10;Layout: sizeof 64 B, align 8, 7 fields">kobject</a> *<a class="ref sym-ref" href="../../../../sys/kobj.h.html#L72" title="kobj" data-pop="struct kobj&#10;sys/sys/kobj.h:72&#10;struct kobj { ... }&#10;Layout: sizeof 8 B, align 8, 1 fields">kobj</a>, struct <a class="ref sym-ref" href="../include/linux/kobject.h.html#L69" title="attribute" data-pop="struct attribute&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:69&#10;struct attribute { ... }&#10;Layout: sizeof 24 B, align 8, 3 fields">attribute</a> *attr, const char *<a class="ref sym-ref" href="../../../../sys/buf.h.html#L97" title="buf" data-pop="struct buf&#10;sys/sys/buf.h:97&#10;struct buf { ... }&#10;Layout: sizeof 344 B, align 8, 43 fields">buf</a>, size_t count)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L221">line 221</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Default sysfs store dispatcher, the write-side counterpart of <a class="ref sym-ref" href="linux_kobject.c.html#fn-209" title="lkpi_kobj_attr_show" data-pop="function lkpi_kobj_attr_show&#10;sys/compat/linuxkpi/common/src/linux_kobject.c:209&#10;static ssize_t lkpi_kobj_attr_show(struct kobject *kobj, struct attribute *attr, char *buf)">lkpi_kobj_attr_show</a>(). It returns -EIO for read-only attributes and otherwise hands the buffer and count to the attribute's store method.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="linux_kobject.c.html#L235"><code>sys/compat/linuxkpi/common/src/linux_kobject.c:235</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-243">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">kset_create</h3>
+          <div class="function-sig"><code>static struct <a class="ref sym-ref" href="../include/linux/kobject.h.html#L89" title="kset" data-pop="struct kset&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:89&#10;struct kset { ... }&#10;Layout: sizeof 120 B, align 8, 4 fields">kset</a> * kset_create(const char *name, const struct <a class="ref sym-ref" href="../include/linux/kobject.h.html#L85" title="kset_uevent_ops" data-pop="struct kset_uevent_ops&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:85&#10;struct kset_uevent_ops { ... }">kset_uevent_ops</a> *uevent_ops, struct <a class="ref sym-ref" href="../include/linux/kobject.h.html#L57" title="kobject" data-pop="struct kobject&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:57&#10;struct kobject { ... }&#10;Layout: sizeof 64 B, align 8, 7 fields">kobject</a> *parent_kobj)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L243">line 243</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Allocate and name a kset without registering it. Note that <a class="ref sym-ref" href="linux_kobject.c.html#fn-263" title="kset_init" data-pop="function kset_init&#10;sys/compat/linuxkpi/common/src/linux_kobject.c:263&#10;void kset_init(struct kset *kset)">kset_init</a>() is deliberately not called here, so the returned kset has an uninitialized list and list_lock until <a class="ref sym-ref" href="linux_kobject.c.html#fn-324" title="kset_register" data-pop="function kset_register&#10;sys/compat/linuxkpi/common/src/linux_kobject.c:324&#10;int kset_register(struct kset *kset)">kset_register</a>() runs; that is why the failure path of <a class="ref sym-ref" href="linux_kobject.c.html#fn-303" title="kset_create_and_add" data-pop="function kset_create_and_add&#10;sys/compat/linuxkpi/common/src/linux_kobject.c:303&#10;struct kset * kset_create_and_add(const char *name, const struct kset_uevent_ops *u, struct kobject *parent_kobj)">kset_create_and_add</a>() frees the memory directly instead of calling <a class="ref sym-ref" href="../include/linux/kobject.h.html#fn-109" title="kobject_put" data-pop="function kobject_put&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:109&#10;static inline void kobject_put(struct kobject *kobj)">kobject_put</a>().</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="linux_kobject.c.html#fn-303" data-pop="struct kset * kset_create_and_add(const char *name, const struct kset_uevent_ops *u, struct kobject *parent_kobj)">kset_create_and_add</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../include/linux/slab.h.html#fn-152" data-pop="static inline void * kmalloc(size_t size, gfp_t flags)">kmalloc</a> <code>sys/compat/linuxkpi/common/include/linux/slab.h</code></li><li><a href="linux_kobject.c.html#fn-95" data-pop="int kobject_set_name(struct kobject *kobj, const char *fmt, ...)">kobject_set_name</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-263">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">kset_init</h3>
+          <div class="function-sig"><code>void kset_init(struct <a class="ref sym-ref" href="../include/linux/kobject.h.html#L89" title="kset" data-pop="struct kset&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:89&#10;struct kset { ... }&#10;Layout: sizeof 120 B, align 8, 4 fields">kset</a> *<a class="ref sym-ref" href="../include/linux/kobject.h.html#L89" title="kset" data-pop="struct kset&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:89&#10;struct kset { ... }&#10;Layout: sizeof 120 B, align 8, 4 fields">kset</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L263">line 263</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Initialize the kset's embedded kobject with <a class="ref sym-ref" href="linux_kobject.c.html#L238" title="linux_kset_kfree_type" data-pop="variable linux_kset_kfree_type&#10;sys/compat/linuxkpi/common/src/linux_kobject.c:238&#10;const struct kobj_type linux_kset_kfree_type = { .release = kset_kfree };">linux_kset_kfree_type</a>, start the member list empty and initialize the spinlock that protects it. Because <a class="ref sym-ref" href="../include/linux/kobject.h.html#fn-97" title="kobject_init" data-pop="function kobject_init&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:97&#10;static inline void kobject_init(struct kobject *kobj, const struct kobj_type *ktype)">kobject_init</a>() resets the kref to 1, calling this on an already registered kset would clobber the reference count.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../include/linux/kobject.h.html#L173"><code>sys/compat/linuxkpi/common/include/linux/kobject.h:173</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="linux_kobject.c.html#fn-324" data-pop="int kset_register(struct kset *kset)">kset_register</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../include/linux/list.h.html#fn-88" data-pop="static inline void INIT_LIST_HEAD(struct list_head *list)">INIT_LIST_HEAD</a> <code>sys/compat/linuxkpi/common/include/linux/list.h</code></li><li><a href="../../../../kern/kern_mutex.c.html#fn-1154" data-pop="void _mtx_init(volatile uintptr_t *c, const char *name, const char *type, int opts)">_mtx_init</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../include/linux/kobject.h.html#fn-97" data-pop="static inline void kobject_init(struct kobject *kobj, const struct kobj_type *ktype)">kobject_init</a> <code>sys/compat/linuxkpi/common/include/linux/kobject.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-271">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">kset_join</h3>
+          <div class="function-sig"><code>static void kset_join(struct <a class="ref sym-ref" href="../include/linux/kobject.h.html#L57" title="kobject" data-pop="struct kobject&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:57&#10;struct kobject { ... }&#10;Layout: sizeof 64 B, align 8, 7 fields">kobject</a> *<a class="ref sym-ref" href="../../../../sys/kobj.h.html#L72" title="kobj" data-pop="struct kobj&#10;sys/sys/kobj.h:72&#10;struct kobj { ... }&#10;Layout: sizeof 8 B, align 8, 1 fields">kobj</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L271">line 271</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Link a kobject into its kset's member list and take a reference on the kset, so the kset outlives any member that is still on the list. The list_lock is a LinuxKPI <a class="ref sym-ref" href="../include/linux/spinlock.h.html#L46" title="spinlock_t" data-pop="typedef spinlock_t&#10;sys/compat/linuxkpi/common/include/linux/spinlock.h:46&#10;typedef struct mtx spinlock_t;&#10;Alias: spinlock_t → struct mtx&#10;Canonical: struct mtx (sizeof 32 B, align 8 B)">spinlock_t</a> (a FreeBSD mtx) and is held only across the list operation.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="linux_kobject.c.html#L33"><code>sys/compat/linuxkpi/common/src/linux_kobject.c:33</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="linux_kobject.c.html#fn-108" data-pop="static int kobject_add_complete(struct kobject *kobj)">kobject_add_complete</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">8</span></div>
+          <ul><li><a href="../../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../include/linux/kobject.h.html#fn-189" data-pop="static inline struct kset * kset_get(struct kset *kset)">kset_get</a> <code>sys/compat/linuxkpi/common/include/linux/kobject.h</code></li><li><a href="../../../../dev/hptnr/list.h.html#fn-58" data-pop="static HPT_INLINE void list_add_tail(struct list_head *_new, struct list_head *head)">list_add_tail</a> <code>sys/dev/hptnr/list.h</code></li><li><a href="linux_tasklet.c.html#fn-179" data-pop="void local_bh_disable(void)">local_bh_disable</a> <code>sys/compat/linuxkpi/common/src/linux_tasklet.c</code></li><li><a href="linux_tasklet.c.html#fn-173" data-pop="void local_bh_enable(void)">local_bh_enable</a> <code>sys/compat/linuxkpi/common/src/linux_tasklet.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-287">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">kset_leave</h3>
+          <div class="function-sig"><code>static void kset_leave(struct <a class="ref sym-ref" href="../include/linux/kobject.h.html#L57" title="kobject" data-pop="struct kobject&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:57&#10;struct kobject { ... }&#10;Layout: sizeof 64 B, align 8, 7 fields">kobject</a> *<a class="ref sym-ref" href="../../../../sys/kobj.h.html#L72" title="kobj" data-pop="struct kobj&#10;sys/sys/kobj.h:72&#10;struct kobj { ... }&#10;Layout: sizeof 8 B, align 8, 1 fields">kobj</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L287">line 287</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Unlink a kobject from its kset and drop the reference taken by <a class="ref sym-ref" href="linux_kobject.c.html#fn-271" title="kset_join" data-pop="function kset_join&#10;sys/compat/linuxkpi/common/src/linux_kobject.c:271&#10;static void kset_join(struct kobject *kobj)">kset_join</a>(). <a class="ref sym-ref" href="../include/linux/list.h.html#fn-158" title="list_del_init" data-pop="function list_del_init&#10;sys/compat/linuxkpi/common/include/linux/list.h:158&#10;static inline void list_del_init(struct list_head *entry)">list_del_init</a>() makes the operation idempotent, which matters because <a class="ref sym-ref" href="linux_kobject.c.html#fn-287" title="kset_leave" data-pop="function kset_leave&#10;sys/compat/linuxkpi/common/src/linux_kobject.c:287&#10;static void kset_leave(struct kobject *kobj)">kset_leave</a>() is called both from the error path of <a class="ref sym-ref" href="linux_kobject.c.html#fn-108" title="kobject_add_complete" data-pop="function kobject_add_complete&#10;sys/compat/linuxkpi/common/src/linux_kobject.c:108&#10;static int kobject_add_complete(struct kobject *kobj)">kobject_add_complete</a>() and from <a class="ref sym-ref" href="linux_kobject.c.html#fn-176" title="linux_kobject_release" data-pop="function linux_kobject_release&#10;sys/compat/linuxkpi/common/src/linux_kobject.c:176&#10;void linux_kobject_release(struct kref *kref)">linux_kobject_release</a>().</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="linux_kobject.c.html#L34"><code>sys/compat/linuxkpi/common/src/linux_kobject.c:34</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="linux_kobject.c.html#fn-108" data-pop="static int kobject_add_complete(struct kobject *kobj)">kobject_add_complete</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li><li><a href="linux_kobject.c.html#fn-176" data-pop="void linux_kobject_release(struct kref *kref)">linux_kobject_release</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">8</span></div>
+          <ul><li><a href="../../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../include/linux/kobject.h.html#fn-202" data-pop="static inline void kset_put(struct kset *kset)">kset_put</a> <code>sys/compat/linuxkpi/common/include/linux/kobject.h</code></li><li><a href="../../../../dev/hptnr/list.h.html#fn-74" data-pop="static HPT_INLINE void list_del_init(struct list_head *entry)">list_del_init</a> <code>sys/dev/hptnr/list.h</code></li><li><a href="linux_tasklet.c.html#fn-179" data-pop="void local_bh_disable(void)">local_bh_disable</a> <code>sys/compat/linuxkpi/common/src/linux_tasklet.c</code></li><li><a href="linux_tasklet.c.html#fn-173" data-pop="void local_bh_enable(void)">local_bh_enable</a> <code>sys/compat/linuxkpi/common/src/linux_tasklet.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-303">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">kset_create_and_add</h3>
+          <div class="function-sig"><code>struct <a class="ref sym-ref" href="../include/linux/kobject.h.html#L89" title="kset" data-pop="struct kset&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:89&#10;struct kset { ... }&#10;Layout: sizeof 120 B, align 8, 4 fields">kset</a> * kset_create_and_add(const char *name, const struct <a class="ref sym-ref" href="../include/linux/kobject.h.html#L85" title="kset_uevent_ops" data-pop="struct kset_uevent_ops&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:85&#10;struct kset_uevent_ops { ... }">kset_uevent_ops</a> *u, struct <a class="ref sym-ref" href="../include/linux/kobject.h.html#L57" title="kobject" data-pop="struct kobject&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:57&#10;struct kobject { ... }&#10;Layout: sizeof 64 B, align 8, 7 fields">kobject</a> *parent_kobj)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L303">line 303</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Create and register a kset in one step. If registration fails the name and the kset are freed directly rather than through <a class="ref sym-ref" href="../include/linux/kobject.h.html#fn-109" title="kobject_put" data-pop="function kobject_put&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:109&#10;static inline void kobject_put(struct kobject *kobj)">kobject_put</a>(), because <a class="ref sym-ref" href="linux_kobject.c.html#fn-243" title="kset_create" data-pop="function kset_create&#10;sys/compat/linuxkpi/common/src/linux_kobject.c:243&#10;static struct kset * kset_create(const char *name, const struct kset_uevent_ops *uevent_ops, struct kobject *parent_kobj)">kset_create</a>() never initialized the kref and putting it would run release logic on an uninitialized object.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../include/linux/kobject.h.html#L176"><code>sys/compat/linuxkpi/common/include/linux/kobject.h:176</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../include/linux/slab.h.html#fn-182" data-pop="static inline void kfree(const void *ptr)">kfree</a> <code>sys/compat/linuxkpi/common/include/linux/slab.h</code></li><li><a href="linux_kobject.c.html#fn-243" data-pop="static struct kset * kset_create(const char *name, const struct kset_uevent_ops *uevent_ops, struct kobject *parent_kobj)">kset_create</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li><li><a href="linux_kobject.c.html#fn-324" data-pop="int kset_register(struct kset *kset)">kset_register</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li><li><a href="linux_kobject.c.html#fn-201" data-pop="void linux_kobject_kfree_name(struct kobject *kobj)">linux_kobject_kfree_name</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-324">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">kset_register</h3>
+          <div class="function-sig"><code>int kset_register(struct <a class="ref sym-ref" href="../include/linux/kobject.h.html#L89" title="kset" data-pop="struct kset&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:89&#10;struct kset { ... }&#10;Layout: sizeof 120 B, align 8, 4 fields">kset</a> *<a class="ref sym-ref" href="../include/linux/kobject.h.html#L89" title="kset" data-pop="struct kset&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:89&#10;struct kset { ... }&#10;Layout: sizeof 120 B, align 8, 4 fields">kset</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L324">line 324</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Initialize the kset and publish it. The NULL check accepts the Linux contract of tolerating a missing kset; <a class="ref sym-ref" href="linux_kobject.c.html#fn-263" title="kset_init" data-pop="function kset_init&#10;sys/compat/linuxkpi/common/src/linux_kobject.c:263&#10;void kset_init(struct kset *kset)">kset_init</a>() must run before <a class="ref sym-ref" href="linux_kobject.c.html#fn-108" title="kobject_add_complete" data-pop="function kobject_add_complete&#10;sys/compat/linuxkpi/common/src/linux_kobject.c:108&#10;static int kobject_add_complete(struct kobject *kobj)">kobject_add_complete</a>() because the latter dereferences kset-&gt;list and kset-&gt;list_lock.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../include/linux/kobject.h.html#L174"><code>sys/compat/linuxkpi/common/include/linux/kobject.h:174</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="linux_kobject.c.html#fn-303" data-pop="struct kset * kset_create_and_add(const char *name, const struct kset_uevent_ops *u, struct kobject *parent_kobj)">kset_create_and_add</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="linux_kobject.c.html#fn-108" data-pop="static int kobject_add_complete(struct kobject *kobj)">kobject_add_complete</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li><li><a href="linux_kobject.c.html#fn-263" data-pop="void kset_init(struct kset *kset)">kset_init</a> <code>sys/compat/linuxkpi/common/src/linux_kobject.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-338">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">kset_unregister</h3>
+          <div class="function-sig"><code>void kset_unregister(struct <a class="ref sym-ref" href="../include/linux/kobject.h.html#L89" title="kset" data-pop="struct kset&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:89&#10;struct kset { ... }&#10;Layout: sizeof 120 B, align 8, 4 fields">kset</a> *<a class="ref sym-ref" href="../include/linux/kobject.h.html#L89" title="kset" data-pop="struct kset&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:89&#10;struct kset { ... }&#10;Layout: sizeof 120 B, align 8, 4 fields">kset</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L338">line 338</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Tear down a kset. <a class="ref sym-ref" href="../include/linux/kobject.h.html#fn-146" title="kobject_del" data-pop="function kobject_del&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:146&#10;static inline void kobject_del(struct kobject *kobj __unused)&#10;Attributes: __unused">kobject_del</a>() is a no-op stub in this LinuxKPI (see <a class="ref file-ref" href="../include/linux/kobject.h.html">sys/compat/linuxkpi/common/include/linux/kobject.h</a>), so the effective work here is dropping the caller's reference; the sysfs directory is removed later by <a class="ref sym-ref" href="linux_kobject.c.html#fn-176" title="linux_kobject_release" data-pop="function linux_kobject_release&#10;sys/compat/linuxkpi/common/src/linux_kobject.c:176&#10;void linux_kobject_release(struct kref *kref)">linux_kobject_release</a>() when the count reaches zero.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../include/linux/kobject.h.html#L175"><code>sys/compat/linuxkpi/common/include/linux/kobject.h:175</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../include/linux/kobject.h.html#fn-146" data-pop="static inline void kobject_del(struct kobject *kobj __unused)">kobject_del</a> <code>sys/compat/linuxkpi/common/include/linux/kobject.h</code></li><li><a href="../include/linux/kobject.h.html#fn-109" data-pop="static inline void kobject_put(struct kobject *kobj)">kobject_put</a> <code>sys/compat/linuxkpi/common/include/linux/kobject.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-348">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">kset_kfree</h3>
+          <div class="function-sig"><code>static void kset_kfree(struct <a class="ref sym-ref" href="../include/linux/kobject.h.html#L57" title="kobject" data-pop="struct kobject&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:57&#10;struct kobject { ... }&#10;Layout: sizeof 64 B, align 8, 7 fields">kobject</a> *<a class="ref sym-ref" href="../../../../sys/kobj.h.html#L72" title="kobj" data-pop="struct kobj&#10;sys/sys/kobj.h:72&#10;struct kobj { ... }&#10;Layout: sizeof 8 B, align 8, 1 fields">kobj</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L348">line 348</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Release method for kset kobjects: <a class="ref sym-ref" href="../include/linux/kobject.h.html#fn-180" title="to_kset" data-pop="function to_kset&#10;sys/compat/linuxkpi/common/include/linux/kobject.h:180&#10;static inline struct kset * to_kset(struct kobject *kobj)">to_kset</a>() recovers the enclosing struct kset from the embedded kobject and frees it. The name is freed separately by <a class="ref sym-ref" href="linux_kobject.c.html#fn-176" title="linux_kobject_release" data-pop="function linux_kobject_release&#10;sys/compat/linuxkpi/common/src/linux_kobject.c:176&#10;void linux_kobject_release(struct kref *kref)">linux_kobject_release</a>() after this returns.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="linux_kobject.c.html#L35"><code>sys/compat/linuxkpi/common/src/linux_kobject.c:35</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="linux_kobject.c.html#L239"><code>sys/compat/linuxkpi/common/src/linux_kobject.c:239</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../include/linux/slab.h.html#fn-182" data-pop="static inline void kfree(const void *ptr)">kfree</a> <code>sys/compat/linuxkpi/common/include/linux/slab.h</code></li><li><a href="../include/linux/kobject.h.html#fn-180" data-pop="static inline struct kset * to_kset(struct kobject *kobj)">to_kset</a> <code>sys/compat/linuxkpi/common/include/linux/kobject.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

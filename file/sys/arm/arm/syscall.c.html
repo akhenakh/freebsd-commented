@@ -1,0 +1,1162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sys/arm/arm/syscall.c · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../../../../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../../../../assets/chroma.css">
+<link rel="stylesheet" href="../../../../assets/chroma-light.css">
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body data-root="../../../../" data-search-src="../../../../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../../../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../../../../index.html">Home</a>
+      <a class="" href="../../../../boot.html">Boot Guide</a>
+      <a class="" href="../../../../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="active" href="../../../../files.html">Source Files</a>
+      <a class="" href="../../../../manpages.html">Man Pages</a>
+      <a class="" href="../../../../handbook.html">Developer Handbook</a>
+      <a class="" href="../../../../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../../../files.html">Source Files</a><span class="sep">/</span><a href="../../../../file/sys/">sys</a><span class="sep">/</span><a href="../../../../file/sys/arm/">arm</a><span class="sep">/</span><a href="../../../../file/sys/arm/arm/">arm</a><span class="sep">/</span><span>syscall.c</span>
+</nav>
+
+<header class="file-head">
+  <div>
+    <h1 class="file-title">syscall.c</h1>
+    <div class="file-path"><code>sys/arm/arm/syscall.c</code></div>
+    
+  </div>
+  <div class="file-stats">
+    <span class="badge annotated">Annotated</span>
+    <span class="pill">C</span>
+    <span class="pill">166 lines</span>
+    <span class="pill">5.4 KiB</span>
+    
+    <label class="arch-select file-arch-select" title="Kernel architecture used to compute inactive #if branches in this source viewer">
+      <span class="arch-select-label">inactive #if</span>
+      <select id="arch-select" aria-label="Preprocessor architecture for inactive #if branches">
+        <option value="amd64">amd64</option>
+        <option value="arm64">arm64</option>
+        <option value="riscv">riscv</option>
+      </select>
+    </label>
+    
+  </div>
+</header>
+
+
+
+
+
+
+<div class="tabs" role="tablist" aria-label="File views">
+  <button class="tab active" type="button" data-tab="annotated" role="tab" aria-selected="true">Side by side</button>
+  <button class="tab" type="button" data-tab="functions" role="tab" aria-selected="false">Functions <span class="tab-count">3</span></button>
+  
+  <button class="tab" type="button" data-tab="clang" role="tab" aria-selected="false">Clang facts</button>
+  <button class="tab" type="button" data-tab="source" role="tab" aria-selected="false">Source</button>
+  <button class="tab" type="button" data-tab="commented" role="tab" aria-selected="false">Commented code</button>
+</div>
+
+
+
+
+<div class="code-panel" id="view-annotated" data-view="annotated" role="tabpanel">
+  <div class="annotation-note">
+    <span><strong>AI-assisted annotations</strong>, aligned to the original source by line diff. Click any linked symbol, function or file reference to jump to its definition, call graph or man page; switch tabs for plain source or the full commented copy.</span>
+    <a class="btn btn-small" href="#source">Plain source view</a>
+  </div>
+  
+  <div class="annotation-version" data-version="Qwen4-35B-A3B">
+    
+    <div class="diff-view" role="table" aria-label="Source with side-by-side annotations">
+      
+      <div class="diff-row" id="S1">
+        <a class="diff-ln" href="#S1" aria-label="Link to line 1" title="Link to line 1">1</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*	$NetBSD: fault.c,v 1.45 2003/11/20 14:44:36 scw Exp $	*/</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2">
+        <a class="diff-ln" href="#S2" aria-label="Link to line 2" title="Link to line 2">2</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3">
+        <a class="diff-ln" href="#S3" aria-label="Link to line 3" title="Link to line 3">3</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*-</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4">
+        <a class="diff-ln" href="#S4" aria-label="Link to line 4" title="Link to line 4">4</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Copyright 2004 Olivier Houchard</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5">
+        <a class="diff-ln" href="#S5" aria-label="Link to line 5" title="Link to line 5">5</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Copyright 2003 Wasabi Systems, Inc.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S6">
+        <a class="diff-ln" href="#S6" aria-label="Link to line 6" title="Link to line 6">6</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * All rights reserved.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S7">
+        <a class="diff-ln" href="#S7" aria-label="Link to line 7" title="Link to line 7">7</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S8">
+        <a class="diff-ln" href="#S8" aria-label="Link to line 8" title="Link to line 8">8</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Written by Steve C. Woodford for Wasabi Systems, Inc.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S9">
+        <a class="diff-ln" href="#S9" aria-label="Link to line 9" title="Link to line 9">9</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S10">
+        <a class="diff-ln" href="#S10" aria-label="Link to line 10" title="Link to line 10">10</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Redistribution and use in source and binary forms, with or without</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S11">
+        <a class="diff-ln" href="#S11" aria-label="Link to line 11" title="Link to line 11">11</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * modification, are permitted provided that the following conditions</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S12">
+        <a class="diff-ln" href="#S12" aria-label="Link to line 12" title="Link to line 12">12</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * are met:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S13">
+        <a class="diff-ln" href="#S13" aria-label="Link to line 13" title="Link to line 13">13</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * 1. Redistributions of source code must retain the above copyright</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14">
+        <a class="diff-ln" href="#S14" aria-label="Link to line 14" title="Link to line 14">14</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    notice, this list of conditions and the following disclaimer.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S15">
+        <a class="diff-ln" href="#S15" aria-label="Link to line 15" title="Link to line 15">15</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * 2. Redistributions in binary form must reproduce the above copyright</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S16">
+        <a class="diff-ln" href="#S16" aria-label="Link to line 16" title="Link to line 16">16</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    notice, this list of conditions and the following disclaimer in the</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S17">
+        <a class="diff-ln" href="#S17" aria-label="Link to line 17" title="Link to line 17">17</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    documentation and/or other materials provided with the distribution.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S18">
+        <a class="diff-ln" href="#S18" aria-label="Link to line 18" title="Link to line 18">18</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * 3. All advertising materials mentioning features or use of this software</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S19">
+        <a class="diff-ln" href="#S19" aria-label="Link to line 19" title="Link to line 19">19</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    must display the following acknowledgement:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S20">
+        <a class="diff-ln" href="#S20" aria-label="Link to line 20" title="Link to line 20">20</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *      This product includes software developed for the NetBSD Project by</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S21">
+        <a class="diff-ln" href="#S21" aria-label="Link to line 21" title="Link to line 21">21</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *      Wasabi Systems, Inc.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S22">
+        <a class="diff-ln" href="#S22" aria-label="Link to line 22" title="Link to line 22">22</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * 4. The name of Wasabi Systems, Inc. may not be used to endorse</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S23">
+        <a class="diff-ln" href="#S23" aria-label="Link to line 23" title="Link to line 23">23</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    or promote products derived from this software without specific prior</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S24">
+        <a class="diff-ln" href="#S24" aria-label="Link to line 24" title="Link to line 24">24</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    written permission.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S25">
+        <a class="diff-ln" href="#S25" aria-label="Link to line 25" title="Link to line 25">25</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S26">
+        <a class="diff-ln" href="#S26" aria-label="Link to line 26" title="Link to line 26">26</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * THIS SOFTWARE IS PROVIDED BY WASABI SYSTEMS, INC. ``AS IS'' AND</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S27">
+        <a class="diff-ln" href="#S27" aria-label="Link to line 27" title="Link to line 27">27</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S28">
+        <a class="diff-ln" href="#S28" aria-label="Link to line 28" title="Link to line 28">28</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S29">
+        <a class="diff-ln" href="#S29" aria-label="Link to line 29" title="Link to line 29">29</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL WASABI SYSTEMS, INC</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S30">
+        <a class="diff-ln" href="#S30" aria-label="Link to line 30" title="Link to line 30">30</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S31">
+        <a class="diff-ln" href="#S31" aria-label="Link to line 31" title="Link to line 31">31</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S32">
+        <a class="diff-ln" href="#S32" aria-label="Link to line 32" title="Link to line 32">32</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S33">
+        <a class="diff-ln" href="#S33" aria-label="Link to line 33" title="Link to line 33">33</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S34">
+        <a class="diff-ln" href="#S34" aria-label="Link to line 34" title="Link to line 34">34</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S35">
+        <a class="diff-ln" href="#S35" aria-label="Link to line 35" title="Link to line 35">35</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S36">
+        <a class="diff-ln" href="#S36" aria-label="Link to line 36" title="Link to line 36">36</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * POSSIBILITY OF SUCH DAMAGE.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S37">
+        <a class="diff-ln" href="#S37" aria-label="Link to line 37" title="Link to line 37">37</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S38">
+        <a class="diff-ln" href="#S38" aria-label="Link to line 38" title="Link to line 38">38</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*-</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S39">
+        <a class="diff-ln" href="#S39" aria-label="Link to line 39" title="Link to line 39">39</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Copyright (c) 1994-1997 Mark Brinicombe.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S40">
+        <a class="diff-ln" href="#S40" aria-label="Link to line 40" title="Link to line 40">40</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Copyright (c) 1994 Brini.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S41">
+        <a class="diff-ln" href="#S41" aria-label="Link to line 41" title="Link to line 41">41</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * All rights reserved.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S42">
+        <a class="diff-ln" href="#S42" aria-label="Link to line 42" title="Link to line 42">42</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S43">
+        <a class="diff-ln" href="#S43" aria-label="Link to line 43" title="Link to line 43">43</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * This code is derived from software written for Brini by Mark Brinicombe</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S44">
+        <a class="diff-ln" href="#S44" aria-label="Link to line 44" title="Link to line 44">44</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S45">
+        <a class="diff-ln" href="#S45" aria-label="Link to line 45" title="Link to line 45">45</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Redistribution and use in source and binary forms, with or without</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S46">
+        <a class="diff-ln" href="#S46" aria-label="Link to line 46" title="Link to line 46">46</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * modification, are permitted provided that the following conditions</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S47">
+        <a class="diff-ln" href="#S47" aria-label="Link to line 47" title="Link to line 47">47</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * are met:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S48">
+        <a class="diff-ln" href="#S48" aria-label="Link to line 48" title="Link to line 48">48</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * 1. Redistributions of source code must retain the above copyright</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S49">
+        <a class="diff-ln" href="#S49" aria-label="Link to line 49" title="Link to line 49">49</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    notice, this list of conditions and the following disclaimer.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S50">
+        <a class="diff-ln" href="#S50" aria-label="Link to line 50" title="Link to line 50">50</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * 2. Redistributions in binary form must reproduce the above copyright</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S51">
+        <a class="diff-ln" href="#S51" aria-label="Link to line 51" title="Link to line 51">51</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    notice, this list of conditions and the following disclaimer in the</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S52">
+        <a class="diff-ln" href="#S52" aria-label="Link to line 52" title="Link to line 52">52</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    documentation and/or other materials provided with the distribution.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S53">
+        <a class="diff-ln" href="#S53" aria-label="Link to line 53" title="Link to line 53">53</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * 3. All advertising materials mentioning features or use of this software</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S54">
+        <a class="diff-ln" href="#S54" aria-label="Link to line 54" title="Link to line 54">54</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    must display the following acknowledgement:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S55">
+        <a class="diff-ln" href="#S55" aria-label="Link to line 55" title="Link to line 55">55</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *	This product includes software developed by Brini.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S56">
+        <a class="diff-ln" href="#S56" aria-label="Link to line 56" title="Link to line 56">56</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * 4. The name of the company nor the name of the author may be used to</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S57">
+        <a class="diff-ln" href="#S57" aria-label="Link to line 57" title="Link to line 57">57</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    endorse or promote products derived from this software without specific</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S58">
+        <a class="diff-ln" href="#S58" aria-label="Link to line 58" title="Link to line 58">58</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    prior written permission.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S59">
+        <a class="diff-ln" href="#S59" aria-label="Link to line 59" title="Link to line 59">59</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S60">
+        <a class="diff-ln" href="#S60" aria-label="Link to line 60" title="Link to line 60">60</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * THIS SOFTWARE IS PROVIDED BY BRINI ``AS IS'' AND ANY EXPRESS OR IMPLIED</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S61">
+        <a class="diff-ln" href="#S61" aria-label="Link to line 61" title="Link to line 61">61</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S62">
+        <a class="diff-ln" href="#S62" aria-label="Link to line 62" title="Link to line 62">62</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S63">
+        <a class="diff-ln" href="#S63" aria-label="Link to line 63" title="Link to line 63">63</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * IN NO EVENT SHALL BRINI OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S64">
+        <a class="diff-ln" href="#S64" aria-label="Link to line 64" title="Link to line 64">64</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S65">
+        <a class="diff-ln" href="#S65" aria-label="Link to line 65" title="Link to line 65">65</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S66">
+        <a class="diff-ln" href="#S66" aria-label="Link to line 66" title="Link to line 66">66</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S67">
+        <a class="diff-ln" href="#S67" aria-label="Link to line 67" title="Link to line 67">67</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S68">
+        <a class="diff-ln" href="#S68" aria-label="Link to line 68" title="Link to line 68">68</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S69">
+        <a class="diff-ln" href="#S69" aria-label="Link to line 69" title="Link to line 69">69</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S70">
+        <a class="diff-ln" href="#S70" aria-label="Link to line 70" title="Link to line 70">70</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * SUCH DAMAGE.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S71">
+        <a class="diff-ln" href="#S71" aria-label="Link to line 71" title="Link to line 71">71</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S72">
+        <a class="diff-ln" href="#S72" aria-label="Link to line 72" title="Link to line 72">72</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * RiscBSD kernel project</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S73">
+        <a class="diff-ln" href="#S73" aria-label="Link to line 73" title="Link to line 73">73</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S74">
+        <a class="diff-ln" href="#S74" aria-label="Link to line 74" title="Link to line 74">74</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * fault.c</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S75">
+        <a class="diff-ln" href="#S75" aria-label="Link to line 75" title="Link to line 75">75</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S76">
+        <a class="diff-ln" href="#S76" aria-label="Link to line 76" title="Link to line 76">76</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Fault handlers</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S77">
+        <a class="diff-ln" href="#S77" aria-label="Link to line 77" title="Link to line 77">77</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S78">
+        <a class="diff-ln" href="#S78" aria-label="Link to line 78" title="Link to line 78">78</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Created      : 28/11/94</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S79">
+        <a class="diff-ln" href="#S79" aria-label="Link to line 79" title="Link to line 79">79</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S80">
+        <a class="diff-ln" href="#S80" aria-label="Link to line 80" title="Link to line 80">80</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S81">
+        <a class="diff-ln" href="#S81" aria-label="Link to line 81" title="Link to line 81">81</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/param.h.html">sys/param.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>NetBSD fault.c origin tag; this file was derived from the NetBSD ARM fault/syscall handling code and adapted for FreeBSD.</p><p>Wasabi Systems copyright and BSD-4-Clause license covering the NetBSD-derived portions of this file.</p><p>Original RiscBSD/Brini copyright and BSD-2-Clause license for the ARM fault handler code by Mark Brinicombe, predating the NetBSD derivation.</p><p>Basic kernel parameters and type definitions (BSD, <a class="ref sym-ref" href="../../sys/param.h.html#L77" title="__FreeBSD_version" data-pop="macro __FreeBSD_version&#10;sys/sys/param.h:77&#10;#define __FreeBSD_version 1502000">__FreeBSD_version</a>) required by all subsequent headers.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S82">
+        <a class="diff-ln" href="#S82" aria-label="Link to line 82" title="Link to line 82">82</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/systm.h.html">sys/systm.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Core kernel declarations: <a class="ref sym-ref" href="../../libkern/bcopy.c.html#fn-60" title="memcpy" data-pop="function memcpy&#10;sys/libkern/bcopy.c:60&#10;void * memcpy(void *dst0, const void *src0, size_t length)">memcpy</a>(), <a class="ref sym-ref" href="../../sys/systm.h.html#L324" title="copyin" data-pop="macro copyin&#10;sys/sys/systm.h:324&#10;#define copyin(u, k, l) SAN_INTERCEPTOR(copyin)((u), (k), (l))">copyin</a>(), and other fundamental services used by <a class="ref sym-ref" href="syscall.c.html#fn-97" title="cpu_fetch_syscall_args" data-pop="function cpu_fetch_syscall_args&#10;sys/arm/arm/syscall.c:97&#10;int cpu_fetch_syscall_args(struct thread *td)">cpu_fetch_syscall_args</a>() below.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S83">
+        <a class="diff-ln" href="#S83" aria-label="Link to line 83" title="Link to line 83">83</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/kernel.h.html">sys/kernel.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Kernel subsystem infrastructure (sysinit, kernel globals) needed for boot-time and runtime kernel services.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S84">
+        <a class="diff-ln" href="#S84" aria-label="Link to line 84" title="Link to line 84">84</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/proc.h.html">sys/proc.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Process and thread structures: struct thread, struct proc, struct <a class="ref sym-ref" href="../../sys/proc.h.html#L201" title="syscall_args" data-pop="struct syscall_args&#10;sys/sys/proc.h:201&#10;struct syscall_args { ... }&#10;Layout: sizeof 80 B, align 8, 4 fields">syscall_args</a>, <a class="ref sym-ref" href="../../sys/proc.h.html#L365" title="td_retval" data-pop="macro td_retval&#10;sys/sys/proc.h:365&#10;#define td_retval td_uretoff.tdu_retval">td_retval</a>, td_frame, td_sa used throughout this file.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S85">
+        <a class="diff-ln" href="#S85" aria-label="Link to line 85" title="Link to line 85">85</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/lock.h.html">sys/lock.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Lock primitives (struct lock, lock classes) included for completeness; not directly used in this file but required by the kernel build context.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S86">
+        <a class="diff-ln" href="#S86" aria-label="Link to line 86" title="Link to line 86">86</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/mutex.h.html">sys/mutex.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Mutex definitions (<a class="ref sym-ref" href="../../sys/mutex.h.html#L51" title="MTX_DEF" data-pop="macro MTX_DEF&#10;sys/sys/mutex.h:51&#10;#define MTX_DEF 0x00000000 /* DEFAULT (sleep) lock */">MTX_DEF</a>, <a class="ref sym-ref" href="../../sys/mutex.h.html#L52" title="MTX_SPIN" data-pop="macro MTX_SPIN&#10;sys/sys/mutex.h:52&#10;#define MTX_SPIN 0x00000001 /* Spin lock (disables interrupts) */">MTX_SPIN</a>, etc.) included for the kernel locking infrastructure context.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S87">
+        <a class="diff-ln" href="#S87" aria-label="Link to line 87" title="Link to line 87">87</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/syscall.h.html">sys/syscall.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>System call number definitions: <a class="ref sym-ref" href="../../sys/syscall.h.html#L9" title="SYS_syscall" data-pop="macro SYS_syscall&#10;sys/sys/syscall.h:9&#10;#define SYS_syscall 0">SYS_syscall</a> and <a class="ref sym-ref" href="../../sys/syscall.h.html#L192" title="SYS___syscall" data-pop="macro SYS___syscall&#10;sys/sys/syscall.h:192&#10;#define SYS___syscall 198">SYS___syscall</a> macros used to detect indirect syscall dispatch in <a class="ref sym-ref" href="syscall.c.html#fn-97" title="cpu_fetch_syscall_args" data-pop="function cpu_fetch_syscall_args&#10;sys/arm/arm/syscall.c:97&#10;int cpu_fetch_syscall_args(struct thread *td)">cpu_fetch_syscall_args</a>().</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S88">
+        <a class="diff-ln" href="#S88" aria-label="Link to line 88" title="Link to line 88">88</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/sysent.h.html">sys/sysent.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>System call entry structures: struct sysent, struct <a class="ref sym-ref" href="../../sys/proc.h.html#L201" title="syscall_args" data-pop="struct syscall_args&#10;sys/sys/proc.h:201&#10;struct syscall_args { ... }&#10;Layout: sizeof 80 B, align 8, 4 fields">syscall_args</a>, <a class="ref sym-ref" href="../../sys/sysent.h.html#L48" title="sy_call_t" data-pop="typedef sy_call_t&#10;sys/sys/sysent.h:48&#10;typedef int sy_call_t(struct thread *, void *);&#10;Canonical: int (struct thread *, void *) (sizeof 1 B, align 4 B)">sy_call_t</a> typedef used for the syscall dispatch table and argument handling.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S89">
+        <a class="diff-ln" href="#S89" aria-label="Link to line 89" title="Link to line 89">89</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/signalvar.h.html">sys/signalvar.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Signal delivery structures (struct sigacts, <a class="ref sym-ref" href="../../sys/signalvar.h.html#L69" title="PS_NOCLDWAIT" data-pop="macro PS_NOCLDWAIT&#10;sys/sys/signalvar.h:69&#10;#define PS_NOCLDWAIT 0x0001 /* No zombies if child dies */">PS_NOCLDWAIT</a>, etc.) included for the signal handling context around syscall execution.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S90">
+        <a class="diff-ln" href="#S90" aria-label="Link to line 90" title="Link to line 90">90</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/ptrace.h.html">sys/ptrace.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Ptrace interface definitions (<a class="ref sym-ref" href="../../sys/ptrace.h.html#L39" title="PT_TRACE_ME" data-pop="macro PT_TRACE_ME&#10;sys/sys/ptrace.h:39&#10;#define PT_TRACE_ME 0 /* child declares it's being traced */">PT_TRACE_ME</a>, <a class="ref sym-ref" href="../../sys/ptrace.h.html#L40" title="PT_READ_I" data-pop="macro PT_READ_I&#10;sys/sys/ptrace.h:40&#10;#define PT_READ_I 1 /* read word in child's I space */">PT_READ_I</a>, etc.) needed for syscall tracing support.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S91">
+        <a class="diff-ln" href="#S91" aria-label="Link to line 91" title="Link to line 91">91</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S92">
+        <a class="diff-ln" href="#S92" aria-label="Link to line 92" title="Link to line 92">92</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../include/frame.h.html">machine/frame.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>ARM machine-dependent frame layout: struct trapframe with tf_r0-tf_r7, tf_usr_sp, tf_spsr fields used by <a class="ref sym-ref" href="syscall.c.html#fn-97" title="cpu_fetch_syscall_args" data-pop="function cpu_fetch_syscall_args&#10;sys/arm/arm/syscall.c:97&#10;int cpu_fetch_syscall_args(struct thread *td)">cpu_fetch_syscall_args</a>() and <a class="ref sym-ref" href="syscall.c.html#fn-147" title="swi_handler" data-pop="function swi_handler&#10;sys/arm/arm/syscall.c:147&#10;void swi_handler(struct trapframe *frame)">swi_handler</a>().</p></div>
+      </div>
+      
+      <div class="diff-row" id="S93">
+        <a class="diff-ln" href="#S93" aria-label="Link to line 93" title="Link to line 93">93</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S94">
+        <a class="diff-ln" href="#S94" aria-label="Link to line 94" title="Link to line 94">94</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">void</span> <span class="nf"><a class="ref sym-ref" href="syscall.c.html#fn-147" data-pop="function swi_handler&#10;sys/arm/arm/syscall.c:147&#10;void swi_handler(struct trapframe *frame)">swi_handler</a></span><span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="../../sys/sysent.h.html#L97" data-pop="struct trapframe&#10;sys/sys/sysent.h:97">trapframe</a> <span class="o">*</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p>Forward declaration of <a class="ref sym-ref" href="syscall.c.html#fn-147" title="swi_handler" data-pop="function swi_handler&#10;sys/arm/arm/syscall.c:147&#10;void swi_handler(struct trapframe *frame)">swi_handler</a>(), the ARM software interrupt entry point that dispatches system calls. Defined below at line 147.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S95">
+        <a class="diff-ln" href="#S95" aria-label="Link to line 95" title="Link to line 95">95</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S96">
+        <a class="diff-ln" href="#S96" aria-label="Link to line 96" title="Link to line 96">96</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>ARM implementation of <a class="ref sym-ref" href="syscall.c.html#fn-97" title="cpu_fetch_syscall_args" data-pop="function cpu_fetch_syscall_args&#10;sys/arm/arm/syscall.c:97&#10;int cpu_fetch_syscall_args(struct thread *td)">cpu_fetch_syscall_args</a>(), declared in cpu_machdep(9). Called from <a class="ref sym-ref" href="../../kern/subr_syscall.c.html#fn-53" title="syscallenter" data-pop="function syscallenter&#10;sys/kern/subr_syscall.c:53&#10;static inline void syscallenter(struct thread *td)">syscallenter</a>() in <a class="ref file-ref" href="../../kern/subr_syscall.c.html">sys/kern/subr_syscall.c</a> to extract the syscall number and arguments from the trapframe. On ARM, the syscall number arrives in r7 and the first four arguments in r0-r3. Returns 0 on success or an error (e.g. EFAULT) if user-stack arguments cannot be copied in.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S97">
+        <a class="diff-ln" href="#S97" aria-label="Link to line 97" title="Link to line 97">97</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="syscall.c.html#fn-97">cpu_fetch_syscall_args</a></span><span class="p">(</span><span class="k">struct</span> <span class="kr"><a class="ref sym-ref" href="../../sys/sysent.h.html#L39" data-pop="struct thread&#10;sys/sys/sysent.h:39">thread</a></span> <span class="o">*</span><span class="bind-def" data-bind="v97:39:td" data-bind-kind="def">td</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S98">
+        <a class="diff-ln" href="#S98" aria-label="Link to line 98" title="Link to line 98">98</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S99">
+        <a class="diff-ln" href="#S99" aria-label="Link to line 99" title="Link to line 99">99</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="../../sys/sysent.h.html#L329" data-pop="struct proc&#10;sys/sys/sysent.h:329">proc</a> <span class="o">*</span><span class="bind-def" data-bind="v99:15:p" data-bind-kind="def">p</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S100">
+        <a class="diff-ln" href="#S100" aria-label="Link to line 100" title="Link to line 100">100</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt"><a class="ref sym-ref" href="../../sys/types.h.html#L270" data-pop="typedef syscallarg_t&#10;sys/sys/types.h:270&#10;typedef __register_t syscallarg_t;&#10;Alias: syscallarg_t → __register_t → __int64_t → long&#10;Canonical: long (sizeof 8 B, align 8 B)">syscallarg_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v100:16:ap" data-bind-kind="def">ap</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S101">
+        <a class="diff-ln" href="#S101" aria-label="Link to line 101" title="Link to line 101">101</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="../../sys/sysent.h.html#L41" data-pop="struct syscall_args&#10;sys/sys/sysent.h:41">syscall_args</a> <span class="o">*</span><span class="bind-def" data-bind="v101:23:sa" data-bind-kind="def">sa</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S102">
+        <a class="diff-ln" href="#S102" aria-label="Link to line 102" title="Link to line 102">102</a>
+        <div class="diff-code"><pre class="line-code"><code>	u_int <span class="bind-def" data-bind="v102:8:nap" data-bind-kind="def">nap</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S103">
+        <a class="diff-ln" href="#S103" aria-label="Link to line 103" title="Link to line 103">103</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">int</span> <span class="bind-def" data-bind="v103:6:error" data-bind-kind="def">error</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S104">
+        <a class="diff-ln" href="#S104" aria-label="Link to line 104" title="Link to line 104">104</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S105">
+        <a class="diff-ln" href="#S105" aria-label="Link to line 105" title="Link to line 105">105</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="syscall.c.html#L102" data-pop="variable nap&#10;sys/arm/arm/syscall.c:102&#10;u_int nap;" data-bind="v102:8:nap" data-bind-kind="use">nap</a> <span class="o">=</span> <span class="mi">4</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p>ARM passes at most four syscall arguments in registers (r0-r3), so nap starts at 4. Any additional arguments must be fetched from the user stack.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S106">
+        <a class="diff-ln" href="#S106" aria-label="Link to line 106" title="Link to line 106">106</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="syscall.c.html#L101" data-pop="variable sa&#10;sys/arm/arm/syscall.c:101&#10;struct syscall_args *sa;" data-bind="v101:23:sa" data-bind-kind="use">sa</a> <span class="o">=</span> <span class="o">&amp;</span><a class="ref sym-ref" href="syscall.c.html#L97" data-pop="variable td&#10;sys/arm/arm/syscall.c:97&#10;struct thread *td" data-bind="v97:39:td" data-bind-kind="use">td</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/proc.h.html#L340" data-pop="field td_sa (struct thread)&#10;sys/sys/proc.h:340&#10;struct syscall_args&#10;Offset: +0x0418 (1048 B)" data-bind="field:sys/sys/proc.h:340:td_sa" data-bind-kind="use">td_sa</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p>Use the per-thread <a class="ref sym-ref" href="../../sys/proc.h.html#L201" title="syscall_args" data-pop="struct syscall_args&#10;sys/sys/proc.h:201&#10;struct syscall_args { ... }&#10;Layout: sizeof 80 B, align 8, 4 fields">syscall_args</a> structure embedded in the thread (td_sa) to avoid repeated allocation; this is the standard FreeBSD pattern for syscall argument storage.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S107">
+        <a class="diff-ln" href="#S107" aria-label="Link to line 107" title="Link to line 107">107</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="syscall.c.html#L101" data-pop="variable sa&#10;sys/arm/arm/syscall.c:101&#10;struct syscall_args *sa;" data-bind="v101:23:sa" data-bind-kind="use">sa</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/proc.h.html#L202" data-pop="field code (struct syscall_args)&#10;sys/sys/proc.h:202&#10;u_int&#10;Offset: +0x0000 (0 B)&#10;Canonical: unsigned int" data-bind="field:sys/sys/proc.h:202:code" data-bind-kind="use">code</a> <span class="o">=</span> <a class="ref sym-ref" href="syscall.c.html#L97" data-pop="variable td&#10;sys/arm/arm/syscall.c:97&#10;struct thread *td" data-bind="v97:39:td" data-bind-kind="use">td</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/proc.h.html#L369" data-pop="field td_frame (struct thread)&#10;sys/sys/proc.h:369&#10;struct trapframe *&#10;Offset: +0x04e8 (1256 B)" data-bind="field:sys/sys/proc.h:369:td_frame" data-bind-kind="use">td_frame</a><span class="o">-&gt;</span>tf_r7<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p>Extract the syscall number from r7, the ARM convention for the syscall number register on FreeBSD/ARM.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S108">
+        <a class="diff-ln" href="#S108" aria-label="Link to line 108" title="Link to line 108">108</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="syscall.c.html#L101" data-pop="variable sa&#10;sys/arm/arm/syscall.c:101&#10;struct syscall_args *sa;" data-bind="v101:23:sa" data-bind-kind="use">sa</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/proc.h.html#L203" data-pop="field original_code (struct syscall_args)&#10;sys/sys/proc.h:203&#10;u_int&#10;Offset: +0x0004 (4 B)&#10;Canonical: unsigned int" data-bind="field:sys/sys/proc.h:203:original_code" data-bind-kind="use">original_code</a> <span class="o">=</span> <a class="ref sym-ref" href="syscall.c.html#L101" data-pop="variable sa&#10;sys/arm/arm/syscall.c:101&#10;struct syscall_args *sa;" data-bind="v101:23:sa" data-bind-kind="use">sa</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/proc.h.html#L202" data-pop="field code (struct syscall_args)&#10;sys/sys/proc.h:202&#10;u_int&#10;Offset: +0x0000 (0 B)&#10;Canonical: unsigned int" data-bind="field:sys/sys/proc.h:202:code" data-bind-kind="use">code</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p>Preserve the original code before any indirection so that tracing and signal handling can recover what the user actually invoked.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S109">
+        <a class="diff-ln" href="#S109" aria-label="Link to line 109" title="Link to line 109">109</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="syscall.c.html#L100" data-pop="variable ap&#10;sys/arm/arm/syscall.c:100&#10;syscallarg_t *ap;" data-bind="v100:16:ap" data-bind-kind="use">ap</a> <span class="o">=</span> <span class="o">&amp;</span><a class="ref sym-ref" href="syscall.c.html#L97" data-pop="variable td&#10;sys/arm/arm/syscall.c:97&#10;struct thread *td" data-bind="v97:39:td" data-bind-kind="use">td</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/proc.h.html#L369" data-pop="field td_frame (struct thread)&#10;sys/sys/proc.h:369&#10;struct trapframe *&#10;Offset: +0x04e8 (1256 B)" data-bind="field:sys/sys/proc.h:369:td_frame" data-bind-kind="use">td_frame</a><span class="o">-&gt;</span>tf_r0<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p>Point ap at r0, the first argument register; subsequent registers r1-r3 follow contiguously in the trapframe layout.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S110">
+        <a class="diff-ln" href="#S110" aria-label="Link to line 110" title="Link to line 110">110</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="syscall.c.html#L101" data-pop="variable sa&#10;sys/arm/arm/syscall.c:101&#10;struct syscall_args *sa;" data-bind="v101:23:sa" data-bind-kind="use">sa</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/proc.h.html#L202" data-pop="field code (struct syscall_args)&#10;sys/sys/proc.h:202&#10;u_int&#10;Offset: +0x0000 (0 B)&#10;Canonical: unsigned int" data-bind="field:sys/sys/proc.h:202:code" data-bind-kind="use">code</a> <span class="o">==</span> SYS_syscall<span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="../../sys/syscall.h.html#L9" title="SYS_syscall" data-pop="macro SYS_syscall&#10;sys/sys/syscall.h:9&#10;#define SYS_syscall 0">SYS_syscall</a> is the indirect syscall mechanism: the real syscall number is in r0 and only three register arguments follow. Decrement nap to account for the consumed argument slot.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S111">
+        <a class="diff-ln" href="#S111" aria-label="Link to line 111" title="Link to line 111">111</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="syscall.c.html#L101" data-pop="variable sa&#10;sys/arm/arm/syscall.c:101&#10;struct syscall_args *sa;" data-bind="v101:23:sa" data-bind-kind="use">sa</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/proc.h.html#L202" data-pop="field code (struct syscall_args)&#10;sys/sys/proc.h:202&#10;u_int&#10;Offset: +0x0000 (0 B)&#10;Canonical: unsigned int" data-bind="field:sys/sys/proc.h:202:code" data-bind-kind="use">code</a> <span class="o">=</span> <span class="o">*</span><a class="ref sym-ref" href="syscall.c.html#L100" data-pop="variable ap&#10;sys/arm/arm/syscall.c:100&#10;syscallarg_t *ap;" data-bind="v100:16:ap" data-bind-kind="use">ap</a><span class="o">++</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S112">
+        <a class="diff-ln" href="#S112" aria-label="Link to line 112" title="Link to line 112">112</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="syscall.c.html#L102" data-pop="variable nap&#10;sys/arm/arm/syscall.c:102&#10;u_int nap;" data-bind="v102:8:nap" data-bind-kind="use">nap</a><span class="o">--</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S113">
+        <a class="diff-ln" href="#S113" aria-label="Link to line 113" title="Link to line 113">113</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span> <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="syscall.c.html#L101" data-pop="variable sa&#10;sys/arm/arm/syscall.c:101&#10;struct syscall_args *sa;" data-bind="v101:23:sa" data-bind-kind="use">sa</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/proc.h.html#L202" data-pop="field code (struct syscall_args)&#10;sys/sys/proc.h:202&#10;u_int&#10;Offset: +0x0000 (0 B)&#10;Canonical: unsigned int" data-bind="field:sys/sys/proc.h:202:code" data-bind-kind="use">code</a> <span class="o">==</span> SYS___syscall<span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="../../sys/syscall.h.html#L192" title="SYS___syscall" data-pop="macro SYS___syscall&#10;sys/sys/syscall.h:192&#10;#define SYS___syscall 198">SYS___syscall</a> handles 64-bit syscall arguments on 32-bit ARM: the real syscall number is in the low word of a 64-bit value in r0-r1, so two register slots are consumed.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S114">
+        <a class="diff-ln" href="#S114" aria-label="Link to line 114" title="Link to line 114">114</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="syscall.c.html#L101" data-pop="variable sa&#10;sys/arm/arm/syscall.c:101&#10;struct syscall_args *sa;" data-bind="v101:23:sa" data-bind-kind="use">sa</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/proc.h.html#L202" data-pop="field code (struct syscall_args)&#10;sys/sys/proc.h:202&#10;u_int&#10;Offset: +0x0000 (0 B)&#10;Canonical: unsigned int" data-bind="field:sys/sys/proc.h:202:code" data-bind-kind="use">code</a> <span class="o">=</span> <a class="ref sym-ref" href="syscall.c.html#L100" data-pop="variable ap&#10;sys/arm/arm/syscall.c:100&#10;syscallarg_t *ap;" data-bind="v100:16:ap" data-bind-kind="use">ap</a><span class="p">[</span><a class="ref sym-ref" href="../../sys/_endian.h.html#L62" data-pop="macro _QUAD_LOWWORD&#10;sys/sys/_endian.h:62&#10;#define _QUAD_LOWWORD 0">_QUAD_LOWWORD</a><span class="p">];</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S115">
+        <a class="diff-ln" href="#S115" aria-label="Link to line 115" title="Link to line 115">115</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="syscall.c.html#L102" data-pop="variable nap&#10;sys/arm/arm/syscall.c:102&#10;u_int nap;" data-bind="v102:8:nap" data-bind-kind="use">nap</a> <span class="o">-=</span> <span class="mi">2</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S116">
+        <a class="diff-ln" href="#S116" aria-label="Link to line 116" title="Link to line 116">116</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="syscall.c.html#L100" data-pop="variable ap&#10;sys/arm/arm/syscall.c:100&#10;syscallarg_t *ap;" data-bind="v100:16:ap" data-bind-kind="use">ap</a> <span class="o">+=</span> <span class="mi">2</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S117">
+        <a class="diff-ln" href="#S117" aria-label="Link to line 117" title="Link to line 117">117</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S118">
+        <a class="diff-ln" href="#S118" aria-label="Link to line 118" title="Link to line 118">118</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="syscall.c.html#L99" data-pop="variable p&#10;sys/arm/arm/syscall.c:99&#10;struct proc *p;" data-bind="v99:15:p" data-bind-kind="use">p</a> <span class="o">=</span> <a class="ref sym-ref" href="syscall.c.html#L97" data-pop="variable td&#10;sys/arm/arm/syscall.c:97&#10;struct thread *td" data-bind="v97:39:td" data-bind-kind="use">td</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/proc.h.html#L236" data-pop="field td_proc (struct thread)&#10;sys/sys/proc.h:236&#10;struct proc *&#10;Offset: +0x0008 (8 B)" data-bind="field:sys/sys/proc.h:236:td_proc" data-bind-kind="use">td_proc</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p>Retrieve the process to access its syscall dispatch table (p_sysent).</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S119">
+        <a class="diff-ln" href="#S119" aria-label="Link to line 119" title="Link to line 119">119</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="syscall.c.html#L101" data-pop="variable sa&#10;sys/arm/arm/syscall.c:101&#10;struct syscall_args *sa;" data-bind="v101:23:sa" data-bind-kind="use">sa</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/proc.h.html#L202" data-pop="field code (struct syscall_args)&#10;sys/sys/proc.h:202&#10;u_int&#10;Offset: +0x0000 (0 B)&#10;Canonical: unsigned int" data-bind="field:sys/sys/proc.h:202:code" data-bind-kind="use">code</a> <span class="o">&gt;=</span> <a class="ref sym-ref" href="syscall.c.html#L99" data-pop="variable p&#10;sys/arm/arm/syscall.c:99&#10;struct proc *p;" data-bind="v99:15:p" data-bind-kind="use">p</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/proc.h.html#L740" data-pop="field p_sysent (struct proc)&#10;sys/sys/proc.h:740&#10;struct sysentvec *&#10;Offset: +0x03f8 (1016 B)" data-bind="field:sys/sys/proc.h:740:p_sysent" data-bind-kind="use">p_sysent</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/sysent.h.html#L102" data-pop="field sv_size (struct sysentvec)&#10;sys/sys/sysent.h:102&#10;int&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/sys/sysent.h:102:sv_size" data-bind-kind="use">sv_size</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Bounds-check the syscall number against the process's syscall table size. Out-of-range numbers fall through to <a class="ref sym-ref" href="../../kern/kern_syscalls.c.html#L64" title="nosys_sysent" data-pop="variable nosys_sysent&#10;sys/kern/kern_syscalls.c:64&#10;struct sysent nosys_sysent = { .sy_call = (sy_call_t *)nosys, .sy_systrace_args_func = NULL, .sy_narg = 0, .sy_flags = SYF_CAPENABLED, .sy_auevent = AUE_NULL, .sy_entry = 0, /* DTRACE_IDNONE */ .sy_return = 0, .sy_thrcnt = SY_THR_STATIC, };">nosys_sysent</a>, which returns ENOSYS.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S120">
+        <a class="diff-ln" href="#S120" aria-label="Link to line 120" title="Link to line 120">120</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="syscall.c.html#L101" data-pop="variable sa&#10;sys/arm/arm/syscall.c:101&#10;struct syscall_args *sa;" data-bind="v101:23:sa" data-bind-kind="use">sa</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/proc.h.html#L204" data-pop="field callp (struct syscall_args)&#10;sys/sys/proc.h:204&#10;struct sysent *&#10;Offset: +0x0008 (8 B)" data-bind="field:sys/sys/proc.h:204:callp" data-bind-kind="use">callp</a> <span class="o">=</span> <span class="o">&amp;</span><a class="ref sym-ref" href="../../kern/kern_syscalls.c.html#L64" data-pop="variable nosys_sysent&#10;sys/kern/kern_syscalls.c:64&#10;struct sysent nosys_sysent = { .sy_call = (sy_call_t *)nosys, .sy_systrace_args_func = NULL, .sy_narg = 0, .sy_flags = SYF_CAPENABLED, .sy_auevent = AUE_NULL, .sy_entry = 0, /* DTRACE_IDNONE */ .sy_return = 0, .sy_thrcnt = SY_THR_STATIC, };">nosys_sysent</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p>Use the <a class="ref sym-ref" href="../../kern/kern_syscalls.c.html#L64" title="nosys_sysent" data-pop="variable nosys_sysent&#10;sys/kern/kern_syscalls.c:64&#10;struct sysent nosys_sysent = { .sy_call = (sy_call_t *)nosys, .sy_systrace_args_func = NULL, .sy_narg = 0, .sy_flags = SYF_CAPENABLED, .sy_auevent = AUE_NULL, .sy_entry = 0, /* DTRACE_IDNONE */ .sy_return = 0, .sy_thrcnt = SY_THR_STATIC, };">nosys_sysent</a> table for invalid syscall numbers; its single entry returns ENOSYS to the caller.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S121">
+        <a class="diff-ln" href="#S121" aria-label="Link to line 121" title="Link to line 121">121</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">else</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S122">
+        <a class="diff-ln" href="#S122" aria-label="Link to line 122" title="Link to line 122">122</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="syscall.c.html#L101" data-pop="variable sa&#10;sys/arm/arm/syscall.c:101&#10;struct syscall_args *sa;" data-bind="v101:23:sa" data-bind-kind="use">sa</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/proc.h.html#L204" data-pop="field callp (struct syscall_args)&#10;sys/sys/proc.h:204&#10;struct sysent *&#10;Offset: +0x0008 (8 B)" data-bind="field:sys/sys/proc.h:204:callp" data-bind-kind="use">callp</a> <span class="o">=</span> <span class="o">&amp;</span><a class="ref sym-ref" href="syscall.c.html#L99" data-pop="variable p&#10;sys/arm/arm/syscall.c:99&#10;struct proc *p;" data-bind="v99:15:p" data-bind-kind="use">p</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/proc.h.html#L740" data-pop="field p_sysent (struct proc)&#10;sys/sys/proc.h:740&#10;struct sysentvec *&#10;Offset: +0x03f8 (1016 B)" data-bind="field:sys/sys/proc.h:740:p_sysent" data-bind-kind="use">p_sysent</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/sysent.h.html#L103" data-pop="field sv_table (struct sysentvec)&#10;sys/sys/sysent.h:103&#10;struct sysent *&#10;Offset: +0x0008 (8 B)" data-bind="field:sys/sys/sysent.h:103:sv_table" data-bind-kind="use">sv_table</a><span class="p">[</span><a class="ref sym-ref" href="syscall.c.html#L101" data-pop="variable sa&#10;sys/arm/arm/syscall.c:101&#10;struct syscall_args *sa;" data-bind="v101:23:sa" data-bind-kind="use">sa</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/proc.h.html#L202" data-pop="field code (struct syscall_args)&#10;sys/sys/proc.h:202&#10;u_int&#10;Offset: +0x0000 (0 B)&#10;Canonical: unsigned int" data-bind="field:sys/sys/proc.h:202:code" data-bind-kind="use">code</a><span class="p">];</span></code></pre></div>
+        <div class="diff-ann"><p>Select the specific syscall entry from the process's syscall table using the validated syscall number.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S123">
+        <a class="diff-ln" href="#S123" aria-label="Link to line 123" title="Link to line 123">123</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="syscall.c.html#L103" data-pop="variable error&#10;sys/arm/arm/syscall.c:103&#10;int error;" data-bind="v103:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S124">
+        <a class="diff-ln" href="#S124" aria-label="Link to line 124" title="Link to line 124">124</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../libkern/bcopy.c.html#fn-60" data-pop="function memcpy&#10;sys/libkern/bcopy.c:60&#10;void * memcpy(void *dst0, const void *src0, size_t length)">memcpy</a></span><span class="p">(</span><a class="ref sym-ref" href="syscall.c.html#L101" data-pop="variable sa&#10;sys/arm/arm/syscall.c:101&#10;struct syscall_args *sa;" data-bind="v101:23:sa" data-bind-kind="use">sa</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/proc.h.html#L205" data-pop="field args (struct syscall_args)&#10;sys/sys/proc.h:205&#10;register_t[8]&#10;Offset: +0x0010 (16 B)&#10;Canonical: long[8]" data-bind="field:sys/sys/proc.h:205:args" data-bind-kind="use">args</a><span class="p">,</span> <a class="ref sym-ref" href="syscall.c.html#L100" data-pop="variable ap&#10;sys/arm/arm/syscall.c:100&#10;syscallarg_t *ap;" data-bind="v100:16:ap" data-bind-kind="use">ap</a><span class="p">,</span> <a class="ref sym-ref" href="syscall.c.html#L102" data-pop="variable nap&#10;sys/arm/arm/syscall.c:102&#10;u_int nap;" data-bind="v102:8:nap" data-bind-kind="use">nap</a> <span class="o">*</span> <span class="k">sizeof</span><span class="p">(</span><span class="o">*</span><a class="ref sym-ref" href="syscall.c.html#L101" data-pop="variable sa&#10;sys/arm/arm/syscall.c:101&#10;struct syscall_args *sa;" data-bind="v101:23:sa" data-bind-kind="use">sa</a><span class="o">-&gt;</span>args<span class="p">));</span></code></pre></div>
+        <div class="diff-ann"><p>Copy the register-passed arguments (up to nap values) from the trapframe into the <a class="ref sym-ref" href="../../sys/proc.h.html#L201" title="syscall_args" data-pop="struct syscall_args&#10;sys/sys/proc.h:201&#10;struct syscall_args { ... }&#10;Layout: sizeof 80 B, align 8, 4 fields">syscall_args</a> array for uniform access by the syscall implementation.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S125">
+        <a class="diff-ln" href="#S125" aria-label="Link to line 125" title="Link to line 125">125</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="syscall.c.html#L101" data-pop="variable sa&#10;sys/arm/arm/syscall.c:101&#10;struct syscall_args *sa;" data-bind="v101:23:sa" data-bind-kind="use">sa</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/proc.h.html#L204" data-pop="field callp (struct syscall_args)&#10;sys/sys/proc.h:204&#10;struct sysent *&#10;Offset: +0x0008 (8 B)" data-bind="field:sys/sys/proc.h:204:callp" data-bind-kind="use">callp</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/sysent.h.html#L69" data-pop="field sy_narg (struct sysent)&#10;sys/sys/sysent.h:69&#10;u_int8_t&#10;Offset: +0x0010 (16 B)&#10;Canonical: unsigned char" data-bind="field:sys/sys/sysent.h:69:sy_narg" data-bind-kind="use">sy_narg</a> <span class="o">&gt;</span> <a class="ref sym-ref" href="syscall.c.html#L102" data-pop="variable nap&#10;sys/arm/arm/syscall.c:102&#10;u_int nap;" data-bind="v102:8:nap" data-bind-kind="use">nap</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>If the syscall expects more arguments than were passed in registers, fetch the remainder from the user stack starting at the saved user stack pointer (tf_usr_sp).</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S126">
+        <a class="diff-ln" href="#S126" aria-label="Link to line 126" title="Link to line 126">126</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="syscall.c.html#L103" data-pop="variable error&#10;sys/arm/arm/syscall.c:103&#10;int error;" data-bind="v103:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../sys/systm.h.html#L324" data-pop="macro copyin&#10;sys/sys/systm.h:324&#10;#define copyin(u, k, l) SAN_INTERCEPTOR(copyin)((u), (k), (l))">copyin</a></span><span class="p">((</span><span class="kt">void</span> <span class="o">*</span><span class="p">)</span><a class="ref sym-ref" href="syscall.c.html#L97" data-pop="variable td&#10;sys/arm/arm/syscall.c:97&#10;struct thread *td" data-bind="v97:39:td" data-bind-kind="use">td</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/proc.h.html#L369" data-pop="field td_frame (struct thread)&#10;sys/sys/proc.h:369&#10;struct trapframe *&#10;Offset: +0x04e8 (1256 B)" data-bind="field:sys/sys/proc.h:369:td_frame" data-bind-kind="use">td_frame</a><span class="o">-&gt;</span>tf_usr_sp<span class="p">,</span> <a class="ref sym-ref" href="syscall.c.html#L101" data-pop="variable sa&#10;sys/arm/arm/syscall.c:101&#10;struct syscall_args *sa;" data-bind="v101:23:sa" data-bind-kind="use">sa</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/proc.h.html#L205" data-pop="field args (struct syscall_args)&#10;sys/sys/proc.h:205&#10;register_t[8]&#10;Offset: +0x0010 (16 B)&#10;Canonical: long[8]" data-bind="field:sys/sys/proc.h:205:args" data-bind-kind="use">args</a> <span class="o">+</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="../../sys/systm.h.html#L324" title="copyin" data-pop="macro copyin&#10;sys/sys/systm.h:324&#10;#define copyin(u, k, l) SAN_INTERCEPTOR(copyin)((u), (k), (l))">copyin</a>() safely reads from user space, returning EFAULT if the user stack address is invalid or unmapped. This is the slow path for syscalls with more than four arguments.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S127">
+        <a class="diff-ln" href="#S127" aria-label="Link to line 127" title="Link to line 127">127</a>
+        <div class="diff-code"><pre class="line-code"><code>		    <a class="ref sym-ref" href="syscall.c.html#L102" data-pop="variable nap&#10;sys/arm/arm/syscall.c:102&#10;u_int nap;" data-bind="v102:8:nap" data-bind-kind="use">nap</a><span class="p">,</span> <span class="p">(</span><a class="ref sym-ref" href="syscall.c.html#L101" data-pop="variable sa&#10;sys/arm/arm/syscall.c:101&#10;struct syscall_args *sa;" data-bind="v101:23:sa" data-bind-kind="use">sa</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/proc.h.html#L204" data-pop="field callp (struct syscall_args)&#10;sys/sys/proc.h:204&#10;struct sysent *&#10;Offset: +0x0008 (8 B)" data-bind="field:sys/sys/proc.h:204:callp" data-bind-kind="use">callp</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/sysent.h.html#L69" data-pop="field sy_narg (struct sysent)&#10;sys/sys/sysent.h:69&#10;u_int8_t&#10;Offset: +0x0010 (16 B)&#10;Canonical: unsigned char" data-bind="field:sys/sys/sysent.h:69:sy_narg" data-bind-kind="use">sy_narg</a> <span class="o">-</span> <a class="ref sym-ref" href="syscall.c.html#L102" data-pop="variable nap&#10;sys/arm/arm/syscall.c:102&#10;u_int nap;" data-bind="v102:8:nap" data-bind-kind="use">nap</a><span class="p">)</span> <span class="o">*</span> <span class="k">sizeof</span><span class="p">(</span><span class="o">*</span><a class="ref sym-ref" href="syscall.c.html#L101" data-pop="variable sa&#10;sys/arm/arm/syscall.c:101&#10;struct syscall_args *sa;" data-bind="v101:23:sa" data-bind-kind="use">sa</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/proc.h.html#L205" data-pop="field args (struct syscall_args)&#10;sys/sys/proc.h:205&#10;register_t[8]&#10;Offset: +0x0010 (16 B)&#10;Canonical: long[8]" data-bind="field:sys/sys/proc.h:205:args" data-bind-kind="use">args</a><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S128">
+        <a class="diff-ln" href="#S128" aria-label="Link to line 128" title="Link to line 128">128</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S129">
+        <a class="diff-ln" href="#S129" aria-label="Link to line 129" title="Link to line 129">129</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="syscall.c.html#L103" data-pop="variable error&#10;sys/arm/arm/syscall.c:103&#10;int error;" data-bind="v103:6:error" data-bind-kind="use">error</a> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>On success, zero both return value slots. The actual return value is set later by the syscall implementation or by <a class="ref sym-ref" href="vm_machdep.c.html#fn-150" title="cpu_set_syscall_retval" data-pop="function cpu_set_syscall_retval&#10;sys/arm/arm/vm_machdep.c:150&#10;void cpu_set_syscall_retval(struct thread *td, int error)">cpu_set_syscall_retval</a>().</p></div>
+      </div>
+      
+      <div class="diff-row" id="S130">
+        <a class="diff-ln" href="#S130" aria-label="Link to line 130" title="Link to line 130">130</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="syscall.c.html#L97" data-pop="variable td&#10;sys/arm/arm/syscall.c:97&#10;struct thread *td" data-bind="v97:39:td" data-bind-kind="use">td</a><span class="o">-&gt;</span>td_retval<span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S131">
+        <a class="diff-ln" href="#S131" aria-label="Link to line 131" title="Link to line 131">131</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="syscall.c.html#L97" data-pop="variable td&#10;sys/arm/arm/syscall.c:97&#10;struct thread *td" data-bind="v97:39:td" data-bind-kind="use">td</a><span class="o">-&gt;</span>td_retval<span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S132">
+        <a class="diff-ln" href="#S132" aria-label="Link to line 132" title="Link to line 132">132</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S133">
+        <a class="diff-ln" href="#S133" aria-label="Link to line 133" title="Link to line 133">133</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="syscall.c.html#L103" data-pop="variable error&#10;sys/arm/arm/syscall.c:103&#10;int error;" data-bind="v103:6:error" data-bind-kind="use">error</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S134">
+        <a class="diff-ln" href="#S134" aria-label="Link to line 134" title="Link to line 134">134</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S135">
+        <a class="diff-ln" href="#S135" aria-label="Link to line 135" title="Link to line 135">135</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S136">
+        <a class="diff-ln" href="#S136" aria-label="Link to line 136" title="Link to line 136">136</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">"../../kern/subr_syscall.c"</span></code></pre></div>
+        <div class="diff-ann"><p>Include the machine-independent syscall dispatch implementation from <a class="ref file-ref" href="../../kern/subr_syscall.c.html">sys/kern/subr_syscall.c</a>. This pulls in <a class="ref sym-ref" href="../../kern/subr_syscall.c.html#fn-53" title="syscallenter" data-pop="function syscallenter&#10;sys/kern/subr_syscall.c:53&#10;static inline void syscallenter(struct thread *td)">syscallenter</a>() and <a class="ref sym-ref" href="../../kern/subr_syscall.c.html#fn-217" title="syscallret" data-pop="function syscallret&#10;sys/kern/subr_syscall.c:217&#10;static inline void syscallret(struct thread *td)">syscallret</a>(), which call back into <a class="ref sym-ref" href="syscall.c.html#fn-97" title="cpu_fetch_syscall_args" data-pop="function cpu_fetch_syscall_args&#10;sys/arm/arm/syscall.c:97&#10;int cpu_fetch_syscall_args(struct thread *td)">cpu_fetch_syscall_args</a>() and the machine-dependent code defined below.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S137">
+        <a class="diff-ln" href="#S137" aria-label="Link to line 137" title="Link to line 137">137</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S138">
+        <a class="diff-ln" href="#S138" aria-label="Link to line 138" title="Link to line 138">138</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Thin ARM-specific wrapper around the machine-independent <a class="ref sym-ref" href="../../kern/subr_syscall.c.html#fn-53" title="syscallenter" data-pop="function syscallenter&#10;sys/kern/subr_syscall.c:53&#10;static inline void syscallenter(struct thread *td)">syscallenter</a>()/<a class="ref sym-ref" href="../../kern/subr_syscall.c.html#fn-217" title="syscallret" data-pop="function syscallret&#10;sys/kern/subr_syscall.c:217&#10;static inline void syscallret(struct thread *td)">syscallret</a>() pair from <a class="ref file-ref" href="../../kern/subr_syscall.c.html">sys/kern/subr_syscall.c</a>. Called by <a class="ref sym-ref" href="syscall.c.html#fn-147" title="swi_handler" data-pop="function swi_handler&#10;sys/arm/arm/syscall.c:147&#10;void swi_handler(struct trapframe *frame)">swi_handler</a>() after the trapframe and interrupt state are set up. <a class="ref sym-ref" href="../../kern/subr_syscall.c.html#fn-53" title="syscallenter" data-pop="function syscallenter&#10;sys/kern/subr_syscall.c:53&#10;static inline void syscallenter(struct thread *td)">syscallenter</a>() performs the actual dispatch (including ptrace, signals, and sy_call invocation), while <a class="ref sym-ref" href="../../kern/subr_syscall.c.html#fn-217" title="syscallret" data-pop="function syscallret&#10;sys/kern/subr_syscall.c:217&#10;static inline void syscallret(struct thread *td)">syscallret</a>() handles the return path.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S139">
+        <a class="diff-ln" href="#S139" aria-label="Link to line 139" title="Link to line 139">139</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="syscall.c.html#fn-139">syscall</a></span><span class="p">(</span><span class="k">struct</span> <span class="kr"><a class="ref sym-ref" href="../../sys/sysctl.h.html#L161" data-pop="struct thread&#10;sys/sys/sysctl.h:161">thread</a></span> <span class="o">*</span><span class="bind-def" data-bind="v139:24:td" data-bind-kind="def">td</span><span class="p">,</span> <span class="k">struct</span> <a class="ref sym-ref" href="../../sys/sysent.h.html#L97" data-pop="struct trapframe&#10;sys/sys/sysent.h:97">trapframe</a> <span class="o">*</span><span class="bind-def" data-bind="v139:46:frame" data-bind-kind="def">frame</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S140">
+        <a class="diff-ln" href="#S140" aria-label="Link to line 140" title="Link to line 140">140</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S141">
+        <a class="diff-ln" href="#S141" aria-label="Link to line 141" title="Link to line 141">141</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S142">
+        <a class="diff-ln" href="#S142" aria-label="Link to line 142" title="Link to line 142">142</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../kern/subr_syscall.c.html#fn-53" data-pop="function syscallenter&#10;sys/kern/subr_syscall.c:53&#10;static inline void syscallenter(struct thread *td)">syscallenter</a></span><span class="p">(</span><a class="ref sym-ref" href="syscall.c.html#L139" data-pop="variable td&#10;sys/arm/arm/syscall.c:139&#10;struct thread *td" data-bind="v139:24:td" data-bind-kind="use">td</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S143">
+        <a class="diff-ln" href="#S143" aria-label="Link to line 143" title="Link to line 143">143</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../kern/subr_syscall.c.html#fn-217" data-pop="function syscallret&#10;sys/kern/subr_syscall.c:217&#10;static inline void syscallret(struct thread *td)">syscallret</a></span><span class="p">(</span><a class="ref sym-ref" href="syscall.c.html#L139" data-pop="variable td&#10;sys/arm/arm/syscall.c:139&#10;struct thread *td" data-bind="v139:24:td" data-bind-kind="use">td</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S144">
+        <a class="diff-ln" href="#S144" aria-label="Link to line 144" title="Link to line 144">144</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S145">
+        <a class="diff-ln" href="#S145" aria-label="Link to line 145" title="Link to line 145">145</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S146">
+        <a class="diff-ln" href="#S146" aria-label="Link to line 146" title="Link to line 146">146</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>ARM software interrupt (SWI) handler, the entry point for system calls on FreeBSD/ARM. When user code executes an SWI instruction, the CPU traps here with interrupts disabled. The handler restores the thread's trapframe pointer, resets preemption ticks, conditionally re-enables interrupts, and then dispatches the syscall via <a class="ref sym-ref" href="syscall.c.html#fn-139" title="syscall" data-pop="function syscall&#10;sys/arm/arm/syscall.c:139&#10;static void syscall(struct thread *td, struct trapframe *frame)">syscall</a>().</p></div>
+      </div>
+      
+      <div class="diff-row" id="S147">
+        <a class="diff-ln" href="#S147" aria-label="Link to line 147" title="Link to line 147">147</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="syscall.c.html#fn-147">swi_handler</a></span><span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="../../sys/sysent.h.html#L97" data-pop="struct trapframe&#10;sys/sys/sysent.h:97">trapframe</a> <span class="o">*</span><span class="bind-def" data-bind="v147:31:frame" data-bind-kind="def">frame</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S148">
+        <a class="diff-ln" href="#S148" aria-label="Link to line 148" title="Link to line 148">148</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S149">
+        <a class="diff-ln" href="#S149" aria-label="Link to line 149" title="Link to line 149">149</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <span class="kr"><a class="ref sym-ref" href="../../sys/sysctl.h.html#L161" data-pop="struct thread&#10;sys/sys/sysctl.h:161">thread</a></span> <span class="o">*</span><span class="bind-def" data-bind="v149:17:td" data-bind-kind="def">td</span> <span class="o">=</span> curthread<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p>Obtain the current thread; on ARM the SWI handler always runs on behalf of the thread that triggered the exception.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S150">
+        <a class="diff-ln" href="#S150" aria-label="Link to line 150" title="Link to line 150">150</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S151">
+        <a class="diff-ln" href="#S151" aria-label="Link to line 151" title="Link to line 151">151</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="syscall.c.html#L149" data-pop="variable td&#10;sys/arm/arm/syscall.c:149&#10;struct thread *td = curthread;" data-bind="v149:17:td" data-bind-kind="use">td</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/proc.h.html#L369" data-pop="field td_frame (struct thread)&#10;sys/sys/proc.h:369&#10;struct trapframe *&#10;Offset: +0x04e8 (1256 B)" data-bind="field:sys/sys/proc.h:369:td_frame" data-bind-kind="use">td_frame</a> <span class="o">=</span> <a class="ref sym-ref" href="syscall.c.html#L147" data-pop="variable frame&#10;sys/arm/arm/syscall.c:147&#10;struct trapframe *frame" data-bind="v147:31:frame" data-bind-kind="use">frame</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p>Publish the trapframe pointer into the thread structure so that <a class="ref sym-ref" href="syscall.c.html#fn-97" title="cpu_fetch_syscall_args" data-pop="function cpu_fetch_syscall_args&#10;sys/arm/arm/syscall.c:97&#10;int cpu_fetch_syscall_args(struct thread *td)">cpu_fetch_syscall_args</a>() and other code can access the saved user registers (tf_r0-tf_r7, tf_usr_sp, tf_spsr).</p></div>
+      </div>
+      
+      <div class="diff-row" id="S152">
+        <a class="diff-ln" href="#S152" aria-label="Link to line 152" title="Link to line 152">152</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S153">
+        <a class="diff-ln" href="#S153" aria-label="Link to line 153" title="Link to line 153">153</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="syscall.c.html#L149" data-pop="variable td&#10;sys/arm/arm/syscall.c:149&#10;struct thread *td = curthread;" data-bind="v149:17:td" data-bind-kind="use">td</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/proc.h.html#L297" data-pop="field td_pticks (struct thread)&#10;sys/sys/proc.h:297&#10;u_int&#10;Offset: +0x0288 (648 B)&#10;Canonical: unsigned int" data-bind="field:sys/sys/proc.h:297:td_pticks" data-bind-kind="use">td_pticks</a> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p>Reset the preemption tick counter to zero. This prevents the scheduler from preempting the thread mid-syscall based on stale tick counts accumulated before the exception.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S154">
+        <a class="diff-ln" href="#S154" aria-label="Link to line 154" title="Link to line 154">154</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S155">
+        <a class="diff-ln" href="#S155" aria-label="Link to line 155" title="Link to line 155">155</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S156">
+        <a class="diff-ln" href="#S156" aria-label="Link to line 156" title="Link to line 156">156</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * Enable interrupts if they were enabled before the exception.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S157">
+        <a class="diff-ln" href="#S157" aria-label="Link to line 157" title="Link to line 157">157</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * Since all syscalls *should* come from user mode it will always</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S158">
+        <a class="diff-ln" href="#S158" aria-label="Link to line 158" title="Link to line 158">158</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * be safe to enable them, but check anyway.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S159">
+        <a class="diff-ln" href="#S159" aria-label="Link to line 159" title="Link to line 159">159</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S160">
+        <a class="diff-ln" href="#S160" aria-label="Link to line 160" title="Link to line 160">160</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="syscall.c.html#L149" data-pop="variable td&#10;sys/arm/arm/syscall.c:149&#10;struct thread *td = curthread;" data-bind="v149:17:td" data-bind-kind="use">td</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/proc.h.html#L374" data-pop="field td_md (struct thread)&#10;sys/sys/proc.h:374&#10;struct mdthread&#10;Offset: +0x0500 (1280 B)" data-bind="field:sys/sys/proc.h:374:td_md" data-bind-kind="use">td_md</a><span class="p">.</span>md_spinlock_count <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>Interrupt re-enablement logic: only re-enable if interrupts were enabled before the SWI exception (checked via <a class="ref sym-ref" href="../include/armreg.h.html#L57" title="PSR_I" data-pop="macro PSR_I&#10;sys/arm/include/armreg.h:57&#10;#define PSR_I 0x00000080 /* IRQ disable bit */">PSR_I</a> in the saved CPSR) and no spinlocks are held (md_spinlock_count == 0). This preserves the interrupt state semantics expected by the kernel.</p><p>Guard against re-enabling interrupts while a spinlock is held, which would violate the locking protocol and could cause deadlocks or priority inversions.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S161">
+        <a class="diff-ln" href="#S161" aria-label="Link to line 161" title="Link to line 161">161</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../sys/cdefs.h.html#L357" data-pop="macro __predict_true&#10;sys/sys/cdefs.h:357&#10;#define __predict_true(exp) __builtin_expect((exp), 1)">__predict_true</a></span><span class="p">(</span><a class="ref sym-ref" href="syscall.c.html#L147" data-pop="variable frame&#10;sys/arm/arm/syscall.c:147&#10;struct trapframe *frame" data-bind="v147:31:frame" data-bind-kind="use">frame</a><span class="o">-&gt;</span>tf_spsr <span class="o">&amp;</span> <a class="ref sym-ref" href="../include/armreg.h.html#L57" data-pop="macro PSR_I&#10;sys/arm/include/armreg.h:57&#10;#define PSR_I 0x00000080 /* IRQ disable bit */">PSR_I</a><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Check the saved program status register (tf_spsr) for the <a class="ref sym-ref" href="../include/armreg.h.html#L57" title="PSR_I" data-pop="macro PSR_I&#10;sys/arm/include/armreg.h:57&#10;#define PSR_I 0x00000080 /* IRQ disable bit */">PSR_I</a> (IRQ disable) bit. If clear, interrupts were enabled before the exception and should be restored.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S162">
+        <a class="diff-ln" href="#S162" aria-label="Link to line 162" title="Link to line 162">162</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="../include/cpufunc.h.html#fn-131" data-pop="function enable_interrupts&#10;sys/arm/include/cpufunc.h:131&#10;static __inline uint32_t enable_interrupts(uint32_t mask)">enable_interrupts</a></span><span class="p">(</span><a class="ref sym-ref" href="../include/armreg.h.html#L57" data-pop="macro PSR_I&#10;sys/arm/include/armreg.h:57&#10;#define PSR_I 0x00000080 /* IRQ disable bit */">PSR_I</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S163">
+        <a class="diff-ln" href="#S163" aria-label="Link to line 163" title="Link to line 163">163</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S164">
+        <a class="diff-ln" href="#S164" aria-label="Link to line 164" title="Link to line 164">164</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S165">
+        <a class="diff-ln" href="#S165" aria-label="Link to line 165" title="Link to line 165">165</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="syscall.c.html#fn-139" data-pop="function syscall&#10;sys/arm/arm/syscall.c:139&#10;static void syscall(struct thread *td, struct trapframe *frame)">syscall</a></span><span class="p">(</span><a class="ref sym-ref" href="syscall.c.html#L149" data-pop="variable td&#10;sys/arm/arm/syscall.c:149&#10;struct thread *td = curthread;" data-bind="v149:17:td" data-bind-kind="use">td</a><span class="p">,</span> <a class="ref sym-ref" href="syscall.c.html#L147" data-pop="variable frame&#10;sys/arm/arm/syscall.c:147&#10;struct trapframe *frame" data-bind="v147:31:frame" data-bind-kind="use">frame</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p>Dispatch the system call through the machine-independent <a class="ref sym-ref" href="../../kern/subr_syscall.c.html#fn-53" title="syscallenter" data-pop="function syscallenter&#10;sys/kern/subr_syscall.c:53&#10;static inline void syscallenter(struct thread *td)">syscallenter</a>()/<a class="ref sym-ref" href="../../kern/subr_syscall.c.html#fn-217" title="syscallret" data-pop="function syscallret&#10;sys/kern/subr_syscall.c:217&#10;static inline void syscallret(struct thread *td)">syscallret</a>() path, which will invoke <a class="ref sym-ref" href="syscall.c.html#fn-97" title="cpu_fetch_syscall_args" data-pop="function cpu_fetch_syscall_args&#10;sys/arm/arm/syscall.c:97&#10;int cpu_fetch_syscall_args(struct thread *td)">cpu_fetch_syscall_args</a>() to extract arguments and then call the appropriate syscall handler.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S166">
+        <a class="diff-ln" href="#S166" aria-label="Link to line 166" title="Link to line 166">166</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+    </div>
+    
+  </div>
+  
+</div>
+
+
+
+
+
+<div class="code-panel" id="view-clang" data-view="clang" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm/arm/syscall.c.view-clang.html"></div>
+
+
+
+<div class="code-panel" id="view-functions" data-view="functions" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm/arm/syscall.c.view-functions.html"></div>
+
+
+
+<div class="code-panel" id="view-source" data-view="source" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm/arm/syscall.c.view-source.html"></div>
+<div class="code-panel" id="view-commented" data-view="commented" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm/arm/syscall.c.view-commented.html"></div>
+
+<script type="application/json" id="inactive-variants">{"amd64":[],"arm64":[],"riscv":[]}</script>
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../../../../assets/app.js" defer></script>
+</body>
+</html>

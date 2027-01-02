@@ -1,0 +1,1539 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-91">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_attr</h3>
+          <div class="function-sig"><code>static int debugfs_attr(PFS_ATTR_ARGS)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L91">line 91</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>pfs_attr callback: reports the file mode that was requested at creation time. pseudofs calls this when it needs to fill in vnode attributes, so vap-&gt;va_mode carries the <a class="ref sym-ref" href="../linuxkpi/common/include/asm/types.h.html#L58" title="umode_t" data-pop="typedef umode_t&#10;sys/compat/linuxkpi/common/include/asm/types.h:58&#10;typedef unsigned short umode_t;&#10;Alias: umode_t → unsigned short&#10;Canonical: unsigned short (sizeof 2 B, align 2 B)">umode_t</a> the driver passed to <a class="ref sym-ref" href="lindebugfs.c.html#fn-213" title="debugfs_create_file" data-pop="function debugfs_create_file&#10;sys/compat/lindebugfs/lindebugfs.c:213&#10;struct dentry * debugfs_create_file(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops)">debugfs_create_file</a>()/<a class="ref sym-ref" href="lindebugfs.c.html#fn-296" title="debugfs_create_dir" data-pop="function debugfs_create_dir&#10;sys/compat/lindebugfs/lindebugfs.c:296&#10;struct dentry * debugfs_create_dir(const char *name, struct dentry *parent)">debugfs_create_dir</a>(). pn_data is read here and may still be NULL in the small window between <a class="ref sym-ref" href="../../fs/pseudofs/pseudofs.c.html#fn-274" title="pfs_create_file" data-pop="function pfs_create_file&#10;sys/fs/pseudofs/pseudofs.c:274&#10;int pfs_create_file(struct pfs_node *parent, struct pfs_node **opn, const char *name, pfs_fill_t fill, pfs_attr_t attr, pfs_vis_t vis, pfs_destroy_t destroy, int flags)">pfs_create_file</a>() returning and the caller storing dm into pn_data, which is why <a class="ref sym-ref" href="lindebugfs.c.html#fn-102" title="debugfs_destroy" data-pop="function debugfs_destroy&#10;sys/compat/lindebugfs/lindebugfs.c:102&#10;static int debugfs_destroy(PFS_DESTROY_ARGS)">debugfs_destroy</a>() guards against NULL.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="lindebugfs.c.html#L237"><code>sys/compat/lindebugfs/lindebugfs.c:237</code> · debugfs_create_file()</a><a class="man-link" href="lindebugfs.c.html#L316"><code>sys/compat/lindebugfs/lindebugfs.c:316</code> · debugfs_create_dir()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-102">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_destroy</h3>
+          <div class="function-sig"><code>static int debugfs_destroy(PFS_DESTROY_ARGS)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L102">line 102</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="../../fs/pseudofs/pseudofs.c.html#fn-355" title="pfs_destroy" data-pop="function pfs_destroy&#10;sys/fs/pseudofs/pseudofs.c:355&#10;int pfs_destroy(struct pfs_node *pn)">pfs_destroy</a> callback registered for files, directories and symlinks. It releases the struct <a class="ref sym-ref" href="lindebugfs.c.html#L82" title="dentry_meta" data-pop="struct dentry_meta&#10;sys/compat/lindebugfs/lindebugfs.c:82&#10;struct dentry_meta { ... }&#10;Layout: sizeof 40 B, align 8, 5 fields">dentry_meta</a> allocated by the debugfs_create_*() functions, and additionally frees dm_data when the node is a symlink, because that is the only case where dm_data points at memory this file allocated with <a class="ref sym-ref" href="../../libkern/strdup.c.html#fn-40" title="strdup_flags" data-pop="function strdup_flags&#10;sys/libkern/strdup.c:40&#10;char * strdup_flags(const char *string, struct malloc_type *type, int flags)">strdup_flags</a>(). For <a class="ref sym-ref" href="lindebugfs.c.html#L80" title="DM_FILE" data-pop="macro DM_FILE&#10;sys/compat/lindebugfs/lindebugfs.c:80&#10;#define DM_FILE 0x3">DM_FILE</a> and <a class="ref sym-ref" href="lindebugfs.c.html#L79" title="DM_DIR" data-pop="macro DM_DIR&#10;sys/compat/lindebugfs/lindebugfs.c:79&#10;#define DM_DIR 0x2">DM_DIR</a>, dm_data belongs to the driver and is deliberately left alone. The dm != NULL test tolerates destruction of a node whose pn_data was never installed.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="lindebugfs.c.html#L237"><code>sys/compat/lindebugfs/lindebugfs.c:237</code> · debugfs_create_file()</a><a class="man-link" href="lindebugfs.c.html#L317"><code>sys/compat/lindebugfs/lindebugfs.c:317</code> · debugfs_create_dir()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/kern_malloc.c.p2.html#fn-958" data-pop="void free(void *addr, struct malloc_type *mtp)">free</a> <code>sys/kern/kern_malloc.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-115">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_fill</h3>
+          <div class="function-sig"><code>static int debugfs_fill(PFS_FILL_ARGS)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L115">line 115</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>pfs_fill callback that implements read and write for debugfs files by driving the driver's Linux struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/fs.h.html#L138" title="file_operations" data-pop="struct file_operations&#10;sys/compat/linuxkpi/common/include/linux/fs.h:138&#10;struct file_operations { ... }&#10;Layout: sizeof 104 B, align 8, 13 fields">file_operations</a>. pseudofs invokes this with the uio of the process reading or writing the file, so this function is the bridge between the FreeBSD VFS and Linux driver code. It returns a FreeBSD errno (negated from the Linux negative return value) or 0.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="lindebugfs.c.html#L236"><code>sys/compat/lindebugfs/lindebugfs.c:236</code> · debugfs_create_file()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../linuxkpi/common/include/linux/compat.h.html#fn-55" data-pop="static inline int linux_set_current_flags(struct thread *td, int flags)">linux_set_current_flags</a> <code>sys/compat/linuxkpi/common/include/linux/compat.h</code></li><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-203">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_fill_data</h3>
+          <div class="function-sig"><code>static int debugfs_fill_data(PFS_FILL_ARGS)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L203">line 203</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>pfs_fill callback for symlinks. pseudofs renders a symlink by writing its target into the sbuf, so this simply prints the strdup'ed destination string recorded in dm_data by <a class="ref sym-ref" href="lindebugfs.c.html#fn-327" title="debugfs_create_symlink" data-pop="function debugfs_create_symlink&#10;sys/compat/lindebugfs/lindebugfs.c:327&#10;struct dentry * debugfs_create_symlink(const char *name, struct dentry *parent, const char *dest)">debugfs_create_symlink</a>().</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="lindebugfs.c.html#L350"><code>sys/compat/lindebugfs/lindebugfs.c:350</code> · debugfs_create_symlink()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/subr_sbuf.c.html#fn-736" data-pop="int sbuf_printf(struct sbuf *s, const char *fmt, ...)">sbuf_printf</a> <code>sys/kern/subr_sbuf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-213">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_create_file</h3>
+          <div class="function-sig"><code>struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> * debugfs_create_file(const char *name, <a class="ref sym-ref" href="../linuxkpi/common/include/asm/types.h.html#L58" title="umode_t" data-pop="typedef umode_t&#10;sys/compat/linuxkpi/common/include/asm/types.h:58&#10;typedef unsigned short umode_t;&#10;Alias: umode_t → unsigned short&#10;Canonical: unsigned short (sizeof 2 B, align 2 B)">umode_t</a> mode, struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> *parent, void *data, const struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/fs.h.html#L138" title="file_operations" data-pop="struct file_operations&#10;sys/compat/linuxkpi/common/include/linux/fs.h:138&#10;struct file_operations { ... }&#10;Layout: sizeof 104 B, align 8, 13 fields">file_operations</a> *fops)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L213">line 213</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Create a debugfs file backed by a Linux struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/fs.h.html#L138" title="file_operations" data-pop="struct file_operations&#10;sys/compat/linuxkpi/common/include/linux/fs.h:138&#10;struct file_operations { ... }&#10;Layout: sizeof 104 B, align 8, 13 fields">file_operations</a>. This is the workhorse used by <a class="ref sym-ref" href="lindebugfs.c.html#fn-248" title="debugfs_create_file_size" data-pop="function debugfs_create_file_size&#10;sys/compat/lindebugfs/lindebugfs.c:248&#10;struct dentry * debugfs_create_file_size(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops, loff_t file_size __unused)&#10;Attributes: __unused">debugfs_create_file_size</a>(), <a class="ref sym-ref" href="lindebugfs.c.html#fn-268" title="debugfs_create_file_unsafe" data-pop="function debugfs_create_file_unsafe&#10;sys/compat/lindebugfs/lindebugfs.c:268&#10;struct dentry * debugfs_create_file_unsafe(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops)">debugfs_create_file_unsafe</a>(), <a class="ref sym-ref" href="lindebugfs.c.html#fn-803" title="debugfs_create_blob" data-pop="function debugfs_create_blob&#10;sys/compat/lindebugfs/lindebugfs.c:803&#10;struct dentry * debugfs_create_blob(const char *name, umode_t mode, struct dentry *parent, struct debugfs_blob_wrapper *value)">debugfs_create_blob</a>() and directly by drivers such as <a class="ref sym-ref" href="../../gnu/gcov/gcov_fs.c.html#fn-603" title="new_node" data-pop="function new_node&#10;sys/gnu/gcov/gcov_fs.c:603&#10;static struct gcov_node * new_node(struct gcov_node *parent, struct gcov_info *info, const char *name)">new_node</a>() in <a class="ref file-ref" href="../../gnu/gcov/gcov_fs.c.html">sys/gnu/gcov/gcov_fs.c</a> and <a class="ref sym-ref" href="../../ofed/drivers/infiniband/ulp/ipoib/ipoib_fs.c.html#fn-264" title="ipoib_create_debug_files" data-pop="function ipoib_create_debug_files&#10;sys/ofed/drivers/infiniband/ulp/ipoib/ipoib_fs.c:264&#10;void ipoib_create_debug_files(if_t dev)">ipoib_create_debug_files</a>() in <a class="ref file-ref" href="../../ofed/drivers/infiniband/ulp/ipoib/ipoib_fs.c.html">sys/ofed/drivers/infiniband/ulp/ipoib/ipoib_fs.c</a>. Allocation is <a class="ref sym-ref" href="../../sys/malloc.h.html#L52" title="M_NOWAIT" data-pop="macro M_NOWAIT&#10;sys/sys/malloc.h:52&#10;#define M_NOWAIT 0x0001 /* do not block */">M_NOWAIT</a> because debugfs creation happens from driver probe paths that may not sleep; failure returns NULL, which Linux drivers treat as a non-fatal 'no debugfs file' condition. A NULL parent means the file is created in <a class="ref sym-ref" href="lindebugfs.c.html#L76" title="debugfs_root" data-pop="variable debugfs_root&#10;sys/compat/lindebugfs/lindebugfs.c:76&#10;static struct pfs_node *debugfs_root;">debugfs_root</a>.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../linuxkpi/common/include/linux/debugfs.h.html#L60"><code>sys/compat/linuxkpi/common/include/linux/debugfs.h:60</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">5</span></div>
+          <ul><li><a href="lindebugfs.c.html#fn-803" data-pop="struct dentry * debugfs_create_blob(const char *name, umode_t mode, struct dentry *parent, struct debugfs_blob_wrapper *value)">debugfs_create_blob</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li><li><a href="lindebugfs.c.html#fn-248" data-pop="struct dentry * debugfs_create_file_size(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops, loff_t file_size __unused)">debugfs_create_file_size</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li><li><a href="lindebugfs.c.html#fn-268" data-pop="struct dentry * debugfs_create_file_unsafe(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops)">debugfs_create_file_unsafe</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li><li><a href="../../ofed/drivers/infiniband/ulp/ipoib/ipoib_fs.c.html#fn-264" data-pop="void ipoib_create_debug_files(if_t dev)">ipoib_create_debug_files</a> <code>sys/ofed/drivers/infiniband/ulp/ipoib/ipoib_fs.c</code></li><li><a href="../../gnu/gcov/gcov_fs.c.html#fn-603" data-pop="static struct gcov_node * new_node(struct gcov_node *parent, struct gcov_info *info, const char *name)">new_node</a> <code>sys/gnu/gcov/gcov_fs.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../kern/kern_malloc.c.p2.html#fn-958" data-pop="void free(void *addr, struct malloc_type *mtp)">free</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="../../kern/kern_malloc.c.p2.html#fn-643" data-pop="void * (malloc)(size_t size, struct malloc_type *mtp, int flags)">malloc</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="../../fs/pseudofs/pseudofs.c.html#fn-274" data-pop="int pfs_create_file(struct pfs_node *parent, struct pfs_node **opn, const char *name, pfs_fill_t fill, pfs_attr_t attr, pfs_vis_t vis, pfs_destroy_t destroy, int flags)">pfs_create_file</a> <code>sys/fs/pseudofs/pseudofs.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-248">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_create_file_size</h3>
+          <div class="function-sig"><code>struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> * debugfs_create_file_size(const char *name, <a class="ref sym-ref" href="../linuxkpi/common/include/asm/types.h.html#L58" title="umode_t" data-pop="typedef umode_t&#10;sys/compat/linuxkpi/common/include/asm/types.h:58&#10;typedef unsigned short umode_t;&#10;Alias: umode_t → unsigned short&#10;Canonical: unsigned short (sizeof 2 B, align 2 B)">umode_t</a> mode, struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> *parent, void *data, const struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/fs.h.html#L138" title="file_operations" data-pop="struct file_operations&#10;sys/compat/linuxkpi/common/include/linux/fs.h:138&#10;struct file_operations { ... }&#10;Layout: sizeof 104 B, align 8, 13 fields">file_operations</a> *fops, <a class="ref sym-ref" href="../linuxkpi/common/include/linux/types.h.html#L63" title="loff_t" data-pop="typedef loff_t&#10;sys/compat/linuxkpi/common/include/linux/types.h:63&#10;typedef off_t loff_t;&#10;Alias: loff_t → off_t → __off_t → __int64_t → long&#10;Canonical: long (sizeof 8 B, align 8 B)">loff_t</a> file_size __unused)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          <span class="pill attr-pill" title="Clang attribute">__unused</span>
+          <a class="pill pill-link" href="#L248">line 248</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Linux <a class="ref sym-ref" href="lindebugfs.c.html#fn-248" title="debugfs_create_file_size" data-pop="function debugfs_create_file_size&#10;sys/compat/lindebugfs/lindebugfs.c:248&#10;struct dentry * debugfs_create_file_size(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops, loff_t file_size __unused)&#10;Attributes: __unused">debugfs_create_file_size</a>() variant. The <a class="ref sym-ref" href="lindebugfs.c.html#L251" title="file_size" data-pop="variable file_size&#10;sys/compat/lindebugfs/lindebugfs.c:251&#10;loff_t file_size">file_size</a> argument is accepted and ignored (marked <a class="ref sym-ref" href="../../sys/cdefs.h.html#L150" title="__unused" data-pop="macro __unused&#10;sys/sys/cdefs.h:150&#10;#define __unused __attribute__((__unused__))">__unused</a>) because pseudofs files have no fixed size; the driver's read implementation determines how much data is available.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../linuxkpi/common/include/linux/debugfs.h.html#L65"><code>sys/compat/linuxkpi/common/include/linux/debugfs.h:65</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="lindebugfs.c.html#fn-213" data-pop="struct dentry * debugfs_create_file(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops)">debugfs_create_file</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-268">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_create_file_unsafe</h3>
+          <div class="function-sig"><code>struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> * debugfs_create_file_unsafe(const char *name, <a class="ref sym-ref" href="../linuxkpi/common/include/asm/types.h.html#L58" title="umode_t" data-pop="typedef umode_t&#10;sys/compat/linuxkpi/common/include/asm/types.h:58&#10;typedef unsigned short umode_t;&#10;Alias: umode_t → unsigned short&#10;Canonical: unsigned short (sizeof 2 B, align 2 B)">umode_t</a> mode, struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> *parent, void *data, const struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/fs.h.html#L138" title="file_operations" data-pop="struct file_operations&#10;sys/compat/linuxkpi/common/include/linux/fs.h:138&#10;struct file_operations { ... }&#10;Layout: sizeof 104 B, align 8, 13 fields">file_operations</a> *fops)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L268">line 268</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>NOTE: Files created with the _unsafe moniker will not be protected from debugfs core file removals. It is the responsibility of @fops to protect its file using debugfs_file_get() and debugfs_file_put(). FreeBSD's LinuxKPI lindebugfs does not perform file removals at the time of writing. Therefore there is no difference between functions with _unsafe and functions without _unsafe when using lindebugfs. Functions with _unsafe exist only for Linux compatibility.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../linuxkpi/common/include/linux/debugfs.h.html#L70"><code>sys/compat/linuxkpi/common/include/linux/debugfs.h:70</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="lindebugfs.c.html#fn-277" data-pop="struct dentry * debugfs_create_mode_unsafe(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops, const struct file_operations *fops_ro, const struct file_operations *fops_wo)">debugfs_create_mode_unsafe</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="lindebugfs.c.html#fn-213" data-pop="struct dentry * debugfs_create_file(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops)">debugfs_create_file</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-277">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_create_mode_unsafe</h3>
+          <div class="function-sig"><code>struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> * debugfs_create_mode_unsafe(const char *name, <a class="ref sym-ref" href="../linuxkpi/common/include/asm/types.h.html#L58" title="umode_t" data-pop="typedef umode_t&#10;sys/compat/linuxkpi/common/include/asm/types.h:58&#10;typedef unsigned short umode_t;&#10;Alias: umode_t → unsigned short&#10;Canonical: unsigned short (sizeof 2 B, align 2 B)">umode_t</a> mode, struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> *parent, void *data, const struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/fs.h.html#L138" title="file_operations" data-pop="struct file_operations&#10;sys/compat/linuxkpi/common/include/linux/fs.h:138&#10;struct file_operations { ... }&#10;Layout: sizeof 104 B, align 8, 13 fields">file_operations</a> *fops, const struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/fs.h.html#L138" title="file_operations" data-pop="struct file_operations&#10;sys/compat/linuxkpi/common/include/linux/fs.h:138&#10;struct file_operations { ... }&#10;Layout: sizeof 104 B, align 8, 13 fields">file_operations</a> *fops_ro, const struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/fs.h.html#L138" title="file_operations" data-pop="struct file_operations&#10;sys/compat/linuxkpi/common/include/linux/fs.h:138&#10;struct file_operations { ... }&#10;Layout: sizeof 104 B, align 8, 13 fields">file_operations</a> *fops_wo)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L277">line 277</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Select between three <a class="ref sym-ref" href="../linuxkpi/common/include/linux/fs.h.html#L138" title="file_operations" data-pop="struct file_operations&#10;sys/compat/linuxkpi/common/include/linux/fs.h:138&#10;struct file_operations { ... }&#10;Layout: sizeof 104 B, align 8, 13 fields">file_operations</a> based on the requested permission bits: read-only files get <a class="ref sym-ref" href="lindebugfs.c.html#L280" title="fops_ro" data-pop="variable fops_ro&#10;sys/compat/lindebugfs/lindebugfs.c:280&#10;const struct file_operations *fops_ro">fops_ro</a>, write-only files get <a class="ref sym-ref" href="lindebugfs.c.html#L281" title="fops_wo" data-pop="variable fops_wo&#10;sys/compat/lindebugfs/lindebugfs.c:281&#10;const struct file_operations *fops_wo">fops_wo</a>, and anything both readable and writable gets the full fops. This is the dispatch point used by every typed debugfs_create_*() helper below, which is why each of them supplies three operation tables.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../linuxkpi/common/include/linux/debugfs.h.html#L74"><code>sys/compat/linuxkpi/common/include/linux/debugfs.h:74</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">12</span></div>
+          <ul><li><a href="lindebugfs.c.html#fn-651" data-pop="void debugfs_create_atomic_t(const char *name, umode_t mode, struct dentry *parent, atomic_t *value)">debugfs_create_atomic_t</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li><li><a href="lindebugfs.c.html#fn-429" data-pop="void debugfs_create_bool(const char *name, umode_t mode, struct dentry *parent, bool *value)">debugfs_create_bool</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li><li><a href="lindebugfs.c.html#fn-766" data-pop="void debugfs_create_str(const char *name, umode_t mode, struct dentry *parent, char **value)">debugfs_create_str</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li><li><a href="lindebugfs.c.html#fn-499" data-pop="void debugfs_create_u16(const char *name, umode_t mode, struct dentry *parent, uint16_t *value)">debugfs_create_u16</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li><li><a href="lindebugfs.c.html#fn-540" data-pop="void debugfs_create_u32(const char *name, umode_t mode, struct dentry *parent, uint32_t *value)">debugfs_create_u32</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li><li><a href="lindebugfs.c.html#fn-581" data-pop="void debugfs_create_u64(const char *name, umode_t mode, struct dentry *parent, uint64_t *value)">debugfs_create_u64</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li><li><a href="lindebugfs.c.html#fn-458" data-pop="void debugfs_create_u8(const char *name, umode_t mode, struct dentry *parent, uint8_t *value)">debugfs_create_u8</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li><li><a href="lindebugfs.c.html#fn-622" data-pop="void debugfs_create_ulong(const char *name, umode_t mode, struct dentry *parent, unsigned long *value)">debugfs_create_ulong</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li><li><a href="lindebugfs.c.html#fn-511" data-pop="void debugfs_create_x16(const char *name, umode_t mode, struct dentry *parent, uint16_t *value)">debugfs_create_x16</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li><li><a href="lindebugfs.c.html#fn-552" data-pop="void debugfs_create_x32(const char *name, umode_t mode, struct dentry *parent, uint32_t *value)">debugfs_create_x32</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li><li><a href="lindebugfs.c.html#fn-593" data-pop="void debugfs_create_x64(const char *name, umode_t mode, struct dentry *parent, uint64_t *value)">debugfs_create_x64</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li><li><a href="lindebugfs.c.html#fn-470" data-pop="void debugfs_create_x8(const char *name, umode_t mode, struct dentry *parent, uint8_t *value)">debugfs_create_x8</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="lindebugfs.c.html#fn-268" data-pop="struct dentry * debugfs_create_file_unsafe(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops)">debugfs_create_file_unsafe</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-296">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_create_dir</h3>
+          <div class="function-sig"><code>struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> * debugfs_create_dir(const char *name, struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> *parent)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L296">line 296</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Create a debugfs directory. A NULL name is rejected up front, matching Linux semantics where <a class="ref sym-ref" href="lindebugfs.c.html#fn-296" title="debugfs_create_dir" data-pop="function debugfs_create_dir&#10;sys/compat/lindebugfs/lindebugfs.c:296&#10;struct dentry * debugfs_create_dir(const char *name, struct dentry *parent)">debugfs_create_dir</a>(NULL, ...) yields an error stub rather than a directory. Directories are created with mode 0700 regardless of any mode argument, and are attached to parent-&gt;d_pfs_node or to <a class="ref sym-ref" href="lindebugfs.c.html#L76" title="debugfs_root" data-pop="variable debugfs_root&#10;sys/compat/lindebugfs/lindebugfs.c:76&#10;static struct pfs_node *debugfs_root;">debugfs_root</a> when parent is NULL.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../linuxkpi/common/include/linux/debugfs.h.html#L80"><code>sys/compat/linuxkpi/common/include/linux/debugfs.h:80</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">3</span></div>
+          <ul><li><a href="../../gnu/gcov/gcov_fs.c.html#fn-950" data-pop="void gcov_fs_init(void)">gcov_fs_init</a> <code>sys/gnu/gcov/gcov_fs.c</code></li><li><a href="../../ofed/drivers/infiniband/ulp/ipoib/ipoib_fs.c.html#fn-292" data-pop="int ipoib_register_debugfs(void)">ipoib_register_debugfs</a> <code>sys/ofed/drivers/infiniband/ulp/ipoib/ipoib_fs.c</code></li><li><a href="../../gnu/gcov/gcov_fs.c.html#fn-603" data-pop="static struct gcov_node * new_node(struct gcov_node *parent, struct gcov_info *info, const char *name)">new_node</a> <code>sys/gnu/gcov/gcov_fs.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../kern/kern_malloc.c.p2.html#fn-958" data-pop="void free(void *addr, struct malloc_type *mtp)">free</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="../../kern/kern_malloc.c.p2.html#fn-643" data-pop="void * (malloc)(size_t size, struct malloc_type *mtp, int flags)">malloc</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="../../fs/pseudofs/pseudofs.c.html#fn-238" data-pop="int pfs_create_dir(struct pfs_node *parent, struct pfs_node **opn, const char *name, pfs_attr_t attr, pfs_vis_t vis, pfs_destroy_t destroy, int flags)">pfs_create_dir</a> <code>sys/fs/pseudofs/pseudofs.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-327">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_create_symlink</h3>
+          <div class="function-sig"><code>struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> * debugfs_create_symlink(const char *name, struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> *parent, const char *dest)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L327">line 327</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Create a debugfs symlink whose target string is copied into M_DFSINT memory with <a class="ref sym-ref" href="../../libkern/strdup.c.html#fn-40" title="strdup_flags" data-pop="function strdup_flags&#10;sys/libkern/strdup.c:40&#10;char * strdup_flags(const char *string, struct malloc_type *type, int flags)">strdup_flags</a>(). The copy is what <a class="ref sym-ref" href="lindebugfs.c.html#fn-102" title="debugfs_destroy" data-pop="function debugfs_destroy&#10;sys/compat/lindebugfs/lindebugfs.c:102&#10;static int debugfs_destroy(PFS_DESTROY_ARGS)">debugfs_destroy</a>() later frees, distinguished by dm_type == <a class="ref sym-ref" href="lindebugfs.c.html#L78" title="DM_SYMLINK" data-pop="macro DM_SYMLINK&#10;sys/compat/lindebugfs/lindebugfs.c:78&#10;#define DM_SYMLINK 0x1">DM_SYMLINK</a>; the driver's dest string may be transient. The two failure labels unwind in reverse order of allocation: the <a class="ref sym-ref" href="lindebugfs.c.html#L82" title="dentry_meta" data-pop="struct dentry_meta&#10;sys/compat/lindebugfs/lindebugfs.c:82&#10;struct dentry_meta { ... }&#10;Layout: sizeof 40 B, align 8, 5 fields">dentry_meta</a> first, then the copied target.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../linuxkpi/common/include/linux/debugfs.h.html#L82"><code>sys/compat/linuxkpi/common/include/linux/debugfs.h:82</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="../../gnu/gcov/gcov_fs.c.html#fn-538" data-pop="static void add_links(struct gcov_node *node, struct dentry *parent)">add_links</a> <code>sys/gnu/gcov/gcov_fs.c</code></li><li><a href="lindebugfs.c.html#fn-812" data-pop="static int lindebugfs_init(PFS_INIT_ARGS)">lindebugfs_init</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../kern/kern_malloc.c.p2.html#fn-958" data-pop="void free(void *addr, struct malloc_type *mtp)">free</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="../../kern/kern_malloc.c.p2.html#fn-643" data-pop="void * (malloc)(size_t size, struct malloc_type *mtp, int flags)">malloc</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="../../fs/pseudofs/pseudofs.c.html#fn-306" data-pop="int pfs_create_link(struct pfs_node *parent, struct pfs_node **opn, const char *name, pfs_fill_t fill, pfs_attr_t attr, pfs_vis_t vis, pfs_destroy_t destroy, int flags)">pfs_create_link</a> <code>sys/fs/pseudofs/pseudofs.c</code></li><li><a href="../../libkern/strdup.c.html#fn-40" data-pop="char * strdup_flags(const char *string, struct malloc_type *type, int flags)">strdup_flags</a> <code>sys/libkern/strdup.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-364">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_lookup</h3>
+          <div class="function-sig"><code>struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> * debugfs_lookup(const char *name, struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> *parent)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L364">line 364</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Look up a child dentry by name. <a class="ref sym-ref" href="../../fs/pseudofs/pseudofs.c.html#fn-338" title="pfs_find_node" data-pop="function pfs_find_node&#10;sys/fs/pseudofs/pseudofs.c:338&#10;struct pfs_node * pfs_find_node(struct pfs_node *parent, const char *name)">pfs_find_node</a>() takes the parent's mutex internally and returns the matching struct <a class="ref sym-ref" href="../../fs/pseudofs/pseudofs.h.html#L219" title="pfs_node" data-pop="struct pfs_node&#10;sys/fs/pseudofs/pseudofs.h:219&#10;struct pfs_node { ... }&#10;Layout: sizeof 152 B, align 8, 18 fields">pfs_node</a> or NULL; the struct dentry is then recovered from the pn_data pointer embedded in the <a class="ref sym-ref" href="lindebugfs.c.html#L82" title="dentry_meta" data-pop="struct dentry_meta&#10;sys/compat/lindebugfs/lindebugfs.c:82&#10;struct dentry_meta { ... }&#10;Layout: sizeof 40 B, align 8, 5 fields">dentry_meta</a>. parent is dereferenced without a NULL check, so callers must pass a valid dentry.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../linuxkpi/common/include/linux/debugfs.h.html#L85"><code>sys/compat/linuxkpi/common/include/linux/debugfs.h:85</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../fs/pseudofs/pseudofs.c.html#fn-338" data-pop="struct pfs_node * pfs_find_node(struct pfs_node *parent, const char *name)">pfs_find_node</a> <code>sys/fs/pseudofs/pseudofs.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-381">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_remove</h3>
+          <div class="function-sig"><code>void debugfs_remove(struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> *<a class="ref sym-ref" href="../../contrib/openzfs/include/sys/dnode.h.html#L278" title="dnode" data-pop="struct dnode&#10;sys/contrib/openzfs/include/sys/dnode.h:278&#10;struct dnode { ... }">dnode</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L381">line 381</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Remove a debugfs file or directory. <a class="ref sym-ref" href="../../fs/pseudofs/pseudofs.c.html#fn-355" title="pfs_destroy" data-pop="function pfs_destroy&#10;sys/fs/pseudofs/pseudofs.c:355&#10;int pfs_destroy(struct pfs_node *pn)">pfs_destroy</a>() detaches the node from its parent, revokes cached vnodes and filenos, invokes the <a class="ref sym-ref" href="../../fs/pseudofs/pseudofs_internal.h.html#fn-202" title="pn_destroy" data-pop="function pn_destroy&#10;sys/fs/pseudofs/pseudofs_internal.h:202&#10;static inline int pn_destroy(PFS_DESTROY_ARGS)">pn_destroy</a> callback (<a class="ref sym-ref" href="lindebugfs.c.html#fn-102" title="debugfs_destroy" data-pop="function debugfs_destroy&#10;sys/compat/lindebugfs/lindebugfs.c:102&#10;static int debugfs_destroy(PFS_DESTROY_ARGS)">debugfs_destroy</a>(), which frees the <a class="ref sym-ref" href="lindebugfs.c.html#L82" title="dentry_meta" data-pop="struct dentry_meta&#10;sys/compat/lindebugfs/lindebugfs.c:82&#10;struct dentry_meta { ... }&#10;Layout: sizeof 40 B, align 8, 5 fields">dentry_meta</a>) and frees the node. The dentry pointer passed in is invalid afterwards. Callers include <a class="ref sym-ref" href="../../gnu/gcov/gcov_fs.c.html#fn-658" title="release_node" data-pop="function release_node&#10;sys/gnu/gcov/gcov_fs.c:658&#10;static void release_node(struct gcov_node *node)">release_node</a>() and <a class="ref sym-ref" href="../../gnu/gcov/gcov_fs.c.html#fn-642" title="remove_links" data-pop="function remove_links&#10;sys/gnu/gcov/gcov_fs.c:642&#10;static void remove_links(struct gcov_node *node)">remove_links</a>() in <a class="ref file-ref" href="../../gnu/gcov/gcov_fs.c.html">sys/gnu/gcov/gcov_fs.c</a> and <a class="ref sym-ref" href="../../ofed/drivers/infiniband/ulp/ipoib/ipoib_fs.c.html#fn-282" title="ipoib_delete_debug_files" data-pop="function ipoib_delete_debug_files&#10;sys/ofed/drivers/infiniband/ulp/ipoib/ipoib_fs.c:282&#10;void ipoib_delete_debug_files(if_t dev)">ipoib_delete_debug_files</a>() in <a class="ref file-ref" href="../../ofed/drivers/infiniband/ulp/ipoib/ipoib_fs.c.html">sys/ofed/drivers/infiniband/ulp/ipoib/ipoib_fs.c</a>.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../linuxkpi/common/include/linux/debugfs.h.html#L87"><code>sys/compat/linuxkpi/common/include/linux/debugfs.h:87</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">5</span></div>
+          <ul><li><a href="../../gnu/gcov/gcov_fs.c.html#fn-538" data-pop="static void add_links(struct gcov_node *node, struct dentry *parent)">add_links</a> <code>sys/gnu/gcov/gcov_fs.c</code></li><li><a href="../../ofed/drivers/infiniband/ulp/ipoib/ipoib_fs.c.html#fn-282" data-pop="void ipoib_delete_debug_files(if_t dev)">ipoib_delete_debug_files</a> <code>sys/ofed/drivers/infiniband/ulp/ipoib/ipoib_fs.c</code></li><li><a href="../../ofed/drivers/infiniband/ulp/ipoib/ipoib_fs.c.html#fn-298" data-pop="void ipoib_unregister_debugfs(void)">ipoib_unregister_debugfs</a> <code>sys/ofed/drivers/infiniband/ulp/ipoib/ipoib_fs.c</code></li><li><a href="../../gnu/gcov/gcov_fs.c.html#fn-658" data-pop="static void release_node(struct gcov_node *node)">release_node</a> <code>sys/gnu/gcov/gcov_fs.c</code></li><li><a href="../../gnu/gcov/gcov_fs.c.html#fn-642" data-pop="static void remove_links(struct gcov_node *node)">remove_links</a> <code>sys/gnu/gcov/gcov_fs.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../fs/pseudofs/pseudofs.c.html#fn-355" data-pop="int pfs_destroy(struct pfs_node *pn)">pfs_destroy</a> <code>sys/fs/pseudofs/pseudofs.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-390">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_remove_recursive</h3>
+          <div class="function-sig"><code>void debugfs_remove_recursive(struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> *<a class="ref sym-ref" href="../../contrib/openzfs/include/sys/dnode.h.html#L278" title="dnode" data-pop="struct dnode&#10;sys/contrib/openzfs/include/sys/dnode.h:278&#10;struct dnode { ... }">dnode</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L390">line 390</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Linux <a class="ref sym-ref" href="lindebugfs.c.html#fn-390" title="debugfs_remove_recursive" data-pop="function debugfs_remove_recursive&#10;sys/compat/lindebugfs/lindebugfs.c:390&#10;void debugfs_remove_recursive(struct dentry *dnode)">debugfs_remove_recursive</a>(). Identical to <a class="ref sym-ref" href="lindebugfs.c.html#fn-381" title="debugfs_remove" data-pop="function debugfs_remove&#10;sys/compat/lindebugfs/lindebugfs.c:381&#10;void debugfs_remove(struct dentry *dnode)">debugfs_remove</a>() here because <a class="ref sym-ref" href="../../fs/pseudofs/pseudofs.c.html#fn-355" title="pfs_destroy" data-pop="function pfs_destroy&#10;sys/fs/pseudofs/pseudofs.c:355&#10;int pfs_destroy(struct pfs_node *pn)">pfs_destroy</a>() already tears down the entire subtree beneath the node, so there is no separate recursive walk to perform.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../linuxkpi/common/include/linux/debugfs.h.html#L89"><code>sys/compat/linuxkpi/common/include/linux/debugfs.h:89</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../fs/pseudofs/pseudofs.c.html#fn-355" data-pop="int pfs_destroy(struct pfs_node *pn)">pfs_destroy</a> <code>sys/fs/pseudofs/pseudofs.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-399">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_bool_get</h3>
+          <div class="function-sig"><code>static int debugfs_bool_get(void *data, uint64_t *ullval)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L399">line 399</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Accessor pair for the <a class="ref sym-ref" href="../linuxkpi/common/include/linux/debugfs.h.html#L91" title="DEFINE_DEBUGFS_ATTRIBUTE" data-pop="macro DEFINE_DEBUGFS_ATTRIBUTE&#10;sys/compat/linuxkpi/common/include/linux/debugfs.h:91&#10;#define DEFINE_DEBUGFS_ATTRIBUTE(__fops, __get, __set, __fmt) \">DEFINE_DEBUGFS_ATTRIBUTE</a> machinery. <a class="ref sym-ref" href="../linuxkpi/common/src/linux_simple_attr.c.html#fn-102" title="simple_attr_read" data-pop="function simple_attr_read&#10;sys/compat/linuxkpi/common/src/linux_simple_attr.c:102&#10;ssize_t simple_attr_read(struct file *filp, char __user *buf, size_t read_size, loff_t *ppos)">simple_attr_read</a>() and <a class="ref sym-ref" href="../linuxkpi/common/src/linux_simple_attr.c.html#fn-195" title="simple_attr_write" data-pop="function simple_attr_write&#10;sys/compat/linuxkpi/common/src/linux_simple_attr.c:195&#10;ssize_t simple_attr_write(struct file *filp, const char __user *buf, size_t write_size, loff_t *ppos)">simple_attr_write</a>() in <a class="ref file-ref" href="../linuxkpi/common/include/linux/fs.h.html">sys/compat/linuxkpi/common/include/linux/fs.h</a> call these get/set functions and format the uint64_t result with the format string supplied to the macro. The bool is normalised to exactly 0 or 1 so that any non-zero driver value prints as 1.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-412">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_bool_set</h3>
+          <div class="function-sig"><code>static int debugfs_bool_set(void *data, uint64_t ullval)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L412">line 412</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Store side of the bool attribute: any non-zero uint64_t written by the user becomes 1, zero becomes 0. The write is a plain store with no locking, matching Linux debugfs semantics where the driver owns synchronization of its own variable.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-429">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_create_bool</h3>
+          <div class="function-sig"><code>void debugfs_create_bool(const char *name, <a class="ref sym-ref" href="../linuxkpi/common/include/asm/types.h.html#L58" title="umode_t" data-pop="typedef umode_t&#10;sys/compat/linuxkpi/common/include/asm/types.h:58&#10;typedef unsigned short umode_t;&#10;Alias: umode_t → unsigned short&#10;Canonical: unsigned short (sizeof 2 B, align 2 B)">umode_t</a> mode, struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> *parent, bool *value)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L429">line 429</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Export a driver-owned bool as a debugfs file. The value pointer is stored as dm_data and dereferenced on every read and write, so the driver must keep the variable alive for as long as the debugfs node exists.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../linuxkpi/common/include/linux/debugfs.h.html#L96"><code>sys/compat/linuxkpi/common/include/linux/debugfs.h:96</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="lindebugfs.c.html#fn-277" data-pop="struct dentry * debugfs_create_mode_unsafe(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops, const struct file_operations *fops_ro, const struct file_operations *fops_wo)">debugfs_create_mode_unsafe</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-438">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_u8_get</h3>
+          <div class="function-sig"><code>static int debugfs_u8_get(void *data, uint64_t *value)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L438">line 438</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>The u8, u16, u32, u64, unsigned long and <a class="ref sym-ref" href="../linuxkpi/common/include/asm/atomic.h.html#L40" title="atomic_t" data-pop="typedef atomic_t&#10;sys/compat/linuxkpi/common/include/asm/atomic.h:40&#10;typedef struct { volatile int counter; } atomic_t;&#10;Canonical: atomic_t (sizeof 4 B, align 4 B)">atomic_t</a> families below all follow the same pattern: a get function that widens the driver variable into a uint64_t, a set function that narrows it back, three <a class="ref sym-ref" href="../linuxkpi/common/include/linux/debugfs.h.html#L91" title="DEFINE_DEBUGFS_ATTRIBUTE" data-pop="macro DEFINE_DEBUGFS_ATTRIBUTE&#10;sys/compat/linuxkpi/common/include/linux/debugfs.h:91&#10;#define DEFINE_DEBUGFS_ATTRIBUTE(__fops, __get, __set, __fmt) \">DEFINE_DEBUGFS_ATTRIBUTE</a> tables (read/write, read-only, write-only) and a debugfs_create_*() wrapper that hands them to <a class="ref sym-ref" href="lindebugfs.c.html#fn-277" title="debugfs_create_mode_unsafe" data-pop="function debugfs_create_mode_unsafe&#10;sys/compat/lindebugfs/lindebugfs.c:277&#10;struct dentry * debugfs_create_mode_unsafe(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops, const struct file_operations *fops_ro, const struct file_operations *fops_wo)">debugfs_create_mode_unsafe</a>(). The x-prefixed variants reuse the same accessors with a 0x%016llx format so the value is printed in hexadecimal. None of the accessors take a lock; the driver is responsible for making its variable safe to read and write concurrently.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-446">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_u8_set</h3>
+          <div class="function-sig"><code>static int debugfs_u8_set(void *data, uint64_t value)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L446">line 446</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Setter half of the 8-bit debugfs attribute pair. <a class="ref sym-ref" href="../linuxkpi/common/src/linux_simple_attr.c.html#fn-195" title="simple_attr_write" data-pop="function simple_attr_write&#10;sys/compat/linuxkpi/common/src/linux_simple_attr.c:195&#10;ssize_t simple_attr_write(struct file *filp, const char __user *buf, size_t write_size, loff_t *ppos)">simple_attr_write</a>() in <a class="ref file-ref" href="../linuxkpi/common/include/linux/fs.h.html">sys/compat/linuxkpi/common/include/linux/fs.h</a> parses the user's decimal input into a uint64_t and passes it here together with the driver's data pointer (the dm_data field of struct <a class="ref sym-ref" href="lindebugfs.c.html#L82" title="dentry_meta" data-pop="struct dentry_meta&#10;sys/compat/lindebugfs/lindebugfs.c:82&#10;struct dentry_meta { ... }&#10;Layout: sizeof 40 B, align 8, 5 fields">dentry_meta</a> recorded by <a class="ref sym-ref" href="lindebugfs.c.html#fn-213" title="debugfs_create_file" data-pop="function debugfs_create_file&#10;sys/compat/lindebugfs/lindebugfs.c:213&#10;struct dentry * debugfs_create_file(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops)">debugfs_create_file</a>()); the value is narrowed to uint8_t, so anything above 255 is silently truncated rather than rejected. The store is a plain byte write with no locking or atomicity, which is adequate for the flags and counters this interface normally exposes. It always returns 0, so the caller has no way to observe a failure.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-458">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_create_u8</h3>
+          <div class="function-sig"><code>void debugfs_create_u8(const char *name, <a class="ref sym-ref" href="../linuxkpi/common/include/asm/types.h.html#L58" title="umode_t" data-pop="typedef umode_t&#10;sys/compat/linuxkpi/common/include/asm/types.h:58&#10;typedef unsigned short umode_t;&#10;Alias: umode_t → unsigned short&#10;Canonical: unsigned short (sizeof 2 B, align 2 B)">umode_t</a> mode, struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> *parent, uint8_t *value)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L458">line 458</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Linux <a class="ref sym-ref" href="lindebugfs.c.html#fn-458" title="debugfs_create_u8" data-pop="function debugfs_create_u8&#10;sys/compat/lindebugfs/lindebugfs.c:458&#10;void debugfs_create_u8(const char *name, umode_t mode, struct dentry *parent, uint8_t *value)">debugfs_create_u8</a>() entry point used by LinuxKPI drivers to expose a uint8_t variable as a decimal debugfs file. It delegates to <a class="ref sym-ref" href="lindebugfs.c.html#fn-277" title="debugfs_create_mode_unsafe" data-pop="function debugfs_create_mode_unsafe&#10;sys/compat/lindebugfs/lindebugfs.c:277&#10;struct dentry * debugfs_create_mode_unsafe(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops, const struct file_operations *fops_ro, const struct file_operations *fops_wo)">debugfs_create_mode_unsafe</a>(), which selects between the fops_u8, fops_u8_ro and fops_u8_wo operation sets built by <a class="ref sym-ref" href="../linuxkpi/common/include/linux/debugfs.h.html#L91" title="DEFINE_DEBUGFS_ATTRIBUTE" data-pop="macro DEFINE_DEBUGFS_ATTRIBUTE&#10;sys/compat/linuxkpi/common/include/linux/debugfs.h:91&#10;#define DEFINE_DEBUGFS_ATTRIBUTE(__fops, __get, __set, __fmt) \">DEFINE_DEBUGFS_ATTRIBUTE</a>() at lines 453-455 based on the requested mode bits. The underlying node is allocated with <a class="ref sym-ref" href="../../sys/malloc.h.html#L52" title="M_NOWAIT" data-pop="macro M_NOWAIT&#10;sys/sys/malloc.h:52&#10;#define M_NOWAIT 0x0001 /* do not block */">M_NOWAIT</a> and the function returns void, so an allocation or <a class="ref sym-ref" href="../../fs/pseudofs/pseudofs.c.html#fn-274" title="pfs_create_file" data-pop="function pfs_create_file&#10;sys/fs/pseudofs/pseudofs.c:274&#10;int pfs_create_file(struct pfs_node *parent, struct pfs_node **opn, const char *name, pfs_fill_t fill, pfs_attr_t attr, pfs_vis_t vis, pfs_destroy_t destroy, int flags)">pfs_create_file</a>() failure is not reported to the caller and the file simply does not appear.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../linuxkpi/common/include/linux/debugfs.h.html#L98"><code>sys/compat/linuxkpi/common/include/linux/debugfs.h:98</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="lindebugfs.c.html#fn-277" data-pop="struct dentry * debugfs_create_mode_unsafe(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops, const struct file_operations *fops_ro, const struct file_operations *fops_wo)">debugfs_create_mode_unsafe</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-470">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_create_x8</h3>
+          <div class="function-sig"><code>void debugfs_create_x8(const char *name, <a class="ref sym-ref" href="../linuxkpi/common/include/asm/types.h.html#L58" title="umode_t" data-pop="typedef umode_t&#10;sys/compat/linuxkpi/common/include/asm/types.h:58&#10;typedef unsigned short umode_t;&#10;Alias: umode_t → unsigned short&#10;Canonical: unsigned short (sizeof 2 B, align 2 B)">umode_t</a> mode, struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> *parent, uint8_t *value)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L470">line 470</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Hexadecimal variant of <a class="ref sym-ref" href="lindebugfs.c.html#fn-458" title="debugfs_create_u8" data-pop="function debugfs_create_u8&#10;sys/compat/lindebugfs/lindebugfs.c:458&#10;void debugfs_create_u8(const char *name, umode_t mode, struct dentry *parent, uint8_t *value)">debugfs_create_u8</a>(). It uses the same <a class="ref sym-ref" href="lindebugfs.c.html#fn-438" title="debugfs_u8_get" data-pop="function debugfs_u8_get&#10;sys/compat/lindebugfs/lindebugfs.c:438&#10;static int debugfs_u8_get(void *data, uint64_t *value)">debugfs_u8_get</a>()/<a class="ref sym-ref" href="lindebugfs.c.html#fn-446" title="debugfs_u8_set" data-pop="function debugfs_u8_set&#10;sys/compat/lindebugfs/lindebugfs.c:446&#10;static int debugfs_u8_set(void *data, uint64_t value)">debugfs_u8_set</a>() accessors as the decimal version but binds them to the fops_x8* attribute sets whose format string is 0x%016llx, so reads print a zero-padded 64-bit hexadecimal value while writes still parse into a uint8_t. Mode-based selection of the read-only, write-only or read-write operation set happens inside <a class="ref sym-ref" href="lindebugfs.c.html#fn-277" title="debugfs_create_mode_unsafe" data-pop="function debugfs_create_mode_unsafe&#10;sys/compat/lindebugfs/lindebugfs.c:277&#10;struct dentry * debugfs_create_mode_unsafe(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops, const struct file_operations *fops_ro, const struct file_operations *fops_wo)">debugfs_create_mode_unsafe</a>().</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../linuxkpi/common/include/linux/debugfs.h.html#L106"><code>sys/compat/linuxkpi/common/include/linux/debugfs.h:106</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="lindebugfs.c.html#fn-277" data-pop="struct dentry * debugfs_create_mode_unsafe(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops, const struct file_operations *fops_ro, const struct file_operations *fops_wo)">debugfs_create_mode_unsafe</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-479">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_u16_get</h3>
+          <div class="function-sig"><code>static int debugfs_u16_get(void *data, uint64_t *value)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L479">line 479</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Getter half of the 16-bit debugfs attribute pair. <a class="ref sym-ref" href="../linuxkpi/common/src/linux_simple_attr.c.html#fn-102" title="simple_attr_read" data-pop="function simple_attr_read&#10;sys/compat/linuxkpi/common/src/linux_simple_attr.c:102&#10;ssize_t simple_attr_read(struct file *filp, char __user *buf, size_t read_size, loff_t *ppos)">simple_attr_read</a>() in <a class="ref file-ref" href="../linuxkpi/common/include/linux/fs.h.html">sys/compat/linuxkpi/common/include/linux/fs.h</a> calls it with the driver's data pointer and formats the result using the %u conversion supplied by <a class="ref sym-ref" href="../linuxkpi/common/include/linux/debugfs.h.html#L91" title="DEFINE_DEBUGFS_ATTRIBUTE" data-pop="macro DEFINE_DEBUGFS_ATTRIBUTE&#10;sys/compat/linuxkpi/common/include/linux/debugfs.h:91&#10;#define DEFINE_DEBUGFS_ATTRIBUTE(__fops, __get, __set, __fmt) \">DEFINE_DEBUGFS_ATTRIBUTE</a>() for fops_u16. The uint16_t is widened to uint64_t, so the value is always non-negative and no sign handling is required on the read path.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-487">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_u16_set</h3>
+          <div class="function-sig"><code>static int debugfs_u16_set(void *data, uint64_t value)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L487">line 487</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Setter half of the 16-bit debugfs attribute pair, invoked by <a class="ref sym-ref" href="../linuxkpi/common/src/linux_simple_attr.c.html#fn-195" title="simple_attr_write" data-pop="function simple_attr_write&#10;sys/compat/linuxkpi/common/src/linux_simple_attr.c:195&#10;ssize_t simple_attr_write(struct file *filp, const char __user *buf, size_t write_size, loff_t *ppos)">simple_attr_write</a>() with the parsed uint64_t value and the driver's data pointer. The explicit cast to uint16_t truncates values that do not fit, matching the permissive behaviour of the other width-specific setters in this file. The write is a plain, non-atomic store, so drivers that update the variable concurrently from other CPUs need their own synchronization.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-499">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_create_u16</h3>
+          <div class="function-sig"><code>void debugfs_create_u16(const char *name, <a class="ref sym-ref" href="../linuxkpi/common/include/asm/types.h.html#L58" title="umode_t" data-pop="typedef umode_t&#10;sys/compat/linuxkpi/common/include/asm/types.h:58&#10;typedef unsigned short umode_t;&#10;Alias: umode_t → unsigned short&#10;Canonical: unsigned short (sizeof 2 B, align 2 B)">umode_t</a> mode, struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> *parent, uint16_t *value)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L499">line 499</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Linux <a class="ref sym-ref" href="lindebugfs.c.html#fn-499" title="debugfs_create_u16" data-pop="function debugfs_create_u16&#10;sys/compat/lindebugfs/lindebugfs.c:499&#10;void debugfs_create_u16(const char *name, umode_t mode, struct dentry *parent, uint16_t *value)">debugfs_create_u16</a>() entry point, exposing a uint16_t variable as a decimal debugfs file. The three attribute sets fops_u16, fops_u16_ro and fops_u16_wo are chosen by <a class="ref sym-ref" href="lindebugfs.c.html#fn-277" title="debugfs_create_mode_unsafe" data-pop="function debugfs_create_mode_unsafe&#10;sys/compat/lindebugfs/lindebugfs.c:277&#10;struct dentry * debugfs_create_mode_unsafe(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops, const struct file_operations *fops_ro, const struct file_operations *fops_wo)">debugfs_create_mode_unsafe</a>() according to the mode argument, so a read-only mode produces a file whose <a class="ref sym-ref" href="../linuxkpi/common/include/linux/fs.h.html#L138" title="file_operations" data-pop="struct file_operations&#10;sys/compat/linuxkpi/common/include/linux/fs.h:138&#10;struct file_operations { ... }&#10;Layout: sizeof 104 B, align 8, 13 fields">file_operations</a> has no write method and <a class="ref sym-ref" href="lindebugfs.c.html#fn-115" title="debugfs_fill" data-pop="function debugfs_fill&#10;sys/compat/lindebugfs/lindebugfs.c:115&#10;static int debugfs_fill(PFS_FILL_ARGS)">debugfs_fill</a>() will report -ENODEV for UIO_WRITE. Allocation uses <a class="ref sym-ref" href="../../sys/malloc.h.html#L52" title="M_NOWAIT" data-pop="macro M_NOWAIT&#10;sys/sys/malloc.h:52&#10;#define M_NOWAIT 0x0001 /* do not block */">M_NOWAIT</a> and the return type is void, so failures are silent.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../linuxkpi/common/include/linux/debugfs.h.html#L100"><code>sys/compat/linuxkpi/common/include/linux/debugfs.h:100</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="lindebugfs.c.html#fn-277" data-pop="struct dentry * debugfs_create_mode_unsafe(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops, const struct file_operations *fops_ro, const struct file_operations *fops_wo)">debugfs_create_mode_unsafe</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-511">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_create_x16</h3>
+          <div class="function-sig"><code>void debugfs_create_x16(const char *name, <a class="ref sym-ref" href="../linuxkpi/common/include/asm/types.h.html#L58" title="umode_t" data-pop="typedef umode_t&#10;sys/compat/linuxkpi/common/include/asm/types.h:58&#10;typedef unsigned short umode_t;&#10;Alias: umode_t → unsigned short&#10;Canonical: unsigned short (sizeof 2 B, align 2 B)">umode_t</a> mode, struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> *parent, uint16_t *value)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L511">line 511</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Hexadecimal variant of <a class="ref sym-ref" href="lindebugfs.c.html#fn-499" title="debugfs_create_u16" data-pop="function debugfs_create_u16&#10;sys/compat/lindebugfs/lindebugfs.c:499&#10;void debugfs_create_u16(const char *name, umode_t mode, struct dentry *parent, uint16_t *value)">debugfs_create_u16</a>(). The accessors are identical to the decimal case; only the format string differs, 0x%016llx via the fops_x16* attribute sets, which is what Linux tooling expects when reading register-like values.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../linuxkpi/common/include/linux/debugfs.h.html#L108"><code>sys/compat/linuxkpi/common/include/linux/debugfs.h:108</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="lindebugfs.c.html#fn-277" data-pop="struct dentry * debugfs_create_mode_unsafe(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops, const struct file_operations *fops_ro, const struct file_operations *fops_wo)">debugfs_create_mode_unsafe</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-520">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_u32_get</h3>
+          <div class="function-sig"><code>static int debugfs_u32_get(void *data, uint64_t *value)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L520">line 520</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Getter half of the 32-bit debugfs attribute pair. <a class="ref sym-ref" href="../linuxkpi/common/src/linux_simple_attr.c.html#fn-102" title="simple_attr_read" data-pop="function simple_attr_read&#10;sys/compat/linuxkpi/common/src/linux_simple_attr.c:102&#10;ssize_t simple_attr_read(struct file *filp, char __user *buf, size_t read_size, loff_t *ppos)">simple_attr_read</a>() passes the driver's data pointer, the uint32_t is widened into the uint64_t output parameter, and the result is rendered with the %u format from the fops_u32 attribute set. Widening rather than sign-extending is deliberate: the value is treated as unsigned.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-528">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_u32_set</h3>
+          <div class="function-sig"><code>static int debugfs_u32_set(void *data, uint64_t value)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L528">line 528</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Setter half of the 32-bit debugfs attribute pair, called by <a class="ref sym-ref" href="../linuxkpi/common/src/linux_simple_attr.c.html#fn-195" title="simple_attr_write" data-pop="function simple_attr_write&#10;sys/compat/linuxkpi/common/src/linux_simple_attr.c:195&#10;ssize_t simple_attr_write(struct file *filp, const char __user *buf, size_t write_size, loff_t *ppos)">simple_attr_write</a>() with the parsed uint64_t. The cast to uint32_t discards any high bits, so an out-of-range write is truncated instead of returning an error. As with the narrower setters there is no locking, which is acceptable for the diagnostic counters and tunables that typically use this interface.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-540">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_create_u32</h3>
+          <div class="function-sig"><code>void debugfs_create_u32(const char *name, <a class="ref sym-ref" href="../linuxkpi/common/include/asm/types.h.html#L58" title="umode_t" data-pop="typedef umode_t&#10;sys/compat/linuxkpi/common/include/asm/types.h:58&#10;typedef unsigned short umode_t;&#10;Alias: umode_t → unsigned short&#10;Canonical: unsigned short (sizeof 2 B, align 2 B)">umode_t</a> mode, struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> *parent, uint32_t *value)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L540">line 540</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Linux <a class="ref sym-ref" href="lindebugfs.c.html#fn-540" title="debugfs_create_u32" data-pop="function debugfs_create_u32&#10;sys/compat/lindebugfs/lindebugfs.c:540&#10;void debugfs_create_u32(const char *name, umode_t mode, struct dentry *parent, uint32_t *value)">debugfs_create_u32</a>() entry point for exposing a uint32_t variable as a decimal debugfs file. <a class="ref sym-ref" href="lindebugfs.c.html#fn-277" title="debugfs_create_mode_unsafe" data-pop="function debugfs_create_mode_unsafe&#10;sys/compat/lindebugfs/lindebugfs.c:277&#10;struct dentry * debugfs_create_mode_unsafe(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops, const struct file_operations *fops_ro, const struct file_operations *fops_wo)">debugfs_create_mode_unsafe</a>() picks fops_u32, fops_u32_ro or fops_u32_wo based on the mode, and the resulting node is created through <a class="ref sym-ref" href="lindebugfs.c.html#fn-213" title="debugfs_create_file" data-pop="function debugfs_create_file&#10;sys/compat/lindebugfs/lindebugfs.c:213&#10;struct dentry * debugfs_create_file(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops)">debugfs_create_file</a>() with <a class="ref sym-ref" href="../../sys/malloc.h.html#L52" title="M_NOWAIT" data-pop="macro M_NOWAIT&#10;sys/sys/malloc.h:52&#10;#define M_NOWAIT 0x0001 /* do not block */">M_NOWAIT</a> allocation. Because the function returns void, a driver cannot distinguish a successfully created file from an allocation failure.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../linuxkpi/common/include/linux/debugfs.h.html#L102"><code>sys/compat/linuxkpi/common/include/linux/debugfs.h:102</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="lindebugfs.c.html#fn-277" data-pop="struct dentry * debugfs_create_mode_unsafe(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops, const struct file_operations *fops_ro, const struct file_operations *fops_wo)">debugfs_create_mode_unsafe</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-552">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_create_x32</h3>
+          <div class="function-sig"><code>void debugfs_create_x32(const char *name, <a class="ref sym-ref" href="../linuxkpi/common/include/asm/types.h.html#L58" title="umode_t" data-pop="typedef umode_t&#10;sys/compat/linuxkpi/common/include/asm/types.h:58&#10;typedef unsigned short umode_t;&#10;Alias: umode_t → unsigned short&#10;Canonical: unsigned short (sizeof 2 B, align 2 B)">umode_t</a> mode, struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> *parent, uint32_t *value)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L552">line 552</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Hexadecimal variant of <a class="ref sym-ref" href="lindebugfs.c.html#fn-540" title="debugfs_create_u32" data-pop="function debugfs_create_u32&#10;sys/compat/lindebugfs/lindebugfs.c:540&#10;void debugfs_create_u32(const char *name, umode_t mode, struct dentry *parent, uint32_t *value)">debugfs_create_u32</a>(), binding the same <a class="ref sym-ref" href="lindebugfs.c.html#fn-520" title="debugfs_u32_get" data-pop="function debugfs_u32_get&#10;sys/compat/lindebugfs/lindebugfs.c:520&#10;static int debugfs_u32_get(void *data, uint64_t *value)">debugfs_u32_get</a>()/<a class="ref sym-ref" href="lindebugfs.c.html#fn-528" title="debugfs_u32_set" data-pop="function debugfs_u32_set&#10;sys/compat/lindebugfs/lindebugfs.c:528&#10;static int debugfs_u32_set(void *data, uint64_t value)">debugfs_u32_set</a>() accessors to the fops_x32* attribute sets that print 0x%016llx. This is the form Linux drivers use for hardware register mirrors where the hexadecimal representation is the natural one.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../linuxkpi/common/include/linux/debugfs.h.html#L110"><code>sys/compat/linuxkpi/common/include/linux/debugfs.h:110</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="lindebugfs.c.html#fn-277" data-pop="struct dentry * debugfs_create_mode_unsafe(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops, const struct file_operations *fops_ro, const struct file_operations *fops_wo)">debugfs_create_mode_unsafe</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-561">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_u64_get</h3>
+          <div class="function-sig"><code>static int debugfs_u64_get(void *data, uint64_t *value)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L561">line 561</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Getter half of the 64-bit debugfs attribute pair. It reads the driver's uint64_t directly into the output parameter, so no widening or truncation occurs and the full 64-bit value reaches <a class="ref sym-ref" href="../linuxkpi/common/src/linux_simple_attr.c.html#fn-102" title="simple_attr_read" data-pop="function simple_attr_read&#10;sys/compat/linuxkpi/common/src/linux_simple_attr.c:102&#10;ssize_t simple_attr_read(struct file *filp, char __user *buf, size_t read_size, loff_t *ppos)">simple_attr_read</a>() and the %u format used by fops_u64.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-569">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_u64_set</h3>
+          <div class="function-sig"><code>static int debugfs_u64_set(void *data, uint64_t value)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L569">line 569</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Setter half of the 64-bit debugfs attribute pair. Unlike the narrower widths this stores the parsed uint64_t without any cast, so the value written by the user is preserved exactly. The store is still a plain, non-atomic assignment; drivers needing atomic updates should use <a class="ref sym-ref" href="lindebugfs.c.html#fn-651" title="debugfs_create_atomic_t" data-pop="function debugfs_create_atomic_t&#10;sys/compat/lindebugfs/lindebugfs.c:651&#10;void debugfs_create_atomic_t(const char *name, umode_t mode, struct dentry *parent, atomic_t *value)">debugfs_create_atomic_t</a>() instead.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-581">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_create_u64</h3>
+          <div class="function-sig"><code>void debugfs_create_u64(const char *name, <a class="ref sym-ref" href="../linuxkpi/common/include/asm/types.h.html#L58" title="umode_t" data-pop="typedef umode_t&#10;sys/compat/linuxkpi/common/include/asm/types.h:58&#10;typedef unsigned short umode_t;&#10;Alias: umode_t → unsigned short&#10;Canonical: unsigned short (sizeof 2 B, align 2 B)">umode_t</a> mode, struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> *parent, uint64_t *value)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L581">line 581</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Linux <a class="ref sym-ref" href="lindebugfs.c.html#fn-581" title="debugfs_create_u64" data-pop="function debugfs_create_u64&#10;sys/compat/lindebugfs/lindebugfs.c:581&#10;void debugfs_create_u64(const char *name, umode_t mode, struct dentry *parent, uint64_t *value)">debugfs_create_u64</a>() entry point for exposing a uint64_t variable as a decimal debugfs file. The attribute sets fops_u64, fops_u64_ro and fops_u64_wo are selected by mode inside <a class="ref sym-ref" href="lindebugfs.c.html#fn-277" title="debugfs_create_mode_unsafe" data-pop="function debugfs_create_mode_unsafe&#10;sys/compat/lindebugfs/lindebugfs.c:277&#10;struct dentry * debugfs_create_mode_unsafe(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops, const struct file_operations *fops_ro, const struct file_operations *fops_wo)">debugfs_create_mode_unsafe</a>(), and the node itself is created by <a class="ref sym-ref" href="lindebugfs.c.html#fn-213" title="debugfs_create_file" data-pop="function debugfs_create_file&#10;sys/compat/lindebugfs/lindebugfs.c:213&#10;struct dentry * debugfs_create_file(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops)">debugfs_create_file</a>() with <a class="ref sym-ref" href="../../sys/malloc.h.html#L52" title="M_NOWAIT" data-pop="macro M_NOWAIT&#10;sys/sys/malloc.h:52&#10;#define M_NOWAIT 0x0001 /* do not block */">M_NOWAIT</a> allocation, so failure is not signalled to the caller.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../linuxkpi/common/include/linux/debugfs.h.html#L104"><code>sys/compat/linuxkpi/common/include/linux/debugfs.h:104</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="lindebugfs.c.html#fn-277" data-pop="struct dentry * debugfs_create_mode_unsafe(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops, const struct file_operations *fops_ro, const struct file_operations *fops_wo)">debugfs_create_mode_unsafe</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-593">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_create_x64</h3>
+          <div class="function-sig"><code>void debugfs_create_x64(const char *name, <a class="ref sym-ref" href="../linuxkpi/common/include/asm/types.h.html#L58" title="umode_t" data-pop="typedef umode_t&#10;sys/compat/linuxkpi/common/include/asm/types.h:58&#10;typedef unsigned short umode_t;&#10;Alias: umode_t → unsigned short&#10;Canonical: unsigned short (sizeof 2 B, align 2 B)">umode_t</a> mode, struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> *parent, uint64_t *value)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L593">line 593</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Hexadecimal variant of <a class="ref sym-ref" href="lindebugfs.c.html#fn-581" title="debugfs_create_u64" data-pop="function debugfs_create_u64&#10;sys/compat/lindebugfs/lindebugfs.c:581&#10;void debugfs_create_u64(const char *name, umode_t mode, struct dentry *parent, uint64_t *value)">debugfs_create_u64</a>(), using the fops_x64* attribute sets with the 0x%016llx format. The accessors are the same non-truncating 64-bit pair used by the decimal version, so this is purely a presentation difference for the reader.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../linuxkpi/common/include/linux/debugfs.h.html#L112"><code>sys/compat/linuxkpi/common/include/linux/debugfs.h:112</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="lindebugfs.c.html#fn-277" data-pop="struct dentry * debugfs_create_mode_unsafe(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops, const struct file_operations *fops_ro, const struct file_operations *fops_wo)">debugfs_create_mode_unsafe</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-602">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_ulong_get</h3>
+          <div class="function-sig"><code>static int debugfs_ulong_get(void *data, uint64_t *value)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L602">line 602</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>unsigned long accessors. The data pointer is cast to uint64_t *, which is correct for the LP64 amd64 and arm64 kernels where sizeof(unsigned long) == sizeof(uint64_t); the value is passed through without narrowing.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-610">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_ulong_set</h3>
+          <div class="function-sig"><code>static int debugfs_ulong_set(void *data, uint64_t value)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L610">line 610</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Setter half of the unsigned long attribute pair. It stores the parsed uint64_t straight into the driver's variable with no cast; the public <a class="ref sym-ref" href="lindebugfs.c.html#fn-622" title="debugfs_create_ulong" data-pop="function debugfs_create_ulong&#10;sys/compat/lindebugfs/lindebugfs.c:622&#10;void debugfs_create_ulong(const char *name, umode_t mode, struct dentry *parent, unsigned long *value)">debugfs_create_ulong</a>() prototype takes an unsigned long *, which is only equivalent because unsigned long is 64 bits on the LP64 amd64 and arm64 configurations this code targets. As elsewhere in this file the store is not atomic.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-622">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_create_ulong</h3>
+          <div class="function-sig"><code>void debugfs_create_ulong(const char *name, <a class="ref sym-ref" href="../linuxkpi/common/include/asm/types.h.html#L58" title="umode_t" data-pop="typedef umode_t&#10;sys/compat/linuxkpi/common/include/asm/types.h:58&#10;typedef unsigned short umode_t;&#10;Alias: umode_t → unsigned short&#10;Canonical: unsigned short (sizeof 2 B, align 2 B)">umode_t</a> mode, struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> *parent, unsigned long *value)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L622">line 622</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Linux <a class="ref sym-ref" href="lindebugfs.c.html#fn-622" title="debugfs_create_ulong" data-pop="function debugfs_create_ulong&#10;sys/compat/lindebugfs/lindebugfs.c:622&#10;void debugfs_create_ulong(const char *name, umode_t mode, struct dentry *parent, unsigned long *value)">debugfs_create_ulong</a>() entry point, exposing an unsigned long variable as a decimal debugfs file using the %llu format from the fops_ulong* attribute sets. <a class="ref sym-ref" href="lindebugfs.c.html#fn-277" title="debugfs_create_mode_unsafe" data-pop="function debugfs_create_mode_unsafe&#10;sys/compat/lindebugfs/lindebugfs.c:277&#10;struct dentry * debugfs_create_mode_unsafe(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops, const struct file_operations *fops_ro, const struct file_operations *fops_wo)">debugfs_create_mode_unsafe</a>() chooses the read-write, read-only or write-only operation set from the mode argument. Note that the value pointer is passed through as void * and later reinterpreted as uint64_t * by the accessors, so the caller must supply a genuine 64-bit unsigned long.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../linuxkpi/common/include/linux/debugfs.h.html#L114"><code>sys/compat/linuxkpi/common/include/linux/debugfs.h:114</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="lindebugfs.c.html#fn-277" data-pop="struct dentry * debugfs_create_mode_unsafe(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops, const struct file_operations *fops_ro, const struct file_operations *fops_wo)">debugfs_create_mode_unsafe</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-631">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_atomic_t_get</h3>
+          <div class="function-sig"><code>static int debugfs_atomic_t_get(void *data, uint64_t *value)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L631">line 631</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="../linuxkpi/common/include/asm/atomic.h.html#L40" title="atomic_t" data-pop="typedef atomic_t&#10;sys/compat/linuxkpi/common/include/asm/atomic.h:40&#10;typedef struct { volatile int counter; } atomic_t;&#10;Canonical: atomic_t (sizeof 4 B, align 4 B)">atomic_t</a> accessors. <a class="ref sym-ref" href="../../dev/drm2/drm_atomic.h.html#L40" title="atomic_read" data-pop="macro atomic_read&#10;sys/dev/drm2/drm_atomic.h:40&#10;#define atomic_read(p) atomic_load_acq_int(p)">atomic_read</a>() and <a class="ref sym-ref" href="../../dev/drm2/drm_atomic.h.html#L41" title="atomic_set" data-pop="macro atomic_set&#10;sys/dev/drm2/drm_atomic.h:41&#10;#define atomic_set(p, v) atomic_store_rel_int(p, v)">atomic_set</a>() from <a class="ref file-ref" href="../linuxkpi/common/include/asm/atomic.h.html">sys/compat/linuxkpi/common/include/asm/atomic.h</a> are used rather than a plain load and store, so the debugfs view of a driver counter stays consistent with the atomic operations the driver performs; the value is still narrowed to int on write.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../linuxkpi/common/include/asm/atomic.h.html#fn-88" data-pop="static inline int atomic_read(const atomic_t *v)">atomic_read</a> <code>sys/compat/linuxkpi/common/include/asm/atomic.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-639">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_atomic_t_set</h3>
+          <div class="function-sig"><code>static int debugfs_atomic_t_set(void *data, uint64_t value)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L639">line 639</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Setter half of the <a class="ref sym-ref" href="../linuxkpi/common/include/asm/atomic.h.html#L40" title="atomic_t" data-pop="typedef atomic_t&#10;sys/compat/linuxkpi/common/include/asm/atomic.h:40&#10;typedef struct { volatile int counter; } atomic_t;&#10;Canonical: atomic_t (sizeof 4 B, align 4 B)">atomic_t</a> attribute pair. It uses <a class="ref sym-ref" href="../../dev/drm2/drm_atomic.h.html#L41" title="atomic_set" data-pop="macro atomic_set&#10;sys/dev/drm2/drm_atomic.h:41&#10;#define atomic_set(p, v) atomic_store_rel_int(p, v)">atomic_set</a>() from <a class="ref file-ref" href="../linuxkpi/common/include/asm/atomic.h.html">sys/compat/linuxkpi/common/include/asm/atomic.h</a> rather than a plain store, so the update is visible atomically to other CPUs that read the same variable through <a class="ref sym-ref" href="../../dev/drm2/drm_atomic.h.html#L40" title="atomic_read" data-pop="macro atomic_read&#10;sys/dev/drm2/drm_atomic.h:40&#10;#define atomic_read(p) atomic_load_acq_int(p)">atomic_read</a>() in <a class="ref sym-ref" href="lindebugfs.c.html#fn-631" title="debugfs_atomic_t_get" data-pop="function debugfs_atomic_t_get&#10;sys/compat/lindebugfs/lindebugfs.c:631&#10;static int debugfs_atomic_t_get(void *data, uint64_t *value)">debugfs_atomic_t_get</a>(). The parsed uint64_t is narrowed to int, which means values outside the signed 32-bit range wrap; this mirrors the Linux semantics of <a class="ref sym-ref" href="../linuxkpi/common/include/asm/atomic.h.html#L40" title="atomic_t" data-pop="typedef atomic_t&#10;sys/compat/linuxkpi/common/include/asm/atomic.h:40&#10;typedef struct { volatile int counter; } atomic_t;&#10;Canonical: atomic_t (sizeof 4 B, align 4 B)">atomic_t</a> being a signed int.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../linuxkpi/common/include/asm/atomic.h.html#fn-70" data-pop="static inline void atomic_set(atomic_t *v, int i)">atomic_set</a> <code>sys/compat/linuxkpi/common/include/asm/atomic.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-651">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_create_atomic_t</h3>
+          <div class="function-sig"><code>void debugfs_create_atomic_t(const char *name, <a class="ref sym-ref" href="../linuxkpi/common/include/asm/types.h.html#L58" title="umode_t" data-pop="typedef umode_t&#10;sys/compat/linuxkpi/common/include/asm/types.h:58&#10;typedef unsigned short umode_t;&#10;Alias: umode_t → unsigned short&#10;Canonical: unsigned short (sizeof 2 B, align 2 B)">umode_t</a> mode, struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> *parent, <a class="ref sym-ref" href="../linuxkpi/common/include/asm/atomic.h.html#L40" title="atomic_t" data-pop="typedef atomic_t&#10;sys/compat/linuxkpi/common/include/asm/atomic.h:40&#10;typedef struct { volatile int counter; } atomic_t;&#10;Canonical: atomic_t (sizeof 4 B, align 4 B)">atomic_t</a> *value)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L651">line 651</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Linux <a class="ref sym-ref" href="lindebugfs.c.html#fn-651" title="debugfs_create_atomic_t" data-pop="function debugfs_create_atomic_t&#10;sys/compat/lindebugfs/lindebugfs.c:651&#10;void debugfs_create_atomic_t(const char *name, umode_t mode, struct dentry *parent, atomic_t *value)">debugfs_create_atomic_t</a>() entry point for exposing an <a class="ref sym-ref" href="../linuxkpi/common/include/asm/atomic.h.html#L40" title="atomic_t" data-pop="typedef atomic_t&#10;sys/compat/linuxkpi/common/include/asm/atomic.h:40&#10;typedef struct { volatile int counter; } atomic_t;&#10;Canonical: atomic_t (sizeof 4 B, align 4 B)">atomic_t</a> variable as a signed decimal debugfs file. It is the only scalar helper in this file whose accessors go through the atomic primitives, so reads and writes are safe against concurrent updates from interrupt context or other CPUs. The attribute sets fops_atomic_t, fops_atomic_t_ro and fops_atomic_t_wo are selected by mode, and the node is created with <a class="ref sym-ref" href="../../sys/malloc.h.html#L52" title="M_NOWAIT" data-pop="macro M_NOWAIT&#10;sys/sys/malloc.h:52&#10;#define M_NOWAIT 0x0001 /* do not block */">M_NOWAIT</a> allocation whose failure is not reported.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../linuxkpi/common/include/linux/debugfs.h.html#L116"><code>sys/compat/linuxkpi/common/include/linux/debugfs.h:116</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="lindebugfs.c.html#fn-277" data-pop="struct dentry * debugfs_create_mode_unsafe(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops, const struct file_operations *fops_ro, const struct file_operations *fops_wo)">debugfs_create_mode_unsafe</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-660">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">fops_str_open</h3>
+          <div class="function-sig"><code>static int fops_str_open(struct <a class="ref sym-ref" href="../../fs/ext2fs/inode.h.html#L73" title="inode" data-pop="struct inode&#10;sys/fs/ext2fs/inode.h:73&#10;struct inode { ... }&#10;Layout: sizeof 312 B, align 8, 36 fields">inode</a> *<a class="ref sym-ref" href="../../fs/ext2fs/inode.h.html#L73" title="inode" data-pop="struct inode&#10;sys/fs/ext2fs/inode.h:73&#10;struct inode { ... }&#10;Layout: sizeof 312 B, align 8, 36 fields">inode</a>, struct <a class="ref sym-ref" href="../../sys/file.h.html#L201" title="file" data-pop="struct file&#10;sys/sys/file.h:201&#10;struct file { ... }&#10;Layout: sizeof 80 B, align 8, 14 fields">file</a> *filp)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L660">line 660</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Open handler for the string attribute. <a class="ref sym-ref" href="../linuxkpi/common/include/linux/fs.h.html#fn-266" title="simple_open" data-pop="function simple_open&#10;sys/compat/linuxkpi/common/include/linux/fs.h:266&#10;static inline int simple_open(struct inode *inode, struct file *filp)">simple_open</a>() stores the inode's private data pointer into filp-&gt;private_data, which for these files is the char ** that the driver passed to <a class="ref sym-ref" href="lindebugfs.c.html#fn-766" title="debugfs_create_str" data-pop="function debugfs_create_str&#10;sys/compat/lindebugfs/lindebugfs.c:766&#10;void debugfs_create_str(const char *name, umode_t mode, struct dentry *parent, char **value)">debugfs_create_str</a>().</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="lindebugfs.c.html#L747"><code>sys/compat/lindebugfs/lindebugfs.c:747</code></a><a class="man-link" href="lindebugfs.c.html#L754"><code>sys/compat/lindebugfs/lindebugfs.c:754</code></a><a class="man-link" href="lindebugfs.c.html#L760"><code>sys/compat/lindebugfs/lindebugfs.c:760</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../linuxkpi/common/include/linux/fs.h.html#fn-266" data-pop="static inline int simple_open(struct inode *inode, struct file *filp)">simple_open</a> <code>sys/compat/linuxkpi/common/include/linux/fs.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-667">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">fops_str_read</h3>
+          <div class="function-sig"><code>static ssize_t fops_str_read(struct <a class="ref sym-ref" href="../../sys/file.h.html#L201" title="file" data-pop="struct file&#10;sys/sys/file.h:201&#10;struct file { ... }&#10;Layout: sizeof 80 B, align 8, 14 fields">file</a> *filp, char __user *ubuf, size_t read_size, <a class="ref sym-ref" href="../linuxkpi/common/include/linux/types.h.html#L63" title="loff_t" data-pop="typedef loff_t&#10;sys/compat/linuxkpi/common/include/linux/types.h:63&#10;typedef off_t loff_t;&#10;Alias: loff_t → off_t → __off_t → __int64_t → long&#10;Canonical: long (sizeof 8 B, align 8 B)">loff_t</a> *ppos)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L667">line 667</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Read handler for the string attribute. filp-&gt;private_data is a char ** pointing at the driver's string variable; the current value is read on every open read so that changes made by the driver are visible. The string plus a trailing newline is copied into a temporary kmalloc buffer and handed to <a class="ref sym-ref" href="../linuxkpi/common/include/linux/fs.h.html#fn-375" title="simple_read_from_buffer" data-pop="function simple_read_from_buffer&#10;sys/compat/linuxkpi/common/include/linux/fs.h:375&#10;static inline ssize_t simple_read_from_buffer(void __user *dest, size_t read_size, loff_t *ppos, void *orig, size_t buf_size)">simple_read_from_buffer</a>(), which handles the file offset and partial reads. The temporary buffer is deliberately newline-terminated but not NUL-terminated, and is freed before returning.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="lindebugfs.c.html#L748"><code>sys/compat/lindebugfs/lindebugfs.c:748</code></a><a class="man-link" href="lindebugfs.c.html#L755"><code>sys/compat/lindebugfs/lindebugfs.c:755</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../linuxkpi/common/include/linux/slab.h.html#fn-182" data-pop="static inline void kfree(const void *ptr)">kfree</a> <code>sys/compat/linuxkpi/common/include/linux/slab.h</code></li><li><a href="../linuxkpi/common/include/linux/slab.h.html#fn-152" data-pop="static inline void * kmalloc(size_t size, gfp_t flags)">kmalloc</a> <code>sys/compat/linuxkpi/common/include/linux/slab.h</code></li><li><a href="../linuxkpi/common/include/linux/fs.h.html#fn-375" data-pop="static inline ssize_t simple_read_from_buffer(void __user *dest, size_t read_size, loff_t *ppos, void *orig, size_t buf_size)">simple_read_from_buffer</a> <code>sys/compat/linuxkpi/common/include/linux/fs.h</code></li><li><a href="../../libkern/strlen.c.html#fn-74" data-pop="size_t (strlen)(const char *str)">strlen</a> <code>sys/libkern/strlen.c</code></li><li><a href="../../libkern/strncpy.c.html#fn-43" data-pop="char * strncpy(char * __restrict dst, const char * __restrict src, size_t n)">strncpy</a> <code>sys/libkern/strncpy.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-701">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">fops_str_write</h3>
+          <div class="function-sig"><code>static ssize_t fops_str_write(struct <a class="ref sym-ref" href="../../sys/file.h.html#L201" title="file" data-pop="struct file&#10;sys/sys/file.h:201&#10;struct file { ... }&#10;Layout: sizeof 80 B, align 8, 14 fields">file</a> *filp, const char __user *<a class="ref sym-ref" href="../../sys/buf.h.html#L97" title="buf" data-pop="struct buf&#10;sys/sys/buf.h:97&#10;struct buf { ... }&#10;Layout: sizeof 344 B, align 8, 43 fields">buf</a>, size_t write_size, <a class="ref sym-ref" href="../linuxkpi/common/include/linux/types.h.html#L63" title="loff_t" data-pop="typedef loff_t&#10;sys/compat/linuxkpi/common/include/linux/types.h:63&#10;typedef off_t loff_t;&#10;Alias: loff_t → off_t → __off_t → __int64_t → long&#10;Canonical: long (sizeof 8 B, align 8 B)">loff_t</a> *ppos)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L701">line 701</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Write handler for the string attribute. It implements the Linux concatenation semantics: the new text is appended to the existing value, and the write is only accepted at offset 0 or exactly at the end of the current string. The combined length is capped at <a class="ref sym-ref" href="../../amd64/include/param.h.html#L93" title="PAGE_SIZE" data-pop="macro PAGE_SIZE&#10;sys/amd64/include/param.h:93&#10;#define PAGE_SIZE (1&lt;&lt;PAGE_SHIFT) /* bytes/page */">PAGE_SIZE</a>, returning <a class="ref sym-ref" href="../../sys/errno.h.html#L54" title="E2BIG" data-pop="macro E2BIG&#10;sys/sys/errno.h:54&#10;#define E2BIG 7 /* Argument list too long */">E2BIG</a> beyond that, and a faulting user buffer yields EFAULT after freeing the temporary allocation.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="lindebugfs.c.html#L749"><code>sys/compat/lindebugfs/lindebugfs.c:749</code></a><a class="man-link" href="lindebugfs.c.html#L761"><code>sys/compat/lindebugfs/lindebugfs.c:761</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../linuxkpi/common/include/asm/uaccess.h.html#fn-44" data-pop="static inline long copy_from_user(void *to, const void *from, unsigned long n)">copy_from_user</a> <code>sys/compat/linuxkpi/common/include/asm/uaccess.h</code></li><li><a href="../linuxkpi/common/include/linux/slab.h.html#fn-182" data-pop="static inline void kfree(const void *ptr)">kfree</a> <code>sys/compat/linuxkpi/common/include/linux/slab.h</code></li><li><a href="../linuxkpi/common/include/linux/slab.h.html#fn-152" data-pop="static inline void * kmalloc(size_t size, gfp_t flags)">kmalloc</a> <code>sys/compat/linuxkpi/common/include/linux/slab.h</code></li><li><a href="../../amd64/amd64/machdep.c.p4.html#fn-2077" data-pop="void * memcpy(void * _Nonnull dst, const void * _Nonnull src, size_t len)">memcpy</a> <code>sys/amd64/amd64/machdep.c</code></li><li><a href="../linuxkpi/common/include/linux/string.h.html#fn-213" data-pop="static inline char * strim(char *str)">strim</a> <code>sys/compat/linuxkpi/common/include/linux/string.h</code></li><li><a href="../../libkern/strlen.c.html#fn-74" data-pop="size_t (strlen)(const char *str)">strlen</a> <code>sys/libkern/strlen.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-766">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_create_str</h3>
+          <div class="function-sig"><code>void debugfs_create_str(const char *name, <a class="ref sym-ref" href="../linuxkpi/common/include/asm/types.h.html#L58" title="umode_t" data-pop="typedef umode_t&#10;sys/compat/linuxkpi/common/include/asm/types.h:58&#10;typedef unsigned short umode_t;&#10;Alias: umode_t → unsigned short&#10;Canonical: unsigned short (sizeof 2 B, align 2 B)">umode_t</a> mode, struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> *parent, char **value)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L766">line 766</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Export a driver-owned char * as a debugfs file. The char ** itself is stored as dm_data, which is what <a class="ref sym-ref" href="lindebugfs.c.html#fn-660" title="fops_str_open" data-pop="function fops_str_open&#10;sys/compat/lindebugfs/lindebugfs.c:660&#10;static int fops_str_open(struct inode *inode, struct file *filp)">fops_str_open</a>() and the read/write handlers dereference.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../linuxkpi/common/include/linux/debugfs.h.html#L118"><code>sys/compat/linuxkpi/common/include/linux/debugfs.h:118</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="lindebugfs.c.html#fn-277" data-pop="struct dentry * debugfs_create_mode_unsafe(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops, const struct file_operations *fops_ro, const struct file_operations *fops_wo)">debugfs_create_mode_unsafe</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-775">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">fops_blob_read</h3>
+          <div class="function-sig"><code>static ssize_t fops_blob_read(struct <a class="ref sym-ref" href="../../sys/file.h.html#L201" title="file" data-pop="struct file&#10;sys/sys/file.h:201&#10;struct file { ... }&#10;Layout: sizeof 80 B, align 8, 14 fields">file</a> *filp, char __user *ubuf, size_t read_size, <a class="ref sym-ref" href="../linuxkpi/common/include/linux/types.h.html#L63" title="loff_t" data-pop="typedef loff_t&#10;sys/compat/linuxkpi/common/include/linux/types.h:63&#10;typedef off_t loff_t;&#10;Alias: loff_t → off_t → __off_t → __int64_t → long&#10;Canonical: long (sizeof 8 B, align 8 B)">loff_t</a> *ppos)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L775">line 775</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Read handler for blob files. The private data is a struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/debugfs.h.html#L48" title="debugfs_blob_wrapper" data-pop="struct debugfs_blob_wrapper&#10;sys/compat/linuxkpi/common/include/linux/debugfs.h:48&#10;struct debugfs_blob_wrapper { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">debugfs_blob_wrapper</a> (data pointer plus size, 16 bytes on amd64); an empty or NULL blob is rejected with EINVAL rather than reported as EOF, and otherwise <a class="ref sym-ref" href="../linuxkpi/common/include/linux/fs.h.html#fn-375" title="simple_read_from_buffer" data-pop="function simple_read_from_buffer&#10;sys/compat/linuxkpi/common/include/linux/fs.h:375&#10;static inline ssize_t simple_read_from_buffer(void __user *dest, size_t read_size, loff_t *ppos, void *orig, size_t buf_size)">simple_read_from_buffer</a>() serves the raw bytes with normal offset handling.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="lindebugfs.c.html#L798"><code>sys/compat/lindebugfs/lindebugfs.c:798</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../linuxkpi/common/include/linux/fs.h.html#fn-375" data-pop="static inline ssize_t simple_read_from_buffer(void __user *dest, size_t read_size, loff_t *ppos, void *orig, size_t buf_size)">simple_read_from_buffer</a> <code>sys/compat/linuxkpi/common/include/linux/fs.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-789">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">fops_blob_open</h3>
+          <div class="function-sig"><code>static int fops_blob_open(struct <a class="ref sym-ref" href="../../fs/ext2fs/inode.h.html#L73" title="inode" data-pop="struct inode&#10;sys/fs/ext2fs/inode.h:73&#10;struct inode { ... }&#10;Layout: sizeof 312 B, align 8, 36 fields">inode</a> *<a class="ref sym-ref" href="../../fs/ext2fs/inode.h.html#L73" title="inode" data-pop="struct inode&#10;sys/fs/ext2fs/inode.h:73&#10;struct inode { ... }&#10;Layout: sizeof 312 B, align 8, 36 fields">inode</a>, struct <a class="ref sym-ref" href="../../sys/file.h.html#L201" title="file" data-pop="struct file&#10;sys/sys/file.h:201&#10;struct file { ... }&#10;Layout: sizeof 80 B, align 8, 14 fields">file</a> *filp)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L789">line 789</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Open handler for blob files. It simply forwards to <a class="ref sym-ref" href="../linuxkpi/common/include/linux/fs.h.html#fn-266" title="simple_open" data-pop="function simple_open&#10;sys/compat/linuxkpi/common/include/linux/fs.h:266&#10;static inline int simple_open(struct inode *inode, struct file *filp)">simple_open</a>() in <a class="ref file-ref" href="../linuxkpi/common/include/linux/fs.h.html">sys/compat/linuxkpi/common/include/linux/fs.h</a>, which arranges for filp-&gt;private_data to hold the pointer that <a class="ref sym-ref" href="lindebugfs.c.html#fn-775" title="fops_blob_read" data-pop="function fops_blob_read&#10;sys/compat/lindebugfs/lindebugfs.c:775&#10;static ssize_t fops_blob_read(struct file *filp, char __user *ubuf, size_t read_size, loff_t *ppos)">fops_blob_read</a>() later dereferences as a struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/debugfs.h.html#L48" title="debugfs_blob_wrapper" data-pop="struct debugfs_blob_wrapper&#10;sys/compat/linuxkpi/common/include/linux/debugfs.h:48&#10;struct debugfs_blob_wrapper { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">debugfs_blob_wrapper</a> *. No reference is taken on the blob itself, so the driver must keep the data and size fields valid for as long as the file is open.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="lindebugfs.c.html#L797"><code>sys/compat/lindebugfs/lindebugfs.c:797</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../linuxkpi/common/include/linux/fs.h.html#fn-266" data-pop="static inline int simple_open(struct inode *inode, struct file *filp)">simple_open</a> <code>sys/compat/linuxkpi/common/include/linux/fs.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-803">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">debugfs_create_blob</h3>
+          <div class="function-sig"><code>struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> * debugfs_create_blob(const char *name, <a class="ref sym-ref" href="../linuxkpi/common/include/asm/types.h.html#L58" title="umode_t" data-pop="typedef umode_t&#10;sys/compat/linuxkpi/common/include/asm/types.h:58&#10;typedef unsigned short umode_t;&#10;Alias: umode_t → unsigned short&#10;Canonical: unsigned short (sizeof 2 B, align 2 B)">umode_t</a> mode, struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/dcache.h.html#L34" title="dentry" data-pop="struct dentry&#10;sys/compat/linuxkpi/common/include/linux/dcache.h:34&#10;struct dentry { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dentry</a> *parent, struct <a class="ref sym-ref" href="../linuxkpi/common/include/linux/debugfs.h.html#L48" title="debugfs_blob_wrapper" data-pop="struct debugfs_blob_wrapper&#10;sys/compat/linuxkpi/common/include/linux/debugfs.h:48&#10;struct debugfs_blob_wrapper { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">debugfs_blob_wrapper</a> *value)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L803">line 803</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Export a binary blob as a read-only debugfs file. The mode is masked with 0444 so that the file cannot be opened for writing regardless of what the caller requested, and only the read-only operation table is installed.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../linuxkpi/common/include/linux/debugfs.h.html#L121"><code>sys/compat/linuxkpi/common/include/linux/debugfs.h:121</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="lindebugfs.c.html#fn-213" data-pop="struct dentry * debugfs_create_file(const char *name, umode_t mode, struct dentry *parent, void *data, const struct file_operations *fops)">debugfs_create_file</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-812">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">lindebugfs_init</h3>
+          <div class="function-sig"><code>static int lindebugfs_init(PFS_INIT_ARGS)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L812">line 812</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>pseudofs instance initializer, called by <a class="ref sym-ref" href="../../fs/pseudofs/pseudofs.c.html#fn-480" title="pfs_init" data-pop="function pfs_init&#10;sys/fs/pseudofs/pseudofs.c:480&#10;int pfs_init(struct pfs_info *pi, struct vfsconf *vfc)">pfs_init</a>() in <a class="ref file-ref" href="../../fs/pseudofs/pseudofs.c.html">sys/fs/pseudofs/pseudofs.c</a> after the root node has been allocated. It records the root so that debugfs_create_*() calls with a NULL parent land in the right place, and creates a kcov symlink pointing at /dev/kcov so that Linux tooling looking under the debugfs mount finds the FreeBSD kcov device.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="lindebugfs.c.html#L829"><code>sys/compat/lindebugfs/lindebugfs.c:829</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="lindebugfs.c.html#fn-327" data-pop="struct dentry * debugfs_create_symlink(const char *name, struct dentry *parent, const char *dest)">debugfs_create_symlink</a> <code>sys/compat/lindebugfs/lindebugfs.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-823">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">lindebugfs_uninit</h3>
+          <div class="function-sig"><code>static int lindebugfs_uninit(PFS_INIT_ARGS)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L823">line 823</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>pseudofs instance teardown hook. There is nothing to undo here: <a class="ref sym-ref" href="../../fs/pseudofs/pseudofs.c.html#fn-511" title="pfs_uninit" data-pop="function pfs_uninit&#10;sys/fs/pseudofs/pseudofs.c:511&#10;int pfs_uninit(struct pfs_info *pi, struct vfsconf *vfc)">pfs_uninit</a>() in <a class="ref file-ref" href="../../fs/pseudofs/pseudofs.c.html">sys/fs/pseudofs/pseudofs.c</a> destroys the whole node tree, which runs <a class="ref sym-ref" href="lindebugfs.c.html#fn-102" title="debugfs_destroy" data-pop="function debugfs_destroy&#10;sys/compat/lindebugfs/lindebugfs.c:102&#10;static int debugfs_destroy(PFS_DESTROY_ARGS)">debugfs_destroy</a>() for each node and frees the <a class="ref sym-ref" href="lindebugfs.c.html#L82" title="dentry_meta" data-pop="struct dentry_meta&#10;sys/compat/lindebugfs/lindebugfs.c:82&#10;struct dentry_meta { ... }&#10;Layout: sizeof 40 B, align 8, 5 fields">dentry_meta</a> and symlink strings.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="lindebugfs.c.html#L829"><code>sys/compat/lindebugfs/lindebugfs.c:829</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

@@ -1,0 +1,590 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-163">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">safte_terminate_control_requests</h3>
+          <div class="function-sig"><code>static void safte_terminate_control_requests(<a class="ref sym-ref" href="scsi_enc_safte.c.html#L157" title="safte_control_reqlist_t" data-pop="typedef safte_control_reqlist_t&#10;sys/cam/scsi/scsi_enc_safte.c:157&#10;typedef struct safte_control_reqlist safte_control_reqlist_t;&#10;Alias: safte_control_reqlist_t → struct safte_control_reqlist&#10;Canonical: struct safte_control_reqlist (sizeof 16 B, align 8 B)">safte_control_reqlist_t</a> *reqlist, int result)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L163">line 163</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Drain the pending request queue, marking every queued request with the given result and waking its sleeper. Called from <a class="ref sym-ref" href="scsi_enc_safte.c.html#fn-984" title="safte_softc_invalidate" data-pop="function safte_softc_invalidate&#10;sys/cam/scsi/scsi_enc_safte.c:984&#10;static void safte_softc_invalidate(enc_softc_t *enc)">safte_softc_invalidate</a>() when the periph is being invalidated, so that threads blocked in <a class="ref sym-ref" href="scsi_enc_safte.c.html#fn-1024" title="safte_set_enc_status" data-pop="function safte_set_enc_status&#10;sys/cam/scsi/scsi_enc_safte.c:1024&#10;static int safte_set_enc_status(enc_softc_t *enc, uint8_t encstat, int slpflag)">safte_set_enc_status</a>() or <a class="ref sym-ref" href="scsi_enc_safte.c.html#fn-1057" title="safte_set_elm_status" data-pop="function safte_set_elm_status&#10;sys/cam/scsi/scsi_enc_safte.c:1057&#10;static int safte_set_elm_status(enc_softc_t *enc, encioc_elm_status_t *elms, int slpflag)">safte_set_elm_status</a>() do not sleep forever on a device that is going away. <a class="ref sym-ref" href="../../kern/kern_synch.c.html#fn-341" title="wakeup" data-pop="function wakeup&#10;sys/kern/kern_synch.c:341&#10;void wakeup(const void *ident)">wakeup</a>() is safe to call here because the periph mutex is held and the sleepers re-check their predicate after being made runnable.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="scsi_enc_safte.c.html#fn-984" data-pop="static void safte_softc_invalidate(enc_softc_t *enc)">safte_softc_invalidate</a> <code>sys/cam/scsi/scsi_enc_safte.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/kern_synch.c.html#fn-341" data-pop="void wakeup(const void *ident)">wakeup</a> <code>sys/kern/kern_synch.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-231">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">safte_fill_read_buf_io</h3>
+          <div class="function-sig"><code>static int safte_fill_read_buf_io(<a class="ref sym-ref" href="scsi_enc_internal.h.html#L62" title="enc_softc_t" data-pop="typedef enc_softc_t&#10;sys/cam/scsi/scsi_enc_internal.h:62&#10;typedef struct enc_softc enc_softc_t;&#10;Alias: enc_softc_t → struct enc_softc&#10;Canonical: struct enc_softc (sizeof 1 B, align 1 B)">enc_softc_t</a> *enc, struct <a class="ref sym-ref" href="scsi_enc_internal.h.html#L75" title="enc_fsm_state" data-pop="struct enc_fsm_state&#10;sys/cam/scsi/scsi_enc_internal.h:75&#10;struct enc_fsm_state { ... }&#10;Layout: sizeof 56 B, align 8, 7 fields">enc_fsm_state</a> *<a class="ref sym-ref" href="../../netgraph/ng_pppoe.c.html#L229" title="state" data-pop="enum state&#10;sys/netgraph/ng_pppoe.c:229&#10;enum state { ... }">state</a>, union <a class="ref sym-ref" href="../cam_ccb.h.p3.html#L1380" title="ccb" data-pop="union ccb&#10;sys/cam/cam_ccb.h:1380&#10;union ccb { ... }">ccb</a> *<a class="ref sym-ref" href="../cam_ccb.h.p3.html#L1380" title="ccb" data-pop="union ccb&#10;sys/cam/cam_ccb.h:1380&#10;union ccb { ... }">ccb</a>, uint8_t *<a class="ref sym-ref" href="../../sys/buf.h.html#L97" title="buf" data-pop="struct buf&#10;sys/sys/buf.h:97&#10;struct buf { ... }&#10;Layout: sizeof 344 B, align 8, 43 fields">buf</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L231">line 231</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Fill handler shared by all four read states. It issues a READ BUFFER for state-&gt;page_code into the buffer allocated by <a class="ref sym-ref" href="scsi_enc.c.html#fn-752" title="enc_fsm_step" data-pop="function enc_fsm_step&#10;sys/cam/scsi/scsi_enc.c:752&#10;static void enc_fsm_step(enc_softc_t *enc)">enc_fsm_step</a>(). Two details matter: the configuration must be read before anything else, because enc-&gt;<a class="ref sym-ref" href="scsi_enc_internal.h.html#L113" title="enc_cache" data-pop="struct enc_cache&#10;sys/cam/scsi/scsi_enc_internal.h:113&#10;struct enc_cache { ... }">enc_cache</a>.nelms and the element offsets are unknown until then, and the command form depends on whether the enclosure is reached over SCSI or through a SEP (SAS Expander Processor) using ATA PASS-THROUGH.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="scsi_enc_safte.c.html#L92"><code>sys/cam/scsi/scsi_enc_safte.c:92</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="scsi_enc_safte.c.html#L108"><code>sys/cam/scsi/scsi_enc_safte.c:108</code></a><a class="man-link" href="scsi_enc_safte.c.html#L117"><code>sys/cam/scsi/scsi_enc_safte.c:117</code></a><a class="man-link" href="scsi_enc_safte.c.html#L126"><code>sys/cam/scsi/scsi_enc_safte.c:126</code></a><a class="man-link" href="scsi_enc_safte.c.html#L135"><code>sys/cam/scsi/scsi_enc_safte.c:135</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="scsi_enc.c.html#fn-731" data-pop="void enc_update_request(enc_softc_t *enc, uint32_t action)">enc_update_request</a> <code>sys/cam/scsi/scsi_enc.c</code></li><li><a href="scsi_all.c.p15.html#fn-8924" data-pop="void scsi_read_buffer(struct ccb_scsiio *csio, uint32_t retries, void (*cbfcnp)(struct cam_periph *, union ccb*), uint8_t tag_action, int mode, uint8_t buffer_id, uint32_t offset, uint8_t *data_ptr, uint32_t allocation_length, uint8_t sense_len, uint32_t timeout)">scsi_read_buffer</a> <code>sys/cam/scsi/scsi_all.c</code></li><li><a href="../ata/ata_all.c.html#fn-1077" data-pop="void semb_read_buffer(struct ccb_ataio *ataio, uint32_t retries, void (*cbfcnp)(struct cam_periph *, union ccb*), uint8_t tag_action, uint8_t page_code, uint8_t *data_ptr, uint16_t length, uint32_t timeout)">semb_read_buffer</a> <code>sys/cam/ata/ata_all.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-256">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">safte_process_config</h3>
+          <div class="function-sig"><code>static int safte_process_config(<a class="ref sym-ref" href="scsi_enc_internal.h.html#L62" title="enc_softc_t" data-pop="typedef enc_softc_t&#10;sys/cam/scsi/scsi_enc_internal.h:62&#10;typedef struct enc_softc enc_softc_t;&#10;Alias: enc_softc_t → struct enc_softc&#10;Canonical: struct enc_softc (sizeof 1 B, align 1 B)">enc_softc_t</a> *enc, struct <a class="ref sym-ref" href="scsi_enc_internal.h.html#L75" title="enc_fsm_state" data-pop="struct enc_fsm_state&#10;sys/cam/scsi/scsi_enc_internal.h:75&#10;struct enc_fsm_state { ... }&#10;Layout: sizeof 56 B, align 8, 7 fields">enc_fsm_state</a> *<a class="ref sym-ref" href="../../netgraph/ng_pppoe.c.html#L229" title="state" data-pop="enum state&#10;sys/netgraph/ng_pppoe.c:229&#10;enum state { ... }">state</a>, union <a class="ref sym-ref" href="../cam_ccb.h.p3.html#L1380" title="ccb" data-pop="union ccb&#10;sys/cam/cam_ccb.h:1380&#10;union ccb { ... }">ccb</a> *<a class="ref sym-ref" href="../cam_ccb.h.p3.html#L1380" title="ccb" data-pop="union ccb&#10;sys/cam/cam_ccb.h:1380&#10;union ccb { ... }">ccb</a>, uint8_t **bufp, int error, int xfer_len)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L256">line 256</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Done handler for SAFTE_UPDATE_READCONFIG. It decodes the six or seven byte configuration buffer, builds enc-&gt;<a class="ref sym-ref" href="scsi_enc_internal.h.html#L113" title="enc_cache" data-pop="struct enc_cache&#10;sys/cam/scsi/scsi_enc_internal.h:113&#10;struct enc_cache { ... }">enc_cache</a>.elm_map to describe every element the enclosure contains, and then queues the three follow-up reads so that the first pass through the state machine leaves a fully populated cache.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="scsi_enc_safte.c.html#L94"><code>sys/cam/scsi/scsi_enc_safte.c:94</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="scsi_enc_safte.c.html#L109"><code>sys/cam/scsi/scsi_enc_safte.c:109</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="scsi_enc.c.html#fn-648" data-pop="void enc_log(struct enc_softc *enc, const char *fmt, ...)">enc_log</a> <code>sys/cam/scsi/scsi_enc.c</code></li><li><a href="scsi_enc.c.html#fn-731" data-pop="void enc_update_request(enc_softc_t *enc, uint32_t action)">enc_update_request</a> <code>sys/cam/scsi/scsi_enc.c</code></li><li><a href="../../kern/kern_malloc.c.p2.html#fn-958" data-pop="void free(void *addr, struct malloc_type *mtp)">free</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="../../kern/kern_malloc.c.p2.html#fn-643" data-pop="void * (malloc)(size_t size, struct malloc_type *mtp, int flags)">malloc</a> <code>sys/kern/kern_malloc.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-327">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">safte_process_gflags</h3>
+          <div class="function-sig"><code>static int safte_process_gflags(<a class="ref sym-ref" href="scsi_enc_internal.h.html#L62" title="enc_softc_t" data-pop="typedef enc_softc_t&#10;sys/cam/scsi/scsi_enc_internal.h:62&#10;typedef struct enc_softc enc_softc_t;&#10;Alias: enc_softc_t → struct enc_softc&#10;Canonical: struct enc_softc (sizeof 1 B, align 1 B)">enc_softc_t</a> *enc, struct <a class="ref sym-ref" href="scsi_enc_internal.h.html#L75" title="enc_fsm_state" data-pop="struct enc_fsm_state&#10;sys/cam/scsi/scsi_enc_internal.h:75&#10;struct enc_fsm_state { ... }&#10;Layout: sizeof 56 B, align 8, 7 fields">enc_fsm_state</a> *<a class="ref sym-ref" href="../../netgraph/ng_pppoe.c.html#L229" title="state" data-pop="enum state&#10;sys/netgraph/ng_pppoe.c:229&#10;enum state { ... }">state</a>, union <a class="ref sym-ref" href="../cam_ccb.h.p3.html#L1380" title="ccb" data-pop="union ccb&#10;sys/cam/cam_ccb.h:1380&#10;union ccb { ... }">ccb</a> *<a class="ref sym-ref" href="../cam_ccb.h.p3.html#L1380" title="ccb" data-pop="union ccb&#10;sys/cam/cam_ccb.h:1380&#10;union ccb { ... }">ccb</a>, uint8_t **bufp, int error, int xfer_len)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L327">line 327</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Done handler for SAFTE_UPDATE_READGFLAGS. It stores the two global flag bytes and derives the administrative status that userland sees, mapping the global fail bit to <a class="ref sym-ref" href="scsi_ses.h.p4.html#L2190" title="SES_ENCSTAT_CRITICAL" data-pop="macro SES_ENCSTAT_CRITICAL&#10;sys/cam/scsi/scsi_ses.h:2190&#10;#define SES_ENCSTAT_CRITICAL 0x02">SES_ENCSTAT_CRITICAL</a> and the global warn bit to <a class="ref sym-ref" href="scsi_ses.h.p4.html#L2191" title="SES_ENCSTAT_NONCRITICAL" data-pop="macro SES_ENCSTAT_NONCRITICAL&#10;sys/cam/scsi/scsi_ses.h:2191&#10;#define SES_ENCSTAT_NONCRITICAL 0x04">SES_ENCSTAT_NONCRITICAL</a>.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="scsi_enc_safte.c.html#L95"><code>sys/cam/scsi/scsi_enc_safte.c:95</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="scsi_enc_safte.c.html#L118"><code>sys/cam/scsi/scsi_enc_safte.c:118</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="scsi_enc.c.html#fn-648" data-pop="void enc_log(struct enc_softc *enc, const char *fmt, ...)">enc_log</a> <code>sys/cam/scsi/scsi_enc.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-352">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">safte_process_status</h3>
+          <div class="function-sig"><code>static int safte_process_status(<a class="ref sym-ref" href="scsi_enc_internal.h.html#L62" title="enc_softc_t" data-pop="typedef enc_softc_t&#10;sys/cam/scsi/scsi_enc_internal.h:62&#10;typedef struct enc_softc enc_softc_t;&#10;Alias: enc_softc_t → struct enc_softc&#10;Canonical: struct enc_softc (sizeof 1 B, align 1 B)">enc_softc_t</a> *enc, struct <a class="ref sym-ref" href="scsi_enc_internal.h.html#L75" title="enc_fsm_state" data-pop="struct enc_fsm_state&#10;sys/cam/scsi/scsi_enc_internal.h:75&#10;struct enc_fsm_state { ... }&#10;Layout: sizeof 56 B, align 8, 7 fields">enc_fsm_state</a> *<a class="ref sym-ref" href="../../netgraph/ng_pppoe.c.html#L229" title="state" data-pop="enum state&#10;sys/netgraph/ng_pppoe.c:229&#10;enum state { ... }">state</a>, union <a class="ref sym-ref" href="../cam_ccb.h.p3.html#L1380" title="ccb" data-pop="union ccb&#10;sys/cam/cam_ccb.h:1380&#10;union ccb { ... }">ccb</a> *<a class="ref sym-ref" href="../cam_ccb.h.p3.html#L1380" title="ccb" data-pop="union ccb&#10;sys/cam/cam_ccb.h:1380&#10;union ccb { ... }">ccb</a>, uint8_t **bufp, int error, int xfer_len)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L352">line 352</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Done handler for SAFTE_UPDATE_READENCSTATUS, and the largest decoder in this file. It walks the enclosure status buffer linearly with a single byte index r, converting each SAF-TE status byte into the four-byte encstat[] array of the corresponding element in enc-&gt;<a class="ref sym-ref" href="scsi_enc_internal.h.html#L113" title="enc_cache" data-pop="struct enc_cache&#10;sys/cam/scsi/scsi_enc_internal.h:113&#10;struct enc_cache { ... }">enc_cache</a>.elm_map, and accumulates enclosure-level severity into cfg-&gt;enc_status. encstat[0] is the SES-2 component status byte, encstat[1] the reserved or SCSI-ID byte, encstat[2] the control byte and encstat[3] the additional status byte; svalid marks the element as having been filled by this pass.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="scsi_enc_safte.c.html#L96"><code>sys/cam/scsi/scsi_enc_safte.c:96</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="scsi_enc_safte.c.html#L127"><code>sys/cam/scsi/scsi_enc_safte.c:127</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="scsi_enc.c.html#fn-648" data-pop="void enc_log(struct enc_softc *enc, const char *fmt, ...)">enc_log</a> <code>sys/cam/scsi/scsi_enc.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-661">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">safte_process_slotstatus</h3>
+          <div class="function-sig"><code>static int safte_process_slotstatus(<a class="ref sym-ref" href="scsi_enc_internal.h.html#L62" title="enc_softc_t" data-pop="typedef enc_softc_t&#10;sys/cam/scsi/scsi_enc_internal.h:62&#10;typedef struct enc_softc enc_softc_t;&#10;Alias: enc_softc_t → struct enc_softc&#10;Canonical: struct enc_softc (sizeof 1 B, align 1 B)">enc_softc_t</a> *enc, struct <a class="ref sym-ref" href="scsi_enc_internal.h.html#L75" title="enc_fsm_state" data-pop="struct enc_fsm_state&#10;sys/cam/scsi/scsi_enc_internal.h:75&#10;struct enc_fsm_state { ... }&#10;Layout: sizeof 56 B, align 8, 7 fields">enc_fsm_state</a> *<a class="ref sym-ref" href="../../netgraph/ng_pppoe.c.html#L229" title="state" data-pop="enum state&#10;sys/netgraph/ng_pppoe.c:229&#10;enum state { ... }">state</a>, union <a class="ref sym-ref" href="../cam_ccb.h.p3.html#L1380" title="ccb" data-pop="union ccb&#10;sys/cam/cam_ccb.h:1380&#10;union ccb { ... }">ccb</a> *<a class="ref sym-ref" href="../cam_ccb.h.p3.html#L1380" title="ccb" data-pop="union ccb&#10;sys/cam/cam_ccb.h:1380&#10;union ccb { ... }">ccb</a>, uint8_t **bufp, int error, int xfer_len)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L661">line 661</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Done handler for SAFTE_UPDATE_READSLOTSTATUS. It decodes the four-byte-per-slot drive slot status buffer into the slot elements starting at cfg-&gt;slotoff, and accumulates any slot failure into cfg-&gt;slot_status.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="scsi_enc_safte.c.html#L97"><code>sys/cam/scsi/scsi_enc_safte.c:97</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="scsi_enc_safte.c.html#L136"><code>sys/cam/scsi/scsi_enc_safte.c:136</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="scsi_enc.c.html#fn-648" data-pop="void enc_log(struct enc_softc *enc, const char *fmt, ...)">enc_log</a> <code>sys/cam/scsi/scsi_enc.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-730">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">safte_fill_control_request</h3>
+          <div class="function-sig"><code>static int safte_fill_control_request(<a class="ref sym-ref" href="scsi_enc_internal.h.html#L62" title="enc_softc_t" data-pop="typedef enc_softc_t&#10;sys/cam/scsi/scsi_enc_internal.h:62&#10;typedef struct enc_softc enc_softc_t;&#10;Alias: enc_softc_t → struct enc_softc&#10;Canonical: struct enc_softc (sizeof 1 B, align 1 B)">enc_softc_t</a> *enc, struct <a class="ref sym-ref" href="scsi_enc_internal.h.html#L75" title="enc_fsm_state" data-pop="struct enc_fsm_state&#10;sys/cam/scsi/scsi_enc_internal.h:75&#10;struct enc_fsm_state { ... }&#10;Layout: sizeof 56 B, align 8, 7 fields">enc_fsm_state</a> *<a class="ref sym-ref" href="../../netgraph/ng_pppoe.c.html#L229" title="state" data-pop="enum state&#10;sys/netgraph/ng_pppoe.c:229&#10;enum state { ... }">state</a>, union <a class="ref sym-ref" href="../cam_ccb.h.p3.html#L1380" title="ccb" data-pop="union ccb&#10;sys/cam/cam_ccb.h:1380&#10;union ccb { ... }">ccb</a> *<a class="ref sym-ref" href="../cam_ccb.h.p3.html#L1380" title="ccb" data-pop="union ccb&#10;sys/cam/cam_ccb.h:1380&#10;union ccb { ... }">ccb</a>, uint8_t *<a class="ref sym-ref" href="../../sys/buf.h.html#L97" title="buf" data-pop="struct buf&#10;sys/sys/buf.h:97&#10;struct buf { ... }&#10;Layout: sizeof 344 B, align 8, 43 fields">buf</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L730">line 730</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Fill handler for SAFTE_PROCESS_CONTROL_REQS. It takes the next queued control request, translates the requested cstat[] bytes into the SAF-TE buffer write that expresses them, and issues a WRITE BUFFER. A single user request may need several writes, so the request is kept in cfg-&gt;current_request across passes and cfg-&gt;current_request_stage counts how many have been issued.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="scsi_enc_safte.c.html#L93"><code>sys/cam/scsi/scsi_enc_safte.c:93</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="scsi_enc_safte.c.html#L144"><code>sys/cam/scsi/scsi_enc_safte.c:144</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="scsi_enc.c.html#fn-731" data-pop="void enc_update_request(enc_softc_t *enc, uint32_t action)">enc_update_request</a> <code>sys/cam/scsi/scsi_enc.c</code></li><li><a href="scsi_all.c.p15.html#fn-8954" data-pop="void scsi_write_buffer(struct ccb_scsiio *csio, uint32_t retries, void (*cbfcnp)(struct cam_periph *, union ccb *), uint8_t tag_action, int mode, uint8_t buffer_id, uint32_t offset, uint8_t *data_ptr, uint32_t param_list_length, uint8_t sense_len, uint32_t timeout)">scsi_write_buffer</a> <code>sys/cam/scsi/scsi_all.c</code></li><li><a href="../ata/ata_all.c.html#fn-1098" data-pop="void semb_write_buffer(struct ccb_ataio *ataio, uint32_t retries, void (*cbfcnp)(struct cam_periph *, union ccb *), uint8_t tag_action, uint8_t *data_ptr, uint16_t length, uint32_t timeout)">semb_write_buffer</a> <code>sys/cam/ata/ata_all.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-951">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">safte_process_control_request</h3>
+          <div class="function-sig"><code>static int safte_process_control_request(<a class="ref sym-ref" href="scsi_enc_internal.h.html#L62" title="enc_softc_t" data-pop="typedef enc_softc_t&#10;sys/cam/scsi/scsi_enc_internal.h:62&#10;typedef struct enc_softc enc_softc_t;&#10;Alias: enc_softc_t → struct enc_softc&#10;Canonical: struct enc_softc (sizeof 1 B, align 1 B)">enc_softc_t</a> *enc, struct <a class="ref sym-ref" href="scsi_enc_internal.h.html#L75" title="enc_fsm_state" data-pop="struct enc_fsm_state&#10;sys/cam/scsi/scsi_enc_internal.h:75&#10;struct enc_fsm_state { ... }&#10;Layout: sizeof 56 B, align 8, 7 fields">enc_fsm_state</a> *<a class="ref sym-ref" href="../../netgraph/ng_pppoe.c.html#L229" title="state" data-pop="enum state&#10;sys/netgraph/ng_pppoe.c:229&#10;enum state { ... }">state</a>, union <a class="ref sym-ref" href="../cam_ccb.h.p3.html#L1380" title="ccb" data-pop="union ccb&#10;sys/cam/cam_ccb.h:1380&#10;union ccb { ... }">ccb</a> *<a class="ref sym-ref" href="../cam_ccb.h.p3.html#L1380" title="ccb" data-pop="union ccb&#10;sys/cam/cam_ccb.h:1380&#10;union ccb { ... }">ccb</a>, uint8_t **bufp, int error, int xfer_len)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L951">line 951</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Done handler for SAFTE_PROCESS_CONTROL_REQS. It records the CCB error on the request unless an earlier stage already failed, then either finishes the request or queues another pass. Finishing means publishing the new state by re-reading the affected status buffer and waking the thread that is sleeping on the request.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="scsi_enc_safte.c.html#L98"><code>sys/cam/scsi/scsi_enc_safte.c:98</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="scsi_enc_safte.c.html#L145"><code>sys/cam/scsi/scsi_enc_safte.c:145</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="scsi_enc.c.html#fn-731" data-pop="void enc_update_request(enc_softc_t *enc, uint32_t action)">enc_update_request</a> <code>sys/cam/scsi/scsi_enc.c</code></li><li><a href="../../kern/kern_synch.c.html#fn-341" data-pop="void wakeup(const void *ident)">wakeup</a> <code>sys/kern/kern_synch.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-984">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">safte_softc_invalidate</h3>
+          <div class="function-sig"><code>static void safte_softc_invalidate(<a class="ref sym-ref" href="scsi_enc_internal.h.html#L62" title="enc_softc_t" data-pop="typedef enc_softc_t&#10;sys/cam/scsi/scsi_enc_internal.h:62&#10;typedef struct enc_softc enc_softc_t;&#10;Alias: enc_softc_t → struct enc_softc&#10;Canonical: struct enc_softc (sizeof 1 B, align 1 B)">enc_softc_t</a> *enc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L984">line 984</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Invalidation hook called from <a class="ref sym-ref" href="scsi_enc.c.html#fn-163" title="enc_oninvalidate" data-pop="function enc_oninvalidate&#10;sys/cam/scsi/scsi_enc.c:163&#10;static void enc_oninvalidate(struct cam_periph *periph)">enc_oninvalidate</a>() in <a class="ref file-ref" href="scsi_enc.c.html">sys/cam/scsi/scsi_enc.c</a>. It only has to release threads blocked on control requests; the element map and private state are freed later by <a class="ref sym-ref" href="scsi_enc_safte.c.html#fn-993" title="safte_softc_cleanup" data-pop="function safte_softc_cleanup&#10;sys/cam/scsi/scsi_enc_safte.c:993&#10;static void safte_softc_cleanup(enc_softc_t *enc)">safte_softc_cleanup</a>().</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="scsi_enc_safte.c.html#L1091"><code>sys/cam/scsi/scsi_enc_safte.c:1091</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="scsi_enc_safte.c.html#fn-163" data-pop="static void safte_terminate_control_requests(safte_control_reqlist_t *reqlist, int result)">safte_terminate_control_requests</a> <code>sys/cam/scsi/scsi_enc_safte.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-993">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">safte_softc_cleanup</h3>
+          <div class="function-sig"><code>static void safte_softc_cleanup(<a class="ref sym-ref" href="scsi_enc_internal.h.html#L62" title="enc_softc_t" data-pop="typedef enc_softc_t&#10;sys/cam/scsi/scsi_enc_internal.h:62&#10;typedef struct enc_softc enc_softc_t;&#10;Alias: enc_softc_t → struct enc_softc&#10;Canonical: struct enc_softc (sizeof 1 B, align 1 B)">enc_softc_t</a> *enc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L993">line 993</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Cleanup hook called from <a class="ref sym-ref" href="scsi_enc.c.html#fn-194" title="enc_dtor" data-pop="function enc_dtor&#10;sys/cam/scsi/scsi_enc.c:194&#10;static void enc_dtor(struct cam_periph *periph)">enc_dtor</a>(). It frees the element map and the private state and resets the element count, so that a later re-configuration starts from an empty cache.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="scsi_enc_safte.c.html#L1092"><code>sys/cam/scsi/scsi_enc_safte.c:1092</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/kern_malloc.c.p2.html#fn-958" data-pop="void free(void *addr, struct malloc_type *mtp)">free</a> <code>sys/kern/kern_malloc.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1002">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">safte_init_enc</h3>
+          <div class="function-sig"><code>static int safte_init_enc(<a class="ref sym-ref" href="scsi_enc_internal.h.html#L62" title="enc_softc_t" data-pop="typedef enc_softc_t&#10;sys/cam/scsi/scsi_enc_internal.h:62&#10;typedef struct enc_softc enc_softc_t;&#10;Alias: enc_softc_t → struct enc_softc&#10;Canonical: struct enc_softc (sizeof 1 B, align 1 B)">enc_softc_t</a> *enc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1002">line 1002</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Initialisation hook, reached from <a class="ref sym-ref" href="scsi_enc.h.html#L45" title="ENCIOC_INIT" data-pop="macro ENCIOC_INIT&#10;sys/cam/scsi/scsi_enc.h:45&#10;#define ENCIOC_INIT _IO(ENCIOC, 8)">ENCIOC_INIT</a>. It issues a SEND DIAGNOSTIC with no parameters to reset the enclosure logic, waits five milliseconds, clears both global flag bytes and then clears the enclosure status through <a class="ref sym-ref" href="scsi_enc_safte.c.html#fn-1024" title="safte_set_enc_status" data-pop="function safte_set_enc_status&#10;sys/cam/scsi/scsi_enc_safte.c:1024&#10;static int safte_set_enc_status(enc_softc_t *enc, uint8_t encstat, int slpflag)">safte_set_enc_status</a>().</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="scsi_enc_safte.c.html#L1093"><code>sys/cam/scsi/scsi_enc_safte.c:1093</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../arm/arm/generic_timer.c.html#fn-889" data-pop="void DELAY(int usec)">DELAY</a> <code>sys/arm/arm/generic_timer.c</code></li><li><a href="../../x86/x86/delay.c.html#fn-109" data-pop="void DELAY(int n)">DELAY</a> <code>sys/x86/x86/delay.c</code></li><li><a href="scsi_enc.c.html#fn-575" data-pop="int enc_runcmd(struct enc_softc *enc, char *cdb, int cdbl, char *dptr, int *dlenp)">enc_runcmd</a> <code>sys/cam/scsi/scsi_enc.c</code></li><li><a href="scsi_enc_safte.c.html#fn-1024" data-pop="static int safte_set_enc_status(enc_softc_t *enc, uint8_t encstat, int slpflag)">safte_set_enc_status</a> <code>sys/cam/scsi/scsi_enc_safte.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1024">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">safte_set_enc_status</h3>
+          <div class="function-sig"><code>static int safte_set_enc_status(<a class="ref sym-ref" href="scsi_enc_internal.h.html#L62" title="enc_softc_t" data-pop="typedef enc_softc_t&#10;sys/cam/scsi/scsi_enc_internal.h:62&#10;typedef struct enc_softc enc_softc_t;&#10;Alias: enc_softc_t → struct enc_softc&#10;Canonical: struct enc_softc (sizeof 1 B, align 1 B)">enc_softc_t</a> *enc, uint8_t encstat, int slpflag)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1024">line 1024</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Set the enclosure-level status. The request is built on the caller's stack, queued on cfg-&gt;requests, signalled to the daemon with <a class="ref sym-ref" href="scsi_enc.c.html#fn-731" title="enc_update_request" data-pop="function enc_update_request&#10;sys/cam/scsi/scsi_enc.c:731&#10;void enc_update_request(enc_softc_t *enc, uint32_t action)">enc_update_request</a>() and then waited for with <a class="ref sym-ref" href="../cam_periph.h.html#L234" title="cam_periph_sleep" data-pop="macro cam_periph_sleep&#10;sys/cam/cam_periph.h:234&#10;#define cam_periph_sleep(periph, chan, priority, wmesg, timo) \">cam_periph_sleep</a>(), which drops the periph mutex. The daemon fills in req.result and wakes the sleeper, so the stack object stays valid for the whole call. The slpflag argument is unused.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="scsi_enc_safte.c.html#L54"><code>sys/cam/scsi/scsi_enc_safte.c:54</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="scsi_enc_safte.c.html#L1094"><code>sys/cam/scsi/scsi_enc_safte.c:1094</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="scsi_enc_safte.c.html#fn-1002" data-pop="static int safte_init_enc(enc_softc_t *enc)">safte_init_enc</a> <code>sys/cam/scsi/scsi_enc_safte.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../kern/kern_synch.c.html#fn-131" data-pop="int _sleep(const void *ident, struct lock_object *lock, int priority, const char *wmesg, sbintime_t sbt, sbintime_t pr, int flags)">_sleep</a> <code>sys/kern/kern_synch.c</code></li><li><a href="scsi_enc.c.html#fn-731" data-pop="void enc_update_request(enc_softc_t *enc, uint32_t action)">enc_update_request</a> <code>sys/cam/scsi/scsi_enc.c</code></li><li><a href="../cam_xpt.c.p9.html#fn-5251" data-pop="struct mtx * xpt_path_mtx(struct cam_path *path)">xpt_path_mtx</a> <code>sys/cam/cam_xpt.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1045">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">safte_get_elm_status</h3>
+          <div class="function-sig"><code>static int safte_get_elm_status(<a class="ref sym-ref" href="scsi_enc_internal.h.html#L62" title="enc_softc_t" data-pop="typedef enc_softc_t&#10;sys/cam/scsi/scsi_enc_internal.h:62&#10;typedef struct enc_softc enc_softc_t;&#10;Alias: enc_softc_t → struct enc_softc&#10;Canonical: struct enc_softc (sizeof 1 B, align 1 B)">enc_softc_t</a> *enc, <a class="ref sym-ref" href="scsi_enc.h.html#L182" title="encioc_elm_status_t" data-pop="typedef encioc_elm_status_t&#10;sys/cam/scsi/scsi_enc.h:182&#10;typedef struct encioc_elm_status { unsigned int elm_idx; unsigned char cstat[4]; } encioc_elm_status_t;&#10;Canonical: struct encioc_elm_status (sizeof 8 B, align 4 B)">encioc_elm_status_t</a> *elms, int slpflg)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1045">line 1045</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Copy the cached four-byte status of one element out to the caller's <a class="ref sym-ref" href="scsi_enc.h.html#L182" title="encioc_elm_status_t" data-pop="typedef encioc_elm_status_t&#10;sys/cam/scsi/scsi_enc.h:182&#10;typedef struct encioc_elm_status { unsigned int elm_idx; unsigned char cstat[4]; } encioc_elm_status_t;&#10;Canonical: struct encioc_elm_status (sizeof 8 B, align 4 B)">encioc_elm_status_t</a>. This is a pure cache read with no CCB, which is why the generic ioctl path in <a class="ref file-ref" href="scsi_enc.c.html">sys/cam/scsi/scsi_enc.c</a> does not need the periph mutex for it; the index has already been bounds-checked against cache-&gt;nelms by <a class="ref sym-ref" href="scsi_enc.c.html#fn-349" title="enc_ioctl" data-pop="function enc_ioctl&#10;sys/cam/scsi/scsi_enc.c:349&#10;static int enc_ioctl(struct cdev *dev, u_long cmd, caddr_t arg_addr, int flag, struct thread *td)">enc_ioctl</a>().</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="scsi_enc_safte.c.html#L1095"><code>sys/cam/scsi/scsi_enc_safte.c:1095</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1057">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">safte_set_elm_status</h3>
+          <div class="function-sig"><code>static int safte_set_elm_status(<a class="ref sym-ref" href="scsi_enc_internal.h.html#L62" title="enc_softc_t" data-pop="typedef enc_softc_t&#10;sys/cam/scsi/scsi_enc_internal.h:62&#10;typedef struct enc_softc enc_softc_t;&#10;Alias: enc_softc_t → struct enc_softc&#10;Canonical: struct enc_softc (sizeof 1 B, align 1 B)">enc_softc_t</a> *enc, <a class="ref sym-ref" href="scsi_enc.h.html#L182" title="encioc_elm_status_t" data-pop="typedef encioc_elm_status_t&#10;sys/cam/scsi/scsi_enc.h:182&#10;typedef struct encioc_elm_status { unsigned int elm_idx; unsigned char cstat[4]; } encioc_elm_status_t;&#10;Canonical: struct encioc_elm_status (sizeof 8 B, align 4 B)">encioc_elm_status_t</a> *elms, int slpflag)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1057">line 1057</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Queue a request to change one element's status. If the caller did not set <a class="ref sym-ref" href="scsi_ses.h.p4.html#L2219" title="SESCTL_CSEL" data-pop="macro SESCTL_CSEL&#10;sys/cam/scsi/scsi_ses.h:2219&#10;#define SESCTL_CSEL 0x80">SESCTL_CSEL</a> in cstat[0] the request is a no-op and returns 0 immediately, so userland can pass a status structure with only the fields it wants changed. Otherwise the request is queued and the caller sleeps on it exactly as in <a class="ref sym-ref" href="scsi_enc_safte.c.html#fn-1024" title="safte_set_enc_status" data-pop="function safte_set_enc_status&#10;sys/cam/scsi/scsi_enc_safte.c:1024&#10;static int safte_set_enc_status(enc_softc_t *enc, uint8_t encstat, int slpflag)">safte_set_enc_status</a>().</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="scsi_enc_safte.c.html#L1096"><code>sys/cam/scsi/scsi_enc_safte.c:1096</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../kern/kern_synch.c.html#fn-131" data-pop="int _sleep(const void *ident, struct lock_object *lock, int priority, const char *wmesg, sbintime_t sbt, sbintime_t pr, int flags)">_sleep</a> <code>sys/kern/kern_synch.c</code></li><li><a href="scsi_enc.c.html#fn-731" data-pop="void enc_update_request(enc_softc_t *enc, uint32_t action)">enc_update_request</a> <code>sys/cam/scsi/scsi_enc.c</code></li><li><a href="../../amd64/amd64/machdep.c.p4.html#fn-2077" data-pop="void * memcpy(void * _Nonnull dst, const void * _Nonnull src, size_t len)">memcpy</a> <code>sys/amd64/amd64/machdep.c</code></li><li><a href="../cam_xpt.c.p9.html#fn-5251" data-pop="struct mtx * xpt_path_mtx(struct cam_path *path)">xpt_path_mtx</a> <code>sys/cam/cam_xpt.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1082">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">safte_poll_status</h3>
+          <div class="function-sig"><code>static void safte_poll_status(<a class="ref sym-ref" href="scsi_enc_internal.h.html#L62" title="enc_softc_t" data-pop="typedef enc_softc_t&#10;sys/cam/scsi/scsi_enc_internal.h:62&#10;typedef struct enc_softc enc_softc_t;&#10;Alias: enc_softc_t → struct enc_softc&#10;Canonical: struct enc_softc (sizeof 1 B, align 1 B)">enc_softc_t</a> *enc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1082">line 1082</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Poll hook invoked by the <a class="ref sym-ref" href="scsi_enc.c.html#fn-811" title="enc_status_updater" data-pop="function enc_status_updater&#10;sys/cam/scsi/scsi_enc.c:811&#10;static void enc_status_updater(void *arg)">enc_status_updater</a> callout every sixty seconds and once at daemon start. It only asks for the two status buffers to be re-read; the configuration is not re-read because it does not change while the enclosure is powered.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="scsi_enc_safte.c.html#L1097"><code>sys/cam/scsi/scsi_enc_safte.c:1097</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="scsi_enc.c.html#fn-731" data-pop="void enc_update_request(enc_softc_t *enc, uint32_t action)">enc_update_request</a> <code>sys/cam/scsi/scsi_enc.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1101">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">safte_softc_init</h3>
+          <div class="function-sig"><code>int safte_softc_init(<a class="ref sym-ref" href="scsi_enc_internal.h.html#L62" title="enc_softc_t" data-pop="typedef enc_softc_t&#10;sys/cam/scsi/scsi_enc_internal.h:62&#10;typedef struct enc_softc enc_softc_t;&#10;Alias: enc_softc_t → struct enc_softc&#10;Canonical: struct enc_softc (sizeof 1 B, align 1 B)">enc_softc_t</a> *enc)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L1101">line 1101</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Entry point called from <a class="ref sym-ref" href="scsi_enc.c.html#fn-882" title="enc_ctor" data-pop="function enc_ctor&#10;sys/cam/scsi/scsi_enc.c:882&#10;static cam_status enc_ctor(struct cam_periph *periph, void *arg)">enc_ctor</a>() in <a class="ref file-ref" href="scsi_enc.c.html">sys/cam/scsi/scsi_enc.c</a> for ENC_SAFT and ENC_SEMB_SAFT enclosures. It installs the callback vector and state table, allocates the zeroed private state, and starts with an empty element map and status so that the first pass of the daemon reads the configuration before anything else. Returning non-zero makes <a class="ref sym-ref" href="scsi_enc.c.html#fn-882" title="enc_ctor" data-pop="function enc_ctor&#10;sys/cam/scsi/scsi_enc.c:882&#10;static cam_status enc_ctor(struct cam_periph *periph, void *arg)">enc_ctor</a>() free the softc and refuse the device.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="scsi_enc_internal.h.html#L197"><code>sys/cam/scsi/scsi_enc_internal.h:197</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="scsi_enc.c.html#fn-882" data-pop="static cam_status enc_ctor(struct cam_periph *periph, void *arg)">enc_ctor</a> <code>sys/cam/scsi/scsi_enc.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/kern_malloc.c.p2.html#fn-643" data-pop="void * (malloc)(size_t size, struct malloc_type *mtp, int flags)">malloc</a> <code>sys/kern/kern_malloc.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

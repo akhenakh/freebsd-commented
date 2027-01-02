@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sys/arm64/arm64/memcmp.S · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../../../../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../../../../assets/chroma.css">
+<link rel="stylesheet" href="../../../../assets/chroma-light.css">
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body data-root="../../../../" data-search-src="../../../../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../../../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../../../../index.html">Home</a>
+      <a class="" href="../../../../boot.html">Boot Guide</a>
+      <a class="" href="../../../../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="active" href="../../../../files.html">Source Files</a>
+      <a class="" href="../../../../manpages.html">Man Pages</a>
+      <a class="" href="../../../../handbook.html">Developer Handbook</a>
+      <a class="" href="../../../../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../../../files.html">Source Files</a><span class="sep">/</span><a href="../../../../file/sys/">sys</a><span class="sep">/</span><a href="../../../../file/sys/arm64/">arm64</a><span class="sep">/</span><a href="../../../../file/sys/arm64/arm64/">arm64</a><span class="sep">/</span><span>memcmp.S</span>
+</nav>
+
+<header class="file-head">
+  <div>
+    <h1 class="file-title">memcmp.S</h1>
+    <div class="file-path"><code>sys/arm64/arm64/memcmp.S</code></div>
+    
+  </div>
+  <div class="file-stats">
+    <span class="badge annotated">Annotated</span>
+    <span class="pill">Assembly</span>
+    <span class="pill">139 lines</span>
+    <span class="pill">2.7 KiB</span>
+    
+  </div>
+</header>
+
+
+
+
+
+
+<div class="tabs" role="tablist" aria-label="File views">
+  <button class="tab active" type="button" data-tab="annotated" role="tab" aria-selected="true">Side by side</button>
+  
+  
+  
+  <button class="tab" type="button" data-tab="source" role="tab" aria-selected="false">Source</button>
+  <button class="tab" type="button" data-tab="commented" role="tab" aria-selected="false">Commented code</button>
+</div>
+
+
+
+
+<div class="code-panel" id="view-annotated" data-view="annotated" role="tabpanel">
+  <div class="annotation-note">
+    <span><strong>AI-assisted annotations</strong>, aligned to the original source by line diff. Click any linked symbol, function or file reference to jump to its definition, call graph or man page; switch tabs for plain source or the full commented copy.</span>
+    <a class="btn btn-small" href="#source">Plain source view</a>
+  </div>
+  
+  <div class="annotation-version" data-version="Qwen4-35B-A3B">
+    
+    <div class="diff-view" role="table" aria-label="Source with side-by-side annotations">
+      
+      <div class="diff-row" id="S1">
+        <a class="diff-ln" href="#S1" aria-label="Link to line 1" title="Link to line 1">1</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/* memcmp - compare memory</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2">
+        <a class="diff-ln" href="#S2" aria-label="Link to line 2" title="Link to line 2">2</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3">
+        <a class="diff-ln" href="#S3" aria-label="Link to line 3" title="Link to line 3">3</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Copyright (c) 2013-2020, Arm Limited.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4">
+        <a class="diff-ln" href="#S4" aria-label="Link to line 4" title="Link to line 4">4</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * SPDX-License-Identifier: MIT</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5">
+        <a class="diff-ln" href="#S5" aria-label="Link to line 5" title="Link to line 5">5</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S6">
+        <a class="diff-ln" href="#S6" aria-label="Link to line 6" title="Link to line 6">6</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S7">
+        <a class="diff-ln" href="#S7" aria-label="Link to line 7" title="Link to line 7">7</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/* Assumptions:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S8">
+        <a class="diff-ln" href="#S8" aria-label="Link to line 8" title="Link to line 8">8</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S9">
+        <a class="diff-ln" href="#S9" aria-label="Link to line 9" title="Link to line 9">9</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * ARMv8-a, AArch64, unaligned accesses.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S10">
+        <a class="diff-ln" href="#S10" aria-label="Link to line 10" title="Link to line 10">10</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S11">
+        <a class="diff-ln" href="#S11" aria-label="Link to line 11" title="Link to line 11">11</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S12">
+        <a class="diff-ln" href="#S12" aria-label="Link to line 12" title="Link to line 12">12</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="c1">#include &lt;<a class="ref file-ref" href="../../sys/elf_common.h.html">sys/elf_common.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>AArch64 optimized memcmp implementation for ARMv8-a. Compares two memory regions of 'limit' bytes, returning negative if src1 &lt; src2, zero if equal, or positive if src1 &gt; src2. Uses 16-byte aligned loads in the main loop for performance, with careful handling of unaligned tails and small buffers.</p><p>ELF common definitions including <a class="ref sym-ref" href="../include/asm.h.html#L233" title="GNU_PROPERTY_AARCH64_FEATURE_1_NOTE" data-pop="macro GNU_PROPERTY_AARCH64_FEATURE_1_NOTE&#10;sys/arm64/include/asm.h:233&#10;#define GNU_PROPERTY_AARCH64_FEATURE_1_NOTE(x)">GNU_PROPERTY_AARCH64_FEATURE_1_NOTE</a> macro used at end of file to mark PAC/BTI support requirements.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S13">
+        <a class="diff-ln" href="#S13" aria-label="Link to line 13" title="Link to line 13">13</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S14">
+        <a class="diff-ln" href="#S14" aria-label="Link to line 14" title="Link to line 14">14</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="c1">#include &lt;<a class="ref file-ref" href="../include/asm.h.html">machine/asm.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>ARM64 assembly macros providing ENTRY/END for function definitions and <a class="ref sym-ref" href="../include/asm.h.html#L233" title="GNU_PROPERTY_AARCH64_FEATURE_1_NOTE" data-pop="macro GNU_PROPERTY_AARCH64_FEATURE_1_NOTE&#10;sys/arm64/include/asm.h:233&#10;#define GNU_PROPERTY_AARCH64_FEATURE_1_NOTE(x)">GNU_PROPERTY_AARCH64_FEATURE_1_NOTE</a> for feature marking.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S15">
+        <a class="diff-ln" href="#S15" aria-label="Link to line 15" title="Link to line 15">15</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S16">
+        <a class="diff-ln" href="#S16" aria-label="Link to line 16" title="Link to line 16">16</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="c1">#define L(l) .L ## l</span></code></pre></div>
+        <div class="diff-ann"><p>Local label prefix macro. Prepends .L to create local assembly labels that won't appear in symbol tables.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S17">
+        <a class="diff-ln" href="#S17" aria-label="Link to line 17" title="Link to line 17">17</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S18">
+        <a class="diff-ln" href="#S18" aria-label="Link to line 18" title="Link to line 18">18</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/* Parameters and result.  */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S19">
+        <a class="diff-ln" href="#S19" aria-label="Link to line 19" title="Link to line 19">19</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="c1">#define src1		x0</span></code></pre></div>
+        <div class="diff-ann"><p>Parameter registers per AArch64 ABI: src1 (x0) and src2 (x1) are the memory addresses to compare, limit (x2) is the byte count, result (w0) is the return value.</p><p>src1 is the first buffer argument of <a class="ref sym-ref" href="../../libkern/memcmp.c.html#fn-42" title="memcmp" data-pop="function memcmp&#10;sys/libkern/memcmp.c:42&#10;int (memcmp)(const void *s1, const void *s2, size_t n)">memcmp</a>(), arriving in x0 per the AArch64 AAPCS. It is used as a plain pointer throughout: the post-indexed ldr/ldp forms advance it as data is consumed, and the alignment step before L(loop16) may move it backwards by up to 15 bytes. Callers must guarantee that at least limit bytes are readable from src1, including the deliberately overlapping loads used to align the pointer.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S20">
+        <a class="diff-ln" href="#S20" aria-label="Link to line 20" title="Link to line 20">20</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="c1">#define src2		x1</span></code></pre></div>
+        <div class="diff-ann"><p>src2 is the second buffer argument in x1. It is always advanced in lockstep with src1 so the two pointers stay the same distance apart; the alignment block subtracts the same tmp1 offset from both, and the adjusted limit compensates for the bytes that were already covered. No validity requirement beyond limit readable bytes.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S21">
+        <a class="diff-ln" href="#S21" aria-label="Link to line 21" title="Link to line 21">21</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="c1">#define limit		x2</span></code></pre></div>
+        <div class="diff-ann"><p>limit holds the third argument, the byte count n, in x2. It is immediately biased by 8 at the top of the function (subs limit, limit, 8) so the common case can consume 8 bytes unconditionally and branch to L(less8) when n &lt; 8; from there on it is a signed remaining-byte counter decremented by 8, 16 or 1 as blocks are compared. Because it is tested with b.lo/b.gt/b.ls, a negative length takes the L(less8) path rather than faulting.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S22">
+        <a class="diff-ln" href="#S22" aria-label="Link to line 22" title="Link to line 22">22</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="c1">#define result		w0</span></code></pre></div>
+        <div class="diff-ann"><p>result is the 32-bit return register w0, the low half of x0, which is the AArch64 return-value register. It is set to 0, a negative value or a positive value at L(return) and at the end of the byte loop, so callers must compare against zero rather than test a specific value; the C contract only requires the sign to reflect the first differing byte pair.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S23">
+        <a class="diff-ln" href="#S23" aria-label="Link to line 23" title="Link to line 23">23</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S24">
+        <a class="diff-ln" href="#S24" aria-label="Link to line 24" title="Link to line 24">24</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/* Internal variables.  */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S25">
+        <a class="diff-ln" href="#S25" aria-label="Link to line 25" title="Link to line 25">25</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="c1">#define data1		x3</span></code></pre></div>
+        <div class="diff-ann"><p>Internal working registers: data1/data2 hold 8-byte chunks being compared, data1w/data2w are 4-byte views, data1h/data2h are the second 8 bytes in 16-byte loads, tmp1/tmp2 are temporaries for alignment calculations.</p><p>data1 is the 64-bit scratch register x3 holding the first half of a 16-byte pair loaded from src1. It is clobbered on every load and is the value finally compared at L(return), where it is byte-reversed on little-endian builds so that a plain unsigned cmp yields the correct ordering of the first differing byte.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S26">
+        <a class="diff-ln" href="#S26" aria-label="Link to line 26" title="Link to line 26">26</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="c1">#define data1w		w3</span></code></pre></div>
+        <div class="diff-ann"><p>data1w is the 32-bit view of x3 (w3), used only on the short paths: the 4-byte compare at L(less8) and the single-byte compare in L(byte_loop). Using the w form keeps the byte-at-a-time loop's ccmp operating on the zero-extended byte value.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S27">
+        <a class="diff-ln" href="#S27" aria-label="Link to line 27" title="Link to line 27">27</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="c1">#define data1h		x4</span></code></pre></div>
+        <div class="diff-ann"><p>data1h is x4, the second 64-bit half of the pair loaded by ldp data1, data1h, [src1], 16. It is compared after data1 in both the main loop and L(last_bytes), so a difference in the upper 8 bytes is only detected once the lower 8 bytes are found equal.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S28">
+        <a class="diff-ln" href="#S28" aria-label="Link to line 28" title="Link to line 28">28</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="c1">#define data2		x5</span></code></pre></div>
+        <div class="diff-ann"><p>data2 is x5, the mirror of data1 for the src2 side of the comparison. Every cmp and ccmp in this file compares a data1 register against the corresponding data2 register, so the two must always be loaded from the same relative offset in their buffers.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S29">
+        <a class="diff-ln" href="#S29" aria-label="Link to line 29" title="Link to line 29">29</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="c1">#define data2w		w5</span></code></pre></div>
+        <div class="diff-ann"><p>data2w is the 32-bit view of x5 (w5), the counterpart of data1w on the short paths. The byte loop subtracts it from data1w to produce the signed difference returned in result.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S30">
+        <a class="diff-ln" href="#S30" aria-label="Link to line 30" title="Link to line 30">30</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="c1">#define data2h		x6</span></code></pre></div>
+        <div class="diff-ann"><p>data2h is x6, the second 64-bit half loaded from src2 by ldp data2, data2h, [src2], 16, compared against data1h after data1 and data2 have been found equal.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S31">
+        <a class="diff-ln" href="#S31" aria-label="Link to line 31" title="Link to line 31">31</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="c1">#define tmp1		x7</span></code></pre></div>
+        <div class="diff-ann"><p>tmp1 is x7, a scratch register used only by the alignment block: it receives src1 AND 15 to compute how far src1 must move back to reach a 16-byte boundary, and that same value is added to limit and subtracted from both src1 and src2 so no bytes are skipped or compared twice.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S32">
+        <a class="diff-ln" href="#S32" aria-label="Link to line 32" title="Link to line 32">32</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="c1">#define tmp2		x8</span></code></pre></div>
+        <div class="diff-ann"><p>tmp2 is x8, declared as an available scratch register alongside tmp1 but not referenced by any instruction in this file. It documents that x8 is free for use here; note that x8 is also the platform register used for the kernel stack pointer on some arm64 configurations, so it is deliberately avoided in the code itself.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S33">
+        <a class="diff-ln" href="#S33" aria-label="Link to line 33" title="Link to line 33">33</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S34">
+        <a class="diff-ln" href="#S34" aria-label="Link to line 34" title="Link to line 34">34</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../include/asm.h.html#L52" data-pop="macro ENTRY&#10;sys/arm64/include/asm.h:52&#10;#define ENTRY(sym) \">ENTRY</a></span> <span class="p">(</span><span class="no">memcmp</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Function entry point. Decrements limit by 8 to check if we have at least 8 bytes to compare; branches to less8 handler if limit &lt; 8 (unsigned comparison).</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S35">
+        <a class="diff-ln" href="#S35" aria-label="Link to line 35" title="Link to line 35">35</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">subs</span>	<span class="no">limit</span><span class="p">,</span> <span class="no">limit</span><span class="p">,</span> <span class="mi">8</span></code></pre></div>
+        <div class="diff-ann"><p>Subtract 8 from limit to test if there are at least 8 bytes. The subs instruction sets flags for the subsequent branch.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S36">
+        <a class="diff-ln" href="#S36" aria-label="Link to line 36" title="Link to line 36">36</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">b.lo</span>	<span class="no"><a class="ref sym-ref" href="../../libkern/quad.h.html#L74" data-pop="macro L&#10;sys/libkern/quad.h:74&#10;#define L _QUAD_LOWWORD">L</a></span><span class="p">(</span><span class="no">less8</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Branch to less8 handler if limit &lt; 8 bytes (unsigned). This handles buffers smaller than 8 bytes.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S37">
+        <a class="diff-ln" href="#S37" aria-label="Link to line 37" title="Link to line 37">37</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S38">
+        <a class="diff-ln" href="#S38" aria-label="Link to line 38" title="Link to line 38">38</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">ldr</span>	<span class="no">data1</span><span class="p">,</span> <span class="p">[</span><span class="no">src1</span><span class="p">],</span> <span class="mi">8</span></code></pre></div>
+        <div class="diff-ann"><p>Load first 8 bytes from src1 with post-increment by 8. The ldr with immediate offset advances src1 for the next comparison.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S39">
+        <a class="diff-ln" href="#S39" aria-label="Link to line 39" title="Link to line 39">39</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">ldr</span>	<span class="no">data2</span><span class="p">,</span> <span class="p">[</span><span class="no">src2</span><span class="p">],</span> <span class="mi">8</span></code></pre></div>
+        <div class="diff-ann"><p>Load first 8 bytes from src2 with post-increment by 8.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S40">
+        <a class="diff-ln" href="#S40" aria-label="Link to line 40" title="Link to line 40">40</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../cam/ctl/ctl_backend_block.c.html#fn-426" data-pop="function cmp&#10;sys/cam/ctl/ctl_backend_block.c:426&#10;static size_t cmp(uint8_t *a, uint8_t *b, size_t size)">cmp</a></span>	<span class="no">data1</span><span class="p">,</span> <span class="no">data2</span></code></pre></div>
+        <div class="diff-ann"><p>Compare the two 8-byte chunks. Sets flags for the branch.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S41">
+        <a class="diff-ln" href="#S41" aria-label="Link to line 41" title="Link to line 41">41</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">b.ne</span>	<span class="no"><a class="ref sym-ref" href="../../libkern/quad.h.html#L74" data-pop="macro L&#10;sys/libkern/quad.h:74&#10;#define L _QUAD_LOWWORD">L</a></span><span class="p">(</span><span class="no">return</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>If the 8-byte chunks differ, jump to return to compute the final result.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S42">
+        <a class="diff-ln" href="#S42" aria-label="Link to line 42" title="Link to line 42">42</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S43">
+        <a class="diff-ln" href="#S43" aria-label="Link to line 43" title="Link to line 43">43</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">subs</span>	<span class="no">limit</span><span class="p">,</span> <span class="no">limit</span><span class="p">,</span> <span class="mi">8</span></code></pre></div>
+        <div class="diff-ann"><p>Subtract another 8 from limit (total 16 bytes accounted for). If limit &gt; 0, we have more than 16 bytes total and should continue to more16.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S44">
+        <a class="diff-ln" href="#S44" aria-label="Link to line 44" title="Link to line 44">44</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">b.gt</span>	<span class="no"><a class="ref sym-ref" href="../../libkern/quad.h.html#L74" data-pop="macro L&#10;sys/libkern/quad.h:74&#10;#define L _QUAD_LOWWORD">L</a></span><span class="p">(</span><span class="no">more16</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Branch to more16 if we still have bytes remaining after the first 16-byte check.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S45">
+        <a class="diff-ln" href="#S45" aria-label="Link to line 45" title="Link to line 45">45</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S46">
+        <a class="diff-ln" href="#S46" aria-label="Link to line 46" title="Link to line 46">46</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">ldr</span>	<span class="no">data1</span><span class="p">,</span> <span class="p">[</span><span class="no">src1</span><span class="p">,</span> <span class="no">limit</span><span class="p">]</span></code></pre></div>
+        <div class="diff-ann"><p>For 8-16 byte buffers: load the final 8 bytes using limit as an offset from the original src1/src2. This overlaps with the first load to cover the entire buffer.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S47">
+        <a class="diff-ln" href="#S47" aria-label="Link to line 47" title="Link to line 47">47</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">ldr</span>	<span class="no">data2</span><span class="p">,</span> <span class="p">[</span><span class="no">src2</span><span class="p">,</span> <span class="no">limit</span><span class="p">]</span></code></pre></div>
+        <div class="diff-ann"><p>Load final 8 bytes from src2 using limit offset.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S48">
+        <a class="diff-ln" href="#S48" aria-label="Link to line 48" title="Link to line 48">48</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">b</span>	<span class="no"><a class="ref sym-ref" href="../../libkern/quad.h.html#L74" data-pop="macro L&#10;sys/libkern/quad.h:74&#10;#define L _QUAD_LOWWORD">L</a></span><span class="p">(</span><span class="no">return</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Jump to return with the comparison result in data1/data2.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S49">
+        <a class="diff-ln" href="#S49" aria-label="Link to line 49" title="Link to line 49">49</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S50">
+        <a class="diff-ln" href="#S50" aria-label="Link to line 50" title="Link to line 50">50</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../libkern/quad.h.html#L74" data-pop="macro L&#10;sys/libkern/quad.h:74&#10;#define L _QUAD_LOWWORD">L</a></span><span class="p">(</span><span class="no">more16</span><span class="p">):</span></code></pre></div>
+        <div class="diff-ann"><p>Handle buffers larger than 16 bytes. Load and compare the second 8-byte chunk.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S51">
+        <a class="diff-ln" href="#S51" aria-label="Link to line 51" title="Link to line 51">51</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">ldr</span>	<span class="no">data1</span><span class="p">,</span> <span class="p">[</span><span class="no">src1</span><span class="p">],</span> <span class="mi">8</span></code></pre></div>
+        <div class="diff-ann"><p>Load next 8 bytes from src1 (already incremented past first 8).</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S52">
+        <a class="diff-ln" href="#S52" aria-label="Link to line 52" title="Link to line 52">52</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">ldr</span>	<span class="no">data2</span><span class="p">,</span> <span class="p">[</span><span class="no">src2</span><span class="p">],</span> <span class="mi">8</span></code></pre></div>
+        <div class="diff-ann"><p>Load next 8 bytes from src2.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S53">
+        <a class="diff-ln" href="#S53" aria-label="Link to line 53" title="Link to line 53">53</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../cam/ctl/ctl_backend_block.c.html#fn-426" data-pop="function cmp&#10;sys/cam/ctl/ctl_backend_block.c:426&#10;static size_t cmp(uint8_t *a, uint8_t *b, size_t size)">cmp</a></span>	<span class="no">data1</span><span class="p">,</span> <span class="no">data2</span></code></pre></div>
+        <div class="diff-ann"><p>Compare the second 8-byte chunks.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S54">
+        <a class="diff-ln" href="#S54" aria-label="Link to line 54" title="Link to line 54">54</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">bne</span>	<span class="no"><a class="ref sym-ref" href="../../libkern/quad.h.html#L74" data-pop="macro L&#10;sys/libkern/quad.h:74&#10;#define L _QUAD_LOWWORD">L</a></span><span class="p">(</span><span class="no">return</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>If chunks differ, return the result.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S55">
+        <a class="diff-ln" href="#S55" aria-label="Link to line 55" title="Link to line 55">55</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S56">
+        <a class="diff-ln" href="#S56" aria-label="Link to line 56" title="Link to line 56">56</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Jump directly to comparing the last 16 bytes for 32 byte (or less)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S57">
+        <a class="diff-ln" href="#S57" aria-label="Link to line 57" title="Link to line 57">57</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	   strings.  */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S58">
+        <a class="diff-ln" href="#S58" aria-label="Link to line 58" title="Link to line 58">58</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">subs</span>	<span class="no">limit</span><span class="p">,</span> <span class="no">limit</span><span class="p">,</span> <span class="mi">16</span></code></pre></div>
+        <div class="diff-ann"><p>Check if we're done with 32 bytes or less. Subtract 16 from limit (accounting for the two 8-byte chunks already compared).</p><p>Subtract 16 from limit. If limit &lt;= 0, we've covered all bytes and should jump to last_bytes for final comparison.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S59">
+        <a class="diff-ln" href="#S59" aria-label="Link to line 59" title="Link to line 59">59</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">b.ls</span>	<span class="no"><a class="ref sym-ref" href="../../libkern/quad.h.html#L74" data-pop="macro L&#10;sys/libkern/quad.h:74&#10;#define L _QUAD_LOWWORD">L</a></span><span class="p">(</span><span class="no">last_bytes</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Branch to last_bytes if 32 bytes or fewer remain to process.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S60">
+        <a class="diff-ln" href="#S60" aria-label="Link to line 60" title="Link to line 60">60</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S61">
+        <a class="diff-ln" href="#S61" aria-label="Link to line 61" title="Link to line 61">61</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* We overlap loads between 0-32 bytes at either side of SRC1 when we</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S62">
+        <a class="diff-ln" href="#S62" aria-label="Link to line 62" title="Link to line 62">62</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	   try to align, so limit it only to strings larger than 128 bytes.  */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S63">
+        <a class="diff-ln" href="#S63" aria-label="Link to line 63" title="Link to line 63">63</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../cam/ctl/ctl_backend_block.c.html#fn-426" data-pop="function cmp&#10;sys/cam/ctl/ctl_backend_block.c:426&#10;static size_t cmp(uint8_t *a, uint8_t *b, size_t size)">cmp</a></span>	<span class="no">limit</span><span class="p">,</span> <span class="mi">96</span></code></pre></div>
+        <div class="diff-ann"><p>For buffers larger than 128 bytes, align src1 to 16-byte boundary for optimal load performance. The overlapping loads (0-32 bytes) are acceptable for large buffers.</p><p>Compare limit with 96 (128 - 32 bytes already compared). If limit &lt;= 96, skip alignment and use loop16 directly.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S64">
+        <a class="diff-ln" href="#S64" aria-label="Link to line 64" title="Link to line 64">64</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">b.ls</span>	<span class="no"><a class="ref sym-ref" href="../../libkern/quad.h.html#L74" data-pop="macro L&#10;sys/libkern/quad.h:74&#10;#define L _QUAD_LOWWORD">L</a></span><span class="p">(</span><span class="no">loop16</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Branch to loop16 without alignment for smaller buffers.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S65">
+        <a class="diff-ln" href="#S65" aria-label="Link to line 65" title="Link to line 65">65</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S66">
+        <a class="diff-ln" href="#S66" aria-label="Link to line 66" title="Link to line 66">66</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Align src1 and adjust src2 with bytes not yet done.  */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S67">
+        <a class="diff-ln" href="#S67" aria-label="Link to line 67" title="Link to line 67">67</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">and</span>	<span class="no">tmp1</span><span class="p">,</span> <span class="no">src1</span><span class="p">,</span> <span class="mi">15</span></code></pre></div>
+        <div class="diff-ann"><p>Align src1 to 16-byte boundary by calculating the offset and adjusting both pointers. This allows aligned 16-byte loads in the main loop.</p><p>Calculate misalignment offset: tmp1 = src1 &amp; 15 (bits 0-3 of src1).</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S68">
+        <a class="diff-ln" href="#S68" aria-label="Link to line 68" title="Link to line 68">68</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">add</span>	<span class="no">limit</span><span class="p">,</span> <span class="no">limit</span><span class="p">,</span> <span class="no">tmp1</span></code></pre></div>
+        <div class="diff-ann"><p>Add the alignment offset to limit to account for the bytes we'll re-read.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S69">
+        <a class="diff-ln" href="#S69" aria-label="Link to line 69" title="Link to line 69">69</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">sub</span>	<span class="no">src1</span><span class="p">,</span> <span class="no">src1</span><span class="p">,</span> <span class="no">tmp1</span></code></pre></div>
+        <div class="diff-ann"><p>Back up src1 to the 16-byte boundary.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S70">
+        <a class="diff-ln" href="#S70" aria-label="Link to line 70" title="Link to line 70">70</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">sub</span>	<span class="no">src2</span><span class="p">,</span> <span class="no">src2</span><span class="p">,</span> <span class="no">tmp1</span></code></pre></div>
+        <div class="diff-ann"><p>Back up src2 by the same amount to maintain alignment relationship.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S71">
+        <a class="diff-ln" href="#S71" aria-label="Link to line 71" title="Link to line 71">71</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S72">
+        <a class="diff-ln" href="#S72" aria-label="Link to line 72" title="Link to line 72">72</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Loop performing 16 bytes per iteration using aligned src1.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S73">
+        <a class="diff-ln" href="#S73" aria-label="Link to line 73" title="Link to line 73">73</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	   Limit is pre-decremented by 16 and must be larger than zero.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S74">
+        <a class="diff-ln" href="#S74" aria-label="Link to line 74" title="Link to line 74">74</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	   Exit if &lt;= 16 bytes left to do or if the data is not equal.  */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S75">
+        <a class="diff-ln" href="#S75" aria-label="Link to line 75" title="Link to line 75">75</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="na">.p2align</span> <span class="mi">4</span></code></pre></div>
+        <div class="diff-ann"><p>Main comparison loop: processes 16 bytes per iteration using aligned loads. Pre-decrements limit by 16 and exits when &lt;= 16 bytes remain or data differs.</p><p>Align loop to 16-byte boundary for optimal instruction cache performance.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S76">
+        <a class="diff-ln" href="#S76" aria-label="Link to line 76" title="Link to line 76">76</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../libkern/quad.h.html#L74" data-pop="macro L&#10;sys/libkern/quad.h:74&#10;#define L _QUAD_LOWWORD">L</a></span><span class="p">(</span><span class="no">loop16</span><span class="p">):</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S77">
+        <a class="diff-ln" href="#S77" aria-label="Link to line 77" title="Link to line 77">77</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">ldp</span>	<span class="no">data1</span><span class="p">,</span> <span class="no">data1h</span><span class="p">,</span> <span class="p">[</span><span class="no">src1</span><span class="p">],</span> <span class="mi">16</span></code></pre></div>
+        <div class="diff-ann"><p>Load 16 bytes from src1 (two 8-byte registers) with post-increment by 16.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S78">
+        <a class="diff-ln" href="#S78" aria-label="Link to line 78" title="Link to line 78">78</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">ldp</span>	<span class="no">data2</span><span class="p">,</span> <span class="no">data2h</span><span class="p">,</span> <span class="p">[</span><span class="no">src2</span><span class="p">],</span> <span class="mi">16</span></code></pre></div>
+        <div class="diff-ann"><p>Load 16 bytes from src2 with post-increment by 16.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S79">
+        <a class="diff-ln" href="#S79" aria-label="Link to line 79" title="Link to line 79">79</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">subs</span>	<span class="no">limit</span><span class="p">,</span> <span class="no">limit</span><span class="p">,</span> <span class="mi">16</span></code></pre></div>
+        <div class="diff-ann"><p>Decrement limit by 16 and set flags for the conditional compare.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S80">
+        <a class="diff-ln" href="#S80" aria-label="Link to line 80" title="Link to line 80">80</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">ccmp</span>	<span class="no">data1</span><span class="p">,</span> <span class="no">data2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="no">hi</span></code></pre></div>
+        <div class="diff-ann"><p>Conditional compare: if data1 &gt; data2 (unsigned), set flags to indicate difference. Otherwise preserve flags from subs.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S81">
+        <a class="diff-ln" href="#S81" aria-label="Link to line 81" title="Link to line 81">81</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">ccmp</span>	<span class="no">data1h</span><span class="p">,</span> <span class="no">data2h</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="no">eq</span></code></pre></div>
+        <div class="diff-ann"><p>Conditional compare: if data1h == data2h, set flags to indicate difference. This checks the second 8-byte chunk.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S82">
+        <a class="diff-ln" href="#S82" aria-label="Link to line 82" title="Link to line 82">82</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">b.eq</span>	<span class="no"><a class="ref sym-ref" href="../../libkern/quad.h.html#L74" data-pop="macro L&#10;sys/libkern/quad.h:74&#10;#define L _QUAD_LOWWORD">L</a></span><span class="p">(</span><span class="no">loop16</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Loop back if both 8-byte chunks are equal and limit &gt; 16.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S83">
+        <a class="diff-ln" href="#S83" aria-label="Link to line 83" title="Link to line 83">83</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S84">
+        <a class="diff-ln" href="#S84" aria-label="Link to line 84" title="Link to line 84">84</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../cam/ctl/ctl_backend_block.c.html#fn-426" data-pop="function cmp&#10;sys/cam/ctl/ctl_backend_block.c:426&#10;static size_t cmp(uint8_t *a, uint8_t *b, size_t size)">cmp</a></span>	<span class="no">data1</span><span class="p">,</span> <span class="no">data2</span></code></pre></div>
+        <div class="diff-ann"><p>Final check after loop: compare the first 8-byte pair from the last iteration.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S85">
+        <a class="diff-ln" href="#S85" aria-label="Link to line 85" title="Link to line 85">85</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">bne</span>	<span class="no"><a class="ref sym-ref" href="../../libkern/quad.h.html#L74" data-pop="macro L&#10;sys/libkern/quad.h:74&#10;#define L _QUAD_LOWWORD">L</a></span><span class="p">(</span><span class="no">return</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>If first pair differs, return result.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S86">
+        <a class="diff-ln" href="#S86" aria-label="Link to line 86" title="Link to line 86">86</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">mov</span>	<span class="no">data1</span><span class="p">,</span> <span class="no">data1h</span></code></pre></div>
+        <div class="diff-ann"><p>Move second 8-byte pair to data1 for comparison.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S87">
+        <a class="diff-ln" href="#S87" aria-label="Link to line 87" title="Link to line 87">87</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">mov</span>	<span class="no">data2</span><span class="p">,</span> <span class="no">data2h</span></code></pre></div>
+        <div class="diff-ann"><p>Move second 8-byte pair from src2 to data2.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S88">
+        <a class="diff-ln" href="#S88" aria-label="Link to line 88" title="Link to line 88">88</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../cam/ctl/ctl_backend_block.c.html#fn-426" data-pop="function cmp&#10;sys/cam/ctl/ctl_backend_block.c:426&#10;static size_t cmp(uint8_t *a, uint8_t *b, size_t size)">cmp</a></span>	<span class="no">data1</span><span class="p">,</span> <span class="no">data2</span></code></pre></div>
+        <div class="diff-ann"><p>Compare the second 8-byte pair.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S89">
+        <a class="diff-ln" href="#S89" aria-label="Link to line 89" title="Link to line 89">89</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">bne</span>	<span class="no"><a class="ref sym-ref" href="../../libkern/quad.h.html#L74" data-pop="macro L&#10;sys/libkern/quad.h:74&#10;#define L _QUAD_LOWWORD">L</a></span><span class="p">(</span><span class="no">return</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>If second pair differs, return result.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S90">
+        <a class="diff-ln" href="#S90" aria-label="Link to line 90" title="Link to line 90">90</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S91">
+        <a class="diff-ln" href="#S91" aria-label="Link to line 91" title="Link to line 91">91</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Compare last 1-16 bytes using unaligned access.  */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S92">
+        <a class="diff-ln" href="#S92" aria-label="Link to line 92" title="Link to line 92">92</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../libkern/quad.h.html#L74" data-pop="macro L&#10;sys/libkern/quad.h:74&#10;#define L _QUAD_LOWWORD">L</a></span><span class="p">(</span><span class="no">last_bytes</span><span class="p">):</span></code></pre></div>
+        <div class="diff-ann"><p>Handle final 1-16 bytes using unaligned access. Adjusts pointers to the end of the buffer and loads the remaining data.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S93">
+        <a class="diff-ln" href="#S93" aria-label="Link to line 93" title="Link to line 93">93</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">add</span>	<span class="no">src1</span><span class="p">,</span> <span class="no">src1</span><span class="p">,</span> <span class="no">limit</span></code></pre></div>
+        <div class="diff-ann"><p>Advance src1 to the final position using the remaining limit.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S94">
+        <a class="diff-ln" href="#S94" aria-label="Link to line 94" title="Link to line 94">94</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">add</span>	<span class="no">src2</span><span class="p">,</span> <span class="no">src2</span><span class="p">,</span> <span class="no">limit</span></code></pre></div>
+        <div class="diff-ann"><p>Advance src2 to the final position.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S95">
+        <a class="diff-ln" href="#S95" aria-label="Link to line 95" title="Link to line 95">95</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">ldp</span>	<span class="no">data1</span><span class="p">,</span> <span class="no">data1h</span><span class="p">,</span> <span class="p">[</span><span class="no">src1</span><span class="p">]</span></code></pre></div>
+        <div class="diff-ann"><p>Load final 16 bytes (may overlap with already-compared data) from src1.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S96">
+        <a class="diff-ln" href="#S96" aria-label="Link to line 96" title="Link to line 96">96</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">ldp</span>	<span class="no">data2</span><span class="p">,</span> <span class="no">data2h</span><span class="p">,</span> <span class="p">[</span><span class="no">src2</span><span class="p">]</span></code></pre></div>
+        <div class="diff-ann"><p>Load final 16 bytes from src2.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S97">
+        <a class="diff-ln" href="#S97" aria-label="Link to line 97" title="Link to line 97">97</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../cam/ctl/ctl_backend_block.c.html#fn-426" data-pop="function cmp&#10;sys/cam/ctl/ctl_backend_block.c:426&#10;static size_t cmp(uint8_t *a, uint8_t *b, size_t size)">cmp</a></span>     <span class="no">data1</span><span class="p">,</span> <span class="no">data2</span></code></pre></div>
+        <div class="diff-ann"><p>Compare first 8 bytes of the final chunk.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S98">
+        <a class="diff-ln" href="#S98" aria-label="Link to line 98" title="Link to line 98">98</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">bne</span>	<span class="no"><a class="ref sym-ref" href="../../libkern/quad.h.html#L74" data-pop="macro L&#10;sys/libkern/quad.h:74&#10;#define L _QUAD_LOWWORD">L</a></span><span class="p">(</span><span class="no">return</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>If they differ, return result.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S99">
+        <a class="diff-ln" href="#S99" aria-label="Link to line 99" title="Link to line 99">99</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">mov</span>	<span class="no">data1</span><span class="p">,</span> <span class="no">data1h</span></code></pre></div>
+        <div class="diff-ann"><p>Move second 8 bytes to data1.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S100">
+        <a class="diff-ln" href="#S100" aria-label="Link to line 100" title="Link to line 100">100</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">mov</span>	<span class="no">data2</span><span class="p">,</span> <span class="no">data2h</span></code></pre></div>
+        <div class="diff-ann"><p>Move second 8 bytes from src2 to data2.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S101">
+        <a class="diff-ln" href="#S101" aria-label="Link to line 101" title="Link to line 101">101</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../cam/ctl/ctl_backend_block.c.html#fn-426" data-pop="function cmp&#10;sys/cam/ctl/ctl_backend_block.c:426&#10;static size_t cmp(uint8_t *a, uint8_t *b, size_t size)">cmp</a></span>	<span class="no">data1</span><span class="p">,</span> <span class="no">data2</span></code></pre></div>
+        <div class="diff-ann"><p>Compare second 8 bytes of the final chunk.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S102">
+        <a class="diff-ln" href="#S102" aria-label="Link to line 102" title="Link to line 102">102</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S103">
+        <a class="diff-ln" href="#S103" aria-label="Link to line 103" title="Link to line 103">103</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Compare data bytes and set return value to 0, -1 or 1.  */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S104">
+        <a class="diff-ln" href="#S104" aria-label="Link to line 104" title="Link to line 104">104</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../libkern/quad.h.html#L74" data-pop="macro L&#10;sys/libkern/quad.h:74&#10;#define L _QUAD_LOWWORD">L</a></span><span class="p">(</span><span class="no">return</span><span class="p">):</span></code></pre></div>
+        <div class="diff-ann"><p>Compute final return value: 0 if equal, -1 if src1 &lt; src2, or 1 if src1 &gt; src2. Handles endianness by byte-reversing on little-endian systems.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S105">
+        <a class="diff-ln" href="#S105" aria-label="Link to line 105" title="Link to line 105">105</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="c1">#ifndef __AARCH64EB__</span></code></pre></div>
+        <div class="diff-ann"><p>On little-endian systems (not __AARCH64EB__), reverse the byte order of the loaded data to ensure correct comparison semantics.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S106">
+        <a class="diff-ln" href="#S106" aria-label="Link to line 106" title="Link to line 106">106</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">rev</span>	<span class="no">data1</span><span class="p">,</span> <span class="no">data1</span></code></pre></div>
+        <div class="diff-ann"><p>Reverse bytes in data1 for little-endian comparison.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S107">
+        <a class="diff-ln" href="#S107" aria-label="Link to line 107" title="Link to line 107">107</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">rev</span>	<span class="no">data2</span><span class="p">,</span> <span class="no">data2</span></code></pre></div>
+        <div class="diff-ann"><p>Reverse bytes in data2 for little-endian comparison.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S108">
+        <a class="diff-ln" href="#S108" aria-label="Link to line 108" title="Link to line 108">108</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="c1">#endif</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S109">
+        <a class="diff-ln" href="#S109" aria-label="Link to line 109" title="Link to line 109">109</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../cam/ctl/ctl_backend_block.c.html#fn-426" data-pop="function cmp&#10;sys/cam/ctl/ctl_backend_block.c:426&#10;static size_t cmp(uint8_t *a, uint8_t *b, size_t size)">cmp</a></span>     <span class="no">data1</span><span class="p">,</span> <span class="no">data2</span></code></pre></div>
+        <div class="diff-ann"><p>Final comparison of the last loaded data chunks.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S110">
+        <a class="diff-ln" href="#S110" aria-label="Link to line 110" title="Link to line 110">110</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../libkern/quad.h.html#L74" data-pop="macro L&#10;sys/libkern/quad.h:74&#10;#define L _QUAD_LOWWORD">L</a></span><span class="p">(</span><span class="no">ret_eq</span><span class="p">):</span></code></pre></div>
+        <div class="diff-ann"><p>Equal case: both data chunks matched, return 0.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S111">
+        <a class="diff-ln" href="#S111" aria-label="Link to line 111" title="Link to line 111">111</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">cset</span>	<span class="no">result</span><span class="p">,</span> <span class="no">ne</span></code></pre></div>
+        <div class="diff-ann"><p>Set result to 1 if data1 != data2 (ne condition), otherwise 0.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S112">
+        <a class="diff-ln" href="#S112" aria-label="Link to line 112" title="Link to line 112">112</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">cneg</span>	<span class="no">result</span><span class="p">,</span> <span class="no">result</span><span class="p">,</span> <span class="no">lo</span></code></pre></div>
+        <div class="diff-ann"><p>If data1 &lt; data2 (lo/unsigned), negate result to -1. Otherwise result remains 1.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S113">
+        <a class="diff-ln" href="#S113" aria-label="Link to line 113" title="Link to line 113">113</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">ret</span></code></pre></div>
+        <div class="diff-ann"><p>Return from function with result in w0.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S114">
+        <a class="diff-ln" href="#S114" aria-label="Link to line 114" title="Link to line 114">114</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S115">
+        <a class="diff-ln" href="#S115" aria-label="Link to line 115" title="Link to line 115">115</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="na">.p2align</span> <span class="mi">4</span></code></pre></div>
+        <div class="diff-ann"><p>Handle buffers smaller than 8 bytes. Uses a combination of 4-byte and byte-by-byte comparisons.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S116">
+        <a class="diff-ln" href="#S116" aria-label="Link to line 116" title="Link to line 116">116</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Compare up to 8 bytes.  Limit is [-8..-1].  */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S117">
+        <a class="diff-ln" href="#S117" aria-label="Link to line 117" title="Link to line 117">117</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../libkern/quad.h.html#L74" data-pop="macro L&#10;sys/libkern/quad.h:74&#10;#define L _QUAD_LOWWORD">L</a></span><span class="p">(</span><span class="no">less8</span><span class="p">):</span></code></pre></div>
+        <div class="diff-ann"><p>Align to 16-byte boundary. Limit is in range [-8..-1] at this point (we subtracted 8 at entry).</p><p>Entry point for small buffer handling.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S118">
+        <a class="diff-ln" href="#S118" aria-label="Link to line 118" title="Link to line 118">118</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">adds</span>	<span class="no">limit</span><span class="p">,</span> <span class="no">limit</span><span class="p">,</span> <span class="mi">4</span></code></pre></div>
+        <div class="diff-ann"><p>Add 4 to limit and check if we have at least 4 bytes. If limit &lt; 4 (unsigned), branch to less4.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S119">
+        <a class="diff-ln" href="#S119" aria-label="Link to line 119" title="Link to line 119">119</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">b.lo</span>	<span class="no"><a class="ref sym-ref" href="../../libkern/quad.h.html#L74" data-pop="macro L&#10;sys/libkern/quad.h:74&#10;#define L _QUAD_LOWWORD">L</a></span><span class="p">(</span><span class="no">less4</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Branch to less4 if fewer than 4 bytes remain.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S120">
+        <a class="diff-ln" href="#S120" aria-label="Link to line 120" title="Link to line 120">120</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">ldr</span>	<span class="no">data1w</span><span class="p">,</span> <span class="p">[</span><span class="no">src1</span><span class="p">],</span> <span class="mi">4</span></code></pre></div>
+        <div class="diff-ann"><p>Load 4 bytes from src1 with post-increment.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S121">
+        <a class="diff-ln" href="#S121" aria-label="Link to line 121" title="Link to line 121">121</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">ldr</span>	<span class="no">data2w</span><span class="p">,</span> <span class="p">[</span><span class="no">src2</span><span class="p">],</span> <span class="mi">4</span></code></pre></div>
+        <div class="diff-ann"><p>Load 4 bytes from src2 with post-increment.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S122">
+        <a class="diff-ln" href="#S122" aria-label="Link to line 122" title="Link to line 122">122</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../cam/ctl/ctl_backend_block.c.html#fn-426" data-pop="function cmp&#10;sys/cam/ctl/ctl_backend_block.c:426&#10;static size_t cmp(uint8_t *a, uint8_t *b, size_t size)">cmp</a></span>	<span class="no">data1w</span><span class="p">,</span> <span class="no">data2w</span></code></pre></div>
+        <div class="diff-ann"><p>Compare the 4-byte chunks.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S123">
+        <a class="diff-ln" href="#S123" aria-label="Link to line 123" title="Link to line 123">123</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">b.ne</span>	<span class="no"><a class="ref sym-ref" href="../../libkern/quad.h.html#L74" data-pop="macro L&#10;sys/libkern/quad.h:74&#10;#define L _QUAD_LOWWORD">L</a></span><span class="p">(</span><span class="no">return</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>If 4-byte chunks differ, return result.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S124">
+        <a class="diff-ln" href="#S124" aria-label="Link to line 124" title="Link to line 124">124</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">sub</span>	<span class="no">limit</span><span class="p">,</span> <span class="no">limit</span><span class="p">,</span> <span class="mi">4</span></code></pre></div>
+        <div class="diff-ann"><p>Subtract 4 from limit for the next iteration.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S125">
+        <a class="diff-ln" href="#S125" aria-label="Link to line 125" title="Link to line 125">125</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../libkern/quad.h.html#L74" data-pop="macro L&#10;sys/libkern/quad.h:74&#10;#define L _QUAD_LOWWORD">L</a></span><span class="p">(</span><span class="no">less4</span><span class="p">):</span></code></pre></div>
+        <div class="diff-ann"><p>Handle 0-3 remaining bytes.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S126">
+        <a class="diff-ln" href="#S126" aria-label="Link to line 126" title="Link to line 126">126</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">adds</span>	<span class="no">limit</span><span class="p">,</span> <span class="no">limit</span><span class="p">,</span> <span class="mi">4</span></code></pre></div>
+        <div class="diff-ann"><p>Add 4 to limit (restoring the original negative offset) and check if limit == 0.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S127">
+        <a class="diff-ln" href="#S127" aria-label="Link to line 127" title="Link to line 127">127</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">beq</span>	<span class="no"><a class="ref sym-ref" href="../../libkern/quad.h.html#L74" data-pop="macro L&#10;sys/libkern/quad.h:74&#10;#define L _QUAD_LOWWORD">L</a></span><span class="p">(</span><span class="no">ret_eq</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>If limit == 0, all bytes have been compared and are equal; return 0.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S128">
+        <a class="diff-ln" href="#S128" aria-label="Link to line 128" title="Link to line 128">128</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../libkern/quad.h.html#L74" data-pop="macro L&#10;sys/libkern/quad.h:74&#10;#define L _QUAD_LOWWORD">L</a></span><span class="p">(</span><span class="no">byte_loop</span><span class="p">):</span></code></pre></div>
+        <div class="diff-ann"><p>Byte-by-byte comparison loop for the final 1-3 bytes.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S129">
+        <a class="diff-ln" href="#S129" aria-label="Link to line 129" title="Link to line 129">129</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">ldrb</span>	<span class="no">data1w</span><span class="p">,</span> <span class="p">[</span><span class="no">src1</span><span class="p">],</span> <span class="mi">1</span></code></pre></div>
+        <div class="diff-ann"><p>Load one byte from src1 with post-increment.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S130">
+        <a class="diff-ln" href="#S130" aria-label="Link to line 130" title="Link to line 130">130</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">ldrb</span>	<span class="no">data2w</span><span class="p">,</span> <span class="p">[</span><span class="no">src2</span><span class="p">],</span> <span class="mi">1</span></code></pre></div>
+        <div class="diff-ann"><p>Load one byte from src2 with post-increment.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S131">
+        <a class="diff-ln" href="#S131" aria-label="Link to line 131" title="Link to line 131">131</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">subs</span>	<span class="no">limit</span><span class="p">,</span> <span class="no">limit</span><span class="p">,</span> <span class="mi">1</span></code></pre></div>
+        <div class="diff-ann"><p>Decrement limit and set flags.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S132">
+        <a class="diff-ln" href="#S132" aria-label="Link to line 132" title="Link to line 132">132</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">ccmp</span>	<span class="no">data1w</span><span class="p">,</span> <span class="no">data2w</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="no">ne</span>	<span class="cm">/* NZCV = 0b0000.  */</span></code></pre></div>
+        <div class="diff-ann"><p>Conditional compare: if bytes differ (ne), set NZCV to 0b0000 to exit loop. Otherwise preserve flags from subs.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S133">
+        <a class="diff-ln" href="#S133" aria-label="Link to line 133" title="Link to line 133">133</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">b.eq</span>	<span class="no"><a class="ref sym-ref" href="../../libkern/quad.h.html#L74" data-pop="macro L&#10;sys/libkern/quad.h:74&#10;#define L _QUAD_LOWWORD">L</a></span><span class="p">(</span><span class="no">byte_loop</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Loop back if bytes are equal and limit &gt; 0.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S134">
+        <a class="diff-ln" href="#S134" aria-label="Link to line 134" title="Link to line 134">134</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">sub</span>	<span class="no">result</span><span class="p">,</span> <span class="no">data1w</span><span class="p">,</span> <span class="no">data2w</span></code></pre></div>
+        <div class="diff-ann"><p>Compute difference: result = data1w - data2w. This gives negative if src1 &lt; src2, positive if src1 &gt; src2.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S135">
+        <a class="diff-ln" href="#S135" aria-label="Link to line 135" title="Link to line 135">135</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">ret</span></code></pre></div>
+        <div class="diff-ann"><p>Return from function with result in w0.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S136">
+        <a class="diff-ln" href="#S136" aria-label="Link to line 136" title="Link to line 136">136</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S137">
+        <a class="diff-ln" href="#S137" aria-label="Link to line 137" title="Link to line 137">137</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../include/asm.h.html#L57" data-pop="macro END&#10;sys/arm64/include/asm.h:57&#10;#define END(sym) LEND(sym)">END</a></span> <span class="p">(</span><span class="no">memcmp</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>End of memcmp function definition.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S138">
+        <a class="diff-ln" href="#S138" aria-label="Link to line 138" title="Link to line 138">138</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S139">
+        <a class="diff-ln" href="#S139" aria-label="Link to line 139" title="Link to line 139">139</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../include/asm.h.html#L233" data-pop="macro GNU_PROPERTY_AARCH64_FEATURE_1_NOTE&#10;sys/arm64/include/asm.h:233&#10;#define GNU_PROPERTY_AARCH64_FEATURE_1_NOTE(x)">GNU_PROPERTY_AARCH64_FEATURE_1_NOTE</a></span><span class="p">(</span><span class="no"><a class="ref sym-ref" href="../include/asm.h.html#L203" data-pop="macro GNU_PROPERTY_AARCH64_FEATURE_1_VAL&#10;sys/arm64/include/asm.h:203&#10;#define GNU_PROPERTY_AARCH64_FEATURE_1_VAL \">GNU_PROPERTY_AARCH64_FEATURE_1_VAL</a></span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>GNU property note marking this object file's AArch64 feature requirements (PAC/BTI support) for the linker.</p></div>
+      </div>
+      
+    </div>
+    
+  </div>
+  
+</div>
+
+
+
+
+
+
+
+
+
+<div class="code-panel" id="view-source" data-view="source" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm64/arm64/memcmp.S.view-source.html"></div>
+<div class="code-panel" id="view-commented" data-view="commented" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm64/arm64/memcmp.S.view-commented.html"></div>
+
+
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../../../../assets/app.js" defer></script>
+</body>
+</html>

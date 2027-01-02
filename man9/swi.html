@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>swi(9) · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../assets/chroma.css">
+<link rel="stylesheet" href="../assets/chroma-light.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-search-src="../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../index.html">Home</a>
+      <a class="" href="../boot.html">Boot Guide</a>
+      <a class="" href="../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="" href="../files.html">Source Files</a>
+      <a class="active" href="../manpages.html">Man Pages</a>
+      <a class="" href="../handbook.html">Developer Handbook</a>
+      <a class="" href="../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../index.html">Home</a><span class="sep">/</span><a href="../manpages.html">Man Pages</a><span class="sep">/</span><span>swi(9)</span>
+</nav>
+<header class="page-head man-head">
+  <div class="eyebrow">FreeBSD kernel developer manual · section 9</div>
+  <h1>SWI(9)</h1>
+  <p class="page-lede">register and schedule software interrupt handlers</p>
+  <div class="page-meta">
+    <span class="pill">October 12, 2022</span>
+    <span class="pill">4 documented names</span>
+    <a class="pill pill-link" href="../manpages.html">All man pages</a>
+  </div>
+</header>
+
+<article class="man-page">
+<h2 id="name">NAME</h2><p><strong><a class="ref sym-ref" href="../file/sys/kern/kern_intr.c.p2.html#fn-1042" title="swi_add" data-pop="function swi_add&#10;sys/kern/kern_intr.c:1042&#10;int swi_add(struct intr_event **eventp, const char *name, driver_intr_t handler, void *arg, int pri, enum intr_type flags, void **cookiep)">swi_add</a>,</strong> <strong><a class="ref sym-ref" href="../file/sys/kern/kern_intr.c.p2.html#fn-1121" title="swi_remove" data-pop="function swi_remove&#10;sys/kern/kern_intr.c:1121&#10;int swi_remove(void *cookie)">swi_remove</a>,</strong> <strong><a class="ref sym-ref" href="../file/sys/kern/kern_intr.c.p2.html#fn-1075" title="swi_sched" data-pop="function swi_sched&#10;sys/kern/kern_intr.c:1075&#10;void swi_sched(void *cookie, int flags)">swi_sched</a></strong> — register and schedule software interrupt handlers</p><h2 id="synopsis">SYNOPSIS</h2><div class="man-synopsis-line"><code>#include &lt;<a class="ref file-ref" href="../file/sys/sys/param.h.html">sys/param.h</a>&gt;</code></div><div class="man-synopsis-line"><code>#include &lt;<a class="ref file-ref" href="../file/sys/sys/bus.h.html">sys/bus.h</a>&gt;</code></div><div class="man-synopsis-line"><code>#include &lt;<a class="ref file-ref" href="../file/sys/sys/interrupt.h.html">sys/interrupt.h</a>&gt;</code></div><div class="man-synopsis-line"><span class="man-type">extern struct <a class="ref sym-ref" href="../file/sys/sys/interrupt.h.html#L107" title="intr_event" data-pop="struct intr_event&#10;sys/sys/interrupt.h:107&#10;struct intr_event { ... }">intr_event</a> *<a class="ref sym-ref" href="../file/sys/kern/kern_intr.c.html#L89" title="clk_intr_event" data-pop="variable clk_intr_event&#10;sys/kern/kern_intr.c:89&#10;struct intr_event *clk_intr_event;">clk_intr_event</a>;</span></div><div class="man-synopsis-line"><span class="man-type">int</span> <a class="ref sym-ref" href="../file/sys/kern/kern_intr.c.p2.html#fn-1042" data-pop="function swi_add&#10;sys/kern/kern_intr.c:1042&#10;int swi_add(struct intr_event **eventp, const char *name, driver_intr_t handler, void *arg, int pri, enum intr_type flags, void **cookiep)">swi_add</a>(<var>struct <a class="ref sym-ref" href="../file/sys/sys/interrupt.h.html#L107" title="intr_event" data-pop="struct intr_event&#10;sys/sys/interrupt.h:107&#10;struct intr_event { ... }">intr_event</a> **eventp</var>, <var>const char *name</var>, <var><a class="ref sym-ref" href="../file/sys/sys/bus.h.html#L251" title="driver_intr_t" data-pop="typedef driver_intr_t&#10;sys/sys/bus.h:251&#10;typedef void driver_intr_t(void *);&#10;Canonical: void (void *) (sizeof 1 B, align 4 B)">driver_intr_t</a> handler</var>, <var>void *arg</var>, <var>int pri</var>, <var>enum <a class="ref sym-ref" href="../file/sys/sys/bus.h.html#L269" title="intr_type" data-pop="enum intr_type&#10;sys/sys/bus.h:269&#10;enum intr_type { ... }">intr_type</a> flags</var>, <var>void **cookiep</var>)</div><div class="man-synopsis-line"><span class="man-type">int</span> <a class="ref sym-ref" href="../file/sys/kern/kern_intr.c.p2.html#fn-1121" data-pop="function swi_remove&#10;sys/kern/kern_intr.c:1121&#10;int swi_remove(void *cookie)">swi_remove</a>(<var>void *cookie</var>)</div><div class="man-synopsis-line"><span class="man-type">void</span> <a class="ref sym-ref" href="../file/sys/kern/kern_intr.c.p2.html#fn-1075" data-pop="function swi_sched&#10;sys/kern/kern_intr.c:1075&#10;void swi_sched(void *cookie, int flags)">swi_sched</a>(<var>void *cookie</var>, <var>int flags</var>)</div><h2 id="description">DESCRIPTION</h2><p>These functions are used to register and schedule software interrupt handlers. Software interrupt handlers are attached to a software interrupt thread, just as hardware interrupt handlers are attached to a hardware interrupt thread. Multiple handlers can be attached to the same thread. Software interrupt handlers can be used to queue up less critical processing inside of hardware interrupt handlers so that the work can be done at a later time. Software interrupt threads are different from other kernel threads in that they are treated as an interrupt thread. This means that time spent executing these threads is counted as interrupt time, and that they can be run via a lightweight context switch.</p><p>The <a class="ref sym-ref" href="../file/sys/kern/kern_intr.c.p2.html#fn-1042" data-pop="function swi_add&#10;sys/kern/kern_intr.c:1042&#10;int swi_add(struct intr_event **eventp, const char *name, driver_intr_t handler, void *arg, int pri, enum intr_type flags, void **cookiep)">swi_add</a>() function is used to add a new software interrupt handler to a specified interrupt event. The <var>eventp</var> argument is an optional pointer to a <span class="man-type">struct <a class="ref sym-ref" href="../file/sys/sys/interrupt.h.html#L107" title="intr_event" data-pop="struct intr_event&#10;sys/sys/interrupt.h:107&#10;struct intr_event { ... }">intr_event</a></span> pointer. If this argument points to an existing event that holds a list of interrupt handlers, then this handler will be attached to that event. Otherwise a new event will be created, and if <var>eventp</var> is not <code>NULL ,</code> then the pointer at that address to will be modified to point to the newly created event. The <var>name</var> argument is used to associate a name with a specific handler. This name is appended to the name of the software interrupt thread that this handler is attached to. The <var>handler</var> argument is the function that will be executed when the handler is scheduled to run. The <var>arg</var> parameter will be passed in as the only parameter to <var>handler</var> when the function is executed. The <var>pri</var> value specifies the priority of this interrupt handler relative to other software interrupt handlers. If an interrupt event is created, then this value is used as the vector, and the <var>flags</var> argument is used to specify the attributes of a handler such as <code>INTR_MPSAFE .</code> The <var>cookiep</var> argument points to a <span class="man-type">void *</span> cookie. This cookie will be set to a value that uniquely identifies this handler, and is used to schedule the handler for execution later on.</p><p>The <a class="ref sym-ref" href="../file/sys/kern/kern_intr.c.p2.html#fn-1121" data-pop="function swi_remove&#10;sys/kern/kern_intr.c:1121&#10;int swi_remove(void *cookie)">swi_remove</a>() function is used to teardown an interrupt handler pointed to by the <var>cookie</var> argument. It detaches the interrupt handler from the associated interrupt event and frees its memory.</p><p>The <a class="ref sym-ref" href="../file/sys/kern/kern_intr.c.p2.html#fn-1075" data-pop="function swi_sched&#10;sys/kern/kern_intr.c:1075&#10;void swi_sched(void *cookie, int flags)">swi_sched</a>() function is used to schedule an interrupt handler and its associated thread to run. The <var>cookie</var> argument specifies which software interrupt handler should be scheduled to run. The <var>flags</var> argument specifies how and when the handler should be run and is a mask of one or more of the following flags:</p><dl><dt><code><a class="ref sym-ref" href="../file/sys/sys/interrupt.h.html#L137" title="SWI_DELAY" data-pop="macro SWI_DELAY&#10;sys/sys/interrupt.h:137&#10;#define SWI_DELAY 0x2">SWI_DELAY</a></code></dt><dd><p>Specifies that the kernel should mark the specified handler as needing to run, but the kernel should not schedule the software interrupt thread to run. Instead, <var>handler</var> will be executed the next time that the software interrupt thread runs after being scheduled by another event.</p></dd><dt><code><a class="ref sym-ref" href="../file/sys/sys/interrupt.h.html#L136" title="SWI_FROMNMI" data-pop="macro SWI_FROMNMI&#10;sys/sys/interrupt.h:136&#10;#define SWI_FROMNMI 0x1">SWI_FROMNMI</a></code></dt><dd><p>Specifies that <a class="ref sym-ref" href="../file/sys/kern/kern_intr.c.p2.html#fn-1075" data-pop="function swi_sched&#10;sys/kern/kern_intr.c:1075&#10;void swi_sched(void *cookie, int flags)">swi_sched</a>() is called from NMI context and should be careful about used KPIs. On platforms allowing IPI sending from NMI context it immediately wakes <var><a class="ref sym-ref" href="../file/sys/kern/kern_intr.c.html#L89" title="clk_intr_event" data-pop="variable clk_intr_event&#10;sys/kern/kern_intr.c:89&#10;struct intr_event *clk_intr_event;">clk_intr_event</a></var> via the IPI, otherwise it works just like <a class="ref sym-ref" href="../file/sys/sys/interrupt.h.html#L137" title="SWI_DELAY" data-pop="macro SWI_DELAY&#10;sys/sys/interrupt.h:137&#10;#define SWI_DELAY 0x2">SWI_DELAY</a>.</p></dd></dl><p><var><a class="ref sym-ref" href="../file/sys/kern/kern_intr.c.html#L89" title="clk_intr_event" data-pop="variable clk_intr_event&#10;sys/kern/kern_intr.c:89&#10;struct intr_event *clk_intr_event;">clk_intr_event</a></var> is a pointer to the <span class="man-type">struct <a class="ref sym-ref" href="../file/sys/sys/interrupt.h.html#L107" title="intr_event" data-pop="struct intr_event&#10;sys/sys/interrupt.h:107&#10;struct intr_event { ... }">intr_event</a></span> used to hang delayed handlers off of the clock interrupt, and is invoked directly by <a class="man-xref" href="hardclock.html">hardclock(9)</a></p><h2 id="return-values">RETURN VALUES</h2><p>The <a class="ref sym-ref" href="../file/sys/kern/kern_intr.c.p2.html#fn-1042" data-pop="function swi_add&#10;sys/kern/kern_intr.c:1042&#10;int swi_add(struct intr_event **eventp, const char *name, driver_intr_t handler, void *arg, int pri, enum intr_type flags, void **cookiep)">swi_add</a>() and <a class="ref sym-ref" href="../file/sys/kern/kern_intr.c.p2.html#fn-1121" data-pop="function swi_remove&#10;sys/kern/kern_intr.c:1121&#10;int swi_remove(void *cookie)">swi_remove</a>() functions return zero on success and non-zero on failure.</p><h2 id="errors">ERRORS</h2><p>The <a class="ref sym-ref" href="../file/sys/kern/kern_intr.c.p2.html#fn-1042" data-pop="function swi_add&#10;sys/kern/kern_intr.c:1042&#10;int swi_add(struct intr_event **eventp, const char *name, driver_intr_t handler, void *arg, int pri, enum intr_type flags, void **cookiep)">swi_add</a>() function will fail if:</p><dl><dt>[<code>EAGAIN</code>]</dt><dd><p>The system-imposed limit on the total number of processes under execution would be exceeded. The limit is given by the <span class="man-xref">sysctl(3)</span> MIB variable <code><a class="ref sym-ref" href="../file/sys/sys/sysctl.h.html#L991" title="KERN_MAXPROC" data-pop="macro KERN_MAXPROC&#10;sys/sys/sysctl.h:991&#10;#define KERN_MAXPROC 6 /* int: max processes */">KERN_MAXPROC</a> .</code></p></dd><dt>[<code>EINVAL</code>]</dt><dd><p>The <var>flags</var> argument specifies <code><a class="ref sym-ref" href="../file/sys/dev/arcmsr/arcmsr.h.html#L67" title="INTR_ENTROPY" data-pop="macro INTR_ENTROPY&#10;sys/dev/arcmsr/arcmsr.h:67&#10;# define INTR_ENTROPY 0">INTR_ENTROPY</a> .</code></p></dd><dt>[<code>EINVAL</code>]</dt><dd><p>The <var>eventp</var> argument points to a hardware interrupt thread.</p></dd><dt>[<code>EINVAL</code>]</dt><dd><p>Either of the <var>name</var> or <var>handler</var> arguments are <code>NULL .</code></p></dd><dt>[<code>EINVAL</code>]</dt><dd><p>The <code>INTR_EXCL</code> flag is specified and the interrupt event pointed to by <var>eventp</var> already has at least one handler, or the interrupt event already has an exclusive handler.</p></dd></dl><p>The <a class="ref sym-ref" href="../file/sys/kern/kern_intr.c.p2.html#fn-1121" data-pop="function swi_remove&#10;sys/kern/kern_intr.c:1121&#10;int swi_remove(void *cookie)">swi_remove</a>() function will fail if:</p><dl><dt>[<code>EINVAL</code>]</dt><dd><p>A software interrupt handler pointed to by <var>cookie</var> is <code>NULL .</code></p></dd></dl><h2 id="see-also">SEE ALSO</h2><p><a class="man-xref" href="hardclock.html">hardclock(9)</a> <a class="man-xref" href="intr_event.html">intr_event(9)</a> <a class="man-xref" href="taskqueue.html">taskqueue(9)</a></p><h2 id="history">HISTORY</h2><p>The <a class="ref sym-ref" href="../file/sys/kern/kern_intr.c.p2.html#fn-1042" data-pop="function swi_add&#10;sys/kern/kern_intr.c:1042&#10;int swi_add(struct intr_event **eventp, const char *name, driver_intr_t handler, void *arg, int pri, enum intr_type flags, void **cookiep)">swi_add</a>() and <a class="ref sym-ref" href="../file/sys/kern/kern_intr.c.p2.html#fn-1075" data-pop="function swi_sched&#10;sys/kern/kern_intr.c:1075&#10;void swi_sched(void *cookie, int flags)">swi_sched</a>() functions first appeared in 5.0 . They replaced the <code class="man-fn">register_swi</code>() function which appeared in 3.0 and the <code class="man-fn">setsoft*</code>(<var>,</var>) and <code class="man-fn">schedsoft*</code>() functions which date back to at least 4.4 . The <a class="ref sym-ref" href="../file/sys/kern/kern_intr.c.p2.html#fn-1121" data-pop="function swi_remove&#10;sys/kern/kern_intr.c:1121&#10;int swi_remove(void *cookie)">swi_remove</a>() function first appeared in 6.1 .</p>
+</article>
+
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

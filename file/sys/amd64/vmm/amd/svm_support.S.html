@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sys/amd64/vmm/amd/svm_support.S · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../../../../../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../../../../../assets/chroma.css">
+<link rel="stylesheet" href="../../../../../assets/chroma-light.css">
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body data-root="../../../../../" data-search-src="../../../../../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../../../../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../../../../../index.html">Home</a>
+      <a class="" href="../../../../../boot.html">Boot Guide</a>
+      <a class="" href="../../../../../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="active" href="../../../../../files.html">Source Files</a>
+      <a class="" href="../../../../../manpages.html">Man Pages</a>
+      <a class="" href="../../../../../handbook.html">Developer Handbook</a>
+      <a class="" href="../../../../../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../../../../files.html">Source Files</a><span class="sep">/</span><a href="../../../../../file/sys/">sys</a><span class="sep">/</span><a href="../../../../../file/sys/amd64/">amd64</a><span class="sep">/</span><a href="../../../../../file/sys/amd64/vmm/">vmm</a><span class="sep">/</span><a href="../../../../../file/sys/amd64/vmm/amd/">amd</a><span class="sep">/</span><span>svm_support.S</span>
+</nav>
+
+<header class="file-head">
+  <div>
+    <h1 class="file-title">svm_support.S</h1>
+    <div class="file-path"><code>sys/amd64/vmm/amd/svm_support.S</code></div>
+    
+  </div>
+  <div class="file-stats">
+    <span class="badge annotated">Annotated</span>
+    <span class="pill">Assembly</span>
+    <span class="pill">157 lines</span>
+    <span class="pill">4.1 KiB</span>
+    
+  </div>
+</header>
+
+
+
+
+
+
+<div class="tabs" role="tablist" aria-label="File views">
+  <button class="tab active" type="button" data-tab="annotated" role="tab" aria-selected="true">Side by side</button>
+  
+  
+  
+  <button class="tab" type="button" data-tab="source" role="tab" aria-selected="false">Source</button>
+  <button class="tab" type="button" data-tab="commented" role="tab" aria-selected="false">Commented code</button>
+</div>
+
+
+
+
+<div class="code-panel" id="view-annotated" data-view="annotated" role="tabpanel">
+  <div class="annotation-note">
+    <span><strong>AI-assisted annotations</strong>, aligned to the original source by line diff. Click any linked symbol, function or file reference to jump to its definition, call graph or man page; switch tabs for plain source or the full commented copy.</span>
+    <a class="btn btn-small" href="#source">Plain source view</a>
+  </div>
+  
+  <div class="annotation-version" data-version="Qwen4-35B-A3B">
+    
+    <div class="diff-view" role="table" aria-label="Source with side-by-side annotations">
+      
+      <div class="diff-row" id="S1">
+        <a class="diff-ln" href="#S1" aria-label="Link to line 1" title="Link to line 1">1</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*-</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2">
+        <a class="diff-ln" href="#S2" aria-label="Link to line 2" title="Link to line 2">2</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * SPDX-License-Identifier: BSD-2-Clause</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3">
+        <a class="diff-ln" href="#S3" aria-label="Link to line 3" title="Link to line 3">3</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4">
+        <a class="diff-ln" href="#S4" aria-label="Link to line 4" title="Link to line 4">4</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Copyright (c) 2013, Anish Gupta (akgupt3@gmail.com)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5">
+        <a class="diff-ln" href="#S5" aria-label="Link to line 5" title="Link to line 5">5</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * All rights reserved.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S6">
+        <a class="diff-ln" href="#S6" aria-label="Link to line 6" title="Link to line 6">6</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S7">
+        <a class="diff-ln" href="#S7" aria-label="Link to line 7" title="Link to line 7">7</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Redistribution and use in source and binary forms, with or without</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S8">
+        <a class="diff-ln" href="#S8" aria-label="Link to line 8" title="Link to line 8">8</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * modification, are permitted provided that the following conditions</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S9">
+        <a class="diff-ln" href="#S9" aria-label="Link to line 9" title="Link to line 9">9</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * are met:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S10">
+        <a class="diff-ln" href="#S10" aria-label="Link to line 10" title="Link to line 10">10</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * 1. Redistributions of source code must retain the above copyright</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S11">
+        <a class="diff-ln" href="#S11" aria-label="Link to line 11" title="Link to line 11">11</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    notice unmodified, this list of conditions, and the following</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S12">
+        <a class="diff-ln" href="#S12" aria-label="Link to line 12" title="Link to line 12">12</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    disclaimer.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S13">
+        <a class="diff-ln" href="#S13" aria-label="Link to line 13" title="Link to line 13">13</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * 2. Redistributions in binary form must reproduce the above copyright</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14">
+        <a class="diff-ln" href="#S14" aria-label="Link to line 14" title="Link to line 14">14</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    notice, this list of conditions and the following disclaimer in the</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S15">
+        <a class="diff-ln" href="#S15" aria-label="Link to line 15" title="Link to line 15">15</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    documentation and/or other materials provided with the distribution.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S16">
+        <a class="diff-ln" href="#S16" aria-label="Link to line 16" title="Link to line 16">16</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S17">
+        <a class="diff-ln" href="#S17" aria-label="Link to line 17" title="Link to line 17">17</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S18">
+        <a class="diff-ln" href="#S18" aria-label="Link to line 18" title="Link to line 18">18</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S19">
+        <a class="diff-ln" href="#S19" aria-label="Link to line 19" title="Link to line 19">19</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S20">
+        <a class="diff-ln" href="#S20" aria-label="Link to line 20" title="Link to line 20">20</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S21">
+        <a class="diff-ln" href="#S21" aria-label="Link to line 21" title="Link to line 21">21</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S22">
+        <a class="diff-ln" href="#S22" aria-label="Link to line 22" title="Link to line 22">22</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S23">
+        <a class="diff-ln" href="#S23" aria-label="Link to line 23" title="Link to line 23">23</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S24">
+        <a class="diff-ln" href="#S24" aria-label="Link to line 24" title="Link to line 24">24</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S25">
+        <a class="diff-ln" href="#S25" aria-label="Link to line 25" title="Link to line 25">25</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S26">
+        <a class="diff-ln" href="#S26" aria-label="Link to line 26" title="Link to line 26">26</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S27">
+        <a class="diff-ln" href="#S27" aria-label="Link to line 27" title="Link to line 27">27</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S28">
+        <a class="diff-ln" href="#S28" aria-label="Link to line 28" title="Link to line 28">28</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="c1">#include &lt;<a class="ref file-ref" href="../../include/asmacros.h.html">machine/asmacros.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>BSD-2-Clause license header for the AMD SVM (Secure Virtual Machine) assembly support code in the FreeBSD VMM (bhyve). This file implements the low-level VMRUN entry/exit path for AMD hardware virtualization, called from the C code in <a class="ref file-ref" href="svm.c.html">sys/amd64/vmm/amd/svm.c</a>.</p><p>Provides the <a class="ref sym-ref" href="../../include/asm.h.html#L78" title="ENTRY" data-pop="macro ENTRY&#10;sys/amd64/include/asm.h:78&#10;#define ENTRY(x) _ENTRY(x); \">ENTRY</a>() and <a class="ref sym-ref" href="../../include/asm.h.html#L93" title="END" data-pop="macro END&#10;sys/amd64/include/asm.h:93&#10;#define END(x) .size x, . - x; .cfi_endproc">END</a>() macros used to define globally visible assembly entry points with proper symbol naming (CNAME prefix) and section alignment. Also supplies <a class="ref sym-ref" href="../../include/asmacros.h.html#L60" title="ALIGN_TEXT" data-pop="macro ALIGN_TEXT&#10;sys/amd64/include/asmacros.h:60&#10;#define ALIGN_TEXT .p2align 4,0x90 /* 16-byte alignment, nop filled */">ALIGN_TEXT</a> and <a class="ref sym-ref" href="../../include/asmacros.h.html#L61" title="SUPERALIGN_TEXT" data-pop="macro SUPERALIGN_TEXT&#10;sys/amd64/include/asmacros.h:61&#10;#define SUPERALIGN_TEXT .p2align 4,0x90 /* 16-byte alignment, nop filled */">SUPERALIGN_TEXT</a> for code alignment directives.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S29">
+        <a class="diff-ln" href="#S29" aria-label="Link to line 29" title="Link to line 29">29</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S30">
+        <a class="diff-ln" href="#S30" aria-label="Link to line 30" title="Link to line 30">30</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="c1">#include "svm_assym.h"</span></code></pre></div>
+        <div class="diff-ann"><p>Generated configuration header providing SVM-specific assembly constants and definitions needed by this file, including <a class="ref sym-ref" href="../../include/cpufunc.h.html#L664" title="MSR_GSBASE" data-pop="macro MSR_GSBASE&#10;sys/amd64/include/cpufunc.h:664&#10;#define MSR_GSBASE 0xc0000101">MSR_GSBASE</a> and the SCTX_* register context offsets used below.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S31">
+        <a class="diff-ln" href="#S31" aria-label="Link to line 31" title="Link to line 31">31</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S32">
+        <a class="diff-ln" href="#S32" aria-label="Link to line 32" title="Link to line 32">32</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S33">
+        <a class="diff-ln" href="#S33" aria-label="Link to line 33" title="Link to line 33">33</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Be friendly to DTrace FBT's prologue/epilogue pattern matching.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S34">
+        <a class="diff-ln" href="#S34" aria-label="Link to line 34" title="Link to line 34">34</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S35">
+        <a class="diff-ln" href="#S35" aria-label="Link to line 35" title="Link to line 35">35</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * They are also responsible for saving/restoring the host %rbp across VMRUN.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S36">
+        <a class="diff-ln" href="#S36" aria-label="Link to line 36" title="Link to line 36">36</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S37">
+        <a class="diff-ln" href="#S37" aria-label="Link to line 37" title="Link to line 37">37</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="c1">#define	VENTER  push %rbp ; mov %rsp,%rbp</span></code></pre></div>
+        <div class="diff-ann"><p>VENTER and VLEAVE establish a standard frame pointer prologue/epilogue that DTrace's Function Boundary Tracing (FBT) can pattern-match for instrumentation. The comment notes that DTrace FBT probes are also responsible for saving/restoring the host %rbp across VMRUN, since the guest will overwrite it.</p><p>Frame pointer setup macro: pushes the caller's %rbp and establishes %rbp as the current frame pointer. This makes svm_launch traceable by DTrace FBT and provides a stable frame for debugging.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S38">
+        <a class="diff-ln" href="#S38" aria-label="Link to line 38" title="Link to line 38">38</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="c1">#define	VLEAVE  pop %rbp</span></code></pre></div>
+        <div class="diff-ann"><p>Frame pointer teardown macro: restores the caller's %rbp from the stack, completing the standard prologue/epilogue pair.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S39">
+        <a class="diff-ln" href="#S39" aria-label="Link to line 39" title="Link to line 39">39</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S40">
+        <a class="diff-ln" href="#S40" aria-label="Link to line 40" title="Link to line 40">40</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S41">
+        <a class="diff-ln" href="#S41" aria-label="Link to line 41" title="Link to line 41">41</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * svm_launch(uint64_t vmcb, struct <a class="ref sym-ref" href="svm.h.html#L39" title="svm_regctx" data-pop="struct svm_regctx&#10;sys/amd64/vmm/amd/svm.h:39&#10;struct svm_regctx { ... }&#10;Layout: sizeof 200 B, align 8, 25 fields">svm_regctx</a> *gctx, struct pcpu *pcpu)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S42">
+        <a class="diff-ln" href="#S42" aria-label="Link to line 42" title="Link to line 42">42</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * %rdi: physical address of VMCB</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S43">
+        <a class="diff-ln" href="#S43" aria-label="Link to line 43" title="Link to line 43">43</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * %rsi: pointer to guest context</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S44">
+        <a class="diff-ln" href="#S44" aria-label="Link to line 44" title="Link to line 44">44</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * %rdx: pointer to the pcpu data</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S45">
+        <a class="diff-ln" href="#S45" aria-label="Link to line 45" title="Link to line 45">45</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S46">
+        <a class="diff-ln" href="#S46" aria-label="Link to line 46" title="Link to line 46">46</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../include/asm.h.html#L78" data-pop="macro ENTRY&#10;sys/amd64/include/asm.h:78&#10;#define ENTRY(x) _ENTRY(x); \">ENTRY</a></span><span class="p">(</span><span class="no">svm_launch</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Function signature and calling convention for svm_launch. Called from svm_cpu_init() and the VMRUN path in <a class="ref file-ref" href="svm.c.html">sys/amd64/vmm/amd/svm.c</a>. Arguments follow the System V AMD64 ABI: %rdi holds the physical address of the VMCB (Virtual Machine Control Block), %rsi points to the guest register context (struct <a class="ref sym-ref" href="svm.h.html#L39" title="svm_regctx" data-pop="struct svm_regctx&#10;sys/amd64/vmm/amd/svm.h:39&#10;struct svm_regctx { ... }&#10;Layout: sizeof 200 B, align 8, 25 fields">svm_regctx</a>), and %rdx points to the per-CPU data structure (struct pcpu).</p><p>Entry point for svm_launch(). This is the core AMD SVM guest entry function: it saves host state, loads guest state from the <a class="ref sym-ref" href="svm.h.html#L39" title="svm_regctx" data-pop="struct svm_regctx&#10;sys/amd64/vmm/amd/svm.h:39&#10;struct svm_regctx { ... }&#10;Layout: sizeof 200 B, align 8, 25 fields">svm_regctx</a> structure, executes VMRUN to enter the guest, handles the VM exit, saves guest state back, performs Spectre RSB mitigation, and restores host state before returning.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S47">
+        <a class="diff-ln" href="#S47" aria-label="Link to line 47" title="Link to line 47">47</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">VENTER</span></code></pre></div>
+        <div class="diff-ann"><p>Standard frame pointer prologue (push %rbp; mov %rsp,%rbp). Establishes a stack frame so that DTrace FBT can instrument this function and so that the host %rbp is preserved on the stack across the guest execution.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S48">
+        <a class="diff-ln" href="#S48" aria-label="Link to line 48" title="Link to line 48">48</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S49">
+        <a class="diff-ln" href="#S49" aria-label="Link to line 49" title="Link to line 49">49</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* save pointer to the pcpu data */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S50">
+        <a class="diff-ln" href="#S50" aria-label="Link to line 50" title="Link to line 50">50</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../dev/qat/qat_api/common/utils/lac_lock_free_stack.h.html#fn-66" data-pop="function push&#10;sys/dev/qat/qat_api/common/utils/lac_lock_free_stack.h:66&#10;static inline void push(lock_free_stack_t *stack, lac_mem_blk_t *val)">push</a></span> <span class="nv">%rdx</span></code></pre></div>
+        <div class="diff-ann"><p>The pcpu pointer (%rdx) is saved on the stack because %rdx will be overwritten when guest register state is loaded. It is needed later to restore the host GS.base MSR.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S51">
+        <a class="diff-ln" href="#S51" aria-label="Link to line 51" title="Link to line 51">51</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S52">
+        <a class="diff-ln" href="#S52" aria-label="Link to line 52" title="Link to line 52">52</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S53">
+        <a class="diff-ln" href="#S53" aria-label="Link to line 53" title="Link to line 53">53</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * Host register state saved across a VMRUN.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S54">
+        <a class="diff-ln" href="#S54" aria-label="Link to line 54" title="Link to line 54">54</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S55">
+        <a class="diff-ln" href="#S55" aria-label="Link to line 55" title="Link to line 55">55</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * All "callee saved registers" except:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S56">
+        <a class="diff-ln" href="#S56" aria-label="Link to line 56" title="Link to line 56">56</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * %rsp: because it is preserved by the processor across VMRUN.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S57">
+        <a class="diff-ln" href="#S57" aria-label="Link to line 57" title="Link to line 57">57</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * %rbp: because it is saved/restored by the function prologue/epilogue.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S58">
+        <a class="diff-ln" href="#S58" aria-label="Link to line 58" title="Link to line 58">58</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S59">
+        <a class="diff-ln" href="#S59" aria-label="Link to line 59" title="Link to line 59">59</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../dev/qat/qat_api/common/utils/lac_lock_free_stack.h.html#fn-66" data-pop="function push&#10;sys/dev/qat/qat_api/common/utils/lac_lock_free_stack.h:66&#10;static inline void push(lock_free_stack_t *stack, lac_mem_blk_t *val)">push</a></span> <span class="nv">%rbx</span></code></pre></div>
+        <div class="diff-ann"><p>Host callee-saved registers (%rbx, %r12-%r15) are pushed to preserve them across VMRUN. %rsp is excluded because the AMD SVM architecture guarantees it is preserved by the processor across VMRUN. %rbp is excluded because VENTER already saved it. These five registers plus %rbp constitute the full set of callee-saved registers in the System V AMD64 ABI.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S60">
+        <a class="diff-ln" href="#S60" aria-label="Link to line 60" title="Link to line 60">60</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../dev/qat/qat_api/common/utils/lac_lock_free_stack.h.html#fn-66" data-pop="function push&#10;sys/dev/qat/qat_api/common/utils/lac_lock_free_stack.h:66&#10;static inline void push(lock_free_stack_t *stack, lac_mem_blk_t *val)">push</a></span> <span class="nv">%r12</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S61">
+        <a class="diff-ln" href="#S61" aria-label="Link to line 61" title="Link to line 61">61</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../dev/qat/qat_api/common/utils/lac_lock_free_stack.h.html#fn-66" data-pop="function push&#10;sys/dev/qat/qat_api/common/utils/lac_lock_free_stack.h:66&#10;static inline void push(lock_free_stack_t *stack, lac_mem_blk_t *val)">push</a></span> <span class="nv">%r13</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S62">
+        <a class="diff-ln" href="#S62" aria-label="Link to line 62" title="Link to line 62">62</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../dev/qat/qat_api/common/utils/lac_lock_free_stack.h.html#fn-66" data-pop="function push&#10;sys/dev/qat/qat_api/common/utils/lac_lock_free_stack.h:66&#10;static inline void push(lock_free_stack_t *stack, lac_mem_blk_t *val)">push</a></span> <span class="nv">%r14</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S63">
+        <a class="diff-ln" href="#S63" aria-label="Link to line 63" title="Link to line 63">63</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../dev/qat/qat_api/common/utils/lac_lock_free_stack.h.html#fn-66" data-pop="function push&#10;sys/dev/qat/qat_api/common/utils/lac_lock_free_stack.h:66&#10;static inline void push(lock_free_stack_t *stack, lac_mem_blk_t *val)">push</a></span> <span class="nv">%r15</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S64">
+        <a class="diff-ln" href="#S64" aria-label="Link to line 64" title="Link to line 64">64</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S65">
+        <a class="diff-ln" href="#S65" aria-label="Link to line 65" title="Link to line 65">65</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Save the physical address of the VMCB in %rax */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S66">
+        <a class="diff-ln" href="#S66" aria-label="Link to line 66" title="Link to line 66">66</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="nv">%rdi</span><span class="p">,</span> <span class="nv">%rax</span></code></pre></div>
+        <div class="diff-ann"><p>The VMCB physical address arrives in %rdi (first argument). It is moved to %rax because VMLOAD, VMRUN, and VMSAVE all take their operand in %rax per the AMD SVM instruction set architecture.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S67">
+        <a class="diff-ln" href="#S67" aria-label="Link to line 67" title="Link to line 67">67</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S68">
+        <a class="diff-ln" href="#S68" aria-label="Link to line 68" title="Link to line 68">68</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../dev/qat/qat_api/common/utils/lac_lock_free_stack.h.html#fn-66" data-pop="function push&#10;sys/dev/qat/qat_api/common/utils/lac_lock_free_stack.h:66&#10;static inline void push(lock_free_stack_t *stack, lac_mem_blk_t *val)">push</a></span> <span class="nv">%rsi</span>		<span class="cm">/* push guest context pointer on the stack */</span></code></pre></div>
+        <div class="diff-ann"><p>The guest context pointer (%rsi) is pushed onto the stack because %rsi will be overwritten when guest state is loaded from the <a class="ref sym-ref" href="svm.h.html#L39" title="svm_regctx" data-pop="struct svm_regctx&#10;sys/amd64/vmm/amd/svm.h:39&#10;struct svm_regctx { ... }&#10;Layout: sizeof 200 B, align 8, 25 fields">svm_regctx</a> structure. It is popped back after VMRUN returns to store guest state.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S69">
+        <a class="diff-ln" href="#S69" aria-label="Link to line 69" title="Link to line 69">69</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S70">
+        <a class="diff-ln" href="#S70" aria-label="Link to line 70" title="Link to line 70">70</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S71">
+        <a class="diff-ln" href="#S71" aria-label="Link to line 71" title="Link to line 71">71</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * Restore guest state.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S72">
+        <a class="diff-ln" href="#S72" aria-label="Link to line 72" title="Link to line 72">72</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S73">
+        <a class="diff-ln" href="#S73" aria-label="Link to line 73" title="Link to line 73">73</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="no">SCTX_R8</span><span class="p">(</span><span class="nv">%rsi</span><span class="p">),</span> <span class="nv">%r8</span></code></pre></div>
+        <div class="diff-ann"><p>Guest general-purpose register state is loaded from the <a class="ref sym-ref" href="svm.h.html#L39" title="svm_regctx" data-pop="struct svm_regctx&#10;sys/amd64/vmm/amd/svm.h:39&#10;struct svm_regctx { ... }&#10;Layout: sizeof 200 B, align 8, 25 fields">svm_regctx</a> structure pointed to by %rsi. The SCTX_* macros (defined in svm_assym.h) compute the byte offsets into struct <a class="ref sym-ref" href="svm.h.html#L39" title="svm_regctx" data-pop="struct svm_regctx&#10;sys/amd64/vmm/amd/svm.h:39&#10;struct svm_regctx { ... }&#10;Layout: sizeof 200 B, align 8, 25 fields">svm_regctx</a> (defined in <a class="ref file-ref" href="svm.h.html">sys/amd64/vmm/amd/svm.h</a>). Registers are loaded in a specific order: %rsi is restored last because it holds the pointer to the context structure and is needed as the base address for all the other loads.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S74">
+        <a class="diff-ln" href="#S74" aria-label="Link to line 74" title="Link to line 74">74</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="no">SCTX_R9</span><span class="p">(</span><span class="nv">%rsi</span><span class="p">),</span> <span class="nv">%r9</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S75">
+        <a class="diff-ln" href="#S75" aria-label="Link to line 75" title="Link to line 75">75</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="no">SCTX_R10</span><span class="p">(</span><span class="nv">%rsi</span><span class="p">),</span> <span class="nv">%r10</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S76">
+        <a class="diff-ln" href="#S76" aria-label="Link to line 76" title="Link to line 76">76</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="no">SCTX_R11</span><span class="p">(</span><span class="nv">%rsi</span><span class="p">),</span> <span class="nv">%r11</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S77">
+        <a class="diff-ln" href="#S77" aria-label="Link to line 77" title="Link to line 77">77</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="no">SCTX_R12</span><span class="p">(</span><span class="nv">%rsi</span><span class="p">),</span> <span class="nv">%r12</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S78">
+        <a class="diff-ln" href="#S78" aria-label="Link to line 78" title="Link to line 78">78</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="no">SCTX_R13</span><span class="p">(</span><span class="nv">%rsi</span><span class="p">),</span> <span class="nv">%r13</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S79">
+        <a class="diff-ln" href="#S79" aria-label="Link to line 79" title="Link to line 79">79</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="no">SCTX_R14</span><span class="p">(</span><span class="nv">%rsi</span><span class="p">),</span> <span class="nv">%r14</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S80">
+        <a class="diff-ln" href="#S80" aria-label="Link to line 80" title="Link to line 80">80</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="no">SCTX_R15</span><span class="p">(</span><span class="nv">%rsi</span><span class="p">),</span> <span class="nv">%r15</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S81">
+        <a class="diff-ln" href="#S81" aria-label="Link to line 81" title="Link to line 81">81</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="no">SCTX_RBP</span><span class="p">(</span><span class="nv">%rsi</span><span class="p">),</span> <span class="nv">%rbp</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S82">
+        <a class="diff-ln" href="#S82" aria-label="Link to line 82" title="Link to line 82">82</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="no">SCTX_RBX</span><span class="p">(</span><span class="nv">%rsi</span><span class="p">),</span> <span class="nv">%rbx</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S83">
+        <a class="diff-ln" href="#S83" aria-label="Link to line 83" title="Link to line 83">83</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="no">SCTX_RCX</span><span class="p">(</span><span class="nv">%rsi</span><span class="p">),</span> <span class="nv">%rcx</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S84">
+        <a class="diff-ln" href="#S84" aria-label="Link to line 84" title="Link to line 84">84</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="no">SCTX_RDX</span><span class="p">(</span><span class="nv">%rsi</span><span class="p">),</span> <span class="nv">%rdx</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S85">
+        <a class="diff-ln" href="#S85" aria-label="Link to line 85" title="Link to line 85">85</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="no">SCTX_RDI</span><span class="p">(</span><span class="nv">%rsi</span><span class="p">),</span> <span class="nv">%rdi</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S86">
+        <a class="diff-ln" href="#S86" aria-label="Link to line 86" title="Link to line 86">86</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="no">SCTX_RSI</span><span class="p">(</span><span class="nv">%rsi</span><span class="p">),</span> <span class="nv">%rsi</span>	<span class="cm">/* %rsi must be restored last */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S87">
+        <a class="diff-ln" href="#S87" aria-label="Link to line 87" title="Link to line 87">87</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S88">
+        <a class="diff-ln" href="#S88" aria-label="Link to line 88" title="Link to line 88">88</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">vmload</span> <span class="nv">%rax</span></code></pre></div>
+        <div class="diff-ann"><p>VMLOAD loads guest-specific state from the VMCB (segment registers, MSR mappings, etc.) into the processor's hidden state. VMRUN then transfers control to the guest at the instruction pointer specified in the VMCB. When the guest exits (due to VMEXIT), VMSAVE stores the guest's hidden state back into the VMCB. Together these three instructions form the complete guest entry/exit sequence.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S89">
+        <a class="diff-ln" href="#S89" aria-label="Link to line 89" title="Link to line 89">89</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">vmrun</span> <span class="nv">%rax</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S90">
+        <a class="diff-ln" href="#S90" aria-label="Link to line 90" title="Link to line 90">90</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">vmsave</span> <span class="nv">%rax</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S91">
+        <a class="diff-ln" href="#S91" aria-label="Link to line 91" title="Link to line 91">91</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S92">
+        <a class="diff-ln" href="#S92" aria-label="Link to line 92" title="Link to line 92">92</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../dev/qat/qat_api/common/utils/lac_lock_free_stack.h.html#fn-46" data-pop="function pop&#10;sys/dev/qat/qat_api/common/utils/lac_lock_free_stack.h:46&#10;static inline lac_mem_blk_t * pop(lock_free_stack_t *stack)">pop</a></span> <span class="nv">%rax</span>		<span class="cm">/* pop guest context pointer from the stack */</span></code></pre></div>
+        <div class="diff-ann"><p>Retrieves the guest context pointer that was saved before guest state was loaded. This pointer is used as the base address for storing guest register state back into the <a class="ref sym-ref" href="svm.h.html#L39" title="svm_regctx" data-pop="struct svm_regctx&#10;sys/amd64/vmm/amd/svm.h:39&#10;struct svm_regctx { ... }&#10;Layout: sizeof 200 B, align 8, 25 fields">svm_regctx</a> structure.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S93">
+        <a class="diff-ln" href="#S93" aria-label="Link to line 93" title="Link to line 93">93</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S94">
+        <a class="diff-ln" href="#S94" aria-label="Link to line 94" title="Link to line 94">94</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S95">
+        <a class="diff-ln" href="#S95" aria-label="Link to line 95" title="Link to line 95">95</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * Save guest state.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S96">
+        <a class="diff-ln" href="#S96" aria-label="Link to line 96" title="Link to line 96">96</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S97">
+        <a class="diff-ln" href="#S97" aria-label="Link to line 97" title="Link to line 97">97</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="nv">%r8</span><span class="p">,</span> <span class="no">SCTX_R8</span><span class="p">(</span><span class="nv">%rax</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>After VMRUN returns (guest exited), the current values of all general-purpose registers are stored back into the guest's <a class="ref sym-ref" href="svm.h.html#L39" title="svm_regctx" data-pop="struct svm_regctx&#10;sys/amd64/vmm/amd/svm.h:39&#10;struct svm_regctx { ... }&#10;Layout: sizeof 200 B, align 8, 25 fields">svm_regctx</a> structure so that the C code in <a class="ref file-ref" href="svm.c.html">svm.c</a> can inspect or modify the guest state. The order mirrors the load sequence.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S98">
+        <a class="diff-ln" href="#S98" aria-label="Link to line 98" title="Link to line 98">98</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="nv">%r9</span><span class="p">,</span> <span class="no">SCTX_R9</span><span class="p">(</span><span class="nv">%rax</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S99">
+        <a class="diff-ln" href="#S99" aria-label="Link to line 99" title="Link to line 99">99</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="nv">%r10</span><span class="p">,</span> <span class="no">SCTX_R10</span><span class="p">(</span><span class="nv">%rax</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S100">
+        <a class="diff-ln" href="#S100" aria-label="Link to line 100" title="Link to line 100">100</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="nv">%r11</span><span class="p">,</span> <span class="no">SCTX_R11</span><span class="p">(</span><span class="nv">%rax</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S101">
+        <a class="diff-ln" href="#S101" aria-label="Link to line 101" title="Link to line 101">101</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="nv">%r12</span><span class="p">,</span> <span class="no">SCTX_R12</span><span class="p">(</span><span class="nv">%rax</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S102">
+        <a class="diff-ln" href="#S102" aria-label="Link to line 102" title="Link to line 102">102</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="nv">%r13</span><span class="p">,</span> <span class="no">SCTX_R13</span><span class="p">(</span><span class="nv">%rax</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S103">
+        <a class="diff-ln" href="#S103" aria-label="Link to line 103" title="Link to line 103">103</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="nv">%r14</span><span class="p">,</span> <span class="no">SCTX_R14</span><span class="p">(</span><span class="nv">%rax</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S104">
+        <a class="diff-ln" href="#S104" aria-label="Link to line 104" title="Link to line 104">104</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="nv">%r15</span><span class="p">,</span> <span class="no">SCTX_R15</span><span class="p">(</span><span class="nv">%rax</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S105">
+        <a class="diff-ln" href="#S105" aria-label="Link to line 105" title="Link to line 105">105</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="nv">%rbp</span><span class="p">,</span> <span class="no">SCTX_RBP</span><span class="p">(</span><span class="nv">%rax</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S106">
+        <a class="diff-ln" href="#S106" aria-label="Link to line 106" title="Link to line 106">106</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="nv">%rbx</span><span class="p">,</span> <span class="no">SCTX_RBX</span><span class="p">(</span><span class="nv">%rax</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S107">
+        <a class="diff-ln" href="#S107" aria-label="Link to line 107" title="Link to line 107">107</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="nv">%rcx</span><span class="p">,</span> <span class="no">SCTX_RCX</span><span class="p">(</span><span class="nv">%rax</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S108">
+        <a class="diff-ln" href="#S108" aria-label="Link to line 108" title="Link to line 108">108</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="nv">%rdx</span><span class="p">,</span> <span class="no">SCTX_RDX</span><span class="p">(</span><span class="nv">%rax</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S109">
+        <a class="diff-ln" href="#S109" aria-label="Link to line 109" title="Link to line 109">109</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="nv">%rdi</span><span class="p">,</span> <span class="no">SCTX_RDI</span><span class="p">(</span><span class="nv">%rax</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S110">
+        <a class="diff-ln" href="#S110" aria-label="Link to line 110" title="Link to line 110">110</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">movq</span> <span class="nv">%rsi</span><span class="p">,</span> <span class="no">SCTX_RSI</span><span class="p">(</span><span class="nv">%rax</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S111">
+        <a class="diff-ln" href="#S111" aria-label="Link to line 111" title="Link to line 111">111</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S112">
+        <a class="diff-ln" href="#S112" aria-label="Link to line 112" title="Link to line 112">112</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S113">
+        <a class="diff-ln" href="#S113" aria-label="Link to line 113" title="Link to line 113">113</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * To prevent malicious branch target predictions from</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S114">
+        <a class="diff-ln" href="#S114" aria-label="Link to line 114" title="Link to line 114">114</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * affecting the host, overwrite all entries in the RSB upon</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S115">
+        <a class="diff-ln" href="#S115" aria-label="Link to line 115" title="Link to line 115">115</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * exiting a guest.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S116">
+        <a class="diff-ln" href="#S116" aria-label="Link to line 116" title="Link to line 116">116</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S117">
+        <a class="diff-ln" href="#S117" aria-label="Link to line 117" title="Link to line 117">117</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">mov</span> <span class="no">$16</span><span class="p">,</span> <span class="nv">%ecx</span>	<span class="cm">/* 16 iterations, two calls per loop */</span></code></pre></div>
+        <div class="diff-ann"><p>Return Stack Buffer (RSB) poisoning as a Spectre v2 mitigation. The RSB is a hardware structure that predicts return addresses; a malicious guest could poison it with rogue targets that the host would then speculatively execute. This loop overwrites all 16 RSB entries by performing paired call/ret sequences (two per iteration, 16 iterations = 32 entries, covering the full depth). The %rsp is saved in %rax before the loop and restored afterward because the call instructions temporarily modify the stack pointer. The pause instructions between call pairs help serialize the speculation capture.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S118">
+        <a class="diff-ln" href="#S118" aria-label="Link to line 118" title="Link to line 118">118</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">mov</span> <span class="nv">%rsp</span><span class="p">,</span> <span class="nv">%rax</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S119">
+        <a class="diff-ln" href="#S119" aria-label="Link to line 119" title="Link to line 119">119</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="err">0:</span>	<span class="nf">call</span> <span class="mi">2</span><span class="no">f</span>		<span class="cm">/* create an RSB entry. */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S120">
+        <a class="diff-ln" href="#S120" aria-label="Link to line 120" title="Link to line 120">120</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="err">1:</span>	<span class="nf"><a class="ref sym-ref" href="../../../sys/systm.h.html#fn-479" data-pop="function pause&#10;sys/sys/systm.h:479&#10;static __inline int pause(const char *wmesg, int timo)">pause</a></span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S121">
+        <a class="diff-ln" href="#S121" aria-label="Link to line 121" title="Link to line 121">121</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">call</span> <span class="mi">1</span><span class="no">b</span>		<span class="cm">/* capture rogue speculation. */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S122">
+        <a class="diff-ln" href="#S122" aria-label="Link to line 122" title="Link to line 122">122</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="err">2:</span>	<span class="nf">call</span> <span class="mi">2</span><span class="no">f</span>		<span class="cm">/* create an RSB entry. */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S123">
+        <a class="diff-ln" href="#S123" aria-label="Link to line 123" title="Link to line 123">123</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="err">1:</span>	<span class="nf"><a class="ref sym-ref" href="../../../sys/systm.h.html#fn-479" data-pop="function pause&#10;sys/sys/systm.h:479&#10;static __inline int pause(const char *wmesg, int timo)">pause</a></span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S124">
+        <a class="diff-ln" href="#S124" aria-label="Link to line 124" title="Link to line 124">124</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">call</span> <span class="mi">1</span><span class="no">b</span>		<span class="cm">/* capture rogue speculation. */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S125">
+        <a class="diff-ln" href="#S125" aria-label="Link to line 125" title="Link to line 125">125</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="err">2:</span>	<span class="nf">sub</span> <span class="no">$1</span><span class="p">,</span> <span class="nv">%ecx</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S126">
+        <a class="diff-ln" href="#S126" aria-label="Link to line 126" title="Link to line 126">126</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">jnz</span> <span class="mi">0</span><span class="no">b</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S127">
+        <a class="diff-ln" href="#S127" aria-label="Link to line 127" title="Link to line 127">127</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">mov</span> <span class="nv">%rax</span><span class="p">,</span> <span class="nv">%rsp</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S128">
+        <a class="diff-ln" href="#S128" aria-label="Link to line 128" title="Link to line 128">128</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S129">
+        <a class="diff-ln" href="#S129" aria-label="Link to line 129" title="Link to line 129">129</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Restore host state */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S130">
+        <a class="diff-ln" href="#S130" aria-label="Link to line 130" title="Link to line 130">130</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../dev/qat/qat_api/common/utils/lac_lock_free_stack.h.html#fn-46" data-pop="function pop&#10;sys/dev/qat/qat_api/common/utils/lac_lock_free_stack.h:46&#10;static inline lac_mem_blk_t * pop(lock_free_stack_t *stack)">pop</a></span> <span class="nv">%r15</span></code></pre></div>
+        <div class="diff-ann"><p>Restores the host callee-saved registers in reverse order of how they were pushed (%r15, %r14, %r13, %r12, %rbx), completing the register save/restore pair from the function prologue.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S131">
+        <a class="diff-ln" href="#S131" aria-label="Link to line 131" title="Link to line 131">131</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../dev/qat/qat_api/common/utils/lac_lock_free_stack.h.html#fn-46" data-pop="function pop&#10;sys/dev/qat/qat_api/common/utils/lac_lock_free_stack.h:46&#10;static inline lac_mem_blk_t * pop(lock_free_stack_t *stack)">pop</a></span> <span class="nv">%r14</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S132">
+        <a class="diff-ln" href="#S132" aria-label="Link to line 132" title="Link to line 132">132</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../dev/qat/qat_api/common/utils/lac_lock_free_stack.h.html#fn-46" data-pop="function pop&#10;sys/dev/qat/qat_api/common/utils/lac_lock_free_stack.h:46&#10;static inline lac_mem_blk_t * pop(lock_free_stack_t *stack)">pop</a></span> <span class="nv">%r13</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S133">
+        <a class="diff-ln" href="#S133" aria-label="Link to line 133" title="Link to line 133">133</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../dev/qat/qat_api/common/utils/lac_lock_free_stack.h.html#fn-46" data-pop="function pop&#10;sys/dev/qat/qat_api/common/utils/lac_lock_free_stack.h:46&#10;static inline lac_mem_blk_t * pop(lock_free_stack_t *stack)">pop</a></span> <span class="nv">%r12</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S134">
+        <a class="diff-ln" href="#S134" aria-label="Link to line 134" title="Link to line 134">134</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../dev/qat/qat_api/common/utils/lac_lock_free_stack.h.html#fn-46" data-pop="function pop&#10;sys/dev/qat/qat_api/common/utils/lac_lock_free_stack.h:46&#10;static inline lac_mem_blk_t * pop(lock_free_stack_t *stack)">pop</a></span> <span class="nv">%rbx</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S135">
+        <a class="diff-ln" href="#S135" aria-label="Link to line 135" title="Link to line 135">135</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S136">
+        <a class="diff-ln" href="#S136" aria-label="Link to line 136" title="Link to line 136">136</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Restore %GS.base to point to the host's pcpu data */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S137">
+        <a class="diff-ln" href="#S137" aria-label="Link to line 137" title="Link to line 137">137</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../dev/qat/qat_api/common/utils/lac_lock_free_stack.h.html#fn-46" data-pop="function pop&#10;sys/dev/qat/qat_api/common/utils/lac_lock_free_stack.h:46&#10;static inline lac_mem_blk_t * pop(lock_free_stack_t *stack)">pop</a></span> <span class="nv">%rdx</span></code></pre></div>
+        <div class="diff-ann"><p>Restores the host GS.base MSR to point back to the host's per-CPU data (struct pcpu). The pcpu pointer was saved on the stack earlier; it is popped into %rdx, then the lower 32 bits are extracted into %eax (the value for WRMSR), and <a class="ref sym-ref" href="../../include/cpufunc.h.html#L664" title="MSR_GSBASE" data-pop="macro MSR_GSBASE&#10;sys/amd64/include/cpufunc.h:664&#10;#define MSR_GSBASE 0xc0000101">MSR_GSBASE</a> is written. Without this, any per-CPU access on the host after VMRUN would use the guest's GS.base and corrupt data.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S138">
+        <a class="diff-ln" href="#S138" aria-label="Link to line 138" title="Link to line 138">138</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">mov</span> <span class="nv">%edx</span><span class="p">,</span> <span class="nv">%eax</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S139">
+        <a class="diff-ln" href="#S139" aria-label="Link to line 139" title="Link to line 139">139</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">shr</span> <span class="no">$32</span><span class="p">,</span> <span class="nv">%rdx</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S140">
+        <a class="diff-ln" href="#S140" aria-label="Link to line 140" title="Link to line 140">140</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">mov</span> <span class="no">$MSR_GSBASE</span><span class="p">,</span> <span class="nv">%rcx</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S141">
+        <a class="diff-ln" href="#S141" aria-label="Link to line 141" title="Link to line 141">141</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../include/cpufunc.h.html#fn-376" data-pop="function wrmsr&#10;sys/amd64/include/cpufunc.h:376&#10;static __inline void wrmsr(u_int msr, uint64_t newval)">wrmsr</a></span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S142">
+        <a class="diff-ln" href="#S142" aria-label="Link to line 142" title="Link to line 142">142</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S143">
+        <a class="diff-ln" href="#S143" aria-label="Link to line 143" title="Link to line 143">143</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S144">
+        <a class="diff-ln" href="#S144" aria-label="Link to line 144" title="Link to line 144">144</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * Clobber the remaining registers with guest contents so they</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S145">
+        <a class="diff-ln" href="#S145" aria-label="Link to line 145" title="Link to line 145">145</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * can't be misused.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S146">
+        <a class="diff-ln" href="#S146" aria-label="Link to line 146" title="Link to line 146">146</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S147">
+        <a class="diff-ln" href="#S147" aria-label="Link to line 147" title="Link to line 147">147</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../geom/eli/pkcs5v2.c.html#fn-43" data-pop="function xor&#10;sys/geom/eli/pkcs5v2.c:43&#10;static __inline void xor(uint8_t *dst, const uint8_t *src, size_t size)">xor</a></span> <span class="nv">%rbp</span><span class="p">,</span> <span class="nv">%rbp</span></code></pre></div>
+        <div class="diff-ann"><p>All remaining general-purpose registers that held guest state are zeroed before returning to the host C code. This prevents any guest-controlled register values from leaking into or being misinterpreted by the host kernel. The C caller in <a class="ref file-ref" href="svm.c.html">svm.c</a> does not expect meaningful values in these registers after svm_launch returns.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S148">
+        <a class="diff-ln" href="#S148" aria-label="Link to line 148" title="Link to line 148">148</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../geom/eli/pkcs5v2.c.html#fn-43" data-pop="function xor&#10;sys/geom/eli/pkcs5v2.c:43&#10;static __inline void xor(uint8_t *dst, const uint8_t *src, size_t size)">xor</a></span> <span class="nv">%rdi</span><span class="p">,</span> <span class="nv">%rdi</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S149">
+        <a class="diff-ln" href="#S149" aria-label="Link to line 149" title="Link to line 149">149</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../geom/eli/pkcs5v2.c.html#fn-43" data-pop="function xor&#10;sys/geom/eli/pkcs5v2.c:43&#10;static __inline void xor(uint8_t *dst, const uint8_t *src, size_t size)">xor</a></span> <span class="nv">%rsi</span><span class="p">,</span> <span class="nv">%rsi</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S150">
+        <a class="diff-ln" href="#S150" aria-label="Link to line 150" title="Link to line 150">150</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../geom/eli/pkcs5v2.c.html#fn-43" data-pop="function xor&#10;sys/geom/eli/pkcs5v2.c:43&#10;static __inline void xor(uint8_t *dst, const uint8_t *src, size_t size)">xor</a></span> <span class="nv">%r8</span><span class="p">,</span> <span class="nv">%r8</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S151">
+        <a class="diff-ln" href="#S151" aria-label="Link to line 151" title="Link to line 151">151</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../geom/eli/pkcs5v2.c.html#fn-43" data-pop="function xor&#10;sys/geom/eli/pkcs5v2.c:43&#10;static __inline void xor(uint8_t *dst, const uint8_t *src, size_t size)">xor</a></span> <span class="nv">%r9</span><span class="p">,</span> <span class="nv">%r9</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S152">
+        <a class="diff-ln" href="#S152" aria-label="Link to line 152" title="Link to line 152">152</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../geom/eli/pkcs5v2.c.html#fn-43" data-pop="function xor&#10;sys/geom/eli/pkcs5v2.c:43&#10;static __inline void xor(uint8_t *dst, const uint8_t *src, size_t size)">xor</a></span> <span class="nv">%r10</span><span class="p">,</span> <span class="nv">%r10</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S153">
+        <a class="diff-ln" href="#S153" aria-label="Link to line 153" title="Link to line 153">153</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../geom/eli/pkcs5v2.c.html#fn-43" data-pop="function xor&#10;sys/geom/eli/pkcs5v2.c:43&#10;static __inline void xor(uint8_t *dst, const uint8_t *src, size_t size)">xor</a></span> <span class="nv">%r11</span><span class="p">,</span> <span class="nv">%r11</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S154">
+        <a class="diff-ln" href="#S154" aria-label="Link to line 154" title="Link to line 154">154</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S155">
+        <a class="diff-ln" href="#S155" aria-label="Link to line 155" title="Link to line 155">155</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">VLEAVE</span></code></pre></div>
+        <div class="diff-ann"><p>Standard frame pointer epilogue (pop %rbp) followed by ret to return to the C caller. The return value in %rax is whatever was left by the last operation (the RSB loop's %rax save), but the C caller does not use a return value from svm_launch.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S156">
+        <a class="diff-ln" href="#S156" aria-label="Link to line 156" title="Link to line 156">156</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">ret</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S157">
+        <a class="diff-ln" href="#S157" aria-label="Link to line 157" title="Link to line 157">157</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../include/asm.h.html#L93" data-pop="macro END&#10;sys/amd64/include/asm.h:93&#10;#define END(x) .size x, . - x; .cfi_endproc">END</a></span><span class="p">(</span><span class="no">svm_launch</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+    </div>
+    
+  </div>
+  
+</div>
+
+
+
+
+
+
+
+
+
+<div class="code-panel" id="view-source" data-view="source" role="tabpanel" hidden data-frag="../../../../../_frag/sys/amd64/vmm/amd/svm_support.S.view-source.html"></div>
+<div class="code-panel" id="view-commented" data-view="commented" role="tabpanel" hidden data-frag="../../../../../_frag/sys/amd64/vmm/amd/svm_support.S.view-commented.html"></div>
+
+
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../../../../../assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,694 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-163">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dbg_wb_read_reg</h3>
+          <div class="function-sig"><code>static uint64_t dbg_wb_read_reg(int <a class="ref sym-ref" href="../include/reg.h.html#L40" title="reg" data-pop="struct reg&#10;sys/arm64/include/reg.h:40&#10;struct reg { ... }&#10;Layout: sizeof 272 B, align 8, 5 fields">reg</a>, int n)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L163">line 163</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="debug_monitor.c.html#fn-163" title="dbg_wb_read_reg" data-pop="function dbg_wb_read_reg&#10;sys/arm64/arm64/debug_monitor.c:163&#10;static uint64_t dbg_wb_read_reg(int reg, int n)">dbg_wb_read_reg</a>() reads one ARMv8 breakpoint or watchpoint register and returns its 64-bit value. The caller supplies a bank base (DBG_REG_BASE_BVR/_BCR/_WVR/_WCR) and an index n; the flat sum reg + n selects the concrete DBGBVRn/DBGBCRn/DBGWVRn/DBGWCRn _el1 register through the generated switch. An out-of-range index falls into the default case, which prints a diagnostic and returns 0 rather than executing an unencoded mrs. It is only compiled with DDB and is used by <a class="ref sym-ref" href="debug_monitor.c.html#fn-296" title="dbg_show_breakpoint" data-pop="function dbg_show_breakpoint&#10;sys/arm64/arm64/debug_monitor.c:296&#10;void dbg_show_breakpoint(void)">dbg_show_breakpoint</a>() and <a class="ref sym-ref" href="debug_monitor.c.html#fn-357" title="dbg_show_watchpoint" data-pop="function dbg_show_watchpoint&#10;sys/arm64/arm64/debug_monitor.c:357&#10;void dbg_show_watchpoint(void)">dbg_show_watchpoint</a>() to dump the live hardware state; the write path <a class="ref sym-ref" href="debug_monitor.c.html#fn-181" title="dbg_wb_write_reg" data-pop="function dbg_wb_write_reg&#10;sys/arm64/arm64/debug_monitor.c:181&#10;static void dbg_wb_write_reg(int reg, int n, uint64_t val)">dbg_wb_write_reg</a>() is unconditional because <a class="ref sym-ref" href="debug_monitor.c.html#fn-595" title="dbg_register_sync" data-pop="function dbg_register_sync&#10;sys/arm64/arm64/debug_monitor.c:595&#10;void dbg_register_sync(struct debug_monitor_state *monitor)">dbg_register_sync</a>() and <a class="ref sym-ref" href="debug_monitor.c.html#fn-630" title="dbg_monitor_init" data-pop="function dbg_monitor_init&#10;sys/arm64/arm64/debug_monitor.c:630&#10;void dbg_monitor_init(void)">dbg_monitor_init</a>() need it during normal operation.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="debug_monitor.c.html#fn-296" data-pop="void dbg_show_breakpoint(void)">dbg_show_breakpoint</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="debug_monitor.c.html#fn-357" data-pop="void dbg_show_watchpoint(void)">dbg_show_watchpoint</a> <code>sys/arm64/arm64/debug_monitor.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-181">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dbg_wb_write_reg</h3>
+          <div class="function-sig"><code>static void dbg_wb_write_reg(int <a class="ref sym-ref" href="../include/reg.h.html#L40" title="reg" data-pop="struct reg&#10;sys/arm64/include/reg.h:40&#10;struct reg { ... }&#10;Layout: sizeof 272 B, align 8, 5 fields">reg</a>, int n, uint64_t val)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L181">line 181</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Write a hardware debug register. The <a class="ref sym-ref" href="../include/atomic.h.html#L34" title="isb" data-pop="macro isb&#10;sys/arm64/include/atomic.h:34&#10;#define isb() __asm __volatile(&quot;isb&quot; : : : &quot;memory&quot;)">isb</a>() after the switch is required: writes to the DBG* system registers are not guaranteed to be visible to subsequent instruction execution, so without the barrier a breakpoint or watchpoint could be missed by the very instruction that follows. The default branch prints and returns without the barrier because no register was written.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">10</span></div>
+          <ul><li><a href="debug_monitor.c.html#fn-668" data-pop="void dbg_monitor_enter(struct thread *thread)">dbg_monitor_enter</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="debug_monitor.c.html#fn-693" data-pop="void dbg_monitor_exit(struct thread *thread, struct trapframe *frame)">dbg_monitor_exit</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="debug_monitor.c.html#fn-630" data-pop="void dbg_monitor_init(void)">dbg_monitor_init</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="debug_monitor.c.html#fn-595" data-pop="void dbg_register_sync(struct debug_monitor_state *monitor)">dbg_register_sync</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="../../arm/arm/debug_monitor.c.html#fn-737" data-pop="static int dbg_remove_xpoint(struct dbg_wb_conf *conf)">dbg_remove_xpoint</a> <code>sys/arm/arm/debug_monitor.c</code></li><li><a href="../../arm/arm/debug_monitor.c.html#fn-868" data-pop="static int dbg_reset_state(void)">dbg_reset_state</a> <code>sys/arm/arm/debug_monitor.c</code></li><li><a href="../../arm/arm/debug_monitor.c.html#fn-1043" data-pop="void dbg_resume_dbreg(void)">dbg_resume_dbreg</a> <code>sys/arm/arm/debug_monitor.c</code></li><li><a href="../../arm/arm/debug_monitor.c.html#fn-618" data-pop="static int dbg_setup_xpoint(struct dbg_wb_conf *conf)">dbg_setup_xpoint</a> <code>sys/arm/arm/debug_monitor.c</code></li><li><a href="../../arm/arm/debug_monitor.c.html#fn-304" data-pop="void kdb_cpu_clear_singlestep(void)">kdb_cpu_clear_singlestep</a> <code>sys/arm/arm/debug_monitor.c</code></li><li><a href="../../arm/arm/debug_monitor.c.html#fn-269" data-pop="void kdb_cpu_set_singlestep(void)">kdb_cpu_set_singlestep</a> <code>sys/arm/arm/debug_monitor.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-197">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">kdb_cpu_set_breakpoint</h3>
+          <div class="function-sig"><code>int kdb_cpu_set_breakpoint(<a class="ref sym-ref" href="../../sys/types.h.html#L262" title="vm_offset_t" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a> addr)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L197">line 197</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Install a hardware instruction breakpoint at addr in the kernel's debug register set and return 0, or a negative errno if no slot is free. Note that, unlike ddb's own <a class="ref sym-ref" href="../../ddb/db_break.c.html#fn-119" title="db_set_breakpoint" data-pop="function db_set_breakpoint&#10;sys/ddb/db_break.c:119&#10;static bool db_set_breakpoint(struct db_breakpoint_type *bkpt_type, vm_map_t map, db_addr_t addr, int count)">db_set_breakpoint</a>() in <a class="ref file-ref" href="../../ddb/db_break.c.html">sys/ddb/db_break.c</a>, this does not reject a duplicate address; it simply consumes another slot.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="../../ddb/db_break.c.html#fn-330" data-pop="void db_hbreakpoint_cmd(db_expr_t addr, bool have_addr, db_expr_t count, char *modif)">db_hbreakpoint_cmd</a> <code>sys/ddb/db_break.c</code></li><li><a href="../../gdb/gdb_main.c.html#fn-627" data-pop="static void gdb_z_insert(void)">gdb_z_insert</a> <code>sys/gdb/gdb_main.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="debug_monitor.c.html#fn-445" data-pop="static int dbg_setup_breakpoint(struct debug_monitor_state *monitor, vm_offset_t addr)">dbg_setup_breakpoint</a> <code>sys/arm64/arm64/debug_monitor.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-203">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">kdb_cpu_clr_breakpoint</h3>
+          <div class="function-sig"><code>int kdb_cpu_clr_breakpoint(<a class="ref sym-ref" href="../../sys/types.h.html#L262" title="vm_offset_t" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a> addr)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L203">line 203</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Remove the hardware instruction breakpoint at addr. Returns 0 on success or -1 (the u_int -1 returned by the failure path) if no enabled slot matches that address.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="../../ddb/db_break.c.html#fn-311" data-pop="void db_deletehbreak_cmd(db_expr_t addr, bool have_addr, db_expr_t count, char *modif)">db_deletehbreak_cmd</a> <code>sys/ddb/db_break.c</code></li><li><a href="../../gdb/gdb_main.c.html#fn-681" data-pop="static void gdb_z_remove(void)">gdb_z_remove</a> <code>sys/gdb/gdb_main.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="debug_monitor.c.html#fn-477" data-pop="static int dbg_remove_breakpoint(struct debug_monitor_state *monitor, vm_offset_t addr)">dbg_remove_breakpoint</a> <code>sys/arm64/arm64/debug_monitor.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-209">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">kdb_cpu_set_singlestep</h3>
+          <div class="function-sig"><code>void kdb_cpu_set_singlestep(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L209">line 209</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Enable single stepping of the thread stopped in the debugger. The KASSERT documents the precondition that debug exceptions are masked (DAIF.D set) on entry, which is what makes the register updates below safe. The saved DAIF bits from the trapframe are stashed in <a class="ref sym-ref" href="debug_monitor.c.html#L61" title="kernel_monitor" data-pop="variable kernel_monitor&#10;sys/arm64/arm64/debug_monitor.c:61&#10;static struct debug_monitor_state kernel_monitor = { .dbg_flags = DBGMON_KERNEL };">kernel_monitor</a>.dbg_flags so that <a class="ref sym-ref" href="debug_monitor.c.html#fn-240" title="kdb_cpu_clear_singlestep" data-pop="function kdb_cpu_clear_singlestep&#10;sys/arm64/arm64/debug_monitor.c:240&#10;void kdb_cpu_clear_singlestep(void)">kdb_cpu_clear_singlestep</a>() can restore them, and A/I/F are then masked so that an interrupt cannot preempt the step and lose the SS state.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-240">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">kdb_cpu_clear_singlestep</h3>
+          <div class="function-sig"><code>void kdb_cpu_clear_singlestep(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L240">line 240</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Undo <a class="ref sym-ref" href="debug_monitor.c.html#fn-209" title="kdb_cpu_set_singlestep" data-pop="function kdb_cpu_set_singlestep&#10;sys/arm64/arm64/debug_monitor.c:209&#10;void kdb_cpu_set_singlestep(void)">kdb_cpu_set_singlestep</a>(): restore the DAIF bits saved in <a class="ref sym-ref" href="debug_monitor.c.html#L61" title="kernel_monitor" data-pop="variable kernel_monitor&#10;sys/arm64/arm64/debug_monitor.c:61&#10;static struct debug_monitor_state kernel_monitor = { .dbg_flags = DBGMON_KERNEL };">kernel_monitor</a>.dbg_flags, clear <a class="ref sym-ref" href="../include/armreg.h.p4.html#L2022" title="MDSCR_SS" data-pop="macro MDSCR_SS&#10;sys/arm64/include/armreg.h:2022&#10;#define MDSCR_SS (UL(0x1) &lt;&lt; MDSCR_SS_SHIFT)">MDSCR_SS</a> and <a class="ref sym-ref" href="../include/armreg.h.p4.html#L2024" title="MDSCR_KDE" data-pop="macro MDSCR_KDE&#10;sys/arm64/include/armreg.h:2024&#10;#define MDSCR_KDE (UL(0x1) &lt;&lt; MDSCR_KDE_SHIFT)">MDSCR_KDE</a>, and re-enable the monitor debug hardware (<a class="ref sym-ref" href="../include/armreg.h.p4.html#L2026" title="MDSCR_MDE" data-pop="macro MDSCR_MDE&#10;sys/arm64/include/armreg.h:2026&#10;#define MDSCR_MDE (UL(0x1) &lt;&lt; MDSCR_MDE_SHIFT)">MDSCR_MDE</a>, plus <a class="ref sym-ref" href="../include/armreg.h.p4.html#L2024" title="MDSCR_KDE" data-pop="macro MDSCR_KDE&#10;sys/arm64/include/armreg.h:2024&#10;#define MDSCR_KDE (UL(0x1) &lt;&lt; MDSCR_KDE_SHIFT)">MDSCR_KDE</a> when the kernel register set is in use) so that previously installed breakpoints and watchpoints become active again.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-265">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">kdb_cpu_set_watchpoint</h3>
+          <div class="function-sig"><code>int kdb_cpu_set_watchpoint(<a class="ref sym-ref" href="../../sys/types.h.html#L262" title="vm_offset_t" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a> addr, <a class="ref sym-ref" href="../../sys/types.h.html#L266" title="vm_size_t" data-pop="typedef vm_size_t&#10;sys/sys/types.h:266&#10;typedef __vm_size_t vm_size_t;&#10;Alias: vm_size_t → __vm_size_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_size_t</a> size, int access)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L265">line 265</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Install a data watchpoint. The generic KDB_DBG_ACCESS_* codes coming from <a class="ref file-ref" href="../../sys/kdb.h.html">sys/sys/kdb.h</a> are translated into the arm64 enum <a class="ref sym-ref" href="../include/debug_monitor.h.html#L48" title="dbg_access_t" data-pop="enum dbg_access_t&#10;sys/arm64/include/debug_monitor.h:48&#10;enum dbg_access_t { ... }">dbg_access_t</a> values understood by <a class="ref sym-ref" href="debug_monitor.c.html#fn-501" title="dbg_setup_watchpoint" data-pop="function dbg_setup_watchpoint&#10;sys/arm64/arm64/debug_monitor.c:501&#10;static int dbg_setup_watchpoint(struct debug_monitor_state *monitor, vm_offset_t addr, vm_size_t size, enum dbg_access_t access)">dbg_setup_watchpoint</a>(); an unknown access type is rejected with EINVAL before any register is touched. size must be a power of two between 1 and 8, matching the LEN encodings the hardware supports.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="debug_monitor.c.html#fn-501" data-pop="static int dbg_setup_watchpoint(struct debug_monitor_state *monitor, vm_offset_t addr, vm_size_t size, enum dbg_access_t access)">dbg_setup_watchpoint</a> <code>sys/arm64/arm64/debug_monitor.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-287">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">kdb_cpu_clr_watchpoint</h3>
+          <div class="function-sig"><code>int kdb_cpu_clr_watchpoint(<a class="ref sym-ref" href="../../sys/types.h.html#L262" title="vm_offset_t" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a> addr, <a class="ref sym-ref" href="../../sys/types.h.html#L266" title="vm_size_t" data-pop="typedef vm_size_t&#10;sys/sys/types.h:266&#10;typedef __vm_size_t vm_size_t;&#10;Alias: vm_size_t → __vm_size_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_size_t</a> size)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L287">line 287</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Remove the watchpoint covering addr. The size argument is accepted for interface symmetry but is not used for matching; <a class="ref sym-ref" href="debug_monitor.c.html#fn-413" title="dbg_find_slot" data-pop="function dbg_find_slot&#10;sys/arm64/arm64/debug_monitor.c:413&#10;static int dbg_find_slot(struct debug_monitor_state *monitor, enum dbg_t type, vm_offset_t addr)">dbg_find_slot</a>() identifies the slot by address alone.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="debug_monitor.c.html#fn-570" data-pop="static int dbg_remove_watchpoint(struct debug_monitor_state *monitor, vm_offset_t addr, vm_size_t size)">dbg_remove_watchpoint</a> <code>sys/arm64/arm64/debug_monitor.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-296">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dbg_show_breakpoint</h3>
+          <div class="function-sig"><code>void dbg_show_breakpoint(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L296">line 296</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Print one line per enabled breakpoint pair, reading the control and value registers back from the hardware with <a class="ref sym-ref" href="debug_monitor.c.html#fn-163" title="dbg_wb_read_reg" data-pop="function dbg_wb_read_reg&#10;sys/arm64/arm64/debug_monitor.c:163&#10;static uint64_t dbg_wb_read_reg(int reg, int n)">dbg_wb_read_reg</a>(). For each enabled slot the matching ddb record is looked up with <a class="ref sym-ref" href="../../ddb/db_break.c.html#fn-189" title="db_find_breakpoint_here" data-pop="function db_find_breakpoint_here&#10;sys/ddb/db_break.c:189&#10;db_breakpoint_t db_find_breakpoint_here(db_addr_t addr)">db_find_breakpoint_here</a>() in <a class="ref file-ref" href="../../ddb/db_break.c.html">sys/ddb/db_break.c</a> so the remaining hit count can be shown; a -1 is printed when the hardware slot has no ddb counterpart, which happens for breakpoints installed directly through the gdb backend.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="db_trace.c.html#fn-51" data-pop="void db_md_list_breakpoints(void)">db_md_list_breakpoints</a> <code>sys/arm64/arm64/db_trace.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../ddb/db_break.c.html#fn-189" data-pop="db_breakpoint_t db_find_breakpoint_here(db_addr_t addr)">db_find_breakpoint_here</a> <code>sys/ddb/db_break.c</code></li><li><a href="../../ddb/db_output.c.html#fn-316" data-pop="int db_printf(const char *fmt, ...)">db_printf</a> <code>sys/ddb/db_output.c</code></li><li><a href="../../ddb/db_sym.c.html#fn-442" data-pop="void db_printsym(db_expr_t off, db_strategy_t strategy)">db_printsym</a> <code>sys/ddb/db_sym.c</code></li><li><a href="debug_monitor.c.html#fn-163" data-pop="static uint64_t dbg_wb_read_reg(int reg, int n)">dbg_wb_read_reg</a> <code>sys/arm64/arm64/debug_monitor.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-323">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dbg_watchtype_str</h3>
+          <div class="function-sig"><code>static const char * dbg_watchtype_str(uint32_t type)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L323">line 323</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Decode the access-type field of a watchpoint control register into a printable name. <a class="ref sym-ref" href="debug_monitor.c.html#L84" title="DBG_WATCH_CTRL_EXEC" data-pop="macro DBG_WATCH_CTRL_EXEC&#10;sys/arm64/arm64/debug_monitor.c:84&#10;#define DBG_WATCH_CTRL_EXEC (0x0 &lt;&lt; 3)">DBG_WATCH_CTRL_EXEC</a> is zero, so the execute case is indistinguishable from an all-zero field; the default arm reports 'invalid' for encodings the hardware does not define.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="debug_monitor.c.html#fn-357" data-pop="void dbg_show_watchpoint(void)">dbg_show_watchpoint</a> <code>sys/arm64/arm64/debug_monitor.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-340">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dbg_watchtype_len</h3>
+          <div class="function-sig"><code>static int dbg_watchtype_len(uint32_t len)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L340">line 340</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Decode the LEN field of a watchpoint control register into the watched access size in bytes, returning 0 for encodings that do not correspond to 1, 2, 4 or 8 bytes.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="debug_monitor.c.html#fn-357" data-pop="void dbg_show_watchpoint(void)">dbg_show_watchpoint</a> <code>sys/arm64/arm64/debug_monitor.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-357">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dbg_show_watchpoint</h3>
+          <div class="function-sig"><code>void dbg_show_watchpoint(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L357">line 357</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Print one line per enabled watchpoint, decoding the control register into access type and length with the two helpers above and annotating the watched address with <a class="ref sym-ref" href="../../ddb/db_sym.c.html#fn-442" title="db_printsym" data-pop="function db_printsym&#10;sys/ddb/db_sym.c:442&#10;void db_printsym(db_expr_t off, db_strategy_t strategy)">db_printsym</a>().</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../ddb/db_output.c.html#fn-316" data-pop="int db_printf(const char *fmt, ...)">db_printf</a> <code>sys/ddb/db_output.c</code></li><li><a href="../../ddb/db_sym.c.html#fn-442" data-pop="void db_printsym(db_expr_t off, db_strategy_t strategy)">db_printsym</a> <code>sys/ddb/db_sym.c</code></li><li><a href="debug_monitor.c.html#fn-340" data-pop="static int dbg_watchtype_len(uint32_t len)">dbg_watchtype_len</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="debug_monitor.c.html#fn-323" data-pop="static const char * dbg_watchtype_str(uint32_t type)">dbg_watchtype_str</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="debug_monitor.c.html#fn-163" data-pop="static uint64_t dbg_wb_read_reg(int reg, int n)">dbg_wb_read_reg</a> <code>sys/arm64/arm64/debug_monitor.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-385">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dbg_find_free_slot</h3>
+          <div class="function-sig"><code>static int dbg_find_free_slot(struct <a class="ref sym-ref" href="../include/debug_monitor.h.html#L35" title="debug_monitor_state" data-pop="struct debug_monitor_state&#10;sys/arm64/include/debug_monitor.h:35&#10;struct debug_monitor_state { ... }&#10;Layout: sizeof 520 B, align 8, 6 fields">debug_monitor_state</a> *monitor, enum <a class="ref sym-ref" href="debug_monitor.c.html#L54" title="dbg_t" data-pop="enum dbg_t&#10;sys/arm64/arm64/debug_monitor.c:54&#10;enum dbg_t { ... }">dbg_t</a> type)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L385">line 385</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Find a free slot in the given register bank by scanning the shadowed control registers for one whose enable bit <a class="ref sym-ref" href="debug_monitor.c.html#L94" title="DBG_WB_CTRL_E" data-pop="macro DBG_WB_CTRL_E&#10;sys/arm64/arm64/debug_monitor.c:94&#10;#define DBG_WB_CTRL_E (0x1 &lt;&lt; 0)">DBG_WB_CTRL_E</a> is clear. Returns the slot index or -1 when every implemented slot is in use. Note that the default branch of the switch returns i before it has been assigned, so an invalid enum value yields an indeterminate result rather than a defined error.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">3</span></div>
+          <ul><li><a href="debug_monitor.c.html#fn-445" data-pop="static int dbg_setup_breakpoint(struct debug_monitor_state *monitor, vm_offset_t addr)">dbg_setup_breakpoint</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="debug_monitor.c.html#fn-501" data-pop="static int dbg_setup_watchpoint(struct debug_monitor_state *monitor, vm_offset_t addr, vm_size_t size, enum dbg_access_t access)">dbg_setup_watchpoint</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="../../arm/arm/debug_monitor.c.html#fn-618" data-pop="static int dbg_setup_xpoint(struct dbg_wb_conf *conf)">dbg_setup_xpoint</a> <code>sys/arm/arm/debug_monitor.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-413">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dbg_find_slot</h3>
+          <div class="function-sig"><code>static int dbg_find_slot(struct <a class="ref sym-ref" href="../include/debug_monitor.h.html#L35" title="debug_monitor_state" data-pop="struct debug_monitor_state&#10;sys/arm64/include/debug_monitor.h:35&#10;struct debug_monitor_state { ... }&#10;Layout: sizeof 520 B, align 8, 6 fields">debug_monitor_state</a> *monitor, enum <a class="ref sym-ref" href="debug_monitor.c.html#L54" title="dbg_t" data-pop="enum dbg_t&#10;sys/arm64/arm64/debug_monitor.c:54&#10;enum dbg_t { ... }">dbg_t</a> type, <a class="ref sym-ref" href="../../sys/types.h.html#L262" title="vm_offset_t" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a> addr)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L413">line 413</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Find the slot currently holding an enabled breakpoint or watchpoint on addr, by comparing the shadowed address register and requiring the enable bit. Returns the index or -1. Matching on the address alone means two watchpoints on the same address cannot be distinguished, and the size and access type are not considered.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../arm/arm/debug_monitor.c.html#L67"><code>sys/arm/arm/debug_monitor.c:67</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">4</span></div>
+          <ul><li><a href="debug_monitor.c.html#fn-477" data-pop="static int dbg_remove_breakpoint(struct debug_monitor_state *monitor, vm_offset_t addr)">dbg_remove_breakpoint</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="debug_monitor.c.html#fn-570" data-pop="static int dbg_remove_watchpoint(struct debug_monitor_state *monitor, vm_offset_t addr, vm_size_t size)">dbg_remove_watchpoint</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="../../arm/arm/debug_monitor.c.html#fn-737" data-pop="static int dbg_remove_xpoint(struct dbg_wb_conf *conf)">dbg_remove_xpoint</a> <code>sys/arm/arm/debug_monitor.c</code></li><li><a href="../../arm/arm/debug_monitor.c.html#fn-253" data-pop="boolean_t kdb_cpu_pc_is_singlestep(db_addr_t pc)">kdb_cpu_pc_is_singlestep</a> <code>sys/arm/arm/debug_monitor.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-445">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dbg_setup_breakpoint</h3>
+          <div class="function-sig"><code>static int dbg_setup_breakpoint(struct <a class="ref sym-ref" href="../include/debug_monitor.h.html#L35" title="debug_monitor_state" data-pop="struct debug_monitor_state&#10;sys/arm64/include/debug_monitor.h:35&#10;struct debug_monitor_state { ... }&#10;Layout: sizeof 520 B, align 8, 6 fields">debug_monitor_state</a> *monitor, <a class="ref sym-ref" href="../../sys/types.h.html#L262" title="vm_offset_t" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a> addr)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L445">line 445</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Program a hardware instruction breakpoint. A NULL monitor means the kernel's set. The privilege bits are chosen from the monitor's flags: <a class="ref sym-ref" href="../include/debug_monitor.h.html#L39" title="DBGMON_KERNEL" data-pop="macro DBGMON_KERNEL&#10;sys/arm64/include/debug_monitor.h:39&#10;#define DBGMON_KERNEL (1 &lt;&lt; 1)">DBGMON_KERNEL</a> selects EL1 matching (plus HMC under VHE, where the kernel runs at EL2 with VHE enabled), otherwise the watchpoint matches EL0 addresses. The control word is then written with the 0xf &lt;&lt; 5 field, the enable bit, and the shadow arrays are updated before <a class="ref sym-ref" href="debug_monitor.c.html#fn-595" title="dbg_register_sync" data-pop="function dbg_register_sync&#10;sys/arm64/arm64/debug_monitor.c:595&#10;void dbg_register_sync(struct debug_monitor_state *monitor)">dbg_register_sync</a>() pushes them into the actual system registers.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../arm/arm/debug_monitor.c.html#L65"><code>sys/arm/arm/debug_monitor.c:65</code></a><a class="man-link" href="debug_monitor.c.html#L65"><code>sys/arm64/arm64/debug_monitor.c:65</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="debug_monitor.c.html#fn-197" data-pop="int kdb_cpu_set_breakpoint(vm_offset_t addr)">kdb_cpu_set_breakpoint</a> <code>sys/arm64/arm64/debug_monitor.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="debug_monitor.c.html#fn-385" data-pop="static int dbg_find_free_slot(struct debug_monitor_state *monitor, enum dbg_t type)">dbg_find_free_slot</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="debug_monitor.c.html#fn-595" data-pop="void dbg_register_sync(struct debug_monitor_state *monitor)">dbg_register_sync</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="machdep.c.html#fn-256" data-pop="bool in_vhe(void)">in_vhe</a> <code>sys/arm64/arm64/machdep.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-477">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dbg_remove_breakpoint</h3>
+          <div class="function-sig"><code>static int dbg_remove_breakpoint(struct <a class="ref sym-ref" href="../include/debug_monitor.h.html#L35" title="debug_monitor_state" data-pop="struct debug_monitor_state&#10;sys/arm64/include/debug_monitor.h:35&#10;struct debug_monitor_state { ... }&#10;Layout: sizeof 520 B, align 8, 6 fields">debug_monitor_state</a> *monitor, <a class="ref sym-ref" href="../../sys/types.h.html#L262" title="vm_offset_t" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a> addr)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L477">line 477</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Clear the breakpoint on addr by zeroing both the value and control shadow entries, decrementing the enable count, and clearing <a class="ref sym-ref" href="../include/debug_monitor.h.html#L38" title="DBGMON_ENABLED" data-pop="macro DBGMON_ENABLED&#10;sys/arm64/include/debug_monitor.h:38&#10;#define DBGMON_ENABLED (1 &lt;&lt; 0)">DBGMON_ENABLED</a> when the last entry goes away. <a class="ref sym-ref" href="debug_monitor.c.html#fn-595" title="dbg_register_sync" data-pop="function dbg_register_sync&#10;sys/arm64/arm64/debug_monitor.c:595&#10;void dbg_register_sync(struct debug_monitor_state *monitor)">dbg_register_sync</a>() then writes the cleared state back to the hardware. On failure it returns the -1 produced by <a class="ref sym-ref" href="debug_monitor.c.html#fn-413" title="dbg_find_slot" data-pop="function dbg_find_slot&#10;sys/arm64/arm64/debug_monitor.c:413&#10;static int dbg_find_slot(struct debug_monitor_state *monitor, enum dbg_t type, vm_offset_t addr)">dbg_find_slot</a>() rather than an errno, which differs from <a class="ref sym-ref" href="debug_monitor.c.html#fn-570" title="dbg_remove_watchpoint" data-pop="function dbg_remove_watchpoint&#10;sys/arm64/arm64/debug_monitor.c:570&#10;static int dbg_remove_watchpoint(struct debug_monitor_state *monitor, vm_offset_t addr, vm_size_t size)">dbg_remove_watchpoint</a>().</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../arm/arm/debug_monitor.c.html#L66"><code>sys/arm/arm/debug_monitor.c:66</code></a><a class="man-link" href="debug_monitor.c.html#L67"><code>sys/arm64/arm64/debug_monitor.c:67</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="debug_monitor.c.html#fn-203" data-pop="int kdb_cpu_clr_breakpoint(vm_offset_t addr)">kdb_cpu_clr_breakpoint</a> <code>sys/arm64/arm64/debug_monitor.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="debug_monitor.c.html#fn-413" data-pop="static int dbg_find_slot(struct debug_monitor_state *monitor, enum dbg_t type, vm_offset_t addr)">dbg_find_slot</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="debug_monitor.c.html#fn-595" data-pop="void dbg_register_sync(struct debug_monitor_state *monitor)">dbg_register_sync</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-501">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dbg_setup_watchpoint</h3>
+          <div class="function-sig"><code>static int dbg_setup_watchpoint(struct <a class="ref sym-ref" href="../include/debug_monitor.h.html#L35" title="debug_monitor_state" data-pop="struct debug_monitor_state&#10;sys/arm64/include/debug_monitor.h:35&#10;struct debug_monitor_state { ... }&#10;Layout: sizeof 520 B, align 8, 6 fields">debug_monitor_state</a> *monitor, <a class="ref sym-ref" href="../../sys/types.h.html#L262" title="vm_offset_t" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a> addr, <a class="ref sym-ref" href="../../sys/types.h.html#L266" title="vm_size_t" data-pop="typedef vm_size_t&#10;sys/sys/types.h:266&#10;typedef __vm_size_t vm_size_t;&#10;Alias: vm_size_t → __vm_size_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_size_t</a> size, enum <a class="ref sym-ref" href="../include/debug_monitor.h.html#L48" title="dbg_access_t" data-pop="enum dbg_access_t&#10;sys/arm64/include/debug_monitor.h:48&#10;enum dbg_access_t { ... }">dbg_access_t</a> access)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L501">line 501</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Program a data watchpoint of the given size and access type. The size must be one of the four encodings the hardware supports (1, 2, 4 or 8 bytes); anything else is rejected with EINVAL after a slot has already been reserved, which is harmless because the slot is only consumed when the shadow arrays are written at the end.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="debug_monitor.c.html#L69"><code>sys/arm64/arm64/debug_monitor.c:69</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="debug_monitor.c.html#fn-265" data-pop="int kdb_cpu_set_watchpoint(vm_offset_t addr, vm_size_t size, int access)">kdb_cpu_set_watchpoint</a> <code>sys/arm64/arm64/debug_monitor.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="debug_monitor.c.html#fn-385" data-pop="static int dbg_find_free_slot(struct debug_monitor_state *monitor, enum dbg_t type)">dbg_find_free_slot</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="debug_monitor.c.html#fn-595" data-pop="void dbg_register_sync(struct debug_monitor_state *monitor)">dbg_register_sync</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="machdep.c.html#fn-256" data-pop="bool in_vhe(void)">in_vhe</a> <code>sys/arm64/arm64/machdep.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-570">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dbg_remove_watchpoint</h3>
+          <div class="function-sig"><code>static int dbg_remove_watchpoint(struct <a class="ref sym-ref" href="../include/debug_monitor.h.html#L35" title="debug_monitor_state" data-pop="struct debug_monitor_state&#10;sys/arm64/include/debug_monitor.h:35&#10;struct debug_monitor_state { ... }&#10;Layout: sizeof 520 B, align 8, 6 fields">debug_monitor_state</a> *monitor, <a class="ref sym-ref" href="../../sys/types.h.html#L262" title="vm_offset_t" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a> addr, <a class="ref sym-ref" href="../../sys/types.h.html#L266" title="vm_size_t" data-pop="typedef vm_size_t&#10;sys/sys/types.h:266&#10;typedef __vm_size_t vm_size_t;&#10;Alias: vm_size_t → __vm_size_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_size_t</a> size)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L570">line 570</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Remove the watchpoint on addr, mirroring <a class="ref sym-ref" href="debug_monitor.c.html#fn-477" title="dbg_remove_breakpoint" data-pop="function dbg_remove_breakpoint&#10;sys/arm64/arm64/debug_monitor.c:477&#10;static int dbg_remove_breakpoint(struct debug_monitor_state *monitor, vm_offset_t addr)">dbg_remove_breakpoint</a>(): zero the shadow entries, drop the enable count, clear <a class="ref sym-ref" href="../include/debug_monitor.h.html#L38" title="DBGMON_ENABLED" data-pop="macro DBGMON_ENABLED&#10;sys/arm64/include/debug_monitor.h:38&#10;#define DBGMON_ENABLED (1 &lt;&lt; 0)">DBGMON_ENABLED</a> when it reaches zero, and sync the registers. Unlike the breakpoint path it returns EINVAL when no slot matches.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="debug_monitor.c.html#L71"><code>sys/arm64/arm64/debug_monitor.c:71</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="debug_monitor.c.html#fn-287" data-pop="int kdb_cpu_clr_watchpoint(vm_offset_t addr, vm_size_t size)">kdb_cpu_clr_watchpoint</a> <code>sys/arm64/arm64/debug_monitor.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="debug_monitor.c.html#fn-413" data-pop="static int dbg_find_slot(struct debug_monitor_state *monitor, enum dbg_t type, vm_offset_t addr)">dbg_find_slot</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="debug_monitor.c.html#fn-595" data-pop="void dbg_register_sync(struct debug_monitor_state *monitor)">dbg_register_sync</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-595">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dbg_register_sync</h3>
+          <div class="function-sig"><code>void dbg_register_sync(struct <a class="ref sym-ref" href="../include/debug_monitor.h.html#L35" title="debug_monitor_state" data-pop="struct debug_monitor_state&#10;sys/arm64/include/debug_monitor.h:35&#10;struct debug_monitor_state { ... }&#10;Layout: sizeof 520 B, align 8, 6 fields">debug_monitor_state</a> *monitor)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L595">line 595</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Push a whole struct <a class="ref sym-ref" href="../include/debug_monitor.h.html#L35" title="debug_monitor_state" data-pop="struct debug_monitor_state&#10;sys/arm64/include/debug_monitor.h:35&#10;struct debug_monitor_state { ... }&#10;Layout: sizeof 520 B, align 8, 6 fields">debug_monitor_state</a> into the current CPU's debug system registers and update MDSCR_EL1 accordingly. This is the single point where the software shadow becomes hardware state, so every setup and removal path ends here. It is also called from <a class="ref sym-ref" href="mp_machdep.c.html#fn-368" title="ipi_stop" data-pop="function ipi_stop&#10;sys/arm64/arm64/mp_machdep.c:368&#10;static void ipi_stop(void *dummy __unused)&#10;Attributes: __unused">ipi_stop</a>() in <a class="ref file-ref" href="mp_machdep.c.html">sys/arm64/arm64/mp_machdep.c</a>, which reinstalls the kernel register set on a CPU that was stopped for an IPI. Because it writes per-CPU system registers, it must run on the CPU whose state is being installed, with debug exceptions masked.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../include/debug_monitor.h.html#L56"><code>sys/arm64/include/debug_monitor.h:56</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">7</span></div>
+          <ul><li><a href="debug_monitor.c.html#fn-668" data-pop="void dbg_monitor_enter(struct thread *thread)">dbg_monitor_enter</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="debug_monitor.c.html#fn-693" data-pop="void dbg_monitor_exit(struct thread *thread, struct trapframe *frame)">dbg_monitor_exit</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="debug_monitor.c.html#fn-477" data-pop="static int dbg_remove_breakpoint(struct debug_monitor_state *monitor, vm_offset_t addr)">dbg_remove_breakpoint</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="debug_monitor.c.html#fn-570" data-pop="static int dbg_remove_watchpoint(struct debug_monitor_state *monitor, vm_offset_t addr, vm_size_t size)">dbg_remove_watchpoint</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="debug_monitor.c.html#fn-445" data-pop="static int dbg_setup_breakpoint(struct debug_monitor_state *monitor, vm_offset_t addr)">dbg_setup_breakpoint</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="debug_monitor.c.html#fn-501" data-pop="static int dbg_setup_watchpoint(struct debug_monitor_state *monitor, vm_offset_t addr, vm_size_t size, enum dbg_access_t access)">dbg_setup_watchpoint</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="mp_machdep.c.html#fn-368" data-pop="static void ipi_stop(void *dummy __unused)">ipi_stop</a> <code>sys/arm64/arm64/mp_machdep.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="debug_monitor.c.html#fn-181" data-pop="static void dbg_wb_write_reg(int reg, int n, uint64_t val)">dbg_wb_write_reg</a> <code>sys/arm64/arm64/debug_monitor.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-630">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dbg_monitor_init</h3>
+          <div class="function-sig"><code>void dbg_monitor_init(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L630">line 630</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Per-CPU initialization of the debug hardware. It reads ID_AA64DFR0_EL1 to learn how many watchpoint and breakpoint pairs this implementation provides, reports the counts on CPU 0 when bootverbose, then clears every control and value register so no stale state survives from the bootloader or a previous kernel, and finally calls <a class="ref sym-ref" href="../include/cpufunc.h.html#fn-58" title="dbg_enable" data-pop="function dbg_enable&#10;sys/arm64/include/cpufunc.h:58&#10;static __inline void dbg_enable(void)">dbg_enable</a>().</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../include/debug_monitor.h.html#L55"><code>sys/arm64/include/debug_monitor.h:55</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="machdep.c.html#fn-964" data-pop="void dbg_init(void)">dbg_init</a> <code>sys/arm64/arm64/machdep.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="debug_monitor.c.html#fn-181" data-pop="static void dbg_wb_write_reg(int reg, int n, uint64_t val)">dbg_wb_write_reg</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-668">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dbg_monitor_enter</h3>
+          <div class="function-sig"><code>void dbg_monitor_enter(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *<a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L668">line 668</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Called on entry to the kernel from the exception handlers. The ARMv8 debug registers are not part of the trapframe, so there is exactly one live set at a time: either the kernel's or a thread's. If the kernel set is active it is reinstalled; otherwise any user watchpoints belonging to the incoming thread are disabled in hardware until the matching <a class="ref sym-ref" href="debug_monitor.c.html#fn-693" title="dbg_monitor_exit" data-pop="function dbg_monitor_exit&#10;sys/arm64/arm64/debug_monitor.c:693&#10;void dbg_monitor_exit(struct thread *thread, struct trapframe *frame)">dbg_monitor_exit</a>() restores them on the way out.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="debug_monitor.c.html#L75"><code>sys/arm64/arm64/debug_monitor.c:75</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="debug_monitor.c.html#fn-595" data-pop="void dbg_register_sync(struct debug_monitor_state *monitor)">dbg_register_sync</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="debug_monitor.c.html#fn-181" data-pop="static void dbg_wb_write_reg(int reg, int n, uint64_t val)">dbg_wb_write_reg</a> <code>sys/arm64/arm64/debug_monitor.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-693">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dbg_monitor_exit</h3>
+          <div class="function-sig"><code>void dbg_monitor_exit(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *<a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a>, struct <a class="ref sym-ref" href="../include/frame.h.html#L46" title="trapframe" data-pop="struct trapframe&#10;sys/arm64/include/frame.h:46&#10;struct trapframe { ... }&#10;Layout: sizeof 288 B, align 8, 7 fields">trapframe</a> *<a class="ref sym-ref" href="../include/frame.h.html#L67" title="frame" data-pop="struct frame&#10;sys/arm64/include/frame.h:67&#10;struct frame { ... }&#10;Layout: sizeof 4 B, align 4, 1 fields">frame</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L693">line 693</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Called on the way out of the kernel, before returning to the thread. It decides whether the returning context should run with the thread's watchpoints or with the kernel's, and adjusts the debug-mask bit in the trapframe's saved SPSR accordingly.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="debug_monitor.c.html#L76"><code>sys/arm64/arm64/debug_monitor.c:76</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="debug_monitor.c.html#fn-595" data-pop="void dbg_register_sync(struct debug_monitor_state *monitor)">dbg_register_sync</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="debug_monitor.c.html#fn-181" data-pop="static void dbg_wb_write_reg(int reg, int n, uint64_t val)">dbg_wb_write_reg</a> <code>sys/arm64/arm64/debug_monitor.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

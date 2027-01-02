@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sys/arm64/vmm/vmm_instruction_emul.c · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../../../../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../../../../assets/chroma.css">
+<link rel="stylesheet" href="../../../../assets/chroma-light.css">
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body data-root="../../../../" data-search-src="../../../../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../../../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../../../../index.html">Home</a>
+      <a class="" href="../../../../boot.html">Boot Guide</a>
+      <a class="" href="../../../../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="active" href="../../../../files.html">Source Files</a>
+      <a class="" href="../../../../manpages.html">Man Pages</a>
+      <a class="" href="../../../../handbook.html">Developer Handbook</a>
+      <a class="" href="../../../../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../../../files.html">Source Files</a><span class="sep">/</span><a href="../../../../file/sys/">sys</a><span class="sep">/</span><a href="../../../../file/sys/arm64/">arm64</a><span class="sep">/</span><a href="../../../../file/sys/arm64/vmm/">vmm</a><span class="sep">/</span><span>vmm_instruction_emul.c</span>
+</nav>
+
+<header class="file-head">
+  <div>
+    <h1 class="file-title">vmm_instruction_emul.c</h1>
+    <div class="file-path"><code>sys/arm64/vmm/vmm_instruction_emul.c</code></div>
+    
+  </div>
+  <div class="file-stats">
+    <span class="badge annotated">Annotated</span>
+    <span class="pill">C</span>
+    <span class="pill">102 lines</span>
+    <span class="pill">2.9 KiB</span>
+    
+    <label class="arch-select file-arch-select" title="Kernel architecture used to compute inactive #if branches in this source viewer">
+      <span class="arch-select-label">inactive #if</span>
+      <select id="arch-select" aria-label="Preprocessor architecture for inactive #if branches">
+        <option value="amd64">amd64</option>
+        <option value="arm64">arm64</option>
+        <option value="riscv">riscv</option>
+      </select>
+    </label>
+    
+  </div>
+</header>
+
+
+
+
+
+
+<div class="tabs" role="tablist" aria-label="File views">
+  <button class="tab active" type="button" data-tab="annotated" role="tab" aria-selected="true">Side by side</button>
+  <button class="tab" type="button" data-tab="functions" role="tab" aria-selected="false">Functions <span class="tab-count">2</span></button>
+  
+  <button class="tab" type="button" data-tab="clang" role="tab" aria-selected="false">Clang facts</button>
+  <button class="tab" type="button" data-tab="source" role="tab" aria-selected="false">Source</button>
+  <button class="tab" type="button" data-tab="commented" role="tab" aria-selected="false">Commented code</button>
+</div>
+
+
+
+
+<div class="code-panel" id="view-annotated" data-view="annotated" role="tabpanel">
+  <div class="annotation-note">
+    <span><strong>AI-assisted annotations</strong>, aligned to the original source by line diff. Click any linked symbol, function or file reference to jump to its definition, call graph or man page; switch tabs for plain source or the full commented copy.</span>
+    <a class="btn btn-small" href="#source">Plain source view</a>
+  </div>
+  
+  <div class="annotation-version" data-version="Qwen4-35B-A3B">
+    
+    <div class="diff-view" role="table" aria-label="Source with side-by-side annotations">
+      
+      <div class="diff-row" id="S1">
+        <a class="diff-ln" href="#S1" aria-label="Link to line 1" title="Link to line 1">1</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*-</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2">
+        <a class="diff-ln" href="#S2" aria-label="Link to line 2" title="Link to line 2">2</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * SPDX-License-Identifier: BSD-2-Clause</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3">
+        <a class="diff-ln" href="#S3" aria-label="Link to line 3" title="Link to line 3">3</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4">
+        <a class="diff-ln" href="#S4" aria-label="Link to line 4" title="Link to line 4">4</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Copyright (C) 2015 Mihai Carabas &lt;mihai.carabas@gmail.com&gt;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5">
+        <a class="diff-ln" href="#S5" aria-label="Link to line 5" title="Link to line 5">5</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * All rights reserved.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S6">
+        <a class="diff-ln" href="#S6" aria-label="Link to line 6" title="Link to line 6">6</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S7">
+        <a class="diff-ln" href="#S7" aria-label="Link to line 7" title="Link to line 7">7</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Redistribution and use in source and binary forms, with or without</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S8">
+        <a class="diff-ln" href="#S8" aria-label="Link to line 8" title="Link to line 8">8</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * modification, are permitted provided that the following conditions</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S9">
+        <a class="diff-ln" href="#S9" aria-label="Link to line 9" title="Link to line 9">9</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * are met:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S10">
+        <a class="diff-ln" href="#S10" aria-label="Link to line 10" title="Link to line 10">10</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * 1. Redistributions of source code must retain the above copyright</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S11">
+        <a class="diff-ln" href="#S11" aria-label="Link to line 11" title="Link to line 11">11</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    notice, this list of conditions and the following disclaimer.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S12">
+        <a class="diff-ln" href="#S12" aria-label="Link to line 12" title="Link to line 12">12</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * 2. Redistributions in binary form must reproduce the above copyright</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S13">
+        <a class="diff-ln" href="#S13" aria-label="Link to line 13" title="Link to line 13">13</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    notice, this list of conditions and the following disclaimer in the</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14">
+        <a class="diff-ln" href="#S14" aria-label="Link to line 14" title="Link to line 14">14</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    documentation and/or other materials provided with the distribution.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S15">
+        <a class="diff-ln" href="#S15" aria-label="Link to line 15" title="Link to line 15">15</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S16">
+        <a class="diff-ln" href="#S16" aria-label="Link to line 16" title="Link to line 16">16</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * THIS SOFTWARE IS PROVIDED BY AUTHOR AND CONTRIBUTORS ``AS IS'' AND</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S17">
+        <a class="diff-ln" href="#S17" aria-label="Link to line 17" title="Link to line 17">17</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S18">
+        <a class="diff-ln" href="#S18" aria-label="Link to line 18" title="Link to line 18">18</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S19">
+        <a class="diff-ln" href="#S19" aria-label="Link to line 19" title="Link to line 19">19</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * ARE DISCLAIMED.  IN NO EVENT SHALL AUTHOR OR CONTRIBUTORS BE LIABLE</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S20">
+        <a class="diff-ln" href="#S20" aria-label="Link to line 20" title="Link to line 20">20</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S21">
+        <a class="diff-ln" href="#S21" aria-label="Link to line 21" title="Link to line 21">21</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S22">
+        <a class="diff-ln" href="#S22" aria-label="Link to line 22" title="Link to line 22">22</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S23">
+        <a class="diff-ln" href="#S23" aria-label="Link to line 23" title="Link to line 23">23</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S24">
+        <a class="diff-ln" href="#S24" aria-label="Link to line 24" title="Link to line 24">24</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S25">
+        <a class="diff-ln" href="#S25" aria-label="Link to line 25" title="Link to line 25">25</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S26">
+        <a class="diff-ln" href="#S26" aria-label="Link to line 26" title="Link to line 26">26</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * SUCH DAMAGE.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S27">
+        <a class="diff-ln" href="#S27" aria-label="Link to line 27" title="Link to line 27">27</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S28">
+        <a class="diff-ln" href="#S28" aria-label="Link to line 28" title="Link to line 28">28</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S29">
+        <a class="diff-ln" href="#S29" aria-label="Link to line 29" title="Link to line 29">29</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#ifdef _KERNEL</span></code></pre></div>
+        <div class="diff-ann"><p>File role and build split: this translation unit implements the two small emulation helpers shared by the arm64 hypervisor and by userspace, namely <a class="ref sym-ref" href="vmm_instruction_emul.c.html#fn-55" title="vmm_emulate_instruction" data-pop="function vmm_emulate_instruction&#10;sys/arm64/vmm/vmm_instruction_emul.c:55&#10;int vmm_emulate_instruction(struct vcpu *vcpu, uint64_t gpa, struct vie *vie, struct vm_guest_paging *paging __unused, mem_region_read_t memread, mem_region_write_t memwrite, void *memarg)&#10;Attributes: __unused">vmm_emulate_instruction</a>() for trapped MMIO accesses and <a class="ref sym-ref" href="vmm_instruction_emul.c.html#fn-82" title="vmm_emulate_register" data-pop="function vmm_emulate_register&#10;sys/arm64/vmm/vmm_instruction_emul.c:82&#10;int vmm_emulate_register(struct vcpu *vcpu, struct vre *vre, reg_read_t regread, reg_write_t regwrite, void *regarg)">vmm_emulate_register</a>() for trapped system register accesses. The #ifdef <a class="ref sym-ref" href="../../netpfil/ipfilter/netinet/ip_compat.h.html#L16" title="_KERNEL" data-pop="macro _KERNEL&#10;sys/netpfil/ipfilter/netinet/ip_compat.h:16&#10;# define _KERNEL">_KERNEL</a> block selects kernel headers when the file is built into the vmm kernel module, and the #else block selects libc plus the bhyve userspace API so the same two functions can be compiled outside the kernel, where <a class="ref sym-ref" href="vmm.c.html#fn-795" title="vm_get_register" data-pop="function vm_get_register&#10;sys/arm64/vmm/vmm.c:795&#10;int vm_get_register(struct vcpu *vcpu, int reg, uint64_t *retval)">vm_get_register</a>()/<a class="ref sym-ref" href="vmm.c.html#fn-804" title="vm_set_register" data-pop="function vm_set_register&#10;sys/arm64/vmm/vmm.c:804&#10;int vm_set_register(struct vcpu *vcpu, int reg, uint64_t val)">vm_set_register</a>() come from the vmmapi library instead of from <a class="ref file-ref" href="vmm.c.html">sys/arm64/vmm/vmm.c</a>. Only the header block differs between the two builds; the helper bodies are identical.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S30">
+        <a class="diff-ln" href="#S30" aria-label="Link to line 30" title="Link to line 30">30</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/param.h.html">sys/param.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>#include &lt;<a class="ref file-ref" href="../../sys/param.h.html">sys/param.h</a>&gt; supplies the basic kernel parameters and types (BSD, <a class="ref sym-ref" href="../../sys/param.h.html#L77" title="__FreeBSD_version" data-pop="macro __FreeBSD_version&#10;sys/sys/param.h:77&#10;#define __FreeBSD_version 1502000">__FreeBSD_version</a>) that the other kernel headers assume.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S31">
+        <a class="diff-ln" href="#S31" aria-label="Link to line 31" title="Link to line 31">31</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/pcpu.h.html">sys/pcpu.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>#include &lt;<a class="ref file-ref" href="../../sys/pcpu.h.html">sys/pcpu.h</a>&gt; provides the per-CPU area and its accessors (<a class="ref sym-ref" href="../include/pcpu.h.html#L79" title="PCPU_GET" data-pop="macro PCPU_GET&#10;sys/arm64/include/pcpu.h:79&#10;#define PCPU_GET(member) (get_pcpu()-&gt;pc_ ## member)">PCPU_GET</a>, curcpu, struct pcpu) required by the machine-dependent headers pulled in below; nothing in this file dereferences a pcpu directly.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S32">
+        <a class="diff-ln" href="#S32" aria-label="Link to line 32" title="Link to line 32">32</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/systm.h.html">sys/systm.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>#include &lt;<a class="ref file-ref" href="../../sys/systm.h.html">sys/systm.h</a>&gt; brings in the general kernel prototypes and macros (<a class="ref sym-ref" href="../../kern/kern_shutdown.c.p2.html#fn-882" title="panic" data-pop="function panic&#10;sys/kern/kern_shutdown.c:882&#10;void panic(const char *fmt, ...)&#10;Attributes: UnexposedAttr">panic</a>(), __func__ support, string and memory helpers) used by kernel builds.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S33">
+        <a class="diff-ln" href="#S33" aria-label="Link to line 33" title="Link to line 33">33</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/proc.h.html">sys/proc.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>#include &lt;<a class="ref file-ref" href="../../sys/proc.h.html">sys/proc.h</a>&gt; provides the process and thread structures (struct proc, struct thread, curthread) that machine headers and the vmm interfaces depend on.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S34">
+        <a class="diff-ln" href="#S34" aria-label="Link to line 34" title="Link to line 34">34</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S35">
+        <a class="diff-ln" href="#S35" aria-label="Link to line 35" title="Link to line 35">35</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../vm/vm.h.html">vm/vm.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>#include &lt;<a class="ref file-ref" href="../../vm/vm.h.html">vm/vm.h</a>&gt; supplies the virtual memory object/page types and the VM_PROT_* protection flags used across the vmm interfaces declared below.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S36">
+        <a class="diff-ln" href="#S36" aria-label="Link to line 36" title="Link to line 36">36</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S37">
+        <a class="diff-ln" href="#S37" aria-label="Link to line 37" title="Link to line 37">37</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../include/machdep.h.html">machine/machdep.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>#include &lt;<a class="ref file-ref" href="../include/machdep.h.html">machine/machdep.h</a>&gt; pulls in arm64 machine dependencies (struct <a class="ref sym-ref" href="../include/machdep.h.html#L32" title="arm64_bootparams" data-pop="struct arm64_bootparams&#10;sys/arm64/include/machdep.h:32&#10;struct arm64_bootparams { ... }">arm64_bootparams</a>, bus enumeration) needed by the vmm headers.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S38">
+        <a class="diff-ln" href="#S38" aria-label="Link to line 38" title="Link to line 38">38</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../include/vmm.h.html">machine/vmm.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>#include &lt;<a class="ref file-ref" href="../include/vmm.h.html">machine/vmm.h</a>&gt; is the key header here: it defines struct vcpu, struct vm, struct <a class="ref sym-ref" href="../include/vmm.h.html#L212" title="vm_guest_paging" data-pop="struct vm_guest_paging&#10;sys/arm64/include/vmm.h:212&#10;struct vm_guest_paging { ... }&#10;Layout: sizeof 40 B, align 8, 6 fields">vm_guest_paging</a>, struct vie and struct vre, the enum <a class="ref sym-ref" href="../include/vmm.h.html#L52" title="vm_reg_name" data-pop="enum vm_reg_name&#10;sys/arm64/include/vmm.h:52&#10;enum vm_reg_name { ... }">vm_reg_name</a> register identifiers, the <a class="ref sym-ref" href="../include/vmm.h.html#L206" title="VM_DIR_READ" data-pop="macro VM_DIR_READ&#10;sys/arm64/include/vmm.h:206&#10;#define VM_DIR_READ 0">VM_DIR_READ</a> direction flag, and the prototypes for <a class="ref sym-ref" href="vmm.c.html#fn-795" title="vm_get_register" data-pop="function vm_get_register&#10;sys/arm64/vmm/vmm.c:795&#10;int vm_get_register(struct vcpu *vcpu, int reg, uint64_t *retval)">vm_get_register</a>()/<a class="ref sym-ref" href="vmm.c.html#fn-804" title="vm_set_register" data-pop="function vm_set_register&#10;sys/arm64/vmm/vmm.c:804&#10;int vm_set_register(struct vcpu *vcpu, int reg, uint64_t val)">vm_set_register</a>() that both helpers below call.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S39">
+        <a class="diff-ln" href="#S39" aria-label="Link to line 39" title="Link to line 39">39</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#else</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S40">
+        <a class="diff-ln" href="#S40" aria-label="Link to line 40" title="Link to line 40">40</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/types.h.html">sys/types.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Userspace build only: &lt;<a class="ref file-ref" href="../../sys/types.h.html">sys/types.h</a>&gt; provides the basic integer types (u_int, u_long, and friends) that the libc and vmmapi headers expect.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S41">
+        <a class="diff-ln" href="#S41" aria-label="Link to line 41" title="Link to line 41">41</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/errno.h.html">sys/errno.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Userspace build only: &lt;<a class="ref file-ref" href="../../sys/errno.h.html">sys/errno.h</a>&gt; provides the errno values (EINVAL, EFAULT, ...) returned by these helpers, and in userspace errno is a macro rather than a kernel variable.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S42">
+        <a class="diff-ln" href="#S42" aria-label="Link to line 42" title="Link to line 42">42</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/_iovec.h.html">sys/_iovec.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Userspace build only: &lt;<a class="ref file-ref" href="../../sys/_iovec.h.html">sys/_iovec.h</a>&gt; defines struct iovec, which the bhyve userspace API in <a class="ref file-ref" href="../../../lib/libvmmapi/vmmapi.h.html">vmmapi.h</a> uses for its read/write plumbing.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S43">
+        <a class="diff-ln" href="#S43" aria-label="Link to line 43" title="Link to line 43">43</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S44">
+        <a class="diff-ln" href="#S44" aria-label="Link to line 44" title="Link to line 44">44</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../include/vmm.h.html">machine/vmm.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Userspace build only: the same &lt;<a class="ref file-ref" href="../include/vmm.h.html">machine/vmm.h</a>&gt; interface header, resolved against the userspace include path, supplying struct vie, struct vre, enum <a class="ref sym-ref" href="../include/vmm.h.html#L52" title="vm_reg_name" data-pop="enum vm_reg_name&#10;sys/arm64/include/vmm.h:52&#10;enum vm_reg_name { ... }">vm_reg_name</a> and <a class="ref sym-ref" href="../include/vmm.h.html#L206" title="VM_DIR_READ" data-pop="macro VM_DIR_READ&#10;sys/arm64/include/vmm.h:206&#10;#define VM_DIR_READ 0">VM_DIR_READ</a>.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S45">
+        <a class="diff-ln" href="#S45" aria-label="Link to line 45" title="Link to line 45">45</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S46">
+        <a class="diff-ln" href="#S46" aria-label="Link to line 46" title="Link to line 46">46</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../contrib/openzfs/lib/libspl/include/assert.h.html">assert.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Userspace build only: &lt;<a class="ref file-ref" href="../../contrib/openzfs/lib/libspl/include/assert.h.html">assert.h</a>&gt; provides <a class="ref sym-ref" href="../../dev/isci/environment.h.html#L98" title="assert" data-pop="macro assert&#10;sys/dev/isci/environment.h:98&#10;#define assert(cond)">assert</a>() for the self-checks that userspace callers of these helpers may use.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S47">
+        <a class="diff-ln" href="#S47" aria-label="Link to line 47" title="Link to line 47">47</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;stdio.h&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Userspace build only: &lt;stdio.h&gt; provides <a class="ref sym-ref" href="../../kern/subr_prf.c.html#fn-391" title="printf" data-pop="function printf&#10;sys/kern/subr_prf.c:391&#10;int printf(const char *fmt, ...)&#10;Attributes: UnexposedAttr">printf</a>() for diagnostics in the userspace build.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S48">
+        <a class="diff-ln" href="#S48" aria-label="Link to line 48" title="Link to line 48">48</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;stdlib.h&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Userspace build only: &lt;stdlib.h&gt; provides <a class="ref sym-ref" href="../../kern/kern_malloc.c.p2.html#fn-643" title="malloc" data-pop="function malloc&#10;sys/kern/kern_malloc.c:643&#10;void * (malloc)(size_t size, struct malloc_type *mtp, int flags)&#10;Attributes: UnexposedAttr, warn_unused_result">malloc</a>()/<a class="ref sym-ref" href="../../kern/kern_malloc.c.p2.html#fn-958" title="free" data-pop="function free&#10;sys/kern/kern_malloc.c:958&#10;void free(void *addr, struct malloc_type *mtp)">free</a>() for the userspace build.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S49">
+        <a class="diff-ln" href="#S49" aria-label="Link to line 49" title="Link to line 49">49</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../../lib/libvmmapi/vmmapi.h.html">vmmapi.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Userspace build only: &lt;<a class="ref file-ref" href="../../../lib/libvmmapi/vmmapi.h.html">vmmapi.h</a>&gt; is the bhyve userspace API; it supplies the <a class="ref sym-ref" href="vmm.c.html#fn-795" title="vm_get_register" data-pop="function vm_get_register&#10;sys/arm64/vmm/vmm.c:795&#10;int vm_get_register(struct vcpu *vcpu, int reg, uint64_t *retval)">vm_get_register</a>()/<a class="ref sym-ref" href="vmm.c.html#fn-804" title="vm_set_register" data-pop="function vm_set_register&#10;sys/arm64/vmm/vmm.c:804&#10;int vm_set_register(struct vcpu *vcpu, int reg, uint64_t val)">vm_set_register</a>() implementations that talk to a running VM through the /dev/vmm device, so this file's helpers keep the same shape outside the kernel.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S50">
+        <a class="diff-ln" href="#S50" aria-label="Link to line 50" title="Link to line 50">50</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#endif</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S51">
+        <a class="diff-ln" href="#S51" aria-label="Link to line 51" title="Link to line 51">51</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S52">
+        <a class="diff-ln" href="#S52" aria-label="Link to line 52" title="Link to line 52">52</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../include/vmm_instruction_emul.h.html">machine/vmm_instruction_emul.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>#include &lt;<a class="ref file-ref" href="../include/vmm_instruction_emul.h.html">machine/vmm_instruction_emul.h</a>&gt; declares the callback typedefs used by both helpers below -- <a class="ref sym-ref" href="../include/vmm_instruction_emul.h.html#L41" title="mem_region_read_t" data-pop="typedef mem_region_read_t&#10;sys/arm64/include/vmm_instruction_emul.h:41&#10;typedef int (*mem_region_read_t)(struct vcpu *vcpu, uint64_t gpa, uint64_t *rval, int rsize, void *arg);&#10;Canonical: int (*)(struct vcpu *, unsigned long, unsigned long *, int, void *) (sizeof 8 B, align 8 B)">mem_region_read_t</a>, <a class="ref sym-ref" href="../include/vmm_instruction_emul.h.html#L43" title="mem_region_write_t" data-pop="typedef mem_region_write_t&#10;sys/arm64/include/vmm_instruction_emul.h:43&#10;typedef int (*mem_region_write_t)(struct vcpu *vcpu, uint64_t gpa, uint64_t wval, int wsize, void *arg);&#10;Canonical: int (*)(struct vcpu *, unsigned long, unsigned long, int, void *) (sizeof 8 B, align 8 B)">mem_region_write_t</a>, <a class="ref sym-ref" href="../include/vmm_instruction_emul.h.html#L49" title="reg_read_t" data-pop="typedef reg_read_t&#10;sys/arm64/include/vmm_instruction_emul.h:49&#10;typedef int (*reg_read_t)(struct vcpu *vcpu, uint64_t *rval, void *arg);&#10;Canonical: int (*)(struct vcpu *, unsigned long *, void *) (sizeof 8 B, align 8 B)">reg_read_t</a> and <a class="ref sym-ref" href="../include/vmm_instruction_emul.h.html#L50" title="reg_write_t" data-pop="typedef reg_write_t&#10;sys/arm64/include/vmm_instruction_emul.h:50&#10;typedef int (*reg_write_t)(struct vcpu *vcpu, uint64_t wval, void *arg);&#10;Canonical: int (*)(struct vcpu *, unsigned long, void *) (sizeof 8 B, align 8 B)">reg_write_t</a> -- plus the prototypes for <a class="ref sym-ref" href="vmm_instruction_emul.c.html#fn-55" title="vmm_emulate_instruction" data-pop="function vmm_emulate_instruction&#10;sys/arm64/vmm/vmm_instruction_emul.c:55&#10;int vmm_emulate_instruction(struct vcpu *vcpu, uint64_t gpa, struct vie *vie, struct vm_guest_paging *paging __unused, mem_region_read_t memread, mem_region_write_t memwrite, void *memarg)&#10;Attributes: __unused">vmm_emulate_instruction</a>() and <a class="ref sym-ref" href="vmm_instruction_emul.c.html#fn-82" title="vmm_emulate_register" data-pop="function vmm_emulate_register&#10;sys/arm64/vmm/vmm_instruction_emul.c:82&#10;int vmm_emulate_register(struct vcpu *vcpu, struct vre *vre, reg_read_t regread, reg_write_t regwrite, void *regarg)">vmm_emulate_register</a>().</p></div>
+      </div>
+      
+      <div class="diff-row" id="S53">
+        <a class="diff-ln" href="#S53" aria-label="Link to line 53" title="Link to line 53">53</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S54">
+        <a class="diff-ln" href="#S54" aria-label="Link to line 54" title="Link to line 54">54</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Emulate one guest MMIO access that the hypervisor trapped as VM_EXITCODE_INST_EMUL. It is called from <a class="ref sym-ref" href="vmm.c.html#fn-647" title="vm_handle_inst_emul" data-pop="function vm_handle_inst_emul&#10;sys/arm64/vmm/vmm.c:647&#10;static int vm_handle_inst_emul(struct vcpu *vcpu, bool *retu)">vm_handle_inst_emul</a>() in <a class="ref file-ref" href="vmm.c.html">sys/arm64/vmm/vmm.c</a>, which locates the faulting address in the per-VM vm-&gt;mmio_region[] table and passes the matching region's read/write callbacks together with the address of its local *retu flag as memarg. 'gpa' is the guest physical (on arm64, intermediate physical) address of the access; 'vie' carries the decoded access, where vie-&gt;dir selects load or store, vie-&gt;access_size is the transfer width in bytes (1, 2, 4 or 8) and vie-&gt;reg is the enum <a class="ref sym-ref" href="../include/vmm.h.html#L52" title="vm_reg_name" data-pop="enum vm_reg_name&#10;sys/arm64/include/vmm.h:52&#10;enum vm_reg_name { ... }">vm_reg_name</a> of the guest register involved. The paging argument is deliberately unused on arm64 because the registered region callbacks operate directly on the IPA. Returns 0 when the access completed, otherwise the errno from the device model or from <a class="ref sym-ref" href="vmm.c.html#fn-795" title="vm_get_register" data-pop="function vm_get_register&#10;sys/arm64/vmm/vmm.c:795&#10;int vm_get_register(struct vcpu *vcpu, int reg, uint64_t *retval)">vm_get_register</a>()/<a class="ref sym-ref" href="vmm.c.html#fn-804" title="vm_set_register" data-pop="function vm_set_register&#10;sys/arm64/vmm/vmm.c:804&#10;int vm_set_register(struct vcpu *vcpu, int reg, uint64_t val)">vm_set_register</a>(), which <a class="ref sym-ref" href="vmm.c.html#fn-994" title="vm_run" data-pop="function vm_run&#10;sys/arm64/vmm/vmm.c:994&#10;int vm_run(struct vcpu *vcpu)">vm_run</a>() propagates back to userspace through the /dev/vmm ioctl.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S55">
+        <a class="diff-ln" href="#S55" aria-label="Link to line 55" title="Link to line 55">55</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="vmm_instruction_emul.c.html#fn-55">vmm_emulate_instruction</a></span><span class="p">(</span><span class="k">struct</span> vcpu <span class="o">*</span><span class="bind-def" data-bind="v55:38:vcpu" data-bind-kind="def">vcpu</span><span class="p">,</span> <span class="kt">uint64_t</span> <span class="bind-def" data-bind="v55:53:gpa" data-bind-kind="def">gpa</span><span class="p">,</span> <span class="k">struct</span> vie <span class="o">*</span><span class="bind-def" data-bind="v55:70:vie" data-bind-kind="def">vie</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S56">
+        <a class="diff-ln" href="#S56" aria-label="Link to line 56" title="Link to line 56">56</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="k">struct</span> <a class="ref sym-ref" href="../include/vmm.h.html#L212" data-pop="struct vm_guest_paging&#10;sys/arm64/include/vmm.h:212&#10;struct vm_guest_paging { ... }&#10;Layout: sizeof 40 B, align 8, 6 fields">vm_guest_paging</a> <span class="o">*</span>paging <span class="bind-def" data-bind="v56:36:__unused" data-bind-kind="def">__unused</span><span class="p">,</span> <span class="kt"><a class="ref sym-ref" href="../include/vmm_instruction_emul.h.html#L41" data-pop="typedef mem_region_read_t&#10;sys/arm64/include/vmm_instruction_emul.h:41&#10;typedef int (*mem_region_read_t)(struct vcpu *vcpu, uint64_t gpa, uint64_t *rval, int rsize, void *arg);&#10;Canonical: int (*)(struct vcpu *, unsigned long, unsigned long *, int, void *) (sizeof 8 B, align 8 B)">mem_region_read_t</a></span> <span class="bind-def" data-bind="v56:64:memread" data-bind-kind="def">memread</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S57">
+        <a class="diff-ln" href="#S57" aria-label="Link to line 57" title="Link to line 57">57</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="kt"><a class="ref sym-ref" href="../include/vmm_instruction_emul.h.html#L43" data-pop="typedef mem_region_write_t&#10;sys/arm64/include/vmm_instruction_emul.h:43&#10;typedef int (*mem_region_write_t)(struct vcpu *vcpu, uint64_t gpa, uint64_t wval, int wsize, void *arg);&#10;Canonical: int (*)(struct vcpu *, unsigned long, unsigned long, int, void *) (sizeof 8 B, align 8 B)">mem_region_write_t</a></span> <span class="bind-def" data-bind="v57:24:memwrite" data-bind-kind="def">memwrite</span><span class="p">,</span> <span class="kt">void</span> <span class="o">*</span><span class="bind-def" data-bind="v57:40:memarg" data-bind-kind="def">memarg</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S58">
+        <a class="diff-ln" href="#S58" aria-label="Link to line 58" title="Link to line 58">58</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S59">
+        <a class="diff-ln" href="#S59" aria-label="Link to line 59" title="Link to line 59">59</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">uint64_t</span> <span class="bind-def" data-bind="v59:11:val" data-bind-kind="def">val</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S60">
+        <a class="diff-ln" href="#S60" aria-label="Link to line 60" title="Link to line 60">60</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">int</span> <span class="bind-def" data-bind="v60:6:error" data-bind-kind="def">error</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S61">
+        <a class="diff-ln" href="#S61" aria-label="Link to line 61" title="Link to line 61">61</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S62">
+        <a class="diff-ln" href="#S62" aria-label="Link to line 62" title="Link to line 62">62</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="vmm_instruction_emul.c.html#L55" data-pop="variable vie&#10;sys/arm64/vmm/vmm_instruction_emul.c:55&#10;struct vie *vie&#10;Attributes: __unused" data-bind="v55:70:vie" data-bind-kind="use">vie</a><span class="o">-&gt;</span>dir <span class="o">==</span> <a class="ref sym-ref" href="../include/vmm.h.html#L206" data-pop="macro VM_DIR_READ&#10;sys/arm64/include/vmm.h:206&#10;#define VM_DIR_READ 0">VM_DIR_READ</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="../include/vmm.h.html#L206" title="VM_DIR_READ" data-pop="macro VM_DIR_READ&#10;sys/arm64/include/vmm.h:206&#10;#define VM_DIR_READ 0">VM_DIR_READ</a> means the trapped instruction was a load from the MMIO region, so data flows from the device model into the guest register; the opposite direction is a store.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S63">
+        <a class="diff-ln" href="#S63" aria-label="Link to line 63" title="Link to line 63">63</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="vmm_instruction_emul.c.html#L60" data-pop="variable error&#10;sys/arm64/vmm/vmm_instruction_emul.c:60&#10;int error;" data-bind="v60:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="vmm_instruction_emul.c.html#L56" data-pop="variable memread&#10;sys/arm64/vmm/vmm_instruction_emul.c:56&#10;mem_region_read_t memread" data-bind="v56:64:memread" data-bind-kind="use">memread</a></span><span class="p">(</span><a class="ref sym-ref" href="vmm_instruction_emul.c.html#L55" data-pop="variable vcpu&#10;sys/arm64/vmm/vmm_instruction_emul.c:55&#10;struct vcpu *vcpu&#10;Attributes: __unused" data-bind="v55:38:vcpu" data-bind-kind="use">vcpu</a><span class="p">,</span> <a class="ref sym-ref" href="vmm_instruction_emul.c.html#L55" data-pop="variable gpa&#10;sys/arm64/vmm/vmm_instruction_emul.c:55&#10;uint64_t gpa&#10;Attributes: __unused" data-bind="v55:53:gpa" data-bind-kind="use">gpa</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="vmm_instruction_emul.c.html#L59" data-pop="variable val&#10;sys/arm64/vmm/vmm_instruction_emul.c:59&#10;uint64_t val;" data-bind="v59:11:val" data-bind-kind="use">val</a><span class="p">,</span> <a class="ref sym-ref" href="vmm_instruction_emul.c.html#L55" data-pop="variable vie&#10;sys/arm64/vmm/vmm_instruction_emul.c:55&#10;struct vie *vie&#10;Attributes: __unused" data-bind="v55:70:vie" data-bind-kind="use">vie</a><span class="o">-&gt;</span>access_size<span class="p">,</span> <a class="ref sym-ref" href="vmm_instruction_emul.c.html#L57" data-pop="variable memarg&#10;sys/arm64/vmm/vmm_instruction_emul.c:57&#10;void *memarg" data-bind="v57:40:memarg" data-bind-kind="use">memarg</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p>memread() is the region's read callback, for example a device model registered through <a class="ref sym-ref" href="vmm.c.html#fn-609" title="vm_register_inst_handler" data-pop="function vm_register_inst_handler&#10;sys/arm64/vmm/vmm.c:609&#10;void vm_register_inst_handler(struct vm *vm, uint64_t start, uint64_t size, mem_region_read_t mmio_read, mem_region_write_t mmio_write)">vm_register_inst_handler</a>() in <a class="ref file-ref" href="vmm.c.html">sys/arm64/vmm/vmm.c</a>. memarg is forwarded unchanged so the callback can carry per-caller context; the in-kernel caller passes the address of its *retu flag.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S64">
+        <a class="diff-ln" href="#S64" aria-label="Link to line 64" title="Link to line 64">64</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="vmm_instruction_emul.c.html#L60" data-pop="variable error&#10;sys/arm64/vmm/vmm_instruction_emul.c:60&#10;int error;" data-bind="v60:6:error" data-bind-kind="use">error</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S65">
+        <a class="diff-ln" href="#S65" aria-label="Link to line 65" title="Link to line 65">65</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">goto</span> out<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S66">
+        <a class="diff-ln" href="#S66" aria-label="Link to line 66" title="Link to line 66">66</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="vmm_instruction_emul.c.html#L60" data-pop="variable error&#10;sys/arm64/vmm/vmm_instruction_emul.c:60&#10;int error;" data-bind="v60:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="vmm.c.html#fn-804" data-pop="function vm_set_register&#10;sys/arm64/vmm/vmm.c:804&#10;int vm_set_register(struct vcpu *vcpu, int reg, uint64_t val)">vm_set_register</a></span><span class="p">(</span><a class="ref sym-ref" href="vmm_instruction_emul.c.html#L55" data-pop="variable vcpu&#10;sys/arm64/vmm/vmm_instruction_emul.c:55&#10;struct vcpu *vcpu&#10;Attributes: __unused" data-bind="v55:38:vcpu" data-bind-kind="use">vcpu</a><span class="p">,</span> <a class="ref sym-ref" href="vmm_instruction_emul.c.html#L55" data-pop="variable vie&#10;sys/arm64/vmm/vmm_instruction_emul.c:55&#10;struct vie *vie&#10;Attributes: __unused" data-bind="v55:70:vie" data-bind-kind="use">vie</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../include/reg.h.html#L40" data-pop="struct reg&#10;sys/arm64/include/reg.h:40&#10;struct reg { ... }&#10;Layout: sizeof 272 B, align 8, 5 fields">reg</a><span class="p">,</span> <a class="ref sym-ref" href="vmm_instruction_emul.c.html#L59" data-pop="variable val&#10;sys/arm64/vmm/vmm_instruction_emul.c:59&#10;uint64_t val;" data-bind="v59:11:val" data-bind-kind="use">val</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="vmm.c.html#fn-804" title="vm_set_register" data-pop="function vm_set_register&#10;sys/arm64/vmm/vmm.c:804&#10;int vm_set_register(struct vcpu *vcpu, int reg, uint64_t val)">vm_set_register</a>() in <a class="ref file-ref" href="vmm.c.html">sys/arm64/vmm/vmm.c</a> dispatches to <a class="ref sym-ref" href="vmm_arm64.c.html#fn-1300" title="vmmops_setreg" data-pop="function vmmops_setreg&#10;sys/arm64/vmm/vmm_arm64.c:1300&#10;int vmmops_setreg(void *vcpui, int reg, uint64_t val)">vmmops_setreg</a>() and, when the target register is VM_REG_GUEST_PC, also updates vcpu-&gt;nextpc so the guest resumes from the value the device model produced.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S67">
+        <a class="diff-ln" href="#S67" aria-label="Link to line 67" title="Link to line 67">67</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span> <span class="k">else</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S68">
+        <a class="diff-ln" href="#S68" aria-label="Link to line 68" title="Link to line 68">68</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="vmm_instruction_emul.c.html#L60" data-pop="variable error&#10;sys/arm64/vmm/vmm_instruction_emul.c:60&#10;int error;" data-bind="v60:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="vmm.c.html#fn-795" data-pop="function vm_get_register&#10;sys/arm64/vmm/vmm.c:795&#10;int vm_get_register(struct vcpu *vcpu, int reg, uint64_t *retval)">vm_get_register</a></span><span class="p">(</span><a class="ref sym-ref" href="vmm_instruction_emul.c.html#L55" data-pop="variable vcpu&#10;sys/arm64/vmm/vmm_instruction_emul.c:55&#10;struct vcpu *vcpu&#10;Attributes: __unused" data-bind="v55:38:vcpu" data-bind-kind="use">vcpu</a><span class="p">,</span> <a class="ref sym-ref" href="vmm_instruction_emul.c.html#L55" data-pop="variable vie&#10;sys/arm64/vmm/vmm_instruction_emul.c:55&#10;struct vie *vie&#10;Attributes: __unused" data-bind="v55:70:vie" data-bind-kind="use">vie</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../include/reg.h.html#L40" data-pop="struct reg&#10;sys/arm64/include/reg.h:40&#10;struct reg { ... }&#10;Layout: sizeof 272 B, align 8, 5 fields">reg</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="vmm_instruction_emul.c.html#L59" data-pop="variable val&#10;sys/arm64/vmm/vmm_instruction_emul.c:59&#10;uint64_t val;" data-bind="v59:11:val" data-bind-kind="use">val</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p>Store direction: the guest register value is read first and then handed to the device model's write callback, so a failed register read short-circuits before any side effect in the device.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S69">
+        <a class="diff-ln" href="#S69" aria-label="Link to line 69" title="Link to line 69">69</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="vmm_instruction_emul.c.html#L60" data-pop="variable error&#10;sys/arm64/vmm/vmm_instruction_emul.c:60&#10;int error;" data-bind="v60:6:error" data-bind-kind="use">error</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S70">
+        <a class="diff-ln" href="#S70" aria-label="Link to line 70" title="Link to line 70">70</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">goto</span> out<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S71">
+        <a class="diff-ln" href="#S71" aria-label="Link to line 71" title="Link to line 71">71</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="cm">/* Mask any unneeded bits from the register */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S72">
+        <a class="diff-ln" href="#S72" aria-label="Link to line 72" title="Link to line 72">72</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="vmm_instruction_emul.c.html#L55" data-pop="variable vie&#10;sys/arm64/vmm/vmm_instruction_emul.c:55&#10;struct vie *vie&#10;Attributes: __unused" data-bind="v55:70:vie" data-bind-kind="use">vie</a><span class="o">-&gt;</span>access_size <span class="o">&lt;</span> <span class="mi">8</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Narrow accesses are masked down to the requested width before being written, so a byte or halfword store does not push stale high-order bits out of the 64-bit guest register into the device. The shift is guarded by access_size &lt; 8 because shifting a 64-bit value by 64 would be undefined, and a full-width store needs no mask at all. The load direction needs no equivalent masking because the device model supplies the value.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S73">
+        <a class="diff-ln" href="#S73" aria-label="Link to line 73" title="Link to line 73">73</a>
+        <div class="diff-code"><pre class="line-code"><code>			<a class="ref sym-ref" href="vmm_instruction_emul.c.html#L59" data-pop="variable val&#10;sys/arm64/vmm/vmm_instruction_emul.c:59&#10;uint64_t val;" data-bind="v59:11:val" data-bind-kind="use">val</a> <span class="o">&amp;=</span> <span class="p">(</span><span class="mi">1ul</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><a class="ref sym-ref" href="vmm_instruction_emul.c.html#L55" data-pop="variable vie&#10;sys/arm64/vmm/vmm_instruction_emul.c:55&#10;struct vie *vie&#10;Attributes: __unused" data-bind="v55:70:vie" data-bind-kind="use">vie</a><span class="o">-&gt;</span>access_size <span class="o">*</span> <span class="mi">8</span><span class="p">))</span> <span class="o">-</span> <span class="mi">1</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S74">
+        <a class="diff-ln" href="#S74" aria-label="Link to line 74" title="Link to line 74">74</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="vmm_instruction_emul.c.html#L60" data-pop="variable error&#10;sys/arm64/vmm/vmm_instruction_emul.c:60&#10;int error;" data-bind="v60:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="vmm_instruction_emul.c.html#L57" data-pop="variable memwrite&#10;sys/arm64/vmm/vmm_instruction_emul.c:57&#10;mem_region_write_t memwrite" data-bind="v57:24:memwrite" data-bind-kind="use">memwrite</a></span><span class="p">(</span><a class="ref sym-ref" href="vmm_instruction_emul.c.html#L55" data-pop="variable vcpu&#10;sys/arm64/vmm/vmm_instruction_emul.c:55&#10;struct vcpu *vcpu&#10;Attributes: __unused" data-bind="v55:38:vcpu" data-bind-kind="use">vcpu</a><span class="p">,</span> <a class="ref sym-ref" href="vmm_instruction_emul.c.html#L55" data-pop="variable gpa&#10;sys/arm64/vmm/vmm_instruction_emul.c:55&#10;uint64_t gpa&#10;Attributes: __unused" data-bind="v55:53:gpa" data-bind-kind="use">gpa</a><span class="p">,</span> <a class="ref sym-ref" href="vmm_instruction_emul.c.html#L59" data-pop="variable val&#10;sys/arm64/vmm/vmm_instruction_emul.c:59&#10;uint64_t val;" data-bind="v59:11:val" data-bind-kind="use">val</a><span class="p">,</span> <a class="ref sym-ref" href="vmm_instruction_emul.c.html#L55" data-pop="variable vie&#10;sys/arm64/vmm/vmm_instruction_emul.c:55&#10;struct vie *vie&#10;Attributes: __unused" data-bind="v55:70:vie" data-bind-kind="use">vie</a><span class="o">-&gt;</span>access_size<span class="p">,</span> <a class="ref sym-ref" href="vmm_instruction_emul.c.html#L57" data-pop="variable memarg&#10;sys/arm64/vmm/vmm_instruction_emul.c:57&#10;void *memarg" data-bind="v57:40:memarg" data-bind-kind="use">memarg</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S75">
+        <a class="diff-ln" href="#S75" aria-label="Link to line 75" title="Link to line 75">75</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S76">
+        <a class="diff-ln" href="#S76" aria-label="Link to line 76" title="Link to line 76">76</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S77">
+        <a class="diff-ln" href="#S77" aria-label="Link to line 77" title="Link to line 77">77</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nl">out</span><span class="p">:</span></code></pre></div>
+        <div class="diff-ann"><p>Single exit point: both branches assign error before falling through here, so the function always returns an initialised status. A nonzero return means the emulation failed and <a class="ref sym-ref" href="vmm.c.html#fn-994" title="vm_run" data-pop="function vm_run&#10;sys/arm64/vmm/vmm.c:994&#10;int vm_run(struct vcpu *vcpu)">vm_run</a>() will not re-enter the guest.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S78">
+        <a class="diff-ln" href="#S78" aria-label="Link to line 78" title="Link to line 78">78</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="vmm_instruction_emul.c.html#L60" data-pop="variable error&#10;sys/arm64/vmm/vmm_instruction_emul.c:60&#10;int error;" data-bind="v60:6:error" data-bind-kind="use">error</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S79">
+        <a class="diff-ln" href="#S79" aria-label="Link to line 79" title="Link to line 79">79</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S80">
+        <a class="diff-ln" href="#S80" aria-label="Link to line 80" title="Link to line 80">80</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S81">
+        <a class="diff-ln" href="#S81" aria-label="Link to line 81" title="Link to line 81">81</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Emulate a guest system register access trapped as VM_EXITCODE_REG_EMUL. It is called from <a class="ref sym-ref" href="vmm.c.html#fn-561" title="vm_handle_reg_emul" data-pop="function vm_handle_reg_emul&#10;sys/arm64/vmm/vmm.c:561&#10;static int vm_handle_reg_emul(struct vcpu *vcpu, bool *retu)">vm_handle_reg_emul</a>() in <a class="ref file-ref" href="vmm.c.html">sys/arm64/vmm/vmm.c</a>, which matches the ESR instruction syndrome in vre-&gt;inst_syndrome against the per-VM vm-&gt;special_reg[] table first and then the static <a class="ref sym-ref" href="vmm.c.html#L455" title="vmm_special_regs" data-pop="variable vmm_special_regs&#10;sys/arm64/vmm/vmm.c:455&#10;static const struct vmm_special_reg vmm_special_regs[] = { #define SPECIAL_REG(_reg, _read, _write) \ { \ .esr_iss = ((_reg ## _op0) &lt;&lt; ISS_MSR_OP0_SHIFT) | \ ((_reg ## _op1) &lt;&lt; ISS_MSR_OP1_SHIFT) | \ ((_reg ## _CRn) &lt;&lt; ISS_MSR_CRn_SHIFT...">vmm_special_regs</a>[] table, and passes the matched entry's reg_read/reg_write callbacks plus its arg pointer as regarg. Unlike <a class="ref sym-ref" href="vmm_instruction_emul.c.html#fn-55" title="vmm_emulate_instruction" data-pop="function vmm_emulate_instruction&#10;sys/arm64/vmm/vmm_instruction_emul.c:55&#10;int vmm_emulate_instruction(struct vcpu *vcpu, uint64_t gpa, struct vie *vie, struct vm_guest_paging *paging __unused, mem_region_read_t memread, mem_region_write_t memwrite, void *memarg)&#10;Attributes: __unused">vmm_emulate_instruction</a>() there is no width masking here: the register model itself decides how much of the 64-bit value it consumes, which is what lets read-only and write-ignore handlers such as <a class="ref sym-ref" href="vmm.c.html#fn-409" title="vmm_reg_raz" data-pop="function vmm_reg_raz&#10;sys/arm64/vmm/vmm.c:409&#10;static int vmm_reg_raz(struct vcpu *vcpu, uint64_t *rval, void *arg)">vmm_reg_raz</a>() and <a class="ref sym-ref" href="vmm.c.html#fn-423" title="vmm_reg_wi" data-pop="function vmm_reg_wi&#10;sys/arm64/vmm/vmm.c:423&#10;static int vmm_reg_wi(struct vcpu *vcpu, uint64_t wval, void *arg)">vmm_reg_wi</a>() in <a class="ref file-ref" href="vmm.c.html">sys/arm64/vmm/vmm.c</a> be expressed as plain callbacks.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S82">
+        <a class="diff-ln" href="#S82" aria-label="Link to line 82" title="Link to line 82">82</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="vmm_instruction_emul.c.html#fn-82">vmm_emulate_register</a></span><span class="p">(</span><span class="k">struct</span> vcpu <span class="o">*</span><span class="bind-def" data-bind="v82:35:vcpu" data-bind-kind="def">vcpu</span><span class="p">,</span> <span class="k">struct</span> vre <span class="o">*</span><span class="bind-def" data-bind="v82:53:vre" data-bind-kind="def">vre</span><span class="p">,</span> <span class="kt"><a class="ref sym-ref" href="../include/vmm_instruction_emul.h.html#L49" data-pop="typedef reg_read_t&#10;sys/arm64/include/vmm_instruction_emul.h:49&#10;typedef int (*reg_read_t)(struct vcpu *vcpu, uint64_t *rval, void *arg);&#10;Canonical: int (*)(struct vcpu *, unsigned long *, void *) (sizeof 8 B, align 8 B)">reg_read_t</a></span> <span class="bind-def" data-bind="v82:69:regread" data-bind-kind="def">regread</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S83">
+        <a class="diff-ln" href="#S83" aria-label="Link to line 83" title="Link to line 83">83</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="kt"><a class="ref sym-ref" href="../include/vmm_instruction_emul.h.html#L50" data-pop="typedef reg_write_t&#10;sys/arm64/include/vmm_instruction_emul.h:50&#10;typedef int (*reg_write_t)(struct vcpu *vcpu, uint64_t wval, void *arg);&#10;Canonical: int (*)(struct vcpu *, unsigned long, void *) (sizeof 8 B, align 8 B)">reg_write_t</a></span> <span class="bind-def" data-bind="v83:17:regwrite" data-bind-kind="def">regwrite</span><span class="p">,</span> <span class="kt">void</span> <span class="o">*</span><span class="bind-def" data-bind="v83:33:regarg" data-bind-kind="def">regarg</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S84">
+        <a class="diff-ln" href="#S84" aria-label="Link to line 84" title="Link to line 84">84</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S85">
+        <a class="diff-ln" href="#S85" aria-label="Link to line 85" title="Link to line 85">85</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">uint64_t</span> <span class="bind-def" data-bind="v85:11:val" data-bind-kind="def">val</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S86">
+        <a class="diff-ln" href="#S86" aria-label="Link to line 86" title="Link to line 86">86</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">int</span> <span class="bind-def" data-bind="v86:6:error" data-bind-kind="def">error</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S87">
+        <a class="diff-ln" href="#S87" aria-label="Link to line 87" title="Link to line 87">87</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S88">
+        <a class="diff-ln" href="#S88" aria-label="Link to line 88" title="Link to line 88">88</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="vmm_instruction_emul.c.html#L82" data-pop="variable vre&#10;sys/arm64/vmm/vmm_instruction_emul.c:82&#10;struct vre *vre" data-bind="v82:53:vre" data-bind-kind="use">vre</a><span class="o">-&gt;</span>dir <span class="o">==</span> <a class="ref sym-ref" href="../include/vmm.h.html#L206" data-pop="macro VM_DIR_READ&#10;sys/arm64/include/vmm.h:206&#10;#define VM_DIR_READ 0">VM_DIR_READ</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="../include/vmm.h.html#L206" title="VM_DIR_READ" data-pop="macro VM_DIR_READ&#10;sys/arm64/include/vmm.h:206&#10;#define VM_DIR_READ 0">VM_DIR_READ</a> corresponds to an mrs-style access: the value is produced by regread() and installed into the guest register.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S89">
+        <a class="diff-ln" href="#S89" aria-label="Link to line 89" title="Link to line 89">89</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="vmm_instruction_emul.c.html#L86" data-pop="variable error&#10;sys/arm64/vmm/vmm_instruction_emul.c:86&#10;int error;" data-bind="v86:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="vmm_instruction_emul.c.html#L82" data-pop="variable regread&#10;sys/arm64/vmm/vmm_instruction_emul.c:82&#10;reg_read_t regread" data-bind="v82:69:regread" data-bind-kind="use">regread</a></span><span class="p">(</span><a class="ref sym-ref" href="vmm_instruction_emul.c.html#L82" data-pop="variable vcpu&#10;sys/arm64/vmm/vmm_instruction_emul.c:82&#10;struct vcpu *vcpu" data-bind="v82:35:vcpu" data-bind-kind="use">vcpu</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="vmm_instruction_emul.c.html#L85" data-pop="variable val&#10;sys/arm64/vmm/vmm_instruction_emul.c:85&#10;uint64_t val;" data-bind="v85:11:val" data-bind-kind="use">val</a><span class="p">,</span> <a class="ref sym-ref" href="vmm_instruction_emul.c.html#L83" data-pop="variable regarg&#10;sys/arm64/vmm/vmm_instruction_emul.c:83&#10;void *regarg" data-bind="v83:33:regarg" data-bind-kind="use">regarg</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S90">
+        <a class="diff-ln" href="#S90" aria-label="Link to line 90" title="Link to line 90">90</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="vmm_instruction_emul.c.html#L86" data-pop="variable error&#10;sys/arm64/vmm/vmm_instruction_emul.c:86&#10;int error;" data-bind="v86:6:error" data-bind-kind="use">error</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S91">
+        <a class="diff-ln" href="#S91" aria-label="Link to line 91" title="Link to line 91">91</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">goto</span> out<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S92">
+        <a class="diff-ln" href="#S92" aria-label="Link to line 92" title="Link to line 92">92</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="vmm_instruction_emul.c.html#L86" data-pop="variable error&#10;sys/arm64/vmm/vmm_instruction_emul.c:86&#10;int error;" data-bind="v86:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="vmm.c.html#fn-804" data-pop="function vm_set_register&#10;sys/arm64/vmm/vmm.c:804&#10;int vm_set_register(struct vcpu *vcpu, int reg, uint64_t val)">vm_set_register</a></span><span class="p">(</span><a class="ref sym-ref" href="vmm_instruction_emul.c.html#L82" data-pop="variable vcpu&#10;sys/arm64/vmm/vmm_instruction_emul.c:82&#10;struct vcpu *vcpu" data-bind="v82:35:vcpu" data-bind-kind="use">vcpu</a><span class="p">,</span> <a class="ref sym-ref" href="vmm_instruction_emul.c.html#L82" data-pop="variable vre&#10;sys/arm64/vmm/vmm_instruction_emul.c:82&#10;struct vre *vre" data-bind="v82:53:vre" data-bind-kind="use">vre</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../include/reg.h.html#L40" data-pop="struct reg&#10;sys/arm64/include/reg.h:40&#10;struct reg { ... }&#10;Layout: sizeof 272 B, align 8, 5 fields">reg</a><span class="p">,</span> <a class="ref sym-ref" href="vmm_instruction_emul.c.html#L85" data-pop="variable val&#10;sys/arm64/vmm/vmm_instruction_emul.c:85&#10;uint64_t val;" data-bind="v85:11:val" data-bind-kind="use">val</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="vmm.c.html#fn-804" title="vm_set_register" data-pop="function vm_set_register&#10;sys/arm64/vmm/vmm.c:804&#10;int vm_set_register(struct vcpu *vcpu, int reg, uint64_t val)">vm_set_register</a>() in <a class="ref file-ref" href="vmm.c.html">sys/arm64/vmm/vmm.c</a> forwards to <a class="ref sym-ref" href="vmm_arm64.c.html#fn-1300" title="vmmops_setreg" data-pop="function vmmops_setreg&#10;sys/arm64/vmm/vmm_arm64.c:1300&#10;int vmmops_setreg(void *vcpui, int reg, uint64_t val)">vmmops_setreg</a>() and keeps vcpu-&gt;nextpc in step when the destination register is VM_REG_GUEST_PC.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S93">
+        <a class="diff-ln" href="#S93" aria-label="Link to line 93" title="Link to line 93">93</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span> <span class="k">else</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S94">
+        <a class="diff-ln" href="#S94" aria-label="Link to line 94" title="Link to line 94">94</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="vmm_instruction_emul.c.html#L86" data-pop="variable error&#10;sys/arm64/vmm/vmm_instruction_emul.c:86&#10;int error;" data-bind="v86:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="vmm.c.html#fn-795" data-pop="function vm_get_register&#10;sys/arm64/vmm/vmm.c:795&#10;int vm_get_register(struct vcpu *vcpu, int reg, uint64_t *retval)">vm_get_register</a></span><span class="p">(</span><a class="ref sym-ref" href="vmm_instruction_emul.c.html#L82" data-pop="variable vcpu&#10;sys/arm64/vmm/vmm_instruction_emul.c:82&#10;struct vcpu *vcpu" data-bind="v82:35:vcpu" data-bind-kind="use">vcpu</a><span class="p">,</span> <a class="ref sym-ref" href="vmm_instruction_emul.c.html#L82" data-pop="variable vre&#10;sys/arm64/vmm/vmm_instruction_emul.c:82&#10;struct vre *vre" data-bind="v82:53:vre" data-bind-kind="use">vre</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../include/reg.h.html#L40" data-pop="struct reg&#10;sys/arm64/include/reg.h:40&#10;struct reg { ... }&#10;Layout: sizeof 272 B, align 8, 5 fields">reg</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="vmm_instruction_emul.c.html#L85" data-pop="variable val&#10;sys/arm64/vmm/vmm_instruction_emul.c:85&#10;uint64_t val;" data-bind="v85:11:val" data-bind-kind="use">val</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S95">
+        <a class="diff-ln" href="#S95" aria-label="Link to line 95" title="Link to line 95">95</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="vmm_instruction_emul.c.html#L86" data-pop="variable error&#10;sys/arm64/vmm/vmm_instruction_emul.c:86&#10;int error;" data-bind="v86:6:error" data-bind-kind="use">error</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S96">
+        <a class="diff-ln" href="#S96" aria-label="Link to line 96" title="Link to line 96">96</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">goto</span> out<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S97">
+        <a class="diff-ln" href="#S97" aria-label="Link to line 97" title="Link to line 97">97</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="vmm_instruction_emul.c.html#L86" data-pop="variable error&#10;sys/arm64/vmm/vmm_instruction_emul.c:86&#10;int error;" data-bind="v86:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="vmm_instruction_emul.c.html#L83" data-pop="variable regwrite&#10;sys/arm64/vmm/vmm_instruction_emul.c:83&#10;reg_write_t regwrite" data-bind="v83:17:regwrite" data-bind-kind="use">regwrite</a></span><span class="p">(</span><a class="ref sym-ref" href="vmm_instruction_emul.c.html#L82" data-pop="variable vcpu&#10;sys/arm64/vmm/vmm_instruction_emul.c:82&#10;struct vcpu *vcpu" data-bind="v82:35:vcpu" data-bind-kind="use">vcpu</a><span class="p">,</span> <a class="ref sym-ref" href="vmm_instruction_emul.c.html#L85" data-pop="variable val&#10;sys/arm64/vmm/vmm_instruction_emul.c:85&#10;uint64_t val;" data-bind="v85:11:val" data-bind-kind="use">val</a><span class="p">,</span> <a class="ref sym-ref" href="vmm_instruction_emul.c.html#L83" data-pop="variable regarg&#10;sys/arm64/vmm/vmm_instruction_emul.c:83&#10;void *regarg" data-bind="v83:33:regarg" data-bind-kind="use">regarg</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p>msr-style access: the guest register value is passed to regwrite(), which may discard it (<a class="ref sym-ref" href="vmm.c.html#fn-423" title="vmm_reg_wi" data-pop="function vmm_reg_wi&#10;sys/arm64/vmm/vmm.c:423&#10;static int vmm_reg_wi(struct vcpu *vcpu, uint64_t wval, void *arg)">vmm_reg_wi</a>()) or update model state, as <a class="ref sym-ref" href="vmm.c.html#fn-429" title="vmm_write_oslar_el1" data-pop="function vmm_write_oslar_el1&#10;sys/arm64/vmm/vmm.c:429&#10;static int vmm_write_oslar_el1(struct vcpu *vcpu, uint64_t wval, void *arg)">vmm_write_oslar_el1</a>() does with hypctx-&gt;dbg_oslock.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S98">
+        <a class="diff-ln" href="#S98" aria-label="Link to line 98" title="Link to line 98">98</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S99">
+        <a class="diff-ln" href="#S99" aria-label="Link to line 99" title="Link to line 99">99</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S100">
+        <a class="diff-ln" href="#S100" aria-label="Link to line 100" title="Link to line 100">100</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nl">out</span><span class="p">:</span></code></pre></div>
+        <div class="diff-ann"><p>Same single-exit pattern as <a class="ref sym-ref" href="vmm_instruction_emul.c.html#fn-55" title="vmm_emulate_instruction" data-pop="function vmm_emulate_instruction&#10;sys/arm64/vmm/vmm_instruction_emul.c:55&#10;int vmm_emulate_instruction(struct vcpu *vcpu, uint64_t gpa, struct vie *vie, struct vm_guest_paging *paging __unused, mem_region_read_t memread, mem_region_write_t memwrite, void *memarg)&#10;Attributes: __unused">vmm_emulate_instruction</a>(): error is always assigned by one of the two branches, and a nonzero value tells <a class="ref sym-ref" href="vmm.c.html#fn-561" title="vm_handle_reg_emul" data-pop="function vm_handle_reg_emul&#10;sys/arm64/vmm/vmm.c:561&#10;static int vm_handle_reg_emul(struct vcpu *vcpu, bool *retu)">vm_handle_reg_emul</a>() that the access failed so *retu stays set and the exit is reported to userspace.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S101">
+        <a class="diff-ln" href="#S101" aria-label="Link to line 101" title="Link to line 101">101</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="vmm_instruction_emul.c.html#L86" data-pop="variable error&#10;sys/arm64/vmm/vmm_instruction_emul.c:86&#10;int error;" data-bind="v86:6:error" data-bind-kind="use">error</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S102">
+        <a class="diff-ln" href="#S102" aria-label="Link to line 102" title="Link to line 102">102</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+    </div>
+    
+  </div>
+  
+</div>
+
+
+
+
+
+<div class="code-panel" id="view-clang" data-view="clang" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm64/vmm/vmm_instruction_emul.c.view-clang.html"></div>
+
+
+
+<div class="code-panel" id="view-functions" data-view="functions" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm64/vmm/vmm_instruction_emul.c.view-functions.html"></div>
+
+
+
+<div class="code-panel" id="view-source" data-view="source" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm64/vmm/vmm_instruction_emul.c.view-source.html"></div>
+<div class="code-panel" id="view-commented" data-view="commented" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm64/vmm/vmm_instruction_emul.c.view-commented.html"></div>
+
+<script type="application/json" id="inactive-variants">{"amd64":[],"arm64":[],"riscv":[]}</script>
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../../../../assets/app.js" defer></script>
+</body>
+</html>

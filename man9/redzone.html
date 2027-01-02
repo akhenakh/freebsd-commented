@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>redzone(9) · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../assets/chroma.css">
+<link rel="stylesheet" href="../assets/chroma-light.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-search-src="../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../index.html">Home</a>
+      <a class="" href="../boot.html">Boot Guide</a>
+      <a class="" href="../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="" href="../files.html">Source Files</a>
+      <a class="active" href="../manpages.html">Man Pages</a>
+      <a class="" href="../handbook.html">Developer Handbook</a>
+      <a class="" href="../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../index.html">Home</a><span class="sep">/</span><a href="../manpages.html">Man Pages</a><span class="sep">/</span><span>redzone(9)</span>
+</nav>
+<header class="page-head man-head">
+  <div class="eyebrow">FreeBSD kernel developer manual · section 9</div>
+  <h1>REDZONE(9)</h1>
+  <p class="page-lede">buffer corruptions detector</p>
+  <div class="page-meta">
+    <span class="pill">January 9, 2009</span>
+    <span class="pill">1 documented name</span>
+    <a class="pill pill-link" href="../manpages.html">All man pages</a>
+  </div>
+</header>
+
+<article class="man-page">
+<h2 id="name">NAME</h2><p><strong>RedZone</strong> — buffer corruptions detector</p><h2 id="synopsis">SYNOPSIS</h2><p><code>options KDB</code> <code>options DDB</code> <code>options DEBUG_REDZONE</code></p><h2 id="description">DESCRIPTION</h2><p><strong>redzone</strong> detects buffer underflow and buffer overflow bugs at runtime. Currently <strong>redzone</strong> only detects buffer corruptions for memory allocated with <a class="man-xref" href="malloc.html">malloc(9)</a> When such corruption is detected two backtraces are printed on the console. The first one shows from where memory was allocated, the second one shows from where memory was freed. By default the system will not panic when buffer corruption is detected. This can be changed by setting the <var>vm.redzone.panic</var> <span class="man-xref">sysctl(8)</span> variable to 1. The amount of extra memory allocated for <strong>'s</strong> needs is stored in the <var>vm.redzone.extra_mem</var> <span class="man-xref">sysctl(8)</span> variable.</p><h2 id="example">EXAMPLE</h2><p>The example below shows the logs from the detection of a buffer underflow and a buffer overflow.</p><div class="man-display"><div class="man-display-line">REDZONE: Buffer underflow detected. 2 bytes corrupted before 0xc8688580 (16 bytes allocated).</div><div class="man-display-line">Allocation backtrace:</div><div class="man-display-line">#0 0xc0583e4e at <a class="ref sym-ref" href="../file/sys/vm/redzone.c.html#fn-101" title="redzone_setup" data-pop="function redzone_setup&#10;sys/vm/redzone.c:101&#10;void * redzone_setup(caddr_t raddr, u_long nsize)">redzone_setup</a>+0x3c</div><div class="man-display-line">#1 0xc04a23fa at malloc+0x19e</div><div class="man-display-line">#2 0xcdeb69ca at redzone_modevent+0x60</div><div class="man-display-line">#3 0xc04a3f3c at <a class="ref sym-ref" href="../file/sys/kern/kern_module.c.html#fn-108" title="module_register_init" data-pop="function module_register_init&#10;sys/kern/kern_module.c:108&#10;void module_register_init(const void *arg)">module_register_init</a>+0x82</div><div class="man-display-line">#4 0xc049d96a at <a class="ref sym-ref" href="../file/sys/kern/kern_linker.c.html#fn-195" title="linker_file_sysinit" data-pop="function linker_file_sysinit&#10;sys/kern/kern_linker.c:195&#10;static void linker_file_sysinit(linker_file_t lf)">linker_file_sysinit</a>+0x8e</div><div class="man-display-line">#5 0xc049dc7c at <a class="ref sym-ref" href="../file/sys/kern/kern_linker.c.html#fn-450" title="linker_load_file" data-pop="function linker_load_file&#10;sys/kern/kern_linker.c:450&#10;static int linker_load_file(const char *filename, linker_file_t *result)">linker_load_file</a>+0xed</div><div class="man-display-line">#6 0xc04a041f at <a class="ref sym-ref" href="../file/sys/kern/kern_linker.c.p4.html#fn-2248" title="linker_load_module" data-pop="function linker_load_module&#10;sys/kern/kern_linker.c:2248&#10;static int linker_load_module(const char *kldname, const char *modname, struct linker_file *parent, const struct mod_depend *verinfo, struct linker_file **lfpp)">linker_load_module</a>+0xc4</div><div class="man-display-line">#7 0xc049e883 at kldload+0x116</div><div class="man-display-line">#8 0xc05d9b3d at syscall+0x325</div><div class="man-display-line">#9 0xc05c944f at Xint0x80_syscall+0x1f</div><div class="man-display-line">Free backtrace:</div><div class="man-display-line">#0 0xc0583f92 at <a class="ref sym-ref" href="../file/sys/vm/redzone.c.html#fn-131" title="redzone_check" data-pop="function redzone_check&#10;sys/vm/redzone.c:131&#10;void redzone_check(caddr_t naddr)">redzone_check</a>+0xd4</div><div class="man-display-line">#1 0xc04a2422 at free+0x1c</div><div class="man-display-line">#2 0xcdeb69a6 at redzone_modevent+0x3c</div><div class="man-display-line">#3 0xc04a438d at <a class="ref sym-ref" href="../file/sys/kern/kern_module.c.html#fn-254" title="module_unload" data-pop="function module_unload&#10;sys/kern/kern_module.c:254&#10;int module_unload(module_t mod)">module_unload</a>+0x61</div><div class="man-display-line">#4 0xc049e0b3 at <a class="ref sym-ref" href="../file/sys/kern/kern_linker.c.p2.html#fn-684" title="linker_file_unload" data-pop="function linker_file_unload&#10;sys/kern/kern_linker.c:684&#10;int linker_file_unload(linker_file_t file, int flags)">linker_file_unload</a>+0x89</div><div class="man-display-line">#5 0xc049e979 at <a class="ref sym-ref" href="../file/sys/kern/kern_linker.c.p3.html#fn-1270" title="kern_kldunload" data-pop="function kern_kldunload&#10;sys/kern/kern_linker.c:1270&#10;int kern_kldunload(struct thread *td, int fileid, int flags)">kern_kldunload</a>+0x96</div><div class="man-display-line">#6 0xc049ea00 at kldunloadf+0x2c</div><div class="man-display-line">#7 0xc05d9b3d at syscall+0x325</div><div class="man-display-line">#8 0xc05c944f at Xint0x80_syscall+0x1f</div><div class="man-display-line">REDZONE: Buffer overflow detected. 4 bytes corrupted after 0xc8688590 (16 bytes allocated).</div><div class="man-display-line">Allocation backtrace:</div><div class="man-display-line">#0 0xc0583e4e at <a class="ref sym-ref" href="../file/sys/vm/redzone.c.html#fn-101" title="redzone_setup" data-pop="function redzone_setup&#10;sys/vm/redzone.c:101&#10;void * redzone_setup(caddr_t raddr, u_long nsize)">redzone_setup</a>+0x3c</div><div class="man-display-line">#1 0xc04a23fa at malloc+0x19e</div><div class="man-display-line">#2 0xcdeb69ca at redzone_modevent+0x60</div><div class="man-display-line">#3 0xc04a3f3c at <a class="ref sym-ref" href="../file/sys/kern/kern_module.c.html#fn-108" title="module_register_init" data-pop="function module_register_init&#10;sys/kern/kern_module.c:108&#10;void module_register_init(const void *arg)">module_register_init</a>+0x82</div><div class="man-display-line">#4 0xc049d96a at <a class="ref sym-ref" href="../file/sys/kern/kern_linker.c.html#fn-195" title="linker_file_sysinit" data-pop="function linker_file_sysinit&#10;sys/kern/kern_linker.c:195&#10;static void linker_file_sysinit(linker_file_t lf)">linker_file_sysinit</a>+0x8e</div><div class="man-display-line">#5 0xc049dc7c at <a class="ref sym-ref" href="../file/sys/kern/kern_linker.c.html#fn-450" title="linker_load_file" data-pop="function linker_load_file&#10;sys/kern/kern_linker.c:450&#10;static int linker_load_file(const char *filename, linker_file_t *result)">linker_load_file</a>+0xed</div><div class="man-display-line">#6 0xc04a041f at <a class="ref sym-ref" href="../file/sys/kern/kern_linker.c.p4.html#fn-2248" title="linker_load_module" data-pop="function linker_load_module&#10;sys/kern/kern_linker.c:2248&#10;static int linker_load_module(const char *kldname, const char *modname, struct linker_file *parent, const struct mod_depend *verinfo, struct linker_file **lfpp)">linker_load_module</a>+0xc4</div><div class="man-display-line">#7 0xc049e883 at kldload+0x116</div><div class="man-display-line">#8 0xc05d9b3d at syscall+0x325</div><div class="man-display-line">#9 0xc05c944f at Xint0x80_syscall+0x1f</div><div class="man-display-line">Free backtrace:</div><div class="man-display-line">#0 0xc0584020 at <a class="ref sym-ref" href="../file/sys/vm/redzone.c.html#fn-131" title="redzone_check" data-pop="function redzone_check&#10;sys/vm/redzone.c:131&#10;void redzone_check(caddr_t naddr)">redzone_check</a>+0x162</div><div class="man-display-line">#1 0xc04a2422 at free+0x1c</div><div class="man-display-line">#2 0xcdeb69a6 at redzone_modevent+0x3c</div><div class="man-display-line">#3 0xc04a438d at <a class="ref sym-ref" href="../file/sys/kern/kern_module.c.html#fn-254" title="module_unload" data-pop="function module_unload&#10;sys/kern/kern_module.c:254&#10;int module_unload(module_t mod)">module_unload</a>+0x61</div><div class="man-display-line">#4 0xc049e0b3 at <a class="ref sym-ref" href="../file/sys/kern/kern_linker.c.p2.html#fn-684" title="linker_file_unload" data-pop="function linker_file_unload&#10;sys/kern/kern_linker.c:684&#10;int linker_file_unload(linker_file_t file, int flags)">linker_file_unload</a>+0x89</div><div class="man-display-line">#5 0xc049e979 at <a class="ref sym-ref" href="../file/sys/kern/kern_linker.c.p3.html#fn-1270" title="kern_kldunload" data-pop="function kern_kldunload&#10;sys/kern/kern_linker.c:1270&#10;int kern_kldunload(struct thread *td, int fileid, int flags)">kern_kldunload</a>+0x96</div><div class="man-display-line">#6 0xc049ea00 at kldunloadf+0x2c</div><div class="man-display-line">#7 0xc05d9b3d at syscall+0x325</div><div class="man-display-line">#8 0xc05c944f at Xint0x80_syscall+0x1f</div></div><h2 id="see-also">SEE ALSO</h2><p><span class="man-xref">sysctl(8)</span> <a class="man-xref" href="malloc.html">malloc(9)</a> <a class="man-xref" href="memguard.html">memguard(9)</a></p><h2 id="history">HISTORY</h2><p><strong>redzone</strong> first appeared in 7.0 .</p><h2 id="authors">AUTHORS</h2><p>Pawel Jakub Dawidek Aq Mt pjd@FreeBSD.org</p><h2 id="bugs">BUGS</h2><p>Currently, <strong>redzone</strong> does not cooperate with <a class="man-xref" href="memguard.html">memguard(9)</a> Allocations from a memory type controlled by <a class="man-xref" href="memguard.html">memguard(9)</a> are simply skipped, so buffer corruptions will not be detected there.</p>
+</article>
+
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

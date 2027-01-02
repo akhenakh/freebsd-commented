@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SYSINIT(9) · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../assets/chroma.css">
+<link rel="stylesheet" href="../assets/chroma-light.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-search-src="../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../index.html">Home</a>
+      <a class="" href="../boot.html">Boot Guide</a>
+      <a class="" href="../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="" href="../files.html">Source Files</a>
+      <a class="active" href="../manpages.html">Man Pages</a>
+      <a class="" href="../handbook.html">Developer Handbook</a>
+      <a class="" href="../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../index.html">Home</a><span class="sep">/</span><a href="../manpages.html">Man Pages</a><span class="sep">/</span><span>SYSINIT(9)</span>
+</nav>
+<header class="page-head man-head">
+  <div class="eyebrow">FreeBSD kernel developer manual · section 9</div>
+  <h1>SYSINIT(9)</h1>
+  <p class="page-lede">a framework for dynamic kernel initialization</p>
+  <div class="page-meta">
+    <span class="pill">December 1, 2010</span>
+    <span class="pill">2 documented names</span>
+    <a class="pill pill-link" href="../manpages.html">All man pages</a>
+  </div>
+</header>
+
+<article class="man-page">
+<h2 id="name">NAME</h2><p><strong>SYSINIT,</strong> <strong>SYSUNINIT</strong> — a framework for dynamic kernel initialization</p><h2 id="synopsis">SYNOPSIS</h2><div class="man-synopsis-line"><code>#include &lt;<a class="ref file-ref" href="../file/sys/sys/param.h.html">sys/param.h</a>&gt;</code></div><div class="man-synopsis-line"><code>#include &lt;<a class="ref file-ref" href="../file/sys/sys/kernel.h.html">sys/kernel.h</a>&gt;</code></div><div class="man-synopsis-line"><a class="ref sym-ref" href="../file/sys/sys/kernel.h.html#L280" data-pop="macro SYSINIT&#10;sys/sys/kernel.h:280&#10;#define SYSINIT(uniquifier, subsystem, order, func, ident) \">SYSINIT</a>(<var>uniquifier</var>, <var>enum <a class="ref sym-ref" href="../file/sys/sys/kernel.h.html#L95" title="sysinit_sub_id" data-pop="enum sysinit_sub_id&#10;sys/sys/kernel.h:95&#10;enum sysinit_sub_id { ... }">sysinit_sub_id</a> subsystem</var>, <var>enum <a class="ref sym-ref" href="../file/sys/sys/kernel.h.html#L187" title="sysinit_elem_order" data-pop="enum sysinit_elem_order&#10;sys/sys/kernel.h:187&#10;enum sysinit_elem_order { ... }">sysinit_elem_order</a> order</var>, <var><a class="ref sym-ref" href="../file/sys/sys/kernel.h.html#L224" title="sysinit_cfunc_t" data-pop="typedef sysinit_cfunc_t&#10;sys/sys/kernel.h:224&#10;typedef void (*sysinit_cfunc_t)(const void *);&#10;Canonical: void (*)(const void *) (sizeof 8 B, align 8 B)">sysinit_cfunc_t</a> func</var>, <var>const void *ident</var>)</div><div class="man-synopsis-line"><a class="ref sym-ref" href="../file/sys/sys/kernel.h.html#L297" data-pop="macro SYSUNINIT&#10;sys/sys/kernel.h:297&#10;#define SYSUNINIT(uniquifier, subsystem, order, func, ident) \">SYSUNINIT</a>(<var>uniquifier</var>, <var>enum <a class="ref sym-ref" href="../file/sys/sys/kernel.h.html#L95" title="sysinit_sub_id" data-pop="enum sysinit_sub_id&#10;sys/sys/kernel.h:95&#10;enum sysinit_sub_id { ... }">sysinit_sub_id</a> subsystem</var>, <var>enum <a class="ref sym-ref" href="../file/sys/sys/kernel.h.html#L187" title="sysinit_elem_order" data-pop="enum sysinit_elem_order&#10;sys/sys/kernel.h:187&#10;enum sysinit_elem_order { ... }">sysinit_elem_order</a> order</var>, <var><a class="ref sym-ref" href="../file/sys/sys/kernel.h.html#L224" title="sysinit_cfunc_t" data-pop="typedef sysinit_cfunc_t&#10;sys/sys/kernel.h:224&#10;typedef void (*sysinit_cfunc_t)(const void *);&#10;Canonical: void (*)(const void *) (sizeof 8 B, align 8 B)">sysinit_cfunc_t</a> func</var>, <var>const void *ident</var>)</div><h2 id="description">DESCRIPTION</h2><p><strong>SYSINIT</strong> is a mechanism for scheduling the execution of initialization and teardown routines. This is similar to init and fini routines with the addition of explicit ordering metadata. It allows runtime ordering of subsystem initialization in the kernel as well as kernel modules (KLDs).</p><p>The <a class="ref sym-ref" href="../file/sys/sys/kernel.h.html#L280" data-pop="macro SYSINIT&#10;sys/sys/kernel.h:280&#10;#define SYSINIT(uniquifier, subsystem, order, func, ident) \">SYSINIT</a>() macro creates a <span class="man-type">struct sysinit</span> and stores it in a startup linker set. The <span class="man-type">struct sysinit</span> type as well as the subsystem identifier constants (<code>SI_SUB_*</code>) and initialization ordering constants (<code>SI_ORDER_*</code>) are defined in</p><div class="man-synopsis-line"><code>#include &lt;sys/kernel.h :&gt;</code></div><div class="man-display"><div class="man-display-line">struct sysinit {</div><div class="man-display-line">enum <a class="ref sym-ref" href="../file/sys/sys/kernel.h.html#L95" title="sysinit_sub_id" data-pop="enum sysinit_sub_id&#10;sys/sys/kernel.h:95&#10;enum sysinit_sub_id { ... }">sysinit_sub_id</a> subsystem;	/* subsystem identifier*/</div><div class="man-display-line">enum <a class="ref sym-ref" href="../file/sys/sys/kernel.h.html#L187" title="sysinit_elem_order" data-pop="enum sysinit_elem_order&#10;sys/sys/kernel.h:187&#10;enum sysinit_elem_order { ... }">sysinit_elem_order</a>	order;	/* init order within subsystem*/</div><div class="man-display-line">SLIST_ENTRY(sysinit) next;	/* singly-linked list */</div><div class="man-display-line"><a class="ref sym-ref" href="../file/sys/sys/kernel.h.html#L224" title="sysinit_cfunc_t" data-pop="typedef sysinit_cfunc_t&#10;sys/sys/kernel.h:224&#10;typedef void (*sysinit_cfunc_t)(const void *);&#10;Canonical: void (*)(const void *) (sizeof 8 B, align 8 B)">sysinit_cfunc_t</a> func;		/* function             */</div><div class="man-display-line">const void	*udata;		/* multiplexer/argument */</div><div class="man-display-line">};</div></div><p>The <a class="ref sym-ref" href="../file/sys/sys/kernel.h.html#L280" data-pop="macro SYSINIT&#10;sys/sys/kernel.h:280&#10;#define SYSINIT(uniquifier, subsystem, order, func, ident) \">SYSINIT</a>() macro takes a <var>uniquifier</var> argument to identify the particular function dispatch data, the <var>subsystem</var> type of startup interface, the subsystem element <var>order</var> of initialization within the subsystem, the <var>func</var> function to call, and the data specified in <var>ident</var> argument to pass the function.</p><p>The <a class="ref sym-ref" href="../file/sys/sys/kernel.h.html#L297" data-pop="macro SYSUNINIT&#10;sys/sys/kernel.h:297&#10;#define SYSUNINIT(uniquifier, subsystem, order, func, ident) \">SYSUNINIT</a>() macro behaves similarly to the <a class="ref sym-ref" href="../file/sys/sys/kernel.h.html#L280" data-pop="macro SYSINIT&#10;sys/sys/kernel.h:280&#10;#define SYSINIT(uniquifier, subsystem, order, func, ident) \">SYSINIT</a>() macro except that it adds the data to a shutdown linker set.</p><p>The startup linker set for the kernel is scanned during boot to build a sorted list of initialization routines. The initialization routines are then executed in the sorted order. The <var>subsystem</var> is used as the primary key and is sorted in ascending order. The <var>order</var> is used as the secondary key and is sorted in ascending order. The relative order of two routines that have the same <var>subsystem</var> and <var>order</var> is undefined.</p><p>The startup linker sets for modules that are loaded together with the kernel by the boot loader are scanned during the <code>SI_SUB_KLD</code> subsystem initialization. These modules' initialization routines are sorted and merged into the kernel's list of startup routines and are executed during boot along with the kernel's initialization routines. Note that this has the effect that any initialization routines in a kernel module that are scheduled earlier than <code>SI_SUB_KLD</code> are not executed until after <code>SI_SUB_KLD</code> during boot.</p><p>The startup linker set for a kernel module loaded at runtime via <span class="man-xref">kldload(2)</span> is scanned, sorted, and executed when the module is loaded.</p><p>The shutdown linker set for a kernel module is scanned, sorted, and executed when a kernel module is unloaded. The teardown routines are sorted in the reverse order of the initialization routines. The teardown routines of the kernel and any loaded modules are <strong>not</strong> executed during shutdown.</p><h2 id="examples">EXAMPLES</h2><p>This example shows the SYSINIT which displays the copyright notice during boot:</p><div class="man-display"><div class="man-display-line">static void</div><div class="man-display-line"><a class="ref sym-ref" href="../file/sys/kern/init_main.c.html#fn-353" title="print_caddr_t" data-pop="function print_caddr_t&#10;sys/kern/init_main.c:353&#10;static void print_caddr_t(const void *data)">print_caddr_t</a>(void *data)</div><div class="man-display-line">{</div><div class="man-display-line">printf("%s", (char *)data);</div><div class="man-display-line">}</div><div class="man-display-line">SYSINIT(announce, SI_SUB_COPYRIGHT, SI_ORDER_FIRST, <a class="ref sym-ref" href="../file/sys/kern/init_main.c.html#fn-353" title="print_caddr_t" data-pop="function print_caddr_t&#10;sys/kern/init_main.c:353&#10;static void print_caddr_t(const void *data)">print_caddr_t</a>,</div><div class="man-display-line">copyright);</div></div><h2 id="see-also">SEE ALSO</h2><p><span class="man-xref">kld(4)</span> <a class="man-xref" href="DECLARE_MODULE.html">DECLARE_MODULE(9)</a> <a class="man-xref" href="DEV_MODULE.html">DEV_MODULE(9)</a> <a class="man-xref" href="DRIVER_MODULE.html">DRIVER_MODULE(9)</a> <span class="man-xref">MTX_SYSINIT(9)</span> <a class="man-xref" href="SYSCALL_MODULE.html">SYSCALL_MODULE(9)</a></p><h2 id="history">HISTORY</h2><p>The <strong>SYSINIT</strong> framework first appeared in 2.2 .</p><h2 id="authors">AUTHORS</h2><p>-nosplit The <strong>SYSINIT</strong> framework was written by Terrence Lambert Aq Mt terry@FreeBSD.org .</p><p>This manual page was written by Hiten Pandya Aq Mt hmp@FreeBSD.org .</p>
+</article>
+
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

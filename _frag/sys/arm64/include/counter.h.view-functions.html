@@ -1,0 +1,161 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-44">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">counter_u64_read_one</h3>
+          <div class="function-sig"><code>static inline uint64_t counter_u64_read_one(uint64_t *p, int cpu)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L44">line 44</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Return the counter slot owned by CPU 'cpu'. Counters are allocated as UMA per-CPU objects, so the allocation is a contiguous block in which each CPU's private copy sits <a class="ref sym-ref" href="../../sys/pcpu.h.html#L221" title="UMA_PCPU_ALLOC_SIZE" data-pop="macro UMA_PCPU_ALLOC_SIZE&#10;sys/sys/pcpu.h:221&#10;#define UMA_PCPU_ALLOC_SIZE PAGE_SIZE">UMA_PCPU_ALLOC_SIZE</a> bytes after the previous one and 'p' is the CPU-0 copy; the slot for 'cpu' is therefore at that base plus cpu * <a class="ref sym-ref" href="../../sys/pcpu.h.html#L221" title="UMA_PCPU_ALLOC_SIZE" data-pop="macro UMA_PCPU_ALLOC_SIZE&#10;sys/sys/pcpu.h:221&#10;#define UMA_PCPU_ALLOC_SIZE PAGE_SIZE">UMA_PCPU_ALLOC_SIZE</a>. The cast through char * is required because the stride is a byte count rather than a number of uint64_t elements. No locking is needed: only the owning CPU ever writes its own slot.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-51">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">counter_u64_fetch_inline</h3>
+          <div class="function-sig"><code>static inline uint64_t counter_u64_fetch_inline(uint64_t *p)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L51">line 51</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Aggregate value of the counter: sum every per-CPU slot. <a class="ref sym-ref" href="../../sys/smp.h.html#L199" title="CPU_FOREACH" data-pop="macro CPU_FOREACH&#10;sys/sys/smp.h:199&#10;#define CPU_FOREACH(i) \">CPU_FOREACH</a>() walks the configured CPU set, so each CPU that can own a slot contributes, and slots that have never been incremented simply read as zero. The sum is deliberately not atomic and takes no locks -- it is a snapshot, so concurrent <a class="ref sym-ref" href="counter.h.html#fn-83" title="counter_u64_add" data-pop="function counter_u64_add&#10;sys/arm64/include/counter.h:83&#10;static inline void counter_u64_add(counter_u64_t c, int64_t inc)">counter_u64_add</a>() calls may or may not be included, and the 64-bit accumulation is allowed to wrap. This matches the documented semantics of <a class="ref sym-ref" href="../../kern/subr_counter.c.html#fn-53" title="counter_u64_fetch" data-pop="function counter_u64_fetch&#10;sys/kern/subr_counter.c:53&#10;uint64_t counter_u64_fetch(counter_u64_t c)">counter_u64_fetch</a>() in counter(9): the value is for statistics, not for exact accounting.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-64">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">counter_u64_zero_one_cpu</h3>
+          <div class="function-sig"><code>static void counter_u64_zero_one_cpu(void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L64">line 64</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Rendezvous action that clears only the calling CPU's slot. It recomputes the slot address from <a class="ref sym-ref" href="pcpu.h.html#L79" title="PCPU_GET" data-pop="macro PCPU_GET&#10;sys/arm64/include/pcpu.h:79&#10;#define PCPU_GET(member) (get_pcpu()-&gt;pc_ ## member)">PCPU_GET</a>(cpuid) instead of from an argument, because the very same function runs on every CPU with the identical 'arg' (the counter base). Each CPU writes only its own copy, so no inter-CPU synchronisation is required inside the action itself.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-72">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">counter_u64_zero_inline</h3>
+          <div class="function-sig"><code>static inline void counter_u64_zero_inline(<a class="ref sym-ref" href="../../sys/counter.h.html#L32" title="counter_u64_t" data-pop="typedef counter_u64_t&#10;sys/sys/counter.h:32&#10;typedef uint64_t *counter_u64_t;&#10;Canonical: unsigned long * (sizeof 8 B, align 8 B)">counter_u64_t</a> c)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L72">line 72</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Zero the whole counter by having every CPU clear its own slot. <a class="ref sym-ref" href="../../kern/subr_smp.c.html#fn-652" title="smp_rendezvous" data-pop="function smp_rendezvous&#10;sys/kern/subr_smp.c:652&#10;void smp_rendezvous(void (* setup_func)(void *), void (* action_func)(void *), void (* teardown_func)(void *), void *arg)">smp_rendezvous</a>() in <a class="ref file-ref" href="../../kern/subr_smp.c.html">sys/kern/subr_smp.c</a> runs <a class="ref sym-ref" href="counter.h.html#fn-64" title="counter_u64_zero_one_cpu" data-pop="function counter_u64_zero_one_cpu&#10;sys/arm64/include/counter.h:64&#10;static void counter_u64_zero_one_cpu(void *arg)">counter_u64_zero_one_cpu</a>() on all CPUs and, with <a class="ref sym-ref" href="../../kern/subr_smp.c.html#fn-912" title="smp_no_rendezvous_barrier" data-pop="function smp_no_rendezvous_barrier&#10;sys/kern/subr_smp.c:912&#10;void smp_no_rendezvous_barrier(void *dummy)">smp_no_rendezvous_barrier</a>() standing in for the setup and teardown phases, returns only after every CPU has finished, so the caller sees a fully zeroed counter. This is not atomic with respect to concurrent <a class="ref sym-ref" href="counter.h.html#fn-83" title="counter_u64_add" data-pop="function counter_u64_add&#10;sys/arm64/include/counter.h:83&#10;static inline void counter_u64_add(counter_u64_t c, int64_t inc)">counter_u64_add</a>(): an increment racing with the rendezvous may be cleared or may survive, depending on which CPU's slot it lands in.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/subr_smp.c.html#fn-652" data-pop="void smp_rendezvous(void (* setup_func)(void *), void (* action_func)(void *), void (* teardown_func)(void *), void *arg)">smp_rendezvous</a> <code>sys/kern/subr_smp.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-83">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">counter_u64_add</h3>
+          <div class="function-sig"><code>static inline void counter_u64_add(<a class="ref sym-ref" href="../../sys/counter.h.html#L32" title="counter_u64_t" data-pop="typedef counter_u64_t&#10;sys/sys/counter.h:32&#10;typedef uint64_t *counter_u64_t;&#10;Canonical: unsigned long * (sizeof 8 B, align 8 B)">counter_u64_t</a> c, int64_t inc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L83">line 83</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Hot path: add 'inc' to the current CPU's private slot. <a class="ref sym-ref" href="../../sys/pcpu.h.html#L249" title="zpcpu_get" data-pop="macro zpcpu_get&#10;sys/sys/pcpu.h:249&#10;#define zpcpu_get(base) ({ \">zpcpu_get</a>(c) converts the counter's base pointer (the CPU-0 copy handed back by the per-CPU UMA allocation) into the current CPU's copy, and the atomic 64-bit add updates it lock-free. No lock, no interrupt masking and no preemption disable is required, which is precisely why counters are cheap; the cost is deferred to read time, where <a class="ref sym-ref" href="counter.h.html#fn-51" title="counter_u64_fetch_inline" data-pop="function counter_u64_fetch_inline&#10;sys/arm64/include/counter.h:51&#10;static inline uint64_t counter_u64_fetch_inline(uint64_t *p)">counter_u64_fetch_inline</a>() must sum all per-CPU slots.</p></div>
+      
+      <div class="function-man">
+        <span class="call-title">Man page</span>
+        <a class="man-link" href="../../../../man9/counter.html" title="SMP-friendly kernel counter implementation">counter(9)</a>
+      </div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../cddl/compat/opensolaris/kern/opensolaris_atomic.c.html#fn-57" data-pop="void atomic_add_64(volatile uint64_t *target, int64_t delta)">atomic_add_64</a> <code>sys/cddl/compat/opensolaris/kern/opensolaris_atomic.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

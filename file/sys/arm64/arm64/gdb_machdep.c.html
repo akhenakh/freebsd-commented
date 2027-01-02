@@ -1,0 +1,982 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sys/arm64/arm64/gdb_machdep.c · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../../../../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../../../../assets/chroma.css">
+<link rel="stylesheet" href="../../../../assets/chroma-light.css">
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body data-root="../../../../" data-search-src="../../../../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../../../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../../../../index.html">Home</a>
+      <a class="" href="../../../../boot.html">Boot Guide</a>
+      <a class="" href="../../../../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="active" href="../../../../files.html">Source Files</a>
+      <a class="" href="../../../../manpages.html">Man Pages</a>
+      <a class="" href="../../../../handbook.html">Developer Handbook</a>
+      <a class="" href="../../../../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../../../files.html">Source Files</a><span class="sep">/</span><a href="../../../../file/sys/">sys</a><span class="sep">/</span><a href="../../../../file/sys/arm64/">arm64</a><span class="sep">/</span><a href="../../../../file/sys/arm64/arm64/">arm64</a><span class="sep">/</span><span>gdb_machdep.c</span>
+</nav>
+
+<header class="file-head">
+  <div>
+    <h1 class="file-title">gdb_machdep.c</h1>
+    <div class="file-path"><code>sys/arm64/arm64/gdb_machdep.c</code></div>
+    
+  </div>
+  <div class="file-stats">
+    <span class="badge annotated">Annotated</span>
+    <span class="pill">C</span>
+    <span class="pill">136 lines</span>
+    <span class="pill">3.7 KiB</span>
+    
+    <label class="arch-select file-arch-select" title="Kernel architecture used to compute inactive #if branches in this source viewer">
+      <span class="arch-select-label">inactive #if</span>
+      <select id="arch-select" aria-label="Preprocessor architecture for inactive #if branches">
+        <option value="amd64">amd64</option>
+        <option value="arm64">arm64</option>
+        <option value="riscv">riscv</option>
+      </select>
+    </label>
+    
+  </div>
+</header>
+
+
+
+
+
+
+<div class="tabs" role="tablist" aria-label="File views">
+  <button class="tab active" type="button" data-tab="annotated" role="tab" aria-selected="true">Side by side</button>
+  <button class="tab" type="button" data-tab="functions" role="tab" aria-selected="false">Functions <span class="tab-count">4</span></button>
+  
+  <button class="tab" type="button" data-tab="clang" role="tab" aria-selected="false">Clang facts</button>
+  <button class="tab" type="button" data-tab="source" role="tab" aria-selected="false">Source</button>
+  <button class="tab" type="button" data-tab="commented" role="tab" aria-selected="false">Commented code</button>
+</div>
+
+
+
+
+<div class="code-panel" id="view-annotated" data-view="annotated" role="tabpanel">
+  <div class="annotation-note">
+    <span><strong>AI-assisted annotations</strong>, aligned to the original source by line diff. Click any linked symbol, function or file reference to jump to its definition, call graph or man page; switch tabs for plain source or the full commented copy.</span>
+    <a class="btn btn-small" href="#source">Plain source view</a>
+  </div>
+  
+  <div class="annotation-version" data-version="Qwen4-35B-A3B">
+    
+    <div class="diff-view" role="table" aria-label="Source with side-by-side annotations">
+      
+      <div class="diff-row" id="S1">
+        <a class="diff-ln" href="#S1" aria-label="Link to line 1" title="Link to line 1">1</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*-</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2">
+        <a class="diff-ln" href="#S2" aria-label="Link to line 2" title="Link to line 2">2</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * SPDX-License-Identifier: BSD-2-Clause</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3">
+        <a class="diff-ln" href="#S3" aria-label="Link to line 3" title="Link to line 3">3</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4">
+        <a class="diff-ln" href="#S4" aria-label="Link to line 4" title="Link to line 4">4</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Copyright (c) 2020 The FreeBSD Foundation</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5">
+        <a class="diff-ln" href="#S5" aria-label="Link to line 5" title="Link to line 5">5</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S6">
+        <a class="diff-ln" href="#S6" aria-label="Link to line 6" title="Link to line 6">6</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * This software was developed by Mitchell Horne under sponsorship from</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S7">
+        <a class="diff-ln" href="#S7" aria-label="Link to line 7" title="Link to line 7">7</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * the FreeBSD Foundation.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S8">
+        <a class="diff-ln" href="#S8" aria-label="Link to line 8" title="Link to line 8">8</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S9">
+        <a class="diff-ln" href="#S9" aria-label="Link to line 9" title="Link to line 9">9</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Redistribution and use in source and binary forms, with or without</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S10">
+        <a class="diff-ln" href="#S10" aria-label="Link to line 10" title="Link to line 10">10</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * modification, are permitted provided that the following conditions</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S11">
+        <a class="diff-ln" href="#S11" aria-label="Link to line 11" title="Link to line 11">11</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * are met:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S12">
+        <a class="diff-ln" href="#S12" aria-label="Link to line 12" title="Link to line 12">12</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * 1. Redistributions of source code must retain the above copyright</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S13">
+        <a class="diff-ln" href="#S13" aria-label="Link to line 13" title="Link to line 13">13</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * notice, this list of conditions and the following disclaimer.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14">
+        <a class="diff-ln" href="#S14" aria-label="Link to line 14" title="Link to line 14">14</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * 2. Redistributions in binary form must reproduce the above copyright</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S15">
+        <a class="diff-ln" href="#S15" aria-label="Link to line 15" title="Link to line 15">15</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * notice, this list of conditions and the following disclaimer in the</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S16">
+        <a class="diff-ln" href="#S16" aria-label="Link to line 16" title="Link to line 16">16</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * documentation and/or other materials provided with the distribution.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S17">
+        <a class="diff-ln" href="#S17" aria-label="Link to line 17" title="Link to line 17">17</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S18">
+        <a class="diff-ln" href="#S18" aria-label="Link to line 18" title="Link to line 18">18</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S19">
+        <a class="diff-ln" href="#S19" aria-label="Link to line 19" title="Link to line 19">19</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S20">
+        <a class="diff-ln" href="#S20" aria-label="Link to line 20" title="Link to line 20">20</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S21">
+        <a class="diff-ln" href="#S21" aria-label="Link to line 21" title="Link to line 21">21</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * ARE DISCLAIMED. IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S22">
+        <a class="diff-ln" href="#S22" aria-label="Link to line 22" title="Link to line 22">22</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S23">
+        <a class="diff-ln" href="#S23" aria-label="Link to line 23" title="Link to line 23">23</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S24">
+        <a class="diff-ln" href="#S24" aria-label="Link to line 24" title="Link to line 24">24</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S25">
+        <a class="diff-ln" href="#S25" aria-label="Link to line 25" title="Link to line 25">25</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S26">
+        <a class="diff-ln" href="#S26" aria-label="Link to line 26" title="Link to line 26">26</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S27">
+        <a class="diff-ln" href="#S27" aria-label="Link to line 27" title="Link to line 27">27</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S28">
+        <a class="diff-ln" href="#S28" aria-label="Link to line 28" title="Link to line 28">28</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * SUCH DAMAGE.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S29">
+        <a class="diff-ln" href="#S29" aria-label="Link to line 29" title="Link to line 29">29</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S30">
+        <a class="diff-ln" href="#S30" aria-label="Link to line 30" title="Link to line 30">30</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S31">
+        <a class="diff-ln" href="#S31" aria-label="Link to line 31" title="Link to line 31">31</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/param.h.html">sys/param.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Machine-dependent half of the in-kernel GDB remote stub for arm64. This file implements the four hooks declared in <a class="ref file-ref" href="../include/gdb_machdep.h.html">sys/arm64/include/gdb_machdep.h</a> that the architecture-independent stub in sys/gdb/ calls: reading a CPU register of the thread under debug (<a class="ref sym-ref" href="gdb_machdep.c.html#fn-47" title="gdb_cpu_getreg" data-pop="function gdb_cpu_getreg&#10;sys/arm64/arm64/gdb_machdep.c:47&#10;void * gdb_cpu_getreg(int regnum, size_t *regsz)">gdb_cpu_getreg</a>()), writing one (<a class="ref sym-ref" href="gdb_machdep.c.html#fn-78" title="gdb_cpu_setreg" data-pop="function gdb_cpu_setreg&#10;sys/arm64/arm64/gdb_machdep.c:78&#10;void gdb_cpu_setreg(int regnum, void *val)">gdb_cpu_setreg</a>()), translating an arm64 debug exception into a signal (<a class="ref sym-ref" href="gdb_machdep.c.html#fn-107" title="gdb_cpu_signal" data-pop="function gdb_cpu_signal&#10;sys/arm64/arm64/gdb_machdep.c:107&#10;int gdb_cpu_signal(int type, int code __unused)&#10;Attributes: __unused">gdb_cpu_signal</a>()), and emitting the machine-specific part of the stop reply (<a class="ref sym-ref" href="gdb_machdep.c.html#fn-121" title="gdb_cpu_stop_reason" data-pop="function gdb_cpu_stop_reason&#10;sys/arm64/arm64/gdb_machdep.c:121&#10;void gdb_cpu_stop_reason(int type, int code __unused)&#10;Attributes: __unused">gdb_cpu_stop_reason</a>()). Packet framing, checksums and command dispatch all live in the generic code; only the parts that depend on the arm64 register file, trapframe and PCB are here.</p><p>Basic kernel parameters and types (BSD, <a class="ref sym-ref" href="../../sys/param.h.html#L77" title="__FreeBSD_version" data-pop="macro __FreeBSD_version&#10;sys/sys/param.h:77&#10;#define __FreeBSD_version 1502000">__FreeBSD_version</a> and friends); the conventional first include of every kernel source file.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S32">
+        <a class="diff-ln" href="#S32" aria-label="Link to line 32" title="Link to line 32">32</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/systm.h.html">sys/systm.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Core kernel prototypes and types. This is the general kernel base header that the other includes build on; nothing arm64-specific comes from it.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S33">
+        <a class="diff-ln" href="#S33" aria-label="Link to line 33" title="Link to line 33">33</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/kdb.h.html">sys/kdb.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Kernel debugger interface. Supplies <a class="ref sym-ref" href="../../kern/subr_kdb.c.html#L63" title="kdb_thread" data-pop="variable kdb_thread&#10;sys/kern/subr_kdb.c:63&#10;struct thread *kdb_thread = NULL;">kdb_thread</a> (the thread the debugger is attached to), <a class="ref sym-ref" href="../../kern/subr_kdb.c.html#L64" title="kdb_frame" data-pop="variable kdb_frame&#10;sys/kern/subr_kdb.c:64&#10;struct trapframe *kdb_frame = NULL;">kdb_frame</a> (the trapframe captured for that thread) and the <a class="ref sym-ref" href="../../kern/subr_kdb.c.html#L62" title="kdb_thrctx" data-pop="variable kdb_thrctx&#10;sys/kern/subr_kdb.c:62&#10;struct pcb *kdb_thrctx = NULL;">kdb_thrctx</a> accessor for the thread's saved context -- all three are the data sources used by <a class="ref sym-ref" href="gdb_machdep.c.html#fn-47" title="gdb_cpu_getreg" data-pop="function gdb_cpu_getreg&#10;sys/arm64/arm64/gdb_machdep.c:47&#10;void * gdb_cpu_getreg(int regnum, size_t *regsz)">gdb_cpu_getreg</a>() and <a class="ref sym-ref" href="gdb_machdep.c.html#fn-78" title="gdb_cpu_setreg" data-pop="function gdb_cpu_setreg&#10;sys/arm64/arm64/gdb_machdep.c:78&#10;void gdb_cpu_setreg(int regnum, void *val)">gdb_cpu_setreg</a>() below.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S34">
+        <a class="diff-ln" href="#S34" aria-label="Link to line 34" title="Link to line 34">34</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/kernel.h.html">sys/kernel.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>General kernel support declarations, included as part of the standard kernel header set; this file does not use a specific symbol from it.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S35">
+        <a class="diff-ln" href="#S35" aria-label="Link to line 35" title="Link to line 35">35</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/proc.h.html">sys/proc.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Process and thread structures. Needed for curthread and for struct thread, whose td_pcb is reached through <a class="ref sym-ref" href="../../kern/subr_kdb.c.html#L62" title="kdb_thrctx" data-pop="variable kdb_thrctx&#10;sys/kern/subr_kdb.c:62&#10;struct pcb *kdb_thrctx = NULL;">kdb_thrctx</a> when reading or writing a suspended thread's registers.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S36">
+        <a class="diff-ln" href="#S36" aria-label="Link to line 36" title="Link to line 36">36</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/signal.h.html">sys/signal.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Signal numbers. Supplies SIGTRAP and SIGEMT, the only two values <a class="ref sym-ref" href="gdb_machdep.c.html#fn-107" title="gdb_cpu_signal" data-pop="function gdb_cpu_signal&#10;sys/arm64/arm64/gdb_machdep.c:107&#10;int gdb_cpu_signal(int type, int code __unused)&#10;Attributes: __unused">gdb_cpu_signal</a>() can return.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S37">
+        <a class="diff-ln" href="#S37" aria-label="Link to line 37" title="Link to line 37">37</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S38">
+        <a class="diff-ln" href="#S38" aria-label="Link to line 38" title="Link to line 38">38</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../include/armreg.h.html">machine/armreg.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>arm64 system register and exception definitions. Supplies the <a class="ref sym-ref" href="../include/armreg.h.p2.html#L688" title="EXCP_WATCHPT_EL1" data-pop="macro EXCP_WATCHPT_EL1&#10;sys/arm64/include/armreg.h:688&#10;#define EXCP_WATCHPT_EL1 0x35 /* Watchpoint, from same EL */">EXCP_WATCHPT_EL1</a>, <a class="ref sym-ref" href="../include/armreg.h.p2.html#L686" title="EXCP_SOFTSTP_EL1" data-pop="macro EXCP_SOFTSTP_EL1&#10;sys/arm64/include/armreg.h:686&#10;#define EXCP_SOFTSTP_EL1 0x33 /* Software Step, from same EL */">EXCP_SOFTSTP_EL1</a>, <a class="ref sym-ref" href="../include/armreg.h.p2.html#L684" title="EXCP_BRKPT_EL1" data-pop="macro EXCP_BRKPT_EL1&#10;sys/arm64/include/armreg.h:684&#10;#define EXCP_BRKPT_EL1 0x31 /* Hardware breakpoint, from same EL */">EXCP_BRKPT_EL1</a> and <a class="ref sym-ref" href="../include/armreg.h.p2.html#L690" title="EXCP_BRK" data-pop="macro EXCP_BRK&#10;sys/arm64/include/armreg.h:690&#10;#define EXCP_BRK 0x3c /* Breakpoint */">EXCP_BRK</a> exception-type codes tested in <a class="ref sym-ref" href="gdb_machdep.c.html#fn-107" title="gdb_cpu_signal" data-pop="function gdb_cpu_signal&#10;sys/arm64/arm64/gdb_machdep.c:107&#10;int gdb_cpu_signal(int type, int code __unused)&#10;Attributes: __unused">gdb_cpu_signal</a>() and <a class="ref sym-ref" href="gdb_machdep.c.html#fn-121" title="gdb_cpu_stop_reason" data-pop="function gdb_cpu_stop_reason&#10;sys/arm64/arm64/gdb_machdep.c:121&#10;void gdb_cpu_stop_reason(int type, int code __unused)&#10;Attributes: __unused">gdb_cpu_stop_reason</a>().</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S39">
+        <a class="diff-ln" href="#S39" aria-label="Link to line 39" title="Link to line 39">39</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../include/frame.h.html">machine/frame.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Trap and signal frame layouts. Supplies struct trapframe -- tf_x[], tf_sp, tf_elr, tf_spsr and tf_lr -- which holds the live CPU state of the thread that trapped into the debugger, and struct frame.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S40">
+        <a class="diff-ln" href="#S40" aria-label="Link to line 40" title="Link to line 40">40</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../include/gdb_machdep.h.html">machine/gdb_machdep.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>The arm64 GDB register numbering (<a class="ref sym-ref" href="../include/gdb_machdep.h.html#L36" title="GDB_REG_X0" data-pop="macro GDB_REG_X0&#10;sys/arm64/include/gdb_machdep.h:36&#10;#define GDB_REG_X0 0">GDB_REG_X0</a> through <a class="ref sym-ref" href="../include/gdb_machdep.h.html#L38" title="GDB_REG_X29" data-pop="macro GDB_REG_X29&#10;sys/arm64/include/gdb_machdep.h:38&#10;#define GDB_REG_X29 29">GDB_REG_X29</a>, <a class="ref sym-ref" href="../include/gdb_machdep.h.html#L39" title="GDB_REG_LR" data-pop="macro GDB_REG_LR&#10;sys/arm64/include/gdb_machdep.h:39&#10;#define GDB_REG_LR 30">GDB_REG_LR</a>, <a class="ref sym-ref" href="../include/gdb_machdep.h.html#L40" title="GDB_REG_SP" data-pop="macro GDB_REG_SP&#10;sys/arm64/include/gdb_machdep.h:40&#10;#define GDB_REG_SP 31">GDB_REG_SP</a>, <a class="ref sym-ref" href="../include/gdb_machdep.h.html#L41" title="GDB_REG_PC" data-pop="macro GDB_REG_PC&#10;sys/arm64/include/gdb_machdep.h:41&#10;#define GDB_REG_PC 32">GDB_REG_PC</a>, <a class="ref sym-ref" href="../include/gdb_machdep.h.html#L42" title="GDB_REG_CSPR" data-pop="macro GDB_REG_CSPR&#10;sys/arm64/include/gdb_machdep.h:42&#10;#define GDB_REG_CSPR 33">GDB_REG_CSPR</a>), the prototypes for the four functions defined here, and <a class="ref sym-ref" href="../include/gdb_machdep.h.html#fn-50" title="gdb_cpu_regsz" data-pop="function gdb_cpu_regsz&#10;sys/arm64/include/gdb_machdep.h:50&#10;static __inline size_t gdb_cpu_regsz(int regnum)">gdb_cpu_regsz</a>(), which reports the size of each register.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S41">
+        <a class="diff-ln" href="#S41" aria-label="Link to line 41" title="Link to line 41">41</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../include/pcb.h.html">machine/pcb.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Processor control block. Supplies struct pcb and the <a class="ref sym-ref" href="../include/pcb.h.html#L47" title="PCB_LR" data-pop="macro PCB_LR&#10;sys/arm64/include/pcb.h:47&#10;#define PCB_LR 11">PCB_LR</a> index into pcb_x[], used to reach the callee-saved registers that the context-switch path preserves for a non-running thread.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S42">
+        <a class="diff-ln" href="#S42" aria-label="Link to line 42" title="Link to line 42">42</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S43">
+        <a class="diff-ln" href="#S43" aria-label="Link to line 43" title="Link to line 43">43</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../gdb/gdb.h.html">gdb/gdb.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Architecture-independent GDB stub interface: the remote-protocol entry points and the machine-dependent hook declarations this file satisfies.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S44">
+        <a class="diff-ln" href="#S44" aria-label="Link to line 44" title="Link to line 44">44</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../gdb/gdb_int.h.html">gdb/gdb_int.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Internal GDB stub helpers. Supplies <a class="ref sym-ref" href="../../gdb/gdb_int.h.html#fn-125" title="gdb_tx_str" data-pop="function gdb_tx_str&#10;sys/gdb/gdb_int.h:125&#10;static __inline void gdb_tx_str(const char *s)">gdb_tx_str</a>(), <a class="ref sym-ref" href="../../gdb/gdb_int.h.html#fn-132" title="gdb_tx_varhex" data-pop="function gdb_tx_varhex&#10;sys/gdb/gdb_int.h:132&#10;static __inline void gdb_tx_varhex(uintmax_t n)">gdb_tx_varhex</a>() and <a class="ref sym-ref" href="../../gdb/gdb_int.h.html#fn-90" title="gdb_tx_char" data-pop="function gdb_tx_char&#10;sys/gdb/gdb_int.h:90&#10;static __inline void gdb_tx_char(char c)">gdb_tx_char</a>(), the transmit routines used by <a class="ref sym-ref" href="gdb_machdep.c.html#fn-121" title="gdb_cpu_stop_reason" data-pop="function gdb_cpu_stop_reason&#10;sys/arm64/arm64/gdb_machdep.c:121&#10;void gdb_cpu_stop_reason(int type, int code __unused)&#10;Attributes: __unused">gdb_cpu_stop_reason</a>() to build the stop-reply reason string.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S45">
+        <a class="diff-ln" href="#S45" aria-label="Link to line 45" title="Link to line 45">45</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S46">
+        <a class="diff-ln" href="#S46" aria-label="Link to line 46" title="Link to line 46">46</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">void</span> <span class="o">*</span></code></pre></div>
+        <div class="diff-ann"><p>Register-read hook. The generic stub asks for one register at a time by GDB register number and expects a pointer to the live value plus its byte size in *regsz; returning NULL tells the stub that the register is not available for this thread. Two different sources of state are consulted. When the debugger is running on the thread that trapped (<a class="ref sym-ref" href="../../kern/subr_kdb.c.html#L63" title="kdb_thread" data-pop="variable kdb_thread&#10;sys/kern/subr_kdb.c:63&#10;struct thread *kdb_thread = NULL;">kdb_thread</a> == curthread) the authoritative values are those captured in the trapframe <a class="ref sym-ref" href="../../kern/subr_kdb.c.html#L64" title="kdb_frame" data-pop="variable kdb_frame&#10;sys/kern/subr_kdb.c:64&#10;struct trapframe *kdb_frame = NULL;">kdb_frame</a>, because the live CPU registers have not been stored anywhere else yet. For any other thread only the callee-saved registers preserved by the arm64 context-switch code (cpu_switch_to() in sys/arm64/arm64/locore.s) are recoverable, and they come from that thread's struct pcb.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S47">
+        <a class="diff-ln" href="#S47" aria-label="Link to line 47" title="Link to line 47">47</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="gdb_machdep.c.html#fn-47">gdb_cpu_getreg</a></span><span class="p">(</span><span class="kt">int</span> <span class="bind-def" data-bind="v47:20:regnum" data-bind-kind="def">regnum</span><span class="p">,</span> <span class="kt">size_t</span> <span class="o">*</span><span class="bind-def" data-bind="v47:36:regsz" data-bind-kind="def">regsz</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S48">
+        <a class="diff-ln" href="#S48" aria-label="Link to line 48" title="Link to line 48">48</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S49">
+        <a class="diff-ln" href="#S49" aria-label="Link to line 49" title="Link to line 49">49</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S50">
+        <a class="diff-ln" href="#S50" aria-label="Link to line 50" title="Link to line 50">50</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="o">*</span><a class="ref sym-ref" href="gdb_machdep.c.html#L47" data-pop="variable regsz&#10;sys/arm64/arm64/gdb_machdep.c:47&#10;size_t *regsz" data-bind="v47:36:regsz" data-bind-kind="use">regsz</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../include/gdb_machdep.h.html#fn-50" data-pop="function gdb_cpu_regsz&#10;sys/arm64/include/gdb_machdep.h:50&#10;static __inline size_t gdb_cpu_regsz(int regnum)">gdb_cpu_regsz</a></span><span class="p">(</span><a class="ref sym-ref" href="gdb_machdep.c.html#L47" data-pop="variable regnum&#10;sys/arm64/arm64/gdb_machdep.c:47&#10;int regnum" data-bind="v47:20:regnum" data-bind-kind="use">regnum</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p>Every query reports its size first, so the caller knows how many bytes to copy out of the returned pointer. This happens unconditionally, including for registers that later turn out to be unavailable and yield NULL.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S51">
+        <a class="diff-ln" href="#S51" aria-label="Link to line 51" title="Link to line 51">51</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S52">
+        <a class="diff-ln" href="#S52" aria-label="Link to line 52" title="Link to line 52">52</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="../../kern/subr_kdb.c.html#L63" data-pop="variable kdb_thread&#10;sys/kern/subr_kdb.c:63&#10;struct thread *kdb_thread = NULL;">kdb_thread</a> <span class="o">==</span> curthread<span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="../../kern/subr_kdb.c.html#L63" title="kdb_thread" data-pop="variable kdb_thread&#10;sys/kern/subr_kdb.c:63&#10;struct thread *kdb_thread = NULL;">kdb_thread</a> is the thread the kernel debugger is attached to. When it is also curthread, the exception entry code has already captured the register file into <a class="ref sym-ref" href="../../kern/subr_kdb.c.html#L64" title="kdb_frame" data-pop="variable kdb_frame&#10;sys/kern/subr_kdb.c:64&#10;struct trapframe *kdb_frame = NULL;">kdb_frame</a>, so that frame -- not the PCB -- is the correct source for the debugger.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S53">
+        <a class="diff-ln" href="#S53" aria-label="Link to line 53" title="Link to line 53">53</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">switch</span> <span class="p">(</span><a class="ref sym-ref" href="gdb_machdep.c.html#L47" data-pop="variable regnum&#10;sys/arm64/arm64/gdb_machdep.c:47&#10;int regnum" data-bind="v47:20:regnum" data-bind-kind="use">regnum</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S54">
+        <a class="diff-ln" href="#S54" aria-label="Link to line 54" title="Link to line 54">54</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">case</span> <span class="nl"><a class="ref sym-ref" href="../include/gdb_machdep.h.html#L39" data-pop="macro GDB_REG_LR&#10;sys/arm64/include/gdb_machdep.h:39&#10;#define GDB_REG_LR 30">GDB_REG_LR</a></span><span class="p">:</span>   <span class="k">return</span> <span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="../../kern/subr_kdb.c.html#L64" data-pop="variable kdb_frame&#10;sys/kern/subr_kdb.c:64&#10;struct trapframe *kdb_frame = NULL;">kdb_frame</a><span class="o">-&gt;</span>tf_lr<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p>The four special registers come straight from the trapframe: tf_lr (link register), tf_sp (stack pointer), tf_elr (exception link register, i.e. the program counter at the time of the exception) and tf_spsr (saved program status register, exposed to GDB as the CPSR).</p></div>
+      </div>
+      
+      <div class="diff-row" id="S55">
+        <a class="diff-ln" href="#S55" aria-label="Link to line 55" title="Link to line 55">55</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">case</span> <span class="nl"><a class="ref sym-ref" href="../include/gdb_machdep.h.html#L40" data-pop="macro GDB_REG_SP&#10;sys/arm64/include/gdb_machdep.h:40&#10;#define GDB_REG_SP 31">GDB_REG_SP</a></span><span class="p">:</span>   <span class="k">return</span> <span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="../../kern/subr_kdb.c.html#L64" data-pop="variable kdb_frame&#10;sys/kern/subr_kdb.c:64&#10;struct trapframe *kdb_frame = NULL;">kdb_frame</a><span class="o">-&gt;</span>tf_sp<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S56">
+        <a class="diff-ln" href="#S56" aria-label="Link to line 56" title="Link to line 56">56</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">case</span> <span class="nl"><a class="ref sym-ref" href="../include/gdb_machdep.h.html#L41" data-pop="macro GDB_REG_PC&#10;sys/arm64/include/gdb_machdep.h:41&#10;#define GDB_REG_PC 32">GDB_REG_PC</a></span><span class="p">:</span>   <span class="k">return</span> <span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="../../kern/subr_kdb.c.html#L64" data-pop="variable kdb_frame&#10;sys/kern/subr_kdb.c:64&#10;struct trapframe *kdb_frame = NULL;">kdb_frame</a><span class="o">-&gt;</span>tf_elr<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S57">
+        <a class="diff-ln" href="#S57" aria-label="Link to line 57" title="Link to line 57">57</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">case</span> <span class="nl"><a class="ref sym-ref" href="../include/gdb_machdep.h.html#L42" data-pop="macro GDB_REG_CSPR&#10;sys/arm64/include/gdb_machdep.h:42&#10;#define GDB_REG_CSPR 33">GDB_REG_CSPR</a></span><span class="p">:</span> <span class="k">return</span> <span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="../../kern/subr_kdb.c.html#L64" data-pop="variable kdb_frame&#10;sys/kern/subr_kdb.c:64&#10;struct trapframe *kdb_frame = NULL;">kdb_frame</a><span class="o">-&gt;</span>tf_spsr<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S58">
+        <a class="diff-ln" href="#S58" aria-label="Link to line 58" title="Link to line 58">58</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">default</span><span class="o">:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S59">
+        <a class="diff-ln" href="#S59" aria-label="Link to line 59" title="Link to line 59">59</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="gdb_machdep.c.html#L47" data-pop="variable regnum&#10;sys/arm64/arm64/gdb_machdep.c:47&#10;int regnum" data-bind="v47:20:regnum" data-bind-kind="use">regnum</a> <span class="o">&gt;=</span> <a class="ref sym-ref" href="../include/gdb_machdep.h.html#L36" data-pop="macro GDB_REG_X0&#10;sys/arm64/include/gdb_machdep.h:36&#10;#define GDB_REG_X0 0">GDB_REG_X0</a> <span class="o">&amp;&amp;</span> <a class="ref sym-ref" href="gdb_machdep.c.html#L47" data-pop="variable regnum&#10;sys/arm64/arm64/gdb_machdep.c:47&#10;int regnum" data-bind="v47:20:regnum" data-bind-kind="use">regnum</a> <span class="o">&lt;=</span> <a class="ref sym-ref" href="../include/gdb_machdep.h.html#L38" data-pop="macro GDB_REG_X29&#10;sys/arm64/include/gdb_machdep.h:38&#10;#define GDB_REG_X29 29">GDB_REG_X29</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>The general-purpose registers x0-x29 are read from tf_x[]; x30 is handled above as <a class="ref sym-ref" href="../include/gdb_machdep.h.html#L39" title="GDB_REG_LR" data-pop="macro GDB_REG_LR&#10;sys/arm64/include/gdb_machdep.h:39&#10;#define GDB_REG_LR 30">GDB_REG_LR</a>. Note that this branch covers the whole caller-saved range, which is only meaningful for the current thread.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S60">
+        <a class="diff-ln" href="#S60" aria-label="Link to line 60" title="Link to line 60">60</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="k">return</span> <span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="../../kern/subr_kdb.c.html#L64" data-pop="variable kdb_frame&#10;sys/kern/subr_kdb.c:64&#10;struct trapframe *kdb_frame = NULL;">kdb_frame</a><span class="o">-&gt;</span>tf_x<span class="p">[</span><a class="ref sym-ref" href="gdb_machdep.c.html#L47" data-pop="variable regnum&#10;sys/arm64/arm64/gdb_machdep.c:47&#10;int regnum" data-bind="v47:20:regnum" data-bind-kind="use">regnum</a> <span class="o">-</span> <a class="ref sym-ref" href="../include/gdb_machdep.h.html#L36" data-pop="macro GDB_REG_X0&#10;sys/arm64/include/gdb_machdep.h:36&#10;#define GDB_REG_X0 0">GDB_REG_X0</a><span class="p">]);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S61">
+        <a class="diff-ln" href="#S61" aria-label="Link to line 61" title="Link to line 61">61</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">break</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S62">
+        <a class="diff-ln" href="#S62" aria-label="Link to line 62" title="Link to line 62">62</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S63">
+        <a class="diff-ln" href="#S63" aria-label="Link to line 63" title="Link to line 63">63</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S64">
+        <a class="diff-ln" href="#S64" aria-label="Link to line 64" title="Link to line 64">64</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">switch</span> <span class="p">(</span><a class="ref sym-ref" href="gdb_machdep.c.html#L47" data-pop="variable regnum&#10;sys/arm64/arm64/gdb_machdep.c:47&#10;int regnum" data-bind="v47:20:regnum" data-bind-kind="use">regnum</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>Fallback path for a thread that is not the one the debugger is running on. struct pcb only saves the callee-saved registers x19-x30 plus the stack pointer, because the AAPCS64 lets the context-switch code assume x0-x18 are dead across a switch; everything else is genuinely unrecoverable for a suspended thread.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S65">
+        <a class="diff-ln" href="#S65" aria-label="Link to line 65" title="Link to line 65">65</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">case</span> <span class="nl"><a class="ref sym-ref" href="../include/gdb_machdep.h.html#L40" data-pop="macro GDB_REG_SP&#10;sys/arm64/include/gdb_machdep.h:40&#10;#define GDB_REG_SP 31">GDB_REG_SP</a></span><span class="p">:</span> <span class="k">return</span> <span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="../../kern/subr_kdb.c.html#L62" data-pop="variable kdb_thrctx&#10;sys/kern/subr_kdb.c:62&#10;struct pcb *kdb_thrctx = NULL;">kdb_thrctx</a><span class="o">-&gt;</span>pcb_sp<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S66">
+        <a class="diff-ln" href="#S66" aria-label="Link to line 66" title="Link to line 66">66</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">case</span> <span class="nl"><a class="ref sym-ref" href="../include/gdb_machdep.h.html#L41" data-pop="macro GDB_REG_PC&#10;sys/arm64/include/gdb_machdep.h:41&#10;#define GDB_REG_PC 32">GDB_REG_PC</a></span><span class="p">:</span> <span class="cm">/* FALLTHROUGH */</span></code></pre></div>
+        <div class="diff-ann"><p>PC and LR are both reported from pcb_x[<a class="ref sym-ref" href="../include/pcb.h.html#L47" title="PCB_LR" data-pop="macro PCB_LR&#10;sys/arm64/include/pcb.h:47&#10;#define PCB_LR 11">PCB_LR</a>]: a suspended thread has no saved program counter, only the link register, so the stub reports the same value for both.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S67">
+        <a class="diff-ln" href="#S67" aria-label="Link to line 67" title="Link to line 67">67</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">case</span> <span class="nl"><a class="ref sym-ref" href="../include/gdb_machdep.h.html#L39" data-pop="macro GDB_REG_LR&#10;sys/arm64/include/gdb_machdep.h:39&#10;#define GDB_REG_LR 30">GDB_REG_LR</a></span><span class="p">:</span> <span class="k">return</span> <span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="../../kern/subr_kdb.c.html#L62" data-pop="variable kdb_thrctx&#10;sys/kern/subr_kdb.c:62&#10;struct pcb *kdb_thrctx = NULL;">kdb_thrctx</a><span class="o">-&gt;</span>pcb_x<span class="p">[</span><a class="ref sym-ref" href="../include/pcb.h.html#L47" data-pop="macro PCB_LR&#10;sys/arm64/include/pcb.h:47&#10;#define PCB_LR 11">PCB_LR</a><span class="p">]);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S68">
+        <a class="diff-ln" href="#S68" aria-label="Link to line 68" title="Link to line 68">68</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">default</span><span class="o">:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S69">
+        <a class="diff-ln" href="#S69" aria-label="Link to line 69" title="Link to line 69">69</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="gdb_machdep.c.html#L47" data-pop="variable regnum&#10;sys/arm64/arm64/gdb_machdep.c:47&#10;int regnum" data-bind="v47:20:regnum" data-bind-kind="use">regnum</a> <span class="o">&gt;=</span> <a class="ref sym-ref" href="../include/gdb_machdep.h.html#L37" data-pop="macro GDB_REG_X19&#10;sys/arm64/include/gdb_machdep.h:37&#10;#define GDB_REG_X19 19">GDB_REG_X19</a> <span class="o">&amp;&amp;</span> <a class="ref sym-ref" href="gdb_machdep.c.html#L47" data-pop="variable regnum&#10;sys/arm64/arm64/gdb_machdep.c:47&#10;int regnum" data-bind="v47:20:regnum" data-bind-kind="use">regnum</a> <span class="o">&lt;=</span> <a class="ref sym-ref" href="../include/gdb_machdep.h.html#L38" data-pop="macro GDB_REG_X29&#10;sys/arm64/include/gdb_machdep.h:38&#10;#define GDB_REG_X29 29">GDB_REG_X29</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>x19-x29 map onto pcb_x[] starting at index 0, with <a class="ref sym-ref" href="../include/pcb.h.html#L47" title="PCB_LR" data-pop="macro PCB_LR&#10;sys/arm64/include/pcb.h:47&#10;#define PCB_LR 11">PCB_LR</a> holding x30.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S70">
+        <a class="diff-ln" href="#S70" aria-label="Link to line 70" title="Link to line 70">70</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">return</span> <span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="../../kern/subr_kdb.c.html#L62" data-pop="variable kdb_thrctx&#10;sys/kern/subr_kdb.c:62&#10;struct pcb *kdb_thrctx = NULL;">kdb_thrctx</a><span class="o">-&gt;</span>pcb_x<span class="p">[</span><a class="ref sym-ref" href="gdb_machdep.c.html#L47" data-pop="variable regnum&#10;sys/arm64/arm64/gdb_machdep.c:47&#10;int regnum" data-bind="v47:20:regnum" data-bind-kind="use">regnum</a> <span class="o">-</span> <a class="ref sym-ref" href="../include/gdb_machdep.h.html#L37" data-pop="macro GDB_REG_X19&#10;sys/arm64/include/gdb_machdep.h:37&#10;#define GDB_REG_X19 19">GDB_REG_X19</a><span class="p">]);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S71">
+        <a class="diff-ln" href="#S71" aria-label="Link to line 71" title="Link to line 71">71</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">break</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S72">
+        <a class="diff-ln" href="#S72" aria-label="Link to line 72" title="Link to line 72">72</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S73">
+        <a class="diff-ln" href="#S73" aria-label="Link to line 73" title="Link to line 73">73</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S74">
+        <a class="diff-ln" href="#S74" aria-label="Link to line 74" title="Link to line 74">74</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p>Registers the arm64 PCB does not save -- notably x0-x18 of a suspended thread -- are reported as unavailable rather than guessed at.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S75">
+        <a class="diff-ln" href="#S75" aria-label="Link to line 75" title="Link to line 75">75</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S76">
+        <a class="diff-ln" href="#S76" aria-label="Link to line 76" title="Link to line 76">76</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S77">
+        <a class="diff-ln" href="#S77" aria-label="Link to line 77" title="Link to line 77">77</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Register-write hook, the mirror image of <a class="ref sym-ref" href="gdb_machdep.c.html#fn-47" title="gdb_cpu_getreg" data-pop="function gdb_cpu_getreg&#10;sys/arm64/arm64/gdb_machdep.c:47&#10;void * gdb_cpu_getreg(int regnum, size_t *regsz)">gdb_cpu_getreg</a>(). val points at a register_t-sized buffer holding the new value decoded from the remote packet. When the target is the current thread the write is applied to both the trapframe and the PCB so the two copies of the register state do not diverge: the trapframe is what gets restored on the way out of the debugger, while the PCB is the thread's saved context.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S78">
+        <a class="diff-ln" href="#S78" aria-label="Link to line 78" title="Link to line 78">78</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="gdb_machdep.c.html#fn-78">gdb_cpu_setreg</a></span><span class="p">(</span><span class="kt">int</span> <span class="bind-def" data-bind="v78:20:regnum" data-bind-kind="def">regnum</span><span class="p">,</span> <span class="kt">void</span> <span class="o">*</span><span class="bind-def" data-bind="v78:34:val" data-bind-kind="def">val</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S79">
+        <a class="diff-ln" href="#S79" aria-label="Link to line 79" title="Link to line 79">79</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S80">
+        <a class="diff-ln" href="#S80" aria-label="Link to line 80" title="Link to line 80">80</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">register_t</span> <span class="bind-def" data-bind="v80:13:regval" data-bind-kind="def">regval</span> <span class="o">=</span> <span class="o">*</span><span class="p">(</span><span class="kt">register_t</span> <span class="o">*</span><span class="p">)</span><a class="ref sym-ref" href="gdb_machdep.c.html#L78" data-pop="variable val&#10;sys/arm64/arm64/gdb_machdep.c:78&#10;void *val" data-bind="v78:34:val" data-bind-kind="use">val</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p>The value arrives as an opaque void * because the same hook serves every register; on arm64 each GDB register is one register_t wide, so a single load is enough.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S81">
+        <a class="diff-ln" href="#S81" aria-label="Link to line 81" title="Link to line 81">81</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S82">
+        <a class="diff-ln" href="#S82" aria-label="Link to line 82" title="Link to line 82">82</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* For curthread, keep the pcb and trapframe in sync. */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S83">
+        <a class="diff-ln" href="#S83" aria-label="Link to line 83" title="Link to line 83">83</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="../../kern/subr_kdb.c.html#L63" data-pop="variable kdb_thread&#10;sys/kern/subr_kdb.c:63&#10;struct thread *kdb_thread = NULL;">kdb_thread</a> <span class="o">==</span> curthread<span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>Same current-thread test as in the reader. Keeping the trapframe in step matters here because a debugger-driven change to PC or SP would otherwise be silently undone when the trapframe is restored.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S84">
+        <a class="diff-ln" href="#S84" aria-label="Link to line 84" title="Link to line 84">84</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">switch</span> <span class="p">(</span><a class="ref sym-ref" href="gdb_machdep.c.html#L78" data-pop="variable regnum&#10;sys/arm64/arm64/gdb_machdep.c:78&#10;int regnum" data-bind="v78:20:regnum" data-bind-kind="use">regnum</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S85">
+        <a class="diff-ln" href="#S85" aria-label="Link to line 85" title="Link to line 85">85</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">case</span> <span class="nl"><a class="ref sym-ref" href="../include/gdb_machdep.h.html#L41" data-pop="macro GDB_REG_PC&#10;sys/arm64/include/gdb_machdep.h:41&#10;#define GDB_REG_PC 32">GDB_REG_PC</a></span><span class="p">:</span> <a class="ref sym-ref" href="../../kern/subr_kdb.c.html#L64" data-pop="variable kdb_frame&#10;sys/kern/subr_kdb.c:64&#10;struct trapframe *kdb_frame = NULL;">kdb_frame</a><span class="o">-&gt;</span>tf_elr <span class="o">=</span> <a class="ref sym-ref" href="gdb_machdep.c.html#L80" data-pop="variable regval&#10;sys/arm64/arm64/gdb_machdep.c:80&#10;register_t regval = *(register_t *)val;" data-bind="v80:13:regval" data-bind-kind="use">regval</a><span class="p">;</span> <span class="k">break</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p>PC is written to tf_elr and SP to tf_sp, matching the fields the reader returns for those registers.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S86">
+        <a class="diff-ln" href="#S86" aria-label="Link to line 86" title="Link to line 86">86</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">case</span> <span class="nl"><a class="ref sym-ref" href="../include/gdb_machdep.h.html#L40" data-pop="macro GDB_REG_SP&#10;sys/arm64/include/gdb_machdep.h:40&#10;#define GDB_REG_SP 31">GDB_REG_SP</a></span><span class="p">:</span> <a class="ref sym-ref" href="../../kern/subr_kdb.c.html#L64" data-pop="variable kdb_frame&#10;sys/kern/subr_kdb.c:64&#10;struct trapframe *kdb_frame = NULL;">kdb_frame</a><span class="o">-&gt;</span>tf_sp  <span class="o">=</span> <a class="ref sym-ref" href="gdb_machdep.c.html#L80" data-pop="variable regval&#10;sys/arm64/arm64/gdb_machdep.c:80&#10;register_t regval = *(register_t *)val;" data-bind="v80:13:regval" data-bind-kind="use">regval</a><span class="p">;</span> <span class="k">break</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S87">
+        <a class="diff-ln" href="#S87" aria-label="Link to line 87" title="Link to line 87">87</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">default</span><span class="o">:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S88">
+        <a class="diff-ln" href="#S88" aria-label="Link to line 88" title="Link to line 88">88</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="gdb_machdep.c.html#L78" data-pop="variable regnum&#10;sys/arm64/arm64/gdb_machdep.c:78&#10;int regnum" data-bind="v78:20:regnum" data-bind-kind="use">regnum</a> <span class="o">&gt;=</span> <a class="ref sym-ref" href="../include/gdb_machdep.h.html#L36" data-pop="macro GDB_REG_X0&#10;sys/arm64/include/gdb_machdep.h:36&#10;#define GDB_REG_X0 0">GDB_REG_X0</a> <span class="o">&amp;&amp;</span> <a class="ref sym-ref" href="gdb_machdep.c.html#L78" data-pop="variable regnum&#10;sys/arm64/arm64/gdb_machdep.c:78&#10;int regnum" data-bind="v78:20:regnum" data-bind-kind="use">regnum</a> <span class="o">&lt;=</span> <a class="ref sym-ref" href="../include/gdb_machdep.h.html#L38" data-pop="macro GDB_REG_X29&#10;sys/arm64/include/gdb_machdep.h:38&#10;#define GDB_REG_X29 29">GDB_REG_X29</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>x0-x29 are stored into tf_x[] indexed directly by regnum; the general-purpose GDB register numbers line up with the hardware x0-x29 numbering, so this addresses the same elements as the regnum - <a class="ref sym-ref" href="../include/gdb_machdep.h.html#L36" title="GDB_REG_X0" data-pop="macro GDB_REG_X0&#10;sys/arm64/include/gdb_machdep.h:36&#10;#define GDB_REG_X0 0">GDB_REG_X0</a> indexing used by <a class="ref sym-ref" href="gdb_machdep.c.html#fn-47" title="gdb_cpu_getreg" data-pop="function gdb_cpu_getreg&#10;sys/arm64/arm64/gdb_machdep.c:47&#10;void * gdb_cpu_getreg(int regnum, size_t *regsz)">gdb_cpu_getreg</a>(). Note that <a class="ref sym-ref" href="../include/gdb_machdep.h.html#L39" title="GDB_REG_LR" data-pop="macro GDB_REG_LR&#10;sys/arm64/include/gdb_machdep.h:39&#10;#define GDB_REG_LR 30">GDB_REG_LR</a> is deliberately absent from this branch, so a link-register write updates only pcb_x[<a class="ref sym-ref" href="../include/pcb.h.html#L47" title="PCB_LR" data-pop="macro PCB_LR&#10;sys/arm64/include/pcb.h:47&#10;#define PCB_LR 11">PCB_LR</a>] and leaves <a class="ref sym-ref" href="../../kern/subr_kdb.c.html#L64" title="kdb_frame" data-pop="variable kdb_frame&#10;sys/kern/subr_kdb.c:64&#10;struct trapframe *kdb_frame = NULL;">kdb_frame</a>-&gt;tf_lr holding the value captured at the trap.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S89">
+        <a class="diff-ln" href="#S89" aria-label="Link to line 89" title="Link to line 89">89</a>
+        <div class="diff-code"><pre class="line-code"><code>				<a class="ref sym-ref" href="../../kern/subr_kdb.c.html#L64" data-pop="variable kdb_frame&#10;sys/kern/subr_kdb.c:64&#10;struct trapframe *kdb_frame = NULL;">kdb_frame</a><span class="o">-&gt;</span>tf_x<span class="p">[</span><a class="ref sym-ref" href="gdb_machdep.c.html#L78" data-pop="variable regnum&#10;sys/arm64/arm64/gdb_machdep.c:78&#10;int regnum" data-bind="v78:20:regnum" data-bind-kind="use">regnum</a><span class="p">]</span> <span class="o">=</span> <a class="ref sym-ref" href="gdb_machdep.c.html#L80" data-pop="variable regval&#10;sys/arm64/arm64/gdb_machdep.c:80&#10;register_t regval = *(register_t *)val;" data-bind="v80:13:regval" data-bind-kind="use">regval</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S90">
+        <a class="diff-ln" href="#S90" aria-label="Link to line 90" title="Link to line 90">90</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S91">
+        <a class="diff-ln" href="#S91" aria-label="Link to line 91" title="Link to line 91">91</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">break</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S92">
+        <a class="diff-ln" href="#S92" aria-label="Link to line 92" title="Link to line 92">92</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S93">
+        <a class="diff-ln" href="#S93" aria-label="Link to line 93" title="Link to line 93">93</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S94">
+        <a class="diff-ln" href="#S94" aria-label="Link to line 94" title="Link to line 94">94</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">switch</span> <span class="p">(</span><a class="ref sym-ref" href="gdb_machdep.c.html#L78" data-pop="variable regnum&#10;sys/arm64/arm64/gdb_machdep.c:78&#10;int regnum" data-bind="v78:20:regnum" data-bind-kind="use">regnum</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>The PCB update. As in the reader, PC and LR both land in pcb_x[<a class="ref sym-ref" href="../include/pcb.h.html#L47" title="PCB_LR" data-pop="macro PCB_LR&#10;sys/arm64/include/pcb.h:47&#10;#define PCB_LR 11">PCB_LR</a>] because struct pcb has no separate saved program counter, and only x19-x30 plus the stack pointer have storage here.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S95">
+        <a class="diff-ln" href="#S95" aria-label="Link to line 95" title="Link to line 95">95</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">case</span> <span class="nl"><a class="ref sym-ref" href="../include/gdb_machdep.h.html#L41" data-pop="macro GDB_REG_PC&#10;sys/arm64/include/gdb_machdep.h:41&#10;#define GDB_REG_PC 32">GDB_REG_PC</a></span><span class="p">:</span> <span class="cm">/* FALLTHROUGH */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S96">
+        <a class="diff-ln" href="#S96" aria-label="Link to line 96" title="Link to line 96">96</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">case</span> <span class="nl"><a class="ref sym-ref" href="../include/gdb_machdep.h.html#L39" data-pop="macro GDB_REG_LR&#10;sys/arm64/include/gdb_machdep.h:39&#10;#define GDB_REG_LR 30">GDB_REG_LR</a></span><span class="p">:</span> <a class="ref sym-ref" href="../../kern/subr_kdb.c.html#L62" data-pop="variable kdb_thrctx&#10;sys/kern/subr_kdb.c:62&#10;struct pcb *kdb_thrctx = NULL;">kdb_thrctx</a><span class="o">-&gt;</span>pcb_x<span class="p">[</span><a class="ref sym-ref" href="../include/pcb.h.html#L47" data-pop="macro PCB_LR&#10;sys/arm64/include/pcb.h:47&#10;#define PCB_LR 11">PCB_LR</a><span class="p">]</span> <span class="o">=</span> <a class="ref sym-ref" href="gdb_machdep.c.html#L80" data-pop="variable regval&#10;sys/arm64/arm64/gdb_machdep.c:80&#10;register_t regval = *(register_t *)val;" data-bind="v80:13:regval" data-bind-kind="use">regval</a><span class="p">;</span> <span class="k">break</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S97">
+        <a class="diff-ln" href="#S97" aria-label="Link to line 97" title="Link to line 97">97</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">case</span> <span class="nl"><a class="ref sym-ref" href="../include/gdb_machdep.h.html#L40" data-pop="macro GDB_REG_SP&#10;sys/arm64/include/gdb_machdep.h:40&#10;#define GDB_REG_SP 31">GDB_REG_SP</a></span><span class="p">:</span> <a class="ref sym-ref" href="../../kern/subr_kdb.c.html#L62" data-pop="variable kdb_thrctx&#10;sys/kern/subr_kdb.c:62&#10;struct pcb *kdb_thrctx = NULL;">kdb_thrctx</a><span class="o">-&gt;</span>pcb_sp <span class="o">=</span> <a class="ref sym-ref" href="gdb_machdep.c.html#L80" data-pop="variable regval&#10;sys/arm64/arm64/gdb_machdep.c:80&#10;register_t regval = *(register_t *)val;" data-bind="v80:13:regval" data-bind-kind="use">regval</a><span class="p">;</span> <span class="k">break</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S98">
+        <a class="diff-ln" href="#S98" aria-label="Link to line 98" title="Link to line 98">98</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">default</span><span class="o">:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S99">
+        <a class="diff-ln" href="#S99" aria-label="Link to line 99" title="Link to line 99">99</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="gdb_machdep.c.html#L78" data-pop="variable regnum&#10;sys/arm64/arm64/gdb_machdep.c:78&#10;int regnum" data-bind="v78:20:regnum" data-bind-kind="use">regnum</a> <span class="o">&gt;=</span> <a class="ref sym-ref" href="../include/gdb_machdep.h.html#L37" data-pop="macro GDB_REG_X19&#10;sys/arm64/include/gdb_machdep.h:37&#10;#define GDB_REG_X19 19">GDB_REG_X19</a> <span class="o">&amp;&amp;</span> <a class="ref sym-ref" href="gdb_machdep.c.html#L78" data-pop="variable regnum&#10;sys/arm64/arm64/gdb_machdep.c:78&#10;int regnum" data-bind="v78:20:regnum" data-bind-kind="use">regnum</a> <span class="o">&lt;=</span> <a class="ref sym-ref" href="../include/gdb_machdep.h.html#L38" data-pop="macro GDB_REG_X29&#10;sys/arm64/include/gdb_machdep.h:38&#10;#define GDB_REG_X29 29">GDB_REG_X29</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S100">
+        <a class="diff-ln" href="#S100" aria-label="Link to line 100" title="Link to line 100">100</a>
+        <div class="diff-code"><pre class="line-code"><code>			<a class="ref sym-ref" href="../../kern/subr_kdb.c.html#L62" data-pop="variable kdb_thrctx&#10;sys/kern/subr_kdb.c:62&#10;struct pcb *kdb_thrctx = NULL;">kdb_thrctx</a><span class="o">-&gt;</span>pcb_x<span class="p">[</span><a class="ref sym-ref" href="gdb_machdep.c.html#L78" data-pop="variable regnum&#10;sys/arm64/arm64/gdb_machdep.c:78&#10;int regnum" data-bind="v78:20:regnum" data-bind-kind="use">regnum</a> <span class="o">-</span> <a class="ref sym-ref" href="../include/gdb_machdep.h.html#L37" data-pop="macro GDB_REG_X19&#10;sys/arm64/include/gdb_machdep.h:37&#10;#define GDB_REG_X19 19">GDB_REG_X19</a><span class="p">]</span> <span class="o">=</span> <a class="ref sym-ref" href="gdb_machdep.c.html#L80" data-pop="variable regval&#10;sys/arm64/arm64/gdb_machdep.c:80&#10;register_t regval = *(register_t *)val;" data-bind="v80:13:regval" data-bind-kind="use">regval</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S101">
+        <a class="diff-ln" href="#S101" aria-label="Link to line 101" title="Link to line 101">101</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S102">
+        <a class="diff-ln" href="#S102" aria-label="Link to line 102" title="Link to line 102">102</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">break</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S103">
+        <a class="diff-ln" href="#S103" aria-label="Link to line 103" title="Link to line 103">103</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S104">
+        <a class="diff-ln" href="#S104" aria-label="Link to line 104" title="Link to line 104">104</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S105">
+        <a class="diff-ln" href="#S105" aria-label="Link to line 105" title="Link to line 105">105</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S106">
+        <a class="diff-ln" href="#S106" aria-label="Link to line 106" title="Link to line 106">106</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Translates an arm64 exception type into the POSIX signal the GDB stub should associate with the stop. The four hardware and software debug exceptions -- a data watchpoint (<a class="ref sym-ref" href="../include/armreg.h.p2.html#L688" title="EXCP_WATCHPT_EL1" data-pop="macro EXCP_WATCHPT_EL1&#10;sys/arm64/include/armreg.h:688&#10;#define EXCP_WATCHPT_EL1 0x35 /* Watchpoint, from same EL */">EXCP_WATCHPT_EL1</a>), a software step (<a class="ref sym-ref" href="../include/armreg.h.p2.html#L686" title="EXCP_SOFTSTP_EL1" data-pop="macro EXCP_SOFTSTP_EL1&#10;sys/arm64/include/armreg.h:686&#10;#define EXCP_SOFTSTP_EL1 0x33 /* Software Step, from same EL */">EXCP_SOFTSTP_EL1</a>), a hardware breakpoint (<a class="ref sym-ref" href="../include/armreg.h.p2.html#L684" title="EXCP_BRKPT_EL1" data-pop="macro EXCP_BRKPT_EL1&#10;sys/arm64/include/armreg.h:684&#10;#define EXCP_BRKPT_EL1 0x31 /* Hardware breakpoint, from same EL */">EXCP_BRKPT_EL1</a>) and an explicit BRK instruction (<a class="ref sym-ref" href="../include/armreg.h.p2.html#L690" title="EXCP_BRK" data-pop="macro EXCP_BRK&#10;sys/arm64/include/armreg.h:690&#10;#define EXCP_BRK 0x3c /* Breakpoint */">EXCP_BRK</a>) -- all map to SIGTRAP, the conventional debugger-trap signal; anything else is reported as SIGEMT. The code argument is marked <a class="ref sym-ref" href="../../sys/cdefs.h.html#L150" title="__unused" data-pop="macro __unused&#10;sys/sys/cdefs.h:150&#10;#define __unused __attribute__((__unused__))">__unused</a> because on arm64 the exception type alone determines the signal.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S107">
+        <a class="diff-ln" href="#S107" aria-label="Link to line 107" title="Link to line 107">107</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="gdb_machdep.c.html#fn-107">gdb_cpu_signal</a></span><span class="p">(</span><span class="kt">int</span> <span class="bind-def" data-bind="v107:20:type" data-bind-kind="def">type</span><span class="p">,</span> <span class="kt">int</span> code <span class="bind-def" data-bind="v107:35:__unused" data-bind-kind="def">__unused</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S108">
+        <a class="diff-ln" href="#S108" aria-label="Link to line 108" title="Link to line 108">108</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S109">
+        <a class="diff-ln" href="#S109" aria-label="Link to line 109" title="Link to line 109">109</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S110">
+        <a class="diff-ln" href="#S110" aria-label="Link to line 110" title="Link to line 110">110</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">switch</span> <span class="p">(</span><a class="ref sym-ref" href="gdb_machdep.c.html#L107" data-pop="variable type&#10;sys/arm64/arm64/gdb_machdep.c:107&#10;int type&#10;Attributes: __unused" data-bind="v107:20:type" data-bind-kind="use">type</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>Grouping the debug exception classes together and falling through to SIGEMT for every other exception type keeps the mapping total: the stub always gets a signal number back.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S111">
+        <a class="diff-ln" href="#S111" aria-label="Link to line 111" title="Link to line 111">111</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">case</span> <span class="nl"><a class="ref sym-ref" href="../include/armreg.h.p2.html#L688" data-pop="macro EXCP_WATCHPT_EL1&#10;sys/arm64/include/armreg.h:688&#10;#define EXCP_WATCHPT_EL1 0x35 /* Watchpoint, from same EL */">EXCP_WATCHPT_EL1</a></span><span class="p">:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S112">
+        <a class="diff-ln" href="#S112" aria-label="Link to line 112" title="Link to line 112">112</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">case</span> <span class="nl"><a class="ref sym-ref" href="../include/armreg.h.p2.html#L686" data-pop="macro EXCP_SOFTSTP_EL1&#10;sys/arm64/include/armreg.h:686&#10;#define EXCP_SOFTSTP_EL1 0x33 /* Software Step, from same EL */">EXCP_SOFTSTP_EL1</a></span><span class="p">:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S113">
+        <a class="diff-ln" href="#S113" aria-label="Link to line 113" title="Link to line 113">113</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">case</span> <span class="nl"><a class="ref sym-ref" href="../include/armreg.h.p2.html#L684" data-pop="macro EXCP_BRKPT_EL1&#10;sys/arm64/include/armreg.h:684&#10;#define EXCP_BRKPT_EL1 0x31 /* Hardware breakpoint, from same EL */">EXCP_BRKPT_EL1</a></span><span class="p">:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S114">
+        <a class="diff-ln" href="#S114" aria-label="Link to line 114" title="Link to line 114">114</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">case</span> <span class="nl"><a class="ref sym-ref" href="../include/armreg.h.p2.html#L690" data-pop="macro EXCP_BRK&#10;sys/arm64/include/armreg.h:690&#10;#define EXCP_BRK 0x3c /* Breakpoint */">EXCP_BRK</a></span><span class="p">:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S115">
+        <a class="diff-ln" href="#S115" aria-label="Link to line 115" title="Link to line 115">115</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/signal.h.html#L78" data-pop="macro SIGTRAP&#10;sys/sys/signal.h:78&#10;#define SIGTRAP 5 /* trace trap (not reset when caught) */">SIGTRAP</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S116">
+        <a class="diff-ln" href="#S116" aria-label="Link to line 116" title="Link to line 116">116</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S117">
+        <a class="diff-ln" href="#S117" aria-label="Link to line 117" title="Link to line 117">117</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/signal.h.html#L83" data-pop="macro SIGEMT&#10;sys/sys/signal.h:83&#10;#define SIGEMT 7 /* EMT instruction */">SIGEMT</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S118">
+        <a class="diff-ln" href="#S118" aria-label="Link to line 118" title="Link to line 118">118</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S119">
+        <a class="diff-ln" href="#S119" aria-label="Link to line 119" title="Link to line 119">119</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S120">
+        <a class="diff-ln" href="#S120" aria-label="Link to line 120" title="Link to line 120">120</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Emits the machine-dependent part of the GDB remote-protocol stop reply. A stop reply is a 'T' packet made of semicolon-separated name:value pairs, so each reason string written here is terminated with ';' and the address is sent with <a class="ref sym-ref" href="../../gdb/gdb_int.h.html#fn-132" title="gdb_tx_varhex" data-pop="function gdb_tx_varhex&#10;sys/gdb/gdb_int.h:132&#10;static __inline void gdb_tx_varhex(uintmax_t n)">gdb_tx_varhex</a>(), which encodes a uintmax_t in the RSP length-prefixed hex form. Only watchpoints and hardware breakpoints produce a reason; every other exception type emits nothing and the reply simply ends after the remaining fields.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S121">
+        <a class="diff-ln" href="#S121" aria-label="Link to line 121" title="Link to line 121">121</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="gdb_machdep.c.html#fn-121">gdb_cpu_stop_reason</a></span><span class="p">(</span><span class="kt">int</span> <span class="bind-def" data-bind="v121:25:type" data-bind-kind="def">type</span><span class="p">,</span> <span class="kt">int</span> code <span class="bind-def" data-bind="v121:40:__unused" data-bind-kind="def">__unused</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S122">
+        <a class="diff-ln" href="#S122" aria-label="Link to line 122" title="Link to line 122">122</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S123">
+        <a class="diff-ln" href="#S123" aria-label="Link to line 123" title="Link to line 123">123</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S124">
+        <a class="diff-ln" href="#S124" aria-label="Link to line 124" title="Link to line 124">124</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">switch</span> <span class="p">(</span><a class="ref sym-ref" href="gdb_machdep.c.html#L121" data-pop="variable type&#10;sys/arm64/arm64/gdb_machdep.c:121&#10;int type&#10;Attributes: __unused" data-bind="v121:25:type" data-bind-kind="use">type</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>The default case is intentionally empty: <a class="ref sym-ref" href="../include/armreg.h.p2.html#L690" title="EXCP_BRK" data-pop="macro EXCP_BRK&#10;sys/arm64/include/armreg.h:690&#10;#define EXCP_BRK 0x3c /* Breakpoint */">EXCP_BRK</a> and <a class="ref sym-ref" href="../include/armreg.h.p2.html#L686" title="EXCP_SOFTSTP_EL1" data-pop="macro EXCP_SOFTSTP_EL1&#10;sys/arm64/include/armreg.h:686&#10;#define EXCP_SOFTSTP_EL1 0x33 /* Software Step, from same EL */">EXCP_SOFTSTP_EL1</a> reach the debugger without a reason string, so the stop reply carries no machine-specific detail for them.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S125">
+        <a class="diff-ln" href="#S125" aria-label="Link to line 125" title="Link to line 125">125</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">case</span> <span class="nl"><a class="ref sym-ref" href="../include/armreg.h.p2.html#L688" data-pop="macro EXCP_WATCHPT_EL1&#10;sys/arm64/include/armreg.h:688&#10;#define EXCP_WATCHPT_EL1 0x35 /* Watchpoint, from same EL */">EXCP_WATCHPT_EL1</a></span><span class="p">:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S126">
+        <a class="diff-ln" href="#S126" aria-label="Link to line 126" title="Link to line 126">126</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../../gdb/gdb_int.h.html#fn-125" data-pop="function gdb_tx_str&#10;sys/gdb/gdb_int.h:125&#10;static __inline void gdb_tx_str(const char *s)">gdb_tx_str</a></span><span class="p">(</span><span class="s">"watch:"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S127">
+        <a class="diff-ln" href="#S127" aria-label="Link to line 127" title="Link to line 127">127</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../../gdb/gdb_int.h.html#fn-132" data-pop="function gdb_tx_varhex&#10;sys/gdb/gdb_int.h:132&#10;static __inline void gdb_tx_varhex(uintmax_t n)">gdb_tx_varhex</a></span><span class="p">((</span><span class="kt">uintmax_t</span><span class="p">)</span><span class="nf"><a class="ref sym-ref" href="../include/_armreg.h.html#L47" data-pop="macro READ_SPECIALREG&#10;sys/arm64/include/_armreg.h:47&#10;#define READ_SPECIALREG(reg) \">READ_SPECIALREG</a></span><span class="p">(</span>far_el1<span class="p">));</span></code></pre></div>
+        <div class="diff-ann"><p>far_el1 is the EL1 Fault Address Register. For a watchpoint exception the hardware records the data address that triggered it there, and that address is what the debugger shows as the watchpoint location; the cast to uintmax_t feeds it to <a class="ref sym-ref" href="../../gdb/gdb_int.h.html#fn-132" title="gdb_tx_varhex" data-pop="function gdb_tx_varhex&#10;sys/gdb/gdb_int.h:132&#10;static __inline void gdb_tx_varhex(uintmax_t n)">gdb_tx_varhex</a>().</p></div>
+      </div>
+      
+      <div class="diff-row" id="S128">
+        <a class="diff-ln" href="#S128" aria-label="Link to line 128" title="Link to line 128">128</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../../gdb/gdb_int.h.html#fn-90" data-pop="function gdb_tx_char&#10;sys/gdb/gdb_int.h:90&#10;static __inline void gdb_tx_char(char c)">gdb_tx_char</a></span><span class="p">(</span><span class="sc">';'</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S129">
+        <a class="diff-ln" href="#S129" aria-label="Link to line 129" title="Link to line 129">129</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">break</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S130">
+        <a class="diff-ln" href="#S130" aria-label="Link to line 130" title="Link to line 130">130</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">case</span> <span class="nl"><a class="ref sym-ref" href="../include/armreg.h.p2.html#L684" data-pop="macro EXCP_BRKPT_EL1&#10;sys/arm64/include/armreg.h:684&#10;#define EXCP_BRKPT_EL1 0x31 /* Hardware breakpoint, from same EL */">EXCP_BRKPT_EL1</a></span><span class="p">:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S131">
+        <a class="diff-ln" href="#S131" aria-label="Link to line 131" title="Link to line 131">131</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../../gdb/gdb_int.h.html#fn-125" data-pop="function gdb_tx_str&#10;sys/gdb/gdb_int.h:125&#10;static __inline void gdb_tx_str(const char *s)">gdb_tx_str</a></span><span class="p">(</span><span class="s">"hwbreak:;"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p>Hardware breakpoint stop. The literal 'hwbreak:;' is the reason field GDB recognises for a breakpoint raised by the debug hardware rather than by an executed instruction.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S132">
+        <a class="diff-ln" href="#S132" aria-label="Link to line 132" title="Link to line 132">132</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">break</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S133">
+        <a class="diff-ln" href="#S133" aria-label="Link to line 133" title="Link to line 133">133</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">default</span><span class="o">:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S134">
+        <a class="diff-ln" href="#S134" aria-label="Link to line 134" title="Link to line 134">134</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">break</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S135">
+        <a class="diff-ln" href="#S135" aria-label="Link to line 135" title="Link to line 135">135</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S136">
+        <a class="diff-ln" href="#S136" aria-label="Link to line 136" title="Link to line 136">136</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+    </div>
+    
+  </div>
+  
+</div>
+
+
+
+
+
+<div class="code-panel" id="view-clang" data-view="clang" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm64/arm64/gdb_machdep.c.view-clang.html"></div>
+
+
+
+<div class="code-panel" id="view-functions" data-view="functions" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm64/arm64/gdb_machdep.c.view-functions.html"></div>
+
+
+
+<div class="code-panel" id="view-source" data-view="source" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm64/arm64/gdb_machdep.c.view-source.html"></div>
+<div class="code-panel" id="view-commented" data-view="commented" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm64/arm64/gdb_machdep.c.view-commented.html"></div>
+
+<script type="application/json" id="inactive-variants">{"amd64":[],"arm64":[],"riscv":[]}</script>
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../../../../assets/app.js" defer></script>
+</body>
+</html>

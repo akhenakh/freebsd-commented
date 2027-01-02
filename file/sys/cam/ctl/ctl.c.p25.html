@@ -1,0 +1,1094 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sys/cam/ctl/ctl.c · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../../../../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../../../../assets/chroma.css">
+<link rel="stylesheet" href="../../../../assets/chroma-light.css">
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body data-root="../../../../" data-search-src="../../../../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../../../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../../../../index.html">Home</a>
+      <a class="" href="../../../../boot.html">Boot Guide</a>
+      <a class="" href="../../../../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="active" href="../../../../files.html">Source Files</a>
+      <a class="" href="../../../../manpages.html">Man Pages</a>
+      <a class="" href="../../../../handbook.html">Developer Handbook</a>
+      <a class="" href="../../../../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../../../files.html">Source Files</a><span class="sep">/</span><a href="../../../../file/sys/">sys</a><span class="sep">/</span><a href="../../../../file/sys/cam/">cam</a><span class="sep">/</span><a href="../../../../file/sys/cam/ctl/">ctl</a><span class="sep">/</span><span>ctl.c</span>
+</nav>
+
+<header class="file-head">
+  <div>
+    <h1 class="file-title">ctl.c</h1>
+    <div class="file-path"><code>sys/cam/ctl/ctl.c</code></div>
+    
+  </div>
+  <div class="file-stats">
+    <span class="badge annotated">Annotated</span>
+    <span class="pill">C</span>
+    <span class="pill">14,552 lines</span>
+    <span class="pill">397.5 KiB</span>
+    
+    <label class="arch-select file-arch-select" title="Kernel architecture used to compute inactive #if branches in this source viewer">
+      <span class="arch-select-label">inactive #if</span>
+      <select id="arch-select" aria-label="Preprocessor architecture for inactive #if branches">
+        <option value="amd64">amd64</option>
+        <option value="arm64">arm64</option>
+        <option value="riscv">riscv</option>
+      </select>
+    </label>
+    
+  </div>
+</header>
+
+
+
+
+
+
+<div class="tabs" role="tablist" aria-label="File views">
+  <button class="tab active" type="button" data-tab="annotated" role="tab" aria-selected="true">Side by side</button>
+  <button class="tab" type="button" data-tab="functions" role="tab" aria-selected="false">Functions <span class="tab-count">4</span></button>
+  
+  
+  <button class="tab" type="button" data-tab="source" role="tab" aria-selected="false">Source</button>
+  <button class="tab" type="button" data-tab="commented" role="tab" aria-selected="false">Commented code</button>
+</div>
+
+
+
+
+<div class="code-panel" id="view-annotated" data-view="annotated" role="tabpanel">
+  <div class="annotation-note">
+    <span><strong>AI-assisted annotations</strong>, aligned to the original source by line diff. Click any linked symbol, function or file reference to jump to its definition, call graph or man page; switch tabs for plain source or the full commented copy.</span>
+    <a class="btn btn-small" href="#source">Plain source view</a>
+  </div>
+  
+  <div class="annotation-version" data-version="Qwen4-35B-A3B">
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 14,401–14,552 of 14,552</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="ctl.c.p24.html?view=annotated" rel="prev">← Prev</a>
+    <a class="pager-num" href="ctl.c.html?view=annotated">1</a><span class="pager-gap" aria-hidden="true">…</span><a class="pager-num" href="ctl.c.p23.html?view=annotated">23</a><a class="pager-num" href="ctl.c.p24.html?view=annotated">24</a><span class="pager-num current" aria-current="page">25</span>
+    
+  </div>
+</nav>
+
+    <div class="diff-view" role="table" aria-label="Source with side-by-side annotations">
+      
+      <div class="diff-row" id="S14401">
+        <a class="diff-ln" href="#S14401" aria-label="Link to line 14401" title="Link to line 14401">14401</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">sched_prio</span><span class="p">(</span>curthread<span class="p">,</span> <a class="ref sym-ref" href="../../sys/priority.h.html#L111" data-pop="macro PRI_MAX_KERN&#10;sys/sys/priority.h:111&#10;#define PRI_MAX_KERN (PRI_MIN_TIMESHARE - 1)">PRI_MAX_KERN</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14402">
+        <a class="diff-ln" href="#S14402" aria-label="Link to line 14402" title="Link to line 14402">14402</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/mutex.h.html#L160" data-pop="macro thread_unlock&#10;sys/sys/mutex.h:160&#10;#define thread_unlock(tdp) \">thread_unlock</a></span><span class="p">(</span>curthread<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14403">
+        <a class="diff-ln" href="#S14403" aria-label="Link to line 14403" title="Link to line 14403">14403</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14404">
+        <a class="diff-ln" href="#S14404" aria-label="Link to line 14404" title="Link to line 14404">14404</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">while</span> <span class="p">(</span><span class="o">!</span><a class="ref sym-ref" href="ctl.c.p24.html#L14391" data-pop="variable softc&#10;sys/cam/ctl/ctl.c:14391&#10;struct ctl_softc *softc = (struct ctl_softc *)arg;" data-bind="v14391:20:softc" data-bind-kind="use">softc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L419" data-pop="field shutdown (struct ctl_softc)&#10;sys/cam/ctl/ctl_private.h:419&#10;int&#10;Offset: +0x0104 (260 B)" data-bind="field:sys/cam/ctl/ctl_private.h:419:shutdown" data-bind-kind="use">shutdown</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14405">
+        <a class="diff-ln" href="#S14405" aria-label="Link to line 14405" title="Link to line 14405">14405</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../../sys/_mutex.h.html#L49" data-pop="field mtx_lock (struct mtx)&#10;sys/sys/_mutex.h:49&#10;volatile __uintptr_t&#10;Offset: +0x0018 (24 B)&#10;Canonical: volatile unsigned long" data-bind="field:sys/sys/_mutex.h:49:mtx_lock" data-bind-kind="use">mtx_lock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p24.html#L14391" data-pop="variable softc&#10;sys/cam/ctl/ctl.c:14391&#10;struct ctl_softc *softc = (struct ctl_softc *)arg;" data-bind="v14391:20:softc" data-bind-kind="use">softc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L389" data-pop="field ctl_lock (struct ctl_softc)&#10;sys/cam/ctl/ctl_private.h:389&#10;struct mtx&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_private.h:389:ctl_lock" data-bind-kind="use">ctl_lock</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14406">
+        <a class="diff-ln" href="#S14406" aria-label="Link to line 14406" title="Link to line 14406">14406</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../../sys/queue.h.html#L463" data-pop="macro STAILQ_FOREACH&#10;sys/sys/queue.h:463&#10;#define STAILQ_FOREACH(var, head, field) \">STAILQ_FOREACH</a></span><span class="p">(</span><a class="ref sym-ref" href="ctl.c.p24.html#L14392" data-pop="variable lun&#10;sys/cam/ctl/ctl.c:14392&#10;struct ctl_lun *lun;" data-bind="v14392:18:lun" data-bind-kind="use">lun</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p24.html#L14391" data-pop="variable softc&#10;sys/cam/ctl/ctl.c:14391&#10;struct ctl_softc *softc = (struct ctl_softc *)arg;" data-bind="v14391:20:softc" data-bind-kind="use">softc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L409" data-pop="field lun_list (struct ctl_softc)&#10;sys/cam/ctl/ctl_private.h:409&#10;struct (unnamed)&#10;Offset: +0x0098 (152 B)&#10;Canonical: struct ctl_softc::(unnamed)" data-bind="field:sys/cam/ctl/ctl_private.h:409:lun_list" data-bind-kind="use">lun_list</a><span class="p">,</span> <a class="ref sym-ref" href="ctl_private.h.html#L337" data-pop="field links (struct ctl_lun)&#10;sys/cam/ctl/ctl_private.h:337&#10;struct (unnamed)&#10;Offset: +0x0088 (136 B)&#10;Canonical: struct ctl_lun::(unnamed)" data-bind="field:sys/cam/ctl/ctl_private.h:337:links" data-bind-kind="use">links</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14407">
+        <a class="diff-ln" href="#S14407" aria-label="Link to line 14407" title="Link to line 14407">14407</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="ctl.c.p24.html#L14392" data-pop="variable lun&#10;sys/cam/ctl/ctl.c:14392&#10;struct ctl_lun *lun;" data-bind="v14392:18:lun" data-bind-kind="use">lun</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L325" data-pop="field flags (struct ctl_lun)&#10;sys/cam/ctl/ctl_private.h:325&#10;ctl_lun_flags&#10;Offset: +0x0028 (40 B)" data-bind="field:sys/cam/ctl/ctl_private.h:325:flags" data-bind-kind="use">flags</a> <span class="o">&amp;</span> <a class="ref sym-ref" href="ctl_private.h.html#L154" data-pop="enum constant CTL_LUN_DISABLED&#10;sys/cam/ctl/ctl_private.h:154&#10;int = 8 (0x8)" data-bind="const:sys/cam/ctl/ctl_private.h:154:CTL_LUN_DISABLED" data-bind-kind="use">CTL_LUN_DISABLED</a><span class="p">)</span> <span class="o">||</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14408">
+        <a class="diff-ln" href="#S14408" aria-label="Link to line 14408" title="Link to line 14408">14408</a>
+        <div class="diff-code"><pre class="line-code"><code>			    <span class="p">(</span><a class="ref sym-ref" href="ctl.c.p24.html#L14392" data-pop="variable lun&#10;sys/cam/ctl/ctl.c:14392&#10;struct ctl_lun *lun;" data-bind="v14392:18:lun" data-bind-kind="use">lun</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L325" data-pop="field flags (struct ctl_lun)&#10;sys/cam/ctl/ctl_private.h:325&#10;ctl_lun_flags&#10;Offset: +0x0028 (40 B)" data-bind="field:sys/cam/ctl/ctl_private.h:325:flags" data-bind-kind="use">flags</a> <span class="o">&amp;</span> <a class="ref sym-ref" href="ctl_private.h.html#L156" data-pop="enum constant CTL_LUN_NO_MEDIA&#10;sys/cam/ctl/ctl_private.h:156&#10;int = 64 (0x40)" data-bind="const:sys/cam/ctl/ctl_private.h:156:CTL_LUN_NO_MEDIA" data-bind-kind="use">CTL_LUN_NO_MEDIA</a><span class="p">)</span> <span class="o">||</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14409">
+        <a class="diff-ln" href="#S14409" aria-label="Link to line 14409" title="Link to line 14409">14409</a>
+        <div class="diff-code"><pre class="line-code"><code>			    <a class="ref sym-ref" href="ctl.c.p24.html#L14392" data-pop="variable lun&#10;sys/cam/ctl/ctl.c:14392&#10;struct ctl_lun *lun;" data-bind="v14392:18:lun" data-bind-kind="use">lun</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L330" data-pop="field backend (struct ctl_lun)&#10;sys/cam/ctl/ctl_private.h:330&#10;struct ctl_backend_driver *&#10;Offset: +0x0058 (88 B)" data-bind="field:sys/cam/ctl/ctl_private.h:330:backend" data-bind-kind="use">backend</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_backend.h.html#L193" data-pop="field lun_attr (struct ctl_backend_driver)&#10;sys/cam/ctl/ctl_backend.h:193&#10;be_lunattr_t&#10;Offset: +0x0060 (96 B)&#10;Canonical: unsigned long (*)(struct ctl_be_lun *, const char *)" data-bind="field:sys/cam/ctl/ctl_backend.h:193:lun_attr" data-bind-kind="use">lun_attr</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14410">
+        <a class="diff-ln" href="#S14410" aria-label="Link to line 14410" title="Link to line 14410">14410</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="k">continue</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14411">
+        <a class="diff-ln" href="#S14411" aria-label="Link to line 14411" title="Link to line 14411">14411</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="ctl.c.p24.html#L14392" data-pop="variable lun&#10;sys/cam/ctl/ctl.c:14392&#10;struct ctl_lun *lun;" data-bind="v14392:18:lun" data-bind-kind="use">lun</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L325" data-pop="field flags (struct ctl_lun)&#10;sys/cam/ctl/ctl_private.h:325&#10;ctl_lun_flags&#10;Offset: +0x0028 (40 B)" data-bind="field:sys/cam/ctl/ctl_private.h:325:flags" data-bind-kind="use">flags</a> <span class="o">&amp;</span> <a class="ref sym-ref" href="ctl_private.h.html#L159" data-pop="enum constant CTL_LUN_PRIMARY_SC&#10;sys/cam/ctl/ctl_private.h:159&#10;int = 512 (0x200)" data-bind="const:sys/cam/ctl/ctl_private.h:159:CTL_LUN_PRIMARY_SC" data-bind-kind="use">CTL_LUN_PRIMARY_SC</a><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span> <span class="o">&amp;&amp;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14412">
+        <a class="diff-ln" href="#S14412" aria-label="Link to line 14412" title="Link to line 14412">14412</a>
+        <div class="diff-code"><pre class="line-code"><code>			    <a class="ref sym-ref" href="ctl.c.p24.html#L14391" data-pop="variable softc&#10;sys/cam/ctl/ctl.c:14391&#10;struct ctl_softc *softc = (struct ctl_softc *)arg;" data-bind="v14391:20:softc" data-bind-kind="use">softc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L393" data-pop="field ha_mode (struct ctl_softc)&#10;sys/cam/ctl/ctl_private.h:393&#10;ctl_ha_mode&#10;Offset: +0x0030 (48 B)" data-bind="field:sys/cam/ctl/ctl_private.h:393:ha_mode" data-bind-kind="use">ha_mode</a> <span class="o">==</span> <a class="ref sym-ref" href="ctl_ha.h.html#L55" data-pop="enum constant CTL_HA_MODE_XFER&#10;sys/cam/ctl/ctl_ha.h:55&#10;int = 2 (0x2)" data-bind="const:sys/cam/ctl/ctl_ha.h:55:CTL_HA_MODE_XFER" data-bind-kind="use">CTL_HA_MODE_XFER</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14413">
+        <a class="diff-ln" href="#S14413" aria-label="Link to line 14413" title="Link to line 14413">14413</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="k">continue</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14414">
+        <a class="diff-ln" href="#S14414" aria-label="Link to line 14414" title="Link to line 14414">14414</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="ctl.c.p24.html#L14392" data-pop="variable lun&#10;sys/cam/ctl/ctl.c:14392&#10;struct ctl_lun *lun;" data-bind="v14392:18:lun" data-bind-kind="use">lun</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L261" data-pop="macro MODE_RWER&#10;sys/cam/ctl/ctl_private.h:261&#10;#define MODE_RWER mode_pages.rw_er_page[CTL_PAGE_CURRENT]">MODE_RWER</a><span class="p">.</span><a class="ref sym-ref" href="../scsi/scsi_da.h.html#L625" data-pop="field byte8 (struct scsi_da_rw_recovery_page)&#10;sys/cam/scsi/scsi_da.h:625&#10;uint8_t&#10;Offset: +0x0007 (7 B)&#10;Canonical: unsigned char" data-bind="field:sys/cam/scsi/scsi_da.h:625:byte8" data-bind-kind="use">byte8</a> <span class="o">&amp;</span> <a class="ref sym-ref" href="../scsi/scsi_da.h.html#L626" data-pop="macro SMS_RWER_LBPERE&#10;sys/cam/scsi/scsi_da.h:626&#10;#define SMS_RWER_LBPERE 0x80">SMS_RWER_LBPERE</a><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14415">
+        <a class="diff-ln" href="#S14415" aria-label="Link to line 14415" title="Link to line 14415">14415</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="k">continue</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14416">
+        <a class="diff-ln" href="#S14416" aria-label="Link to line 14416" title="Link to line 14416">14416</a>
+        <div class="diff-code"><pre class="line-code"><code>			<a class="ref sym-ref" href="ctl.c.p24.html#L14397" data-pop="variable e&#10;sys/cam/ctl/ctl.c:14397&#10;int i, e, set;" data-bind="v14397:9:e" data-bind-kind="use">e</a> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14417">
+        <a class="diff-ln" href="#S14417" aria-label="Link to line 14417" title="Link to line 14417">14417</a>
+        <div class="diff-code"><pre class="line-code"><code>			<a class="ref sym-ref" href="ctl.c.p24.html#L14393" data-pop="variable page&#10;sys/cam/ctl/ctl.c:14393&#10;struct ctl_logical_block_provisioning_page *page;" data-bind="v14393:46:page" data-bind-kind="use">page</a> <span class="o">=</span> <span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p24.html#L14392" data-pop="variable lun&#10;sys/cam/ctl/ctl.c:14392&#10;struct ctl_lun *lun;" data-bind="v14392:18:lun" data-bind-kind="use">lun</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L267" data-pop="macro MODE_LBP&#10;sys/cam/ctl/ctl_private.h:267&#10;#define MODE_LBP mode_pages.lbp_page[CTL_PAGE_CURRENT]">MODE_LBP</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14418">
+        <a class="diff-ln" href="#S14418" aria-label="Link to line 14418" title="Link to line 14418">14418</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">for</span> <span class="p">(</span><a class="ref sym-ref" href="ctl.c.p24.html#L14397" data-pop="variable i&#10;sys/cam/ctl/ctl.c:14397&#10;int i, e, set;" data-bind="v14397:6:i" data-bind-kind="use">i</a> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <a class="ref sym-ref" href="ctl.c.p24.html#L14397" data-pop="variable i&#10;sys/cam/ctl/ctl.c:14397&#10;int i, e, set;" data-bind="v14397:6:i" data-bind-kind="use">i</a> <span class="o">&lt;</span> <a class="ref sym-ref" href="ctl_private.h.html#L213" data-pop="macro CTL_NUM_LBP_THRESH&#10;sys/cam/ctl/ctl_private.h:213&#10;#define CTL_NUM_LBP_THRESH 4">CTL_NUM_LBP_THRESH</a><span class="p">;</span> <a class="ref sym-ref" href="ctl.c.p24.html#L14397" data-pop="variable i&#10;sys/cam/ctl/ctl.c:14397&#10;int i, e, set;" data-bind="v14397:6:i" data-bind-kind="use">i</a><span class="o">++</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14419">
+        <a class="diff-ln" href="#S14419" aria-label="Link to line 14419" title="Link to line 14419">14419</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="ctl.c.p24.html#L14393" data-pop="variable page&#10;sys/cam/ctl/ctl.c:14393&#10;struct ctl_logical_block_provisioning_page *page;" data-bind="v14393:46:page" data-bind-kind="use">page</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L220" data-pop="field descr (struct ctl_logical_block_provisioning_page)&#10;sys/cam/ctl/ctl_private.h:220&#10;struct scsi_logical_block_provisioning_page_descr[4]&#10;Offset: +0x0010 (16 B)" data-bind="field:sys/cam/ctl/ctl_private.h:220:descr" data-bind-kind="use">descr</a><span class="p">[</span><a class="ref sym-ref" href="ctl.c.p24.html#L14397" data-pop="variable i&#10;sys/cam/ctl/ctl.c:14397&#10;int i, e, set;" data-bind="v14397:6:i" data-bind-kind="use">i</a><span class="p">].</span><a class="ref sym-ref" href="../scsi/scsi_all.h.p2.html#L832" data-pop="field flags (struct scsi_logical_block_provisioning_page_descr)&#10;sys/cam/scsi/scsi_all.h:832&#10;uint8_t&#10;Offset: +0x0000 (0 B)&#10;Canonical: unsigned char" data-bind="field:sys/cam/scsi/scsi_all.h:832:flags" data-bind-kind="use">flags</a> <span class="o">&amp;</span> <a class="ref sym-ref" href="../scsi/scsi_all.h.p2.html#L833" data-pop="macro SLBPPD_ENABLED&#10;sys/cam/scsi/scsi_all.h:833&#10;#define SLBPPD_ENABLED 0x80">SLBPPD_ENABLED</a><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14420">
+        <a class="diff-ln" href="#S14420" aria-label="Link to line 14420" title="Link to line 14420">14420</a>
+        <div class="diff-code"><pre class="line-code"><code>					<span class="k">continue</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14421">
+        <a class="diff-ln" href="#S14421" aria-label="Link to line 14421" title="Link to line 14421">14421</a>
+        <div class="diff-code"><pre class="line-code"><code>				<a class="ref sym-ref" href="ctl.c.p24.html#L14396" data-pop="variable thres&#10;sys/cam/ctl/ctl.c:14396&#10;uint64_t thres, val;" data-bind="v14396:11:thres" data-bind-kind="use">thres</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../scsi/scsi_all.h.p8.html#fn-4478" data-pop="function scsi_4btoul&#10;sys/cam/scsi/scsi_all.h:4478&#10;static __inline uint32_t scsi_4btoul(const uint8_t *bytes)">scsi_4btoul</a></span><span class="p">(</span><a class="ref sym-ref" href="ctl.c.p24.html#L14393" data-pop="variable page&#10;sys/cam/ctl/ctl.c:14393&#10;struct ctl_logical_block_provisioning_page *page;" data-bind="v14393:46:page" data-bind-kind="use">page</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L220" data-pop="field descr (struct ctl_logical_block_provisioning_page)&#10;sys/cam/ctl/ctl_private.h:220&#10;struct scsi_logical_block_provisioning_page_descr[4]&#10;Offset: +0x0010 (16 B)" data-bind="field:sys/cam/ctl/ctl_private.h:220:descr" data-bind-kind="use">descr</a><span class="p">[</span><a class="ref sym-ref" href="ctl.c.p24.html#L14397" data-pop="variable i&#10;sys/cam/ctl/ctl.c:14397&#10;int i, e, set;" data-bind="v14397:6:i" data-bind-kind="use">i</a><span class="p">].</span><a class="ref sym-ref" href="../scsi/scsi_all.h.p2.html#L840" data-pop="field count (struct scsi_logical_block_provisioning_page_descr)&#10;sys/cam/scsi/scsi_all.h:840&#10;uint8_t[4]&#10;Offset: +0x0004 (4 B)&#10;Canonical: unsigned char[4]" data-bind="field:sys/cam/scsi/scsi_all.h:840:count" data-bind-kind="use">count</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14422">
+        <a class="diff-ln" href="#S14422" aria-label="Link to line 14422" title="Link to line 14422">14422</a>
+        <div class="diff-code"><pre class="line-code"><code>				<a class="ref sym-ref" href="ctl.c.p24.html#L14396" data-pop="variable thres&#10;sys/cam/ctl/ctl.c:14396&#10;uint64_t thres, val;" data-bind="v14396:11:thres" data-bind-kind="use">thres</a> <span class="o">&lt;&lt;=</span> <a class="ref sym-ref" href="ctl_private.h.html#L214" data-pop="macro CTL_LBP_EXPONENT&#10;sys/cam/ctl/ctl_private.h:214&#10;#define CTL_LBP_EXPONENT 11 /* 2048 sectors */">CTL_LBP_EXPONENT</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14423">
+        <a class="diff-ln" href="#S14423" aria-label="Link to line 14423" title="Link to line 14423">14423</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="k">switch</span> <span class="p">(</span><a class="ref sym-ref" href="ctl.c.p24.html#L14393" data-pop="variable page&#10;sys/cam/ctl/ctl.c:14393&#10;struct ctl_logical_block_provisioning_page *page;" data-bind="v14393:46:page" data-bind-kind="use">page</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L220" data-pop="field descr (struct ctl_logical_block_provisioning_page)&#10;sys/cam/ctl/ctl_private.h:220&#10;struct scsi_logical_block_provisioning_page_descr[4]&#10;Offset: +0x0010 (16 B)" data-bind="field:sys/cam/ctl/ctl_private.h:220:descr" data-bind-kind="use">descr</a><span class="p">[</span><a class="ref sym-ref" href="ctl.c.p24.html#L14397" data-pop="variable i&#10;sys/cam/ctl/ctl.c:14397&#10;int i, e, set;" data-bind="v14397:6:i" data-bind-kind="use">i</a><span class="p">].</span><a class="ref sym-ref" href="../scsi/scsi_all.h.p2.html#L838" data-pop="field resource (struct scsi_logical_block_provisioning_page_descr)&#10;sys/cam/scsi/scsi_all.h:838&#10;uint8_t&#10;Offset: +0x0001 (1 B)&#10;Canonical: unsigned char" data-bind="field:sys/cam/scsi/scsi_all.h:838:resource" data-bind-kind="use">resource</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14424">
+        <a class="diff-ln" href="#S14424" aria-label="Link to line 14424" title="Link to line 14424">14424</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="k">case</span> <span class="mh">0x01</span><span class="o">:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14425">
+        <a class="diff-ln" href="#S14425" aria-label="Link to line 14425" title="Link to line 14425">14425</a>
+        <div class="diff-code"><pre class="line-code"><code>					<a class="ref sym-ref" href="ctl.c.p24.html#L14394" data-pop="variable attr&#10;sys/cam/ctl/ctl.c:14394&#10;const char *attr;" data-bind="v14394:14:attr" data-bind-kind="use">attr</a> <span class="o">=</span> <span class="s">"blocksavail"</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14426">
+        <a class="diff-ln" href="#S14426" aria-label="Link to line 14426" title="Link to line 14426">14426</a>
+        <div class="diff-code"><pre class="line-code"><code>					<span class="k">break</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14427">
+        <a class="diff-ln" href="#S14427" aria-label="Link to line 14427" title="Link to line 14427">14427</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="k">case</span> <span class="mh">0x02</span><span class="o">:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14428">
+        <a class="diff-ln" href="#S14428" aria-label="Link to line 14428" title="Link to line 14428">14428</a>
+        <div class="diff-code"><pre class="line-code"><code>					<a class="ref sym-ref" href="ctl.c.p24.html#L14394" data-pop="variable attr&#10;sys/cam/ctl/ctl.c:14394&#10;const char *attr;" data-bind="v14394:14:attr" data-bind-kind="use">attr</a> <span class="o">=</span> <span class="s">"blocksused"</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14429">
+        <a class="diff-ln" href="#S14429" aria-label="Link to line 14429" title="Link to line 14429">14429</a>
+        <div class="diff-code"><pre class="line-code"><code>					<span class="k">break</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14430">
+        <a class="diff-ln" href="#S14430" aria-label="Link to line 14430" title="Link to line 14430">14430</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="k">case</span> <span class="mh">0xf1</span><span class="o">:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14431">
+        <a class="diff-ln" href="#S14431" aria-label="Link to line 14431" title="Link to line 14431">14431</a>
+        <div class="diff-code"><pre class="line-code"><code>					<a class="ref sym-ref" href="ctl.c.p24.html#L14394" data-pop="variable attr&#10;sys/cam/ctl/ctl.c:14394&#10;const char *attr;" data-bind="v14394:14:attr" data-bind-kind="use">attr</a> <span class="o">=</span> <span class="s">"poolblocksavail"</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14432">
+        <a class="diff-ln" href="#S14432" aria-label="Link to line 14432" title="Link to line 14432">14432</a>
+        <div class="diff-code"><pre class="line-code"><code>					<span class="k">break</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14433">
+        <a class="diff-ln" href="#S14433" aria-label="Link to line 14433" title="Link to line 14433">14433</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="k">case</span> <span class="mh">0xf2</span><span class="o">:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14434">
+        <a class="diff-ln" href="#S14434" aria-label="Link to line 14434" title="Link to line 14434">14434</a>
+        <div class="diff-code"><pre class="line-code"><code>					<a class="ref sym-ref" href="ctl.c.p24.html#L14394" data-pop="variable attr&#10;sys/cam/ctl/ctl.c:14394&#10;const char *attr;" data-bind="v14394:14:attr" data-bind-kind="use">attr</a> <span class="o">=</span> <span class="s">"poolblocksused"</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14435">
+        <a class="diff-ln" href="#S14435" aria-label="Link to line 14435" title="Link to line 14435">14435</a>
+        <div class="diff-code"><pre class="line-code"><code>					<span class="k">break</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14436">
+        <a class="diff-ln" href="#S14436" aria-label="Link to line 14436" title="Link to line 14436">14436</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="k">default</span><span class="o">:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14437">
+        <a class="diff-ln" href="#S14437" aria-label="Link to line 14437" title="Link to line 14437">14437</a>
+        <div class="diff-code"><pre class="line-code"><code>					<span class="k">continue</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14438">
+        <a class="diff-ln" href="#S14438" aria-label="Link to line 14438" title="Link to line 14438">14438</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14439">
+        <a class="diff-ln" href="#S14439" aria-label="Link to line 14439" title="Link to line 14439">14439</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="nf"><a class="ref sym-ref" href="../../sys/mutex.h.html#L390" data-pop="macro mtx_unlock&#10;sys/sys/mutex.h:390&#10;#define mtx_unlock(m) mtx_unlock_flags((m), 0)">mtx_unlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p24.html#L14391" data-pop="variable softc&#10;sys/cam/ctl/ctl.c:14391&#10;struct ctl_softc *softc = (struct ctl_softc *)arg;" data-bind="v14391:20:softc" data-bind-kind="use">softc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L389" data-pop="field ctl_lock (struct ctl_softc)&#10;sys/cam/ctl/ctl_private.h:389&#10;struct mtx&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_private.h:389:ctl_lock" data-bind-kind="use">ctl_lock</a><span class="p">);</span> <span class="c1">// XXX</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14440">
+        <a class="diff-ln" href="#S14440" aria-label="Link to line 14440" title="Link to line 14440">14440</a>
+        <div class="diff-code"><pre class="line-code"><code>				<a class="ref sym-ref" href="ctl.c.p24.html#L14396" data-pop="variable val&#10;sys/cam/ctl/ctl.c:14396&#10;uint64_t thres, val;" data-bind="v14396:18:val" data-bind-kind="use">val</a> <span class="o">=</span> <a class="ref sym-ref" href="ctl.c.p24.html#L14392" data-pop="variable lun&#10;sys/cam/ctl/ctl.c:14392&#10;struct ctl_lun *lun;" data-bind="v14392:18:lun" data-bind-kind="use">lun</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L330" data-pop="field backend (struct ctl_lun)&#10;sys/cam/ctl/ctl_private.h:330&#10;struct ctl_backend_driver *&#10;Offset: +0x0058 (88 B)" data-bind="field:sys/cam/ctl/ctl_private.h:330:backend" data-bind-kind="use">backend</a><span class="o">-&gt;</span><span class="nf"><a class="ref sym-ref" href="ctl_backend.h.html#L193" data-pop="field lun_attr (struct ctl_backend_driver)&#10;sys/cam/ctl/ctl_backend.h:193&#10;be_lunattr_t&#10;Offset: +0x0060 (96 B)&#10;Canonical: unsigned long (*)(struct ctl_be_lun *, const char *)" data-bind="field:sys/cam/ctl/ctl_backend.h:193:lun_attr" data-bind-kind="use">lun_attr</a></span><span class="p">(</span><a class="ref sym-ref" href="ctl.c.p24.html#L14392" data-pop="variable lun&#10;sys/cam/ctl/ctl.c:14392&#10;struct ctl_lun *lun;" data-bind="v14392:18:lun" data-bind-kind="use">lun</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L329" data-pop="field be_lun (struct ctl_lun)&#10;sys/cam/ctl/ctl_private.h:329&#10;struct ctl_be_lun *&#10;Offset: +0x0050 (80 B)" data-bind="field:sys/cam/ctl/ctl_private.h:329:be_lun" data-bind-kind="use">be_lun</a><span class="p">,</span> <a class="ref sym-ref" href="ctl.c.p24.html#L14394" data-pop="variable attr&#10;sys/cam/ctl/ctl.c:14394&#10;const char *attr;" data-bind="v14394:14:attr" data-bind-kind="use">attr</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14441">
+        <a class="diff-ln" href="#S14441" aria-label="Link to line 14441" title="Link to line 14441">14441</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="nf"><a class="ref sym-ref" href="../../sys/_mutex.h.html#L49" data-pop="field mtx_lock (struct mtx)&#10;sys/sys/_mutex.h:49&#10;volatile __uintptr_t&#10;Offset: +0x0018 (24 B)&#10;Canonical: volatile unsigned long" data-bind="field:sys/sys/_mutex.h:49:mtx_lock" data-bind-kind="use">mtx_lock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p24.html#L14391" data-pop="variable softc&#10;sys/cam/ctl/ctl.c:14391&#10;struct ctl_softc *softc = (struct ctl_softc *)arg;" data-bind="v14391:20:softc" data-bind-kind="use">softc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L389" data-pop="field ctl_lock (struct ctl_softc)&#10;sys/cam/ctl/ctl_private.h:389&#10;struct mtx&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_private.h:389:ctl_lock" data-bind-kind="use">ctl_lock</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14442">
+        <a class="diff-ln" href="#S14442" aria-label="Link to line 14442" title="Link to line 14442">14442</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="ctl.c.p24.html#L14396" data-pop="variable val&#10;sys/cam/ctl/ctl.c:14396&#10;uint64_t thres, val;" data-bind="v14396:18:val" data-bind-kind="use">val</a> <span class="o">==</span> <a class="ref sym-ref" href="../../x86/include/_stdint.h.html#L81" data-pop="macro UINT64_MAX&#10;sys/x86/include/_stdint.h:81&#10;#define UINT64_MAX 0xffffffffffffffff">UINT64_MAX</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14443">
+        <a class="diff-ln" href="#S14443" aria-label="Link to line 14443" title="Link to line 14443">14443</a>
+        <div class="diff-code"><pre class="line-code"><code>					<span class="k">continue</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14444">
+        <a class="diff-ln" href="#S14444" aria-label="Link to line 14444" title="Link to line 14444">14444</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="ctl.c.p24.html#L14393" data-pop="variable page&#10;sys/cam/ctl/ctl.c:14393&#10;struct ctl_logical_block_provisioning_page *page;" data-bind="v14393:46:page" data-bind-kind="use">page</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L220" data-pop="field descr (struct ctl_logical_block_provisioning_page)&#10;sys/cam/ctl/ctl_private.h:220&#10;struct scsi_logical_block_provisioning_page_descr[4]&#10;Offset: +0x0010 (16 B)" data-bind="field:sys/cam/ctl/ctl_private.h:220:descr" data-bind-kind="use">descr</a><span class="p">[</span><a class="ref sym-ref" href="ctl.c.p24.html#L14397" data-pop="variable i&#10;sys/cam/ctl/ctl.c:14397&#10;int i, e, set;" data-bind="v14397:6:i" data-bind-kind="use">i</a><span class="p">].</span><a class="ref sym-ref" href="../scsi/scsi_all.h.p2.html#L832" data-pop="field flags (struct scsi_logical_block_provisioning_page_descr)&#10;sys/cam/scsi/scsi_all.h:832&#10;uint8_t&#10;Offset: +0x0000 (0 B)&#10;Canonical: unsigned char" data-bind="field:sys/cam/scsi/scsi_all.h:832:flags" data-bind-kind="use">flags</a> <span class="o">&amp;</span> <a class="ref sym-ref" href="../scsi/scsi_all.h.p2.html#L835" data-pop="macro SLBPPD_ARMING_MASK&#10;sys/cam/scsi/scsi_all.h:835&#10;#define SLBPPD_ARMING_MASK 0x07">SLBPPD_ARMING_MASK</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14445">
+        <a class="diff-ln" href="#S14445" aria-label="Link to line 14445" title="Link to line 14445">14445</a>
+        <div class="diff-code"><pre class="line-code"><code>				    <span class="o">==</span> <a class="ref sym-ref" href="../scsi/scsi_all.h.p2.html#L837" data-pop="macro SLBPPD_ARMING_INC&#10;sys/cam/scsi/scsi_all.h:837&#10;#define SLBPPD_ARMING_INC 0x01">SLBPPD_ARMING_INC</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14446">
+        <a class="diff-ln" href="#S14446" aria-label="Link to line 14446" title="Link to line 14446">14446</a>
+        <div class="diff-code"><pre class="line-code"><code>					<a class="ref sym-ref" href="ctl.c.p24.html#L14397" data-pop="variable e&#10;sys/cam/ctl/ctl.c:14397&#10;int i, e, set;" data-bind="v14397:9:e" data-bind-kind="use">e</a> <span class="o">=</span> <span class="p">(</span><a class="ref sym-ref" href="ctl.c.p24.html#L14396" data-pop="variable val&#10;sys/cam/ctl/ctl.c:14396&#10;uint64_t thres, val;" data-bind="v14396:18:val" data-bind-kind="use">val</a> <span class="o">&gt;=</span> <a class="ref sym-ref" href="ctl.c.p24.html#L14396" data-pop="variable thres&#10;sys/cam/ctl/ctl.c:14396&#10;uint64_t thres, val;" data-bind="v14396:11:thres" data-bind-kind="use">thres</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14447">
+        <a class="diff-ln" href="#S14447" aria-label="Link to line 14447" title="Link to line 14447">14447</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="k">else</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14448">
+        <a class="diff-ln" href="#S14448" aria-label="Link to line 14448" title="Link to line 14448">14448</a>
+        <div class="diff-code"><pre class="line-code"><code>					<a class="ref sym-ref" href="ctl.c.p24.html#L14397" data-pop="variable e&#10;sys/cam/ctl/ctl.c:14397&#10;int i, e, set;" data-bind="v14397:9:e" data-bind-kind="use">e</a> <span class="o">=</span> <span class="p">(</span><a class="ref sym-ref" href="ctl.c.p24.html#L14396" data-pop="variable val&#10;sys/cam/ctl/ctl.c:14396&#10;uint64_t thres, val;" data-bind="v14396:18:val" data-bind-kind="use">val</a> <span class="o">&lt;=</span> <a class="ref sym-ref" href="ctl.c.p24.html#L14396" data-pop="variable thres&#10;sys/cam/ctl/ctl.c:14396&#10;uint64_t thres, val;" data-bind="v14396:11:thres" data-bind-kind="use">thres</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14449">
+        <a class="diff-ln" href="#S14449" aria-label="Link to line 14449" title="Link to line 14449">14449</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="ctl.c.p24.html#L14397" data-pop="variable e&#10;sys/cam/ctl/ctl.c:14397&#10;int i, e, set;" data-bind="v14397:9:e" data-bind-kind="use">e</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14450">
+        <a class="diff-ln" href="#S14450" aria-label="Link to line 14450" title="Link to line 14450">14450</a>
+        <div class="diff-code"><pre class="line-code"><code>					<span class="k">break</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14451">
+        <a class="diff-ln" href="#S14451" aria-label="Link to line 14451" title="Link to line 14451">14451</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14452">
+        <a class="diff-ln" href="#S14452" aria-label="Link to line 14452" title="Link to line 14452">14452</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="../../sys/_mutex.h.html#L49" data-pop="field mtx_lock (struct mtx)&#10;sys/sys/_mutex.h:49&#10;volatile __uintptr_t&#10;Offset: +0x0018 (24 B)&#10;Canonical: volatile unsigned long" data-bind="field:sys/sys/_mutex.h:49:mtx_lock" data-bind-kind="use">mtx_lock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p24.html#L14392" data-pop="variable lun&#10;sys/cam/ctl/ctl.c:14392&#10;struct ctl_lun *lun;" data-bind="v14392:18:lun" data-bind-kind="use">lun</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L323" data-pop="field lun_lock (struct ctl_lun)&#10;sys/cam/ctl/ctl_private.h:323&#10;struct mtx&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_private.h:323:lun_lock" data-bind-kind="use">lun_lock</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14453">
+        <a class="diff-ln" href="#S14453" aria-label="Link to line 14453" title="Link to line 14453">14453</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="ctl.c.p24.html#L14397" data-pop="variable e&#10;sys/cam/ctl/ctl.c:14397&#10;int i, e, set;" data-bind="v14397:9:e" data-bind-kind="use">e</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14454">
+        <a class="diff-ln" href="#S14454" aria-label="Link to line 14454" title="Link to line 14454">14454</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="nf"><a class="ref sym-ref" href="../scsi/scsi_all.h.p8.html#fn-4432" data-pop="function scsi_u64to8b&#10;sys/cam/scsi/scsi_all.h:4432&#10;static __inline void scsi_u64to8b(uint64_t val, uint8_t *bytes)">scsi_u64to8b</a></span><span class="p">((</span><span class="kt">uint8_t</span> <span class="o">*</span><span class="p">)</span><span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p24.html#L14393" data-pop="variable page&#10;sys/cam/ctl/ctl.c:14393&#10;struct ctl_logical_block_provisioning_page *page;" data-bind="v14393:46:page" data-bind-kind="use">page</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L220" data-pop="field descr (struct ctl_logical_block_provisioning_page)&#10;sys/cam/ctl/ctl_private.h:220&#10;struct scsi_logical_block_provisioning_page_descr[4]&#10;Offset: +0x0010 (16 B)" data-bind="field:sys/cam/ctl/ctl_private.h:220:descr" data-bind-kind="use">descr</a><span class="p">[</span><a class="ref sym-ref" href="ctl.c.p24.html#L14397" data-pop="variable i&#10;sys/cam/ctl/ctl.c:14397&#10;int i, e, set;" data-bind="v14397:6:i" data-bind-kind="use">i</a><span class="p">]</span> <span class="o">-</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14455">
+        <a class="diff-ln" href="#S14455" aria-label="Link to line 14455" title="Link to line 14455">14455</a>
+        <div class="diff-code"><pre class="line-code"><code>				    <span class="p">(</span><span class="kt">uint8_t</span> <span class="o">*</span><span class="p">)</span><a class="ref sym-ref" href="ctl.c.p24.html#L14393" data-pop="variable page&#10;sys/cam/ctl/ctl.c:14393&#10;struct ctl_logical_block_provisioning_page *page;" data-bind="v14393:46:page" data-bind-kind="use">page</a><span class="p">,</span> <a class="ref sym-ref" href="ctl.c.p24.html#L14392" data-pop="variable lun&#10;sys/cam/ctl/ctl.c:14392&#10;struct ctl_lun *lun;" data-bind="v14392:18:lun" data-bind-kind="use">lun</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L340" data-pop="field ua_tpt_info (struct ctl_lun)&#10;sys/cam/ctl/ctl_private.h:340&#10;uint8_t[8]&#10;Offset: +0x00a0 (160 B)&#10;Canonical: unsigned char[8]" data-bind="field:sys/cam/ctl/ctl_private.h:340:ua_tpt_info" data-bind-kind="use">ua_tpt_info</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14456">
+        <a class="diff-ln" href="#S14456" aria-label="Link to line 14456" title="Link to line 14456">14456</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="ctl.c.p24.html#L14392" data-pop="variable lun&#10;sys/cam/ctl/ctl.c:14392&#10;struct ctl_lun *lun;" data-bind="v14392:18:lun" data-bind-kind="use">lun</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L341" data-pop="field lasttpt (struct ctl_lun)&#10;sys/cam/ctl/ctl_private.h:341&#10;time_t&#10;Offset: +0x00a8 (168 B)&#10;Canonical: long" data-bind="field:sys/cam/ctl/ctl_private.h:341:lasttpt" data-bind-kind="use">lasttpt</a> <span class="o">==</span> <span class="mi">0</span> <span class="o">||</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14457">
+        <a class="diff-ln" href="#S14457" aria-label="Link to line 14457" title="Link to line 14457">14457</a>
+        <div class="diff-code"><pre class="line-code"><code>				    <a class="ref sym-ref" href="../../kern/kern_tc.c.html#L106" data-pop="variable time_uptime&#10;sys/kern/kern_tc.c:106&#10;volatile time_t time_uptime = 1;">time_uptime</a> <span class="o">-</span> <a class="ref sym-ref" href="ctl.c.p24.html#L14392" data-pop="variable lun&#10;sys/cam/ctl/ctl.c:14392&#10;struct ctl_lun *lun;" data-bind="v14392:18:lun" data-bind-kind="use">lun</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L341" data-pop="field lasttpt (struct ctl_lun)&#10;sys/cam/ctl/ctl_private.h:341&#10;time_t&#10;Offset: +0x00a8 (168 B)&#10;Canonical: long" data-bind="field:sys/cam/ctl/ctl_private.h:341:lasttpt" data-bind-kind="use">lasttpt</a> <span class="o">&gt;=</span> <a class="ref sym-ref" href="ctl_private.h.html#L216" data-pop="macro CTL_LBP_UA_PERIOD&#10;sys/cam/ctl/ctl_private.h:216&#10;#define CTL_LBP_UA_PERIOD 300 /* 5 minutes */">CTL_LBP_UA_PERIOD</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14458">
+        <a class="diff-ln" href="#S14458" aria-label="Link to line 14458" title="Link to line 14458">14458</a>
+        <div class="diff-code"><pre class="line-code"><code>					<a class="ref sym-ref" href="ctl.c.p24.html#L14392" data-pop="variable lun&#10;sys/cam/ctl/ctl.c:14392&#10;struct ctl_lun *lun;" data-bind="v14392:18:lun" data-bind-kind="use">lun</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L341" data-pop="field lasttpt (struct ctl_lun)&#10;sys/cam/ctl/ctl_private.h:341&#10;time_t&#10;Offset: +0x00a8 (168 B)&#10;Canonical: long" data-bind="field:sys/cam/ctl/ctl_private.h:341:lasttpt" data-bind-kind="use">lasttpt</a> <span class="o">=</span> <a class="ref sym-ref" href="../../kern/kern_tc.c.html#L106" data-pop="variable time_uptime&#10;sys/kern/kern_tc.c:106&#10;volatile time_t time_uptime = 1;">time_uptime</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14459">
+        <a class="diff-ln" href="#S14459" aria-label="Link to line 14459" title="Link to line 14459">14459</a>
+        <div class="diff-code"><pre class="line-code"><code>					<span class="nf"><a class="ref sym-ref" href="ctl.c.p4.html#fn-1810" data-pop="function ctl_est_ua_all&#10;sys/cam/ctl/ctl.c:1810&#10;void ctl_est_ua_all(struct ctl_lun *lun, uint32_t except, ctl_ua_type ua)">ctl_est_ua_all</a></span><span class="p">(</span><a class="ref sym-ref" href="ctl.c.p24.html#L14392" data-pop="variable lun&#10;sys/cam/ctl/ctl.c:14392&#10;struct ctl_lun *lun;" data-bind="v14392:18:lun" data-bind-kind="use">lun</a><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <a class="ref sym-ref" href="ctl.h.html#L126" data-pop="enum constant CTL_UA_THIN_PROV_THRES&#10;sys/cam/ctl/ctl.h:126&#10;int = 32768 (0x8000)" data-bind="const:sys/cam/ctl/ctl.h:126:CTL_UA_THIN_PROV_THRES" data-bind-kind="use">CTL_UA_THIN_PROV_THRES</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14460">
+        <a class="diff-ln" href="#S14460" aria-label="Link to line 14460" title="Link to line 14460">14460</a>
+        <div class="diff-code"><pre class="line-code"><code>					<a class="ref sym-ref" href="ctl.c.p24.html#L14397" data-pop="variable set&#10;sys/cam/ctl/ctl.c:14397&#10;int i, e, set;" data-bind="v14397:12:set" data-bind-kind="use">set</a> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14461">
+        <a class="diff-ln" href="#S14461" aria-label="Link to line 14461" title="Link to line 14461">14461</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="p">}</span> <span class="k">else</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14462">
+        <a class="diff-ln" href="#S14462" aria-label="Link to line 14462" title="Link to line 14462">14462</a>
+        <div class="diff-code"><pre class="line-code"><code>					<a class="ref sym-ref" href="ctl.c.p24.html#L14397" data-pop="variable set&#10;sys/cam/ctl/ctl.c:14397&#10;int i, e, set;" data-bind="v14397:12:set" data-bind-kind="use">set</a> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14463">
+        <a class="diff-ln" href="#S14463" aria-label="Link to line 14463" title="Link to line 14463">14463</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="p">}</span> <span class="k">else</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14464">
+        <a class="diff-ln" href="#S14464" aria-label="Link to line 14464" title="Link to line 14464">14464</a>
+        <div class="diff-code"><pre class="line-code"><code>				<a class="ref sym-ref" href="ctl.c.p24.html#L14392" data-pop="variable lun&#10;sys/cam/ctl/ctl.c:14392&#10;struct ctl_lun *lun;" data-bind="v14392:18:lun" data-bind-kind="use">lun</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L341" data-pop="field lasttpt (struct ctl_lun)&#10;sys/cam/ctl/ctl_private.h:341&#10;time_t&#10;Offset: +0x00a8 (168 B)&#10;Canonical: long" data-bind="field:sys/cam/ctl/ctl_private.h:341:lasttpt" data-bind-kind="use">lasttpt</a> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14465">
+        <a class="diff-ln" href="#S14465" aria-label="Link to line 14465" title="Link to line 14465">14465</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="nf"><a class="ref sym-ref" href="ctl.c.p4.html#fn-1836" data-pop="function ctl_clr_ua_all&#10;sys/cam/ctl/ctl.c:1836&#10;void ctl_clr_ua_all(struct ctl_lun *lun, uint32_t except, ctl_ua_type ua)">ctl_clr_ua_all</a></span><span class="p">(</span><a class="ref sym-ref" href="ctl.c.p24.html#L14392" data-pop="variable lun&#10;sys/cam/ctl/ctl.c:14392&#10;struct ctl_lun *lun;" data-bind="v14392:18:lun" data-bind-kind="use">lun</a><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <a class="ref sym-ref" href="ctl.h.html#L126" data-pop="enum constant CTL_UA_THIN_PROV_THRES&#10;sys/cam/ctl/ctl.h:126&#10;int = 32768 (0x8000)" data-bind="const:sys/cam/ctl/ctl.h:126:CTL_UA_THIN_PROV_THRES" data-bind-kind="use">CTL_UA_THIN_PROV_THRES</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14466">
+        <a class="diff-ln" href="#S14466" aria-label="Link to line 14466" title="Link to line 14466">14466</a>
+        <div class="diff-code"><pre class="line-code"><code>				<a class="ref sym-ref" href="ctl.c.p24.html#L14397" data-pop="variable set&#10;sys/cam/ctl/ctl.c:14397&#10;int i, e, set;" data-bind="v14397:12:set" data-bind-kind="use">set</a> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14467">
+        <a class="diff-ln" href="#S14467" aria-label="Link to line 14467" title="Link to line 14467">14467</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14468">
+        <a class="diff-ln" href="#S14468" aria-label="Link to line 14468" title="Link to line 14468">14468</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="../../sys/mutex.h.html#L390" data-pop="macro mtx_unlock&#10;sys/sys/mutex.h:390&#10;#define mtx_unlock(m) mtx_unlock_flags((m), 0)">mtx_unlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p24.html#L14392" data-pop="variable lun&#10;sys/cam/ctl/ctl.c:14392&#10;struct ctl_lun *lun;" data-bind="v14392:18:lun" data-bind-kind="use">lun</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L323" data-pop="field lun_lock (struct ctl_lun)&#10;sys/cam/ctl/ctl_private.h:323&#10;struct mtx&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_private.h:323:lun_lock" data-bind-kind="use">lun_lock</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14469">
+        <a class="diff-ln" href="#S14469" aria-label="Link to line 14469" title="Link to line 14469">14469</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="ctl.c.p24.html#L14397" data-pop="variable set&#10;sys/cam/ctl/ctl.c:14397&#10;int i, e, set;" data-bind="v14397:12:set" data-bind-kind="use">set</a> <span class="o">!=</span> <span class="mi">0</span> <span class="o">&amp;&amp;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14470">
+        <a class="diff-ln" href="#S14470" aria-label="Link to line 14470" title="Link to line 14470">14470</a>
+        <div class="diff-code"><pre class="line-code"><code>			    <a class="ref sym-ref" href="ctl.c.p24.html#L14392" data-pop="variable lun&#10;sys/cam/ctl/ctl.c:14392&#10;struct ctl_lun *lun;" data-bind="v14392:18:lun" data-bind-kind="use">lun</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L328" data-pop="field ctl_softc (struct ctl_lun)&#10;sys/cam/ctl/ctl_private.h:328&#10;struct ctl_softc *&#10;Offset: +0x0048 (72 B)" data-bind="field:sys/cam/ctl/ctl_private.h:328:ctl_softc" data-bind-kind="use">ctl_softc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L393" data-pop="field ha_mode (struct ctl_softc)&#10;sys/cam/ctl/ctl_private.h:393&#10;ctl_ha_mode&#10;Offset: +0x0030 (48 B)" data-bind="field:sys/cam/ctl/ctl_private.h:393:ha_mode" data-bind-kind="use">ha_mode</a> <span class="o">==</span> <a class="ref sym-ref" href="ctl_ha.h.html#L55" data-pop="enum constant CTL_HA_MODE_XFER&#10;sys/cam/ctl/ctl_ha.h:55&#10;int = 2 (0x2)" data-bind="const:sys/cam/ctl/ctl_ha.h:55:CTL_HA_MODE_XFER" data-bind-kind="use">CTL_HA_MODE_XFER</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14471">
+        <a class="diff-ln" href="#S14471" aria-label="Link to line 14471" title="Link to line 14471">14471</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="cm">/* Send msg to other side. */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14472">
+        <a class="diff-ln" href="#S14472" aria-label="Link to line 14472" title="Link to line 14472">14472</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="nf"><a class="ref sym-ref" href="../../sys/systm.h.html#L272" data-pop="macro bzero&#10;sys/sys/systm.h:272&#10;#define bzero(buf, len) SAN_INTERCEPTOR(memset)((buf), 0, (len))">bzero</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p24.html#L14395" data-pop="variable msg&#10;sys/cam/ctl/ctl.c:14395&#10;union ctl_ha_msg msg;" data-bind="v14395:19:msg" data-bind-kind="use">msg</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L646" data-pop="field ua (union ctl_ha_msg)&#10;sys/cam/ctl/ctl_io.h:646&#10;struct ctl_ha_msg_ua&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_io.h:646:ua" data-bind-kind="use">ua</a><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><a class="ref sym-ref" href="ctl.c.p24.html#L14395" data-pop="variable msg&#10;sys/cam/ctl/ctl.c:14395&#10;union ctl_ha_msg msg;" data-bind="v14395:19:msg" data-bind-kind="use">msg</a><span class="p">.</span>ua<span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14473">
+        <a class="diff-ln" href="#S14473" aria-label="Link to line 14473" title="Link to line 14473">14473</a>
+        <div class="diff-code"><pre class="line-code"><code>				<a class="ref sym-ref" href="ctl.c.p24.html#L14395" data-pop="variable msg&#10;sys/cam/ctl/ctl.c:14395&#10;union ctl_ha_msg msg;" data-bind="v14395:19:msg" data-bind-kind="use">msg</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L641" data-pop="field hdr (union ctl_ha_msg)&#10;sys/cam/ctl/ctl_io.h:641&#10;struct ctl_ha_msg_hdr&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_io.h:641:hdr" data-bind-kind="use">hdr</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L497" data-pop="field msg_type (struct ctl_ha_msg_hdr)&#10;sys/cam/ctl/ctl_io.h:497&#10;ctl_msg_type&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_io.h:497:msg_type" data-bind-kind="use">msg_type</a> <span class="o">=</span> <a class="ref sym-ref" href="ctl_io.h.html#L217" data-pop="enum constant CTL_MSG_UA&#10;sys/cam/ctl/ctl_io.h:217&#10;int = 8 (0x8)" data-bind="const:sys/cam/ctl/ctl_io.h:217:CTL_MSG_UA" data-bind-kind="use">CTL_MSG_UA</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14474">
+        <a class="diff-ln" href="#S14474" aria-label="Link to line 14474" title="Link to line 14474">14474</a>
+        <div class="diff-code"><pre class="line-code"><code>				<a class="ref sym-ref" href="ctl.c.p24.html#L14395" data-pop="variable msg&#10;sys/cam/ctl/ctl.c:14395&#10;union ctl_ha_msg msg;" data-bind="v14395:19:msg" data-bind-kind="use">msg</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L641" data-pop="field hdr (union ctl_ha_msg)&#10;sys/cam/ctl/ctl_io.h:641&#10;struct ctl_ha_msg_hdr&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_io.h:641:hdr" data-bind-kind="use">hdr</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L501" data-pop="field nexus (struct ctl_ha_msg_hdr)&#10;sys/cam/ctl/ctl_io.h:501&#10;struct ctl_nexus&#10;Offset: +0x0018 (24 B)" data-bind="field:sys/cam/ctl/ctl_io.h:501:nexus" data-bind-kind="use">nexus</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L202" data-pop="field initid (struct ctl_nexus)&#10;sys/cam/ctl/ctl_io.h:202&#10;uint32_t&#10;Offset: +0x0000 (0 B)&#10;Canonical: unsigned int" data-bind="field:sys/cam/ctl/ctl_io.h:202:initid" data-bind-kind="use">initid</a> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14475">
+        <a class="diff-ln" href="#S14475" aria-label="Link to line 14475" title="Link to line 14475">14475</a>
+        <div class="diff-code"><pre class="line-code"><code>				<a class="ref sym-ref" href="ctl.c.p24.html#L14395" data-pop="variable msg&#10;sys/cam/ctl/ctl.c:14395&#10;union ctl_ha_msg msg;" data-bind="v14395:19:msg" data-bind-kind="use">msg</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L641" data-pop="field hdr (union ctl_ha_msg)&#10;sys/cam/ctl/ctl_io.h:641&#10;struct ctl_ha_msg_hdr&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_io.h:641:hdr" data-bind-kind="use">hdr</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L501" data-pop="field nexus (struct ctl_ha_msg_hdr)&#10;sys/cam/ctl/ctl_io.h:501&#10;struct ctl_nexus&#10;Offset: +0x0018 (24 B)" data-bind="field:sys/cam/ctl/ctl_io.h:501:nexus" data-bind-kind="use">nexus</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L203" data-pop="field targ_port (struct ctl_nexus)&#10;sys/cam/ctl/ctl_io.h:203&#10;uint32_t&#10;Offset: +0x0004 (4 B)&#10;Canonical: unsigned int" data-bind="field:sys/cam/ctl/ctl_io.h:203:targ_port" data-bind-kind="use">targ_port</a> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14476">
+        <a class="diff-ln" href="#S14476" aria-label="Link to line 14476" title="Link to line 14476">14476</a>
+        <div class="diff-code"><pre class="line-code"><code>				<a class="ref sym-ref" href="ctl.c.p24.html#L14395" data-pop="variable msg&#10;sys/cam/ctl/ctl.c:14395&#10;union ctl_ha_msg msg;" data-bind="v14395:19:msg" data-bind-kind="use">msg</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L641" data-pop="field hdr (union ctl_ha_msg)&#10;sys/cam/ctl/ctl_io.h:641&#10;struct ctl_ha_msg_hdr&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_io.h:641:hdr" data-bind-kind="use">hdr</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L501" data-pop="field nexus (struct ctl_ha_msg_hdr)&#10;sys/cam/ctl/ctl_io.h:501&#10;struct ctl_nexus&#10;Offset: +0x0018 (24 B)" data-bind="field:sys/cam/ctl/ctl_io.h:501:nexus" data-bind-kind="use">nexus</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L204" data-pop="field targ_lun (struct ctl_nexus)&#10;sys/cam/ctl/ctl_io.h:204&#10;uint32_t&#10;Offset: +0x0008 (8 B)&#10;Canonical: unsigned int" data-bind="field:sys/cam/ctl/ctl_io.h:204:targ_lun" data-bind-kind="use">targ_lun</a> <span class="o">=</span> <a class="ref sym-ref" href="ctl.c.p24.html#L14392" data-pop="variable lun&#10;sys/cam/ctl/ctl.c:14392&#10;struct ctl_lun *lun;" data-bind="v14392:18:lun" data-bind-kind="use">lun</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L324" data-pop="field lun (struct ctl_lun)&#10;sys/cam/ctl/ctl_private.h:324&#10;uint64_t&#10;Offset: +0x0020 (32 B)&#10;Canonical: unsigned long" data-bind="field:sys/cam/ctl/ctl_private.h:324:lun" data-bind-kind="use">lun</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14477">
+        <a class="diff-ln" href="#S14477" aria-label="Link to line 14477" title="Link to line 14477">14477</a>
+        <div class="diff-code"><pre class="line-code"><code>				<a class="ref sym-ref" href="ctl.c.p24.html#L14395" data-pop="variable msg&#10;sys/cam/ctl/ctl.c:14395&#10;union ctl_ha_msg msg;" data-bind="v14395:19:msg" data-bind-kind="use">msg</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L641" data-pop="field hdr (union ctl_ha_msg)&#10;sys/cam/ctl/ctl_io.h:641&#10;struct ctl_ha_msg_hdr&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_io.h:641:hdr" data-bind-kind="use">hdr</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L501" data-pop="field nexus (struct ctl_ha_msg_hdr)&#10;sys/cam/ctl/ctl_io.h:501&#10;struct ctl_nexus&#10;Offset: +0x0018 (24 B)" data-bind="field:sys/cam/ctl/ctl_io.h:501:nexus" data-bind-kind="use">nexus</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L205" data-pop="field targ_mapped_lun (struct ctl_nexus)&#10;sys/cam/ctl/ctl_io.h:205&#10;uint32_t&#10;Offset: +0x000c (12 B)&#10;Canonical: unsigned int" data-bind="field:sys/cam/ctl/ctl_io.h:205:targ_mapped_lun" data-bind-kind="use">targ_mapped_lun</a> <span class="o">=</span> <a class="ref sym-ref" href="ctl.c.p24.html#L14392" data-pop="variable lun&#10;sys/cam/ctl/ctl.c:14392&#10;struct ctl_lun *lun;" data-bind="v14392:18:lun" data-bind-kind="use">lun</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L324" data-pop="field lun (struct ctl_lun)&#10;sys/cam/ctl/ctl_private.h:324&#10;uint64_t&#10;Offset: +0x0020 (32 B)&#10;Canonical: unsigned long" data-bind="field:sys/cam/ctl/ctl_private.h:324:lun" data-bind-kind="use">lun</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14478">
+        <a class="diff-ln" href="#S14478" aria-label="Link to line 14478" title="Link to line 14478">14478</a>
+        <div class="diff-code"><pre class="line-code"><code>				<a class="ref sym-ref" href="ctl.c.p24.html#L14395" data-pop="variable msg&#10;sys/cam/ctl/ctl.c:14395&#10;union ctl_ha_msg msg;" data-bind="v14395:19:msg" data-bind-kind="use">msg</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L646" data-pop="field ua (union ctl_ha_msg)&#10;sys/cam/ctl/ctl_io.h:646&#10;struct ctl_ha_msg_ua&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_io.h:646:ua" data-bind-kind="use">ua</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L520" data-pop="field ua_all (struct ctl_ha_msg_ua)&#10;sys/cam/ctl/ctl_io.h:520&#10;int&#10;Offset: +0x0028 (40 B)" data-bind="field:sys/cam/ctl/ctl_io.h:520:ua_all" data-bind-kind="use">ua_all</a> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14479">
+        <a class="diff-ln" href="#S14479" aria-label="Link to line 14479" title="Link to line 14479">14479</a>
+        <div class="diff-code"><pre class="line-code"><code>				<a class="ref sym-ref" href="ctl.c.p24.html#L14395" data-pop="variable msg&#10;sys/cam/ctl/ctl.c:14395&#10;union ctl_ha_msg msg;" data-bind="v14395:19:msg" data-bind-kind="use">msg</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L646" data-pop="field ua (union ctl_ha_msg)&#10;sys/cam/ctl/ctl_io.h:646&#10;struct ctl_ha_msg_ua&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_io.h:646:ua" data-bind-kind="use">ua</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L521" data-pop="field ua_set (struct ctl_ha_msg_ua)&#10;sys/cam/ctl/ctl_io.h:521&#10;int&#10;Offset: +0x002c (44 B)" data-bind="field:sys/cam/ctl/ctl_io.h:521:ua_set" data-bind-kind="use">ua_set</a> <span class="o">=</span> <span class="p">(</span><a class="ref sym-ref" href="ctl.c.p24.html#L14397" data-pop="variable set&#10;sys/cam/ctl/ctl.c:14397&#10;int i, e, set;" data-bind="v14397:12:set" data-bind-kind="use">set</a> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14480">
+        <a class="diff-ln" href="#S14480" aria-label="Link to line 14480" title="Link to line 14480">14480</a>
+        <div class="diff-code"><pre class="line-code"><code>				<a class="ref sym-ref" href="ctl.c.p24.html#L14395" data-pop="variable msg&#10;sys/cam/ctl/ctl.c:14395&#10;union ctl_ha_msg msg;" data-bind="v14395:19:msg" data-bind-kind="use">msg</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L646" data-pop="field ua (union ctl_ha_msg)&#10;sys/cam/ctl/ctl_io.h:646&#10;struct ctl_ha_msg_ua&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_io.h:646:ua" data-bind-kind="use">ua</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L522" data-pop="field ua_type (struct ctl_ha_msg_ua)&#10;sys/cam/ctl/ctl_io.h:522&#10;int&#10;Offset: +0x0030 (48 B)" data-bind="field:sys/cam/ctl/ctl_io.h:522:ua_type" data-bind-kind="use">ua_type</a> <span class="o">=</span> <a class="ref sym-ref" href="ctl.h.html#L126" data-pop="enum constant CTL_UA_THIN_PROV_THRES&#10;sys/cam/ctl/ctl.h:126&#10;int = 32768 (0x8000)" data-bind="const:sys/cam/ctl/ctl.h:126:CTL_UA_THIN_PROV_THRES" data-bind-kind="use">CTL_UA_THIN_PROV_THRES</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14481">
+        <a class="diff-ln" href="#S14481" aria-label="Link to line 14481" title="Link to line 14481">14481</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="nf"><a class="ref sym-ref" href="../../amd64/amd64/machdep.c.p4.html#fn-2077" data-pop="function memcpy&#10;sys/amd64/amd64/machdep.c:2077&#10;void * memcpy(void * _Nonnull dst, const void * _Nonnull src, size_t len)">memcpy</a></span><span class="p">(</span><a class="ref sym-ref" href="ctl.c.p24.html#L14395" data-pop="variable msg&#10;sys/cam/ctl/ctl.c:14395&#10;union ctl_ha_msg msg;" data-bind="v14395:19:msg" data-bind-kind="use">msg</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L646" data-pop="field ua (union ctl_ha_msg)&#10;sys/cam/ctl/ctl_io.h:646&#10;struct ctl_ha_msg_ua&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_io.h:646:ua" data-bind-kind="use">ua</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L523" data-pop="field ua_info (struct ctl_ha_msg_ua)&#10;sys/cam/ctl/ctl_io.h:523&#10;uint8_t[8]&#10;Offset: +0x0034 (52 B)&#10;Canonical: unsigned char[8]" data-bind="field:sys/cam/ctl/ctl_io.h:523:ua_info" data-bind-kind="use">ua_info</a><span class="p">,</span> <a class="ref sym-ref" href="ctl.c.p24.html#L14392" data-pop="variable lun&#10;sys/cam/ctl/ctl.c:14392&#10;struct ctl_lun *lun;" data-bind="v14392:18:lun" data-bind-kind="use">lun</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L340" data-pop="field ua_tpt_info (struct ctl_lun)&#10;sys/cam/ctl/ctl_private.h:340&#10;uint8_t[8]&#10;Offset: +0x00a0 (160 B)&#10;Canonical: unsigned char[8]" data-bind="field:sys/cam/ctl/ctl_private.h:340:ua_tpt_info" data-bind-kind="use">ua_tpt_info</a><span class="p">,</span> <span class="mi">8</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14482">
+        <a class="diff-ln" href="#S14482" aria-label="Link to line 14482" title="Link to line 14482">14482</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="nf"><a class="ref sym-ref" href="../../sys/mutex.h.html#L390" data-pop="macro mtx_unlock&#10;sys/sys/mutex.h:390&#10;#define mtx_unlock(m) mtx_unlock_flags((m), 0)">mtx_unlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p24.html#L14391" data-pop="variable softc&#10;sys/cam/ctl/ctl.c:14391&#10;struct ctl_softc *softc = (struct ctl_softc *)arg;" data-bind="v14391:20:softc" data-bind-kind="use">softc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L389" data-pop="field ctl_lock (struct ctl_softc)&#10;sys/cam/ctl/ctl_private.h:389&#10;struct mtx&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_private.h:389:ctl_lock" data-bind-kind="use">ctl_lock</a><span class="p">);</span> <span class="c1">// XXX</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14483">
+        <a class="diff-ln" href="#S14483" aria-label="Link to line 14483" title="Link to line 14483">14483</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="nf"><a class="ref sym-ref" href="ctl_ha.c.html#fn-733" data-pop="function ctl_ha_msg_send&#10;sys/cam/ctl/ctl_ha.c:733&#10;ctl_ha_status ctl_ha_msg_send(ctl_ha_channel channel, const void *addr, size_t len, int wait)">ctl_ha_msg_send</a></span><span class="p">(</span><a class="ref sym-ref" href="ctl_ha.h.html#L64" data-pop="enum constant CTL_HA_CHAN_CTL&#10;sys/cam/ctl/ctl_ha.h:64&#10;int = 0" data-bind="const:sys/cam/ctl/ctl_ha.h:64:CTL_HA_CHAN_CTL" data-bind-kind="use">CTL_HA_CHAN_CTL</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p24.html#L14395" data-pop="variable msg&#10;sys/cam/ctl/ctl.c:14395&#10;union ctl_ha_msg msg;" data-bind="v14395:19:msg" data-bind-kind="use">msg</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14484">
+        <a class="diff-ln" href="#S14484" aria-label="Link to line 14484" title="Link to line 14484">14484</a>
+        <div class="diff-code"><pre class="line-code"><code>				    <span class="k">sizeof</span><span class="p">(</span><a class="ref sym-ref" href="ctl.c.p24.html#L14395" data-pop="variable msg&#10;sys/cam/ctl/ctl.c:14395&#10;union ctl_ha_msg msg;" data-bind="v14395:19:msg" data-bind-kind="use">msg</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L646" data-pop="field ua (union ctl_ha_msg)&#10;sys/cam/ctl/ctl_io.h:646&#10;struct ctl_ha_msg_ua&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_io.h:646:ua" data-bind-kind="use">ua</a><span class="p">),</span> <a class="ref sym-ref" href="../../sys/malloc.h.html#L53" data-pop="macro M_WAITOK&#10;sys/sys/malloc.h:53&#10;#define M_WAITOK 0x0002 /* ok to block */">M_WAITOK</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14485">
+        <a class="diff-ln" href="#S14485" aria-label="Link to line 14485" title="Link to line 14485">14485</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="nf"><a class="ref sym-ref" href="../../sys/_mutex.h.html#L49" data-pop="field mtx_lock (struct mtx)&#10;sys/sys/_mutex.h:49&#10;volatile __uintptr_t&#10;Offset: +0x0018 (24 B)&#10;Canonical: volatile unsigned long" data-bind="field:sys/sys/_mutex.h:49:mtx_lock" data-bind-kind="use">mtx_lock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p24.html#L14391" data-pop="variable softc&#10;sys/cam/ctl/ctl.c:14391&#10;struct ctl_softc *softc = (struct ctl_softc *)arg;" data-bind="v14391:20:softc" data-bind-kind="use">softc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L389" data-pop="field ctl_lock (struct ctl_softc)&#10;sys/cam/ctl/ctl_private.h:389&#10;struct mtx&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_private.h:389:ctl_lock" data-bind-kind="use">ctl_lock</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14486">
+        <a class="diff-ln" href="#S14486" aria-label="Link to line 14486" title="Link to line 14486">14486</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14487">
+        <a class="diff-ln" href="#S14487" aria-label="Link to line 14487" title="Link to line 14487">14487</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14488">
+        <a class="diff-ln" href="#S14488" aria-label="Link to line 14488" title="Link to line 14488">14488</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../../sys/mutex.h.html#L466" data-pop="macro mtx_sleep&#10;sys/sys/mutex.h:466&#10;#define mtx_sleep(chan, mtx, pri, wmesg, timo) \">mtx_sleep</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p24.html#L14391" data-pop="variable softc&#10;sys/cam/ctl/ctl.c:14391&#10;struct ctl_softc *softc = (struct ctl_softc *)arg;" data-bind="v14391:20:softc" data-bind-kind="use">softc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L421" data-pop="field thresh_thread (struct ctl_softc)&#10;sys/cam/ctl/ctl_private.h:421&#10;struct thread *&#10;Offset: +0x0d40 (3392 B)" data-bind="field:sys/cam/ctl/ctl_private.h:421:thresh_thread" data-bind-kind="use">thresh_thread</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p24.html#L14391" data-pop="variable softc&#10;sys/cam/ctl/ctl.c:14391&#10;struct ctl_softc *softc = (struct ctl_softc *)arg;" data-bind="v14391:20:softc" data-bind-kind="use">softc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L389" data-pop="field ctl_lock (struct ctl_softc)&#10;sys/cam/ctl/ctl_private.h:389&#10;struct mtx&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_private.h:389:ctl_lock" data-bind-kind="use">ctl_lock</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S14489">
+        <a class="diff-ln" href="#S14489" aria-label="Link to line 14489" title="Link to line 14489">14489</a>
+        <div class="diff-code"><pre class="line-code"><code>		    <a class="ref sym-ref" href="../../sys/param.h.html#L252" data-pop="macro PDROP&#10;sys/sys/param.h:252&#10;#define PDROP 0x200 /* OR&#39;d with pri to stop re-entry of interlock mutex */">PDROP</a><span class="p">,</span> <span class="s">"-"</span><span class="p">,</span> <a class="ref sym-ref" href="ctl_private.h.html#L215" data-pop="macro CTL_LBP_PERIOD&#10;sys/cam/ctl/ctl_private.h:215&#10;#define CTL_LBP_PERIOD 10 /* 10 seconds */">CTL_LBP_PERIOD</a> <span class="o">*</span> hz<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14490">
+        <a class="diff-ln" href="#S14490" aria-label="Link to line 14490" title="Link to line 14490">14490</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14491">
+        <a class="diff-ln" href="#S14491" aria-label="Link to line 14491" title="Link to line 14491">14491</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="ctl.c.p24.html#L14391" data-pop="variable softc&#10;sys/cam/ctl/ctl.c:14391&#10;struct ctl_softc *softc = (struct ctl_softc *)arg;" data-bind="v14391:20:softc" data-bind-kind="use">softc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L421" data-pop="field thresh_thread (struct ctl_softc)&#10;sys/cam/ctl/ctl_private.h:421&#10;struct thread *&#10;Offset: +0x0d40 (3392 B)" data-bind="field:sys/cam/ctl/ctl_private.h:421:thresh_thread" data-bind-kind="use">thresh_thread</a> <span class="o">=</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14492">
+        <a class="diff-ln" href="#S14492" aria-label="Link to line 14492" title="Link to line 14492">14492</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../kern/kern_kthread.c.html#fn-361" data-pop="function kthread_exit&#10;sys/kern/kern_kthread.c:361&#10;void kthread_exit(void)">kthread_exit</a></span><span class="p">();</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14493">
+        <a class="diff-ln" href="#S14493" aria-label="Link to line 14493" title="Link to line 14493">14493</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14494">
+        <a class="diff-ln" href="#S14494" aria-label="Link to line 14494" title="Link to line 14494">14494</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S14495">
+        <a class="diff-ln" href="#S14495" aria-label="Link to line 14495" title="Link to line 14495">14495</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Place a command on the incoming queue of the worker thread selected by hashing the target port and initiator ID, so that commands from the same initiator tend to land on the same thread.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S14496">
+        <a class="diff-ln" href="#S14496" aria-label="Link to line 14496" title="Link to line 14496">14496</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="ctl.c.p25.html#fn-14496">ctl_enqueue_incoming</a></span><span class="p">(</span><span class="k">union</span> <a class="ref sym-ref" href="ctl.h.html#L149" data-pop="union ctl_io&#10;sys/cam/ctl/ctl.h:149">ctl_io</a> <span class="o">*</span><span class="bind-def" data-bind="v14496:36:io" data-bind-kind="def">io</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14497">
+        <a class="diff-ln" href="#S14497" aria-label="Link to line 14497" title="Link to line 14497">14497</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14498">
+        <a class="diff-ln" href="#S14498" aria-label="Link to line 14498" title="Link to line 14498">14498</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="ctl_private.h.html#L388" data-pop="struct ctl_softc&#10;sys/cam/ctl/ctl_private.h:388&#10;struct ctl_softc { ... }">ctl_softc</a> <span class="o">*</span><span class="bind-def" data-bind="v14498:20:softc" data-bind-kind="def">softc</span> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="ctl_io.h.html#L171" data-pop="macro CTL_SOFTC&#10;sys/cam/ctl/ctl_io.h:171&#10;#define CTL_SOFTC(io) ((io)-&gt;io_hdr.ctl_private[CTL_PRIV_LUN].ptrs[1])">CTL_SOFTC</a></span><span class="p">(</span><a class="ref sym-ref" href="ctl.c.p25.html#L14496" data-pop="variable io&#10;sys/cam/ctl/ctl.c:14496&#10;union ctl_io *io" data-bind="v14496:36:io" data-bind-kind="use">io</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14499">
+        <a class="diff-ln" href="#S14499" aria-label="Link to line 14499" title="Link to line 14499">14499</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="ctl_private.h.html#L377" data-pop="struct ctl_thread&#10;sys/cam/ctl/ctl_private.h:377&#10;struct ctl_thread { ... }&#10;Layout: sizeof 112 B, align 8, 7 fields">ctl_thread</a> <span class="o">*</span><span class="bind-def" data-bind="v14499:21:thr" data-bind-kind="def">thr</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14500">
+        <a class="diff-ln" href="#S14500" aria-label="Link to line 14500" title="Link to line 14500">14500</a>
+        <div class="diff-code"><pre class="line-code"><code>	u_int <span class="bind-def" data-bind="v14500:8:idx" data-bind-kind="def">idx</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14501">
+        <a class="diff-ln" href="#S14501" aria-label="Link to line 14501" title="Link to line 14501">14501</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14502">
+        <a class="diff-ln" href="#S14502" aria-label="Link to line 14502" title="Link to line 14502">14502</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="ctl.c.p25.html#L14500" data-pop="variable idx&#10;sys/cam/ctl/ctl.c:14500&#10;u_int idx;" data-bind="v14500:8:idx" data-bind-kind="use">idx</a> <span class="o">=</span> <span class="p">(</span><a class="ref sym-ref" href="ctl.c.p25.html#L14496" data-pop="variable io&#10;sys/cam/ctl/ctl.c:14496&#10;union ctl_io *io" data-bind="v14496:36:io" data-bind-kind="use">io</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_io.h.html#L660" data-pop="field io_hdr (union ctl_io)&#10;sys/cam/ctl/ctl_io.h:660&#10;struct ctl_io_hdr&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_io.h:660:io_hdr" data-bind-kind="use">io_hdr</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L232" data-pop="field nexus (struct ctl_io_hdr)&#10;sys/cam/ctl/ctl_io.h:232&#10;struct ctl_nexus&#10;Offset: +0x000c (12 B)" data-bind="field:sys/cam/ctl/ctl_io.h:232:nexus" data-bind-kind="use">nexus</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L203" data-pop="field targ_port (struct ctl_nexus)&#10;sys/cam/ctl/ctl_io.h:203&#10;uint32_t&#10;Offset: +0x0004 (4 B)&#10;Canonical: unsigned int" data-bind="field:sys/cam/ctl/ctl_io.h:203:targ_port" data-bind-kind="use">targ_port</a> <span class="o">*</span> <span class="mi">127</span> <span class="o">+</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14503">
+        <a class="diff-ln" href="#S14503" aria-label="Link to line 14503" title="Link to line 14503">14503</a>
+        <div class="diff-code"><pre class="line-code"><code>	       <a class="ref sym-ref" href="ctl.c.p25.html#L14496" data-pop="variable io&#10;sys/cam/ctl/ctl.c:14496&#10;union ctl_io *io" data-bind="v14496:36:io" data-bind-kind="use">io</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_io.h.html#L660" data-pop="field io_hdr (union ctl_io)&#10;sys/cam/ctl/ctl_io.h:660&#10;struct ctl_io_hdr&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_io.h:660:io_hdr" data-bind-kind="use">io_hdr</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L232" data-pop="field nexus (struct ctl_io_hdr)&#10;sys/cam/ctl/ctl_io.h:232&#10;struct ctl_nexus&#10;Offset: +0x000c (12 B)" data-bind="field:sys/cam/ctl/ctl_io.h:232:nexus" data-bind-kind="use">nexus</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L202" data-pop="field initid (struct ctl_nexus)&#10;sys/cam/ctl/ctl_io.h:202&#10;uint32_t&#10;Offset: +0x0000 (0 B)&#10;Canonical: unsigned int" data-bind="field:sys/cam/ctl/ctl_io.h:202:initid" data-bind-kind="use">initid</a><span class="p">)</span> <span class="o">%</span> <a class="ref sym-ref" href="ctl.c.html#L343" data-pop="variable worker_threads&#10;sys/cam/ctl/ctl.c:343&#10;static int worker_threads = -1;" data-bind="v343:12:worker_threads" data-bind-kind="use">worker_threads</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14504">
+        <a class="diff-ln" href="#S14504" aria-label="Link to line 14504" title="Link to line 14504">14504</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="ctl.c.p25.html#L14499" data-pop="variable thr&#10;sys/cam/ctl/ctl.c:14499&#10;struct ctl_thread *thr;" data-bind="v14499:21:thr" data-bind-kind="use">thr</a> <span class="o">=</span> <span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p25.html#L14498" data-pop="variable softc&#10;sys/cam/ctl/ctl.c:14498&#10;struct ctl_softc *softc = CTL_SOFTC(io);" data-bind="v14498:20:softc" data-bind-kind="use">softc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L420" data-pop="field threads (struct ctl_softc)&#10;sys/cam/ctl/ctl_private.h:420&#10;struct ctl_thread[16]&#10;Offset: +0x0140 (320 B)" data-bind="field:sys/cam/ctl/ctl_private.h:420:threads" data-bind-kind="use">threads</a><span class="p">[</span><a class="ref sym-ref" href="ctl.c.p25.html#L14500" data-pop="variable idx&#10;sys/cam/ctl/ctl.c:14500&#10;u_int idx;" data-bind="v14500:8:idx" data-bind-kind="use">idx</a><span class="p">];</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14505">
+        <a class="diff-ln" href="#S14505" aria-label="Link to line 14505" title="Link to line 14505">14505</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/_mutex.h.html#L63" data-pop="field mtx_lock (struct mtx_padalign)&#10;sys/sys/_mutex.h:63&#10;volatile __uintptr_t&#10;Offset: +0x0018 (24 B)&#10;Canonical: volatile unsigned long" data-bind="field:sys/sys/_mutex.h:63:mtx_lock" data-bind-kind="use">mtx_lock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p25.html#L14499" data-pop="variable thr&#10;sys/cam/ctl/ctl.c:14499&#10;struct ctl_thread *thr;" data-bind="v14499:21:thr" data-bind-kind="use">thr</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L378" data-pop="field queue_lock (struct ctl_thread)&#10;sys/cam/ctl/ctl_private.h:378&#10;struct mtx_padalign&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_private.h:378:queue_lock" data-bind-kind="use">queue_lock</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14506">
+        <a class="diff-ln" href="#S14506" aria-label="Link to line 14506" title="Link to line 14506">14506</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/queue.h.html#L500" data-pop="macro STAILQ_INSERT_TAIL&#10;sys/sys/queue.h:500&#10;#define STAILQ_INSERT_TAIL(head, elm, field) do { \">STAILQ_INSERT_TAIL</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p25.html#L14499" data-pop="variable thr&#10;sys/cam/ctl/ctl.c:14499&#10;struct ctl_thread *thr;" data-bind="v14499:21:thr" data-bind-kind="use">thr</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L381" data-pop="field incoming_queue (struct ctl_thread)&#10;sys/cam/ctl/ctl_private.h:381&#10;struct (unnamed)&#10;Offset: +0x0050 (80 B)&#10;Canonical: struct ctl_thread::(unnamed)" data-bind="field:sys/cam/ctl/ctl_private.h:381:incoming_queue" data-bind-kind="use">incoming_queue</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p25.html#L14496" data-pop="variable io&#10;sys/cam/ctl/ctl.c:14496&#10;union ctl_io *io" data-bind="v14496:36:io" data-bind-kind="use">io</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_io.h.html#L660" data-pop="field io_hdr (union ctl_io)&#10;sys/cam/ctl/ctl_io.h:660&#10;struct ctl_io_hdr&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_io.h:660:io_hdr" data-bind-kind="use">io_hdr</a><span class="p">,</span> <a class="ref sym-ref" href="ctl_io.h.html#L254" data-pop="field links (struct ctl_io_hdr)&#10;sys/cam/ctl/ctl_io.h:254&#10;struct (unnamed)&#10;Offset: +0x0100 (256 B)&#10;Canonical: struct ctl_io_hdr::(unnamed)" data-bind="field:sys/cam/ctl/ctl_io.h:254:links" data-bind-kind="use">links</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14507">
+        <a class="diff-ln" href="#S14507" aria-label="Link to line 14507" title="Link to line 14507">14507</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/mutex.h.html#L390" data-pop="macro mtx_unlock&#10;sys/sys/mutex.h:390&#10;#define mtx_unlock(m) mtx_unlock_flags((m), 0)">mtx_unlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p25.html#L14499" data-pop="variable thr&#10;sys/cam/ctl/ctl.c:14499&#10;struct ctl_thread *thr;" data-bind="v14499:21:thr" data-bind-kind="use">thr</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L378" data-pop="field queue_lock (struct ctl_thread)&#10;sys/cam/ctl/ctl_private.h:378&#10;struct mtx_padalign&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_private.h:378:queue_lock" data-bind-kind="use">queue_lock</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14508">
+        <a class="diff-ln" href="#S14508" aria-label="Link to line 14508" title="Link to line 14508">14508</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../kern/kern_synch.c.html#fn-341" data-pop="function wakeup&#10;sys/kern/kern_synch.c:341&#10;void wakeup(const void *ident)">wakeup</a></span><span class="p">(</span><a class="ref sym-ref" href="ctl.c.p25.html#L14499" data-pop="variable thr&#10;sys/cam/ctl/ctl.c:14499&#10;struct ctl_thread *thr;" data-bind="v14499:21:thr" data-bind-kind="use">thr</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14509">
+        <a class="diff-ln" href="#S14509" aria-label="Link to line 14509" title="Link to line 14509">14509</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14510">
+        <a class="diff-ln" href="#S14510" aria-label="Link to line 14510" title="Link to line 14510">14510</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S14511">
+        <a class="diff-ln" href="#S14511" aria-label="Link to line 14511" title="Link to line 14511">14511</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Place a command on the ready-to-run queue of the worker thread selected by the global LUN number modulo the thread count.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S14512">
+        <a class="diff-ln" href="#S14512" aria-label="Link to line 14512" title="Link to line 14512">14512</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="ctl.c.p25.html#fn-14512">ctl_enqueue_rtr</a></span><span class="p">(</span><span class="k">union</span> <a class="ref sym-ref" href="ctl.h.html#L149" data-pop="union ctl_io&#10;sys/cam/ctl/ctl.h:149">ctl_io</a> <span class="o">*</span><span class="bind-def" data-bind="v14512:31:io" data-bind-kind="def">io</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14513">
+        <a class="diff-ln" href="#S14513" aria-label="Link to line 14513" title="Link to line 14513">14513</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14514">
+        <a class="diff-ln" href="#S14514" aria-label="Link to line 14514" title="Link to line 14514">14514</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="ctl_private.h.html#L388" data-pop="struct ctl_softc&#10;sys/cam/ctl/ctl_private.h:388&#10;struct ctl_softc { ... }">ctl_softc</a> <span class="o">*</span><span class="bind-def" data-bind="v14514:20:softc" data-bind-kind="def">softc</span> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="ctl_io.h.html#L171" data-pop="macro CTL_SOFTC&#10;sys/cam/ctl/ctl_io.h:171&#10;#define CTL_SOFTC(io) ((io)-&gt;io_hdr.ctl_private[CTL_PRIV_LUN].ptrs[1])">CTL_SOFTC</a></span><span class="p">(</span><a class="ref sym-ref" href="ctl.c.p25.html#L14512" data-pop="variable io&#10;sys/cam/ctl/ctl.c:14512&#10;union ctl_io *io" data-bind="v14512:31:io" data-bind-kind="use">io</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14515">
+        <a class="diff-ln" href="#S14515" aria-label="Link to line 14515" title="Link to line 14515">14515</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="ctl_private.h.html#L377" data-pop="struct ctl_thread&#10;sys/cam/ctl/ctl_private.h:377&#10;struct ctl_thread { ... }&#10;Layout: sizeof 112 B, align 8, 7 fields">ctl_thread</a> <span class="o">*</span><span class="bind-def" data-bind="v14515:21:thr" data-bind-kind="def">thr</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14516">
+        <a class="diff-ln" href="#S14516" aria-label="Link to line 14516" title="Link to line 14516">14516</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14517">
+        <a class="diff-ln" href="#S14517" aria-label="Link to line 14517" title="Link to line 14517">14517</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="ctl.c.p25.html#L14515" data-pop="variable thr&#10;sys/cam/ctl/ctl.c:14515&#10;struct ctl_thread *thr;" data-bind="v14515:21:thr" data-bind-kind="use">thr</a> <span class="o">=</span> <span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p25.html#L14514" data-pop="variable softc&#10;sys/cam/ctl/ctl.c:14514&#10;struct ctl_softc *softc = CTL_SOFTC(io);" data-bind="v14514:20:softc" data-bind-kind="use">softc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L420" data-pop="field threads (struct ctl_softc)&#10;sys/cam/ctl/ctl_private.h:420&#10;struct ctl_thread[16]&#10;Offset: +0x0140 (320 B)" data-bind="field:sys/cam/ctl/ctl_private.h:420:threads" data-bind-kind="use">threads</a><span class="p">[</span><a class="ref sym-ref" href="ctl.c.p25.html#L14512" data-pop="variable io&#10;sys/cam/ctl/ctl.c:14512&#10;union ctl_io *io" data-bind="v14512:31:io" data-bind-kind="use">io</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_io.h.html#L660" data-pop="field io_hdr (union ctl_io)&#10;sys/cam/ctl/ctl_io.h:660&#10;struct ctl_io_hdr&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_io.h:660:io_hdr" data-bind-kind="use">io_hdr</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L232" data-pop="field nexus (struct ctl_io_hdr)&#10;sys/cam/ctl/ctl_io.h:232&#10;struct ctl_nexus&#10;Offset: +0x000c (12 B)" data-bind="field:sys/cam/ctl/ctl_io.h:232:nexus" data-bind-kind="use">nexus</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L205" data-pop="field targ_mapped_lun (struct ctl_nexus)&#10;sys/cam/ctl/ctl_io.h:205&#10;uint32_t&#10;Offset: +0x000c (12 B)&#10;Canonical: unsigned int" data-bind="field:sys/cam/ctl/ctl_io.h:205:targ_mapped_lun" data-bind-kind="use">targ_mapped_lun</a> <span class="o">%</span> <a class="ref sym-ref" href="ctl.c.html#L343" data-pop="variable worker_threads&#10;sys/cam/ctl/ctl.c:343&#10;static int worker_threads = -1;" data-bind="v343:12:worker_threads" data-bind-kind="use">worker_threads</a><span class="p">];</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14518">
+        <a class="diff-ln" href="#S14518" aria-label="Link to line 14518" title="Link to line 14518">14518</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/_mutex.h.html#L63" data-pop="field mtx_lock (struct mtx_padalign)&#10;sys/sys/_mutex.h:63&#10;volatile __uintptr_t&#10;Offset: +0x0018 (24 B)&#10;Canonical: volatile unsigned long" data-bind="field:sys/sys/_mutex.h:63:mtx_lock" data-bind-kind="use">mtx_lock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p25.html#L14515" data-pop="variable thr&#10;sys/cam/ctl/ctl.c:14515&#10;struct ctl_thread *thr;" data-bind="v14515:21:thr" data-bind-kind="use">thr</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L378" data-pop="field queue_lock (struct ctl_thread)&#10;sys/cam/ctl/ctl_private.h:378&#10;struct mtx_padalign&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_private.h:378:queue_lock" data-bind-kind="use">queue_lock</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14519">
+        <a class="diff-ln" href="#S14519" aria-label="Link to line 14519" title="Link to line 14519">14519</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/queue.h.html#L500" data-pop="macro STAILQ_INSERT_TAIL&#10;sys/sys/queue.h:500&#10;#define STAILQ_INSERT_TAIL(head, elm, field) do { \">STAILQ_INSERT_TAIL</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p25.html#L14515" data-pop="variable thr&#10;sys/cam/ctl/ctl.c:14515&#10;struct ctl_thread *thr;" data-bind="v14515:21:thr" data-bind-kind="use">thr</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L382" data-pop="field rtr_queue (struct ctl_thread)&#10;sys/cam/ctl/ctl_private.h:382&#10;struct (unnamed)&#10;Offset: +0x0060 (96 B)&#10;Canonical: struct ctl_thread::(unnamed)" data-bind="field:sys/cam/ctl/ctl_private.h:382:rtr_queue" data-bind-kind="use">rtr_queue</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p25.html#L14512" data-pop="variable io&#10;sys/cam/ctl/ctl.c:14512&#10;union ctl_io *io" data-bind="v14512:31:io" data-bind-kind="use">io</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_io.h.html#L660" data-pop="field io_hdr (union ctl_io)&#10;sys/cam/ctl/ctl_io.h:660&#10;struct ctl_io_hdr&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_io.h:660:io_hdr" data-bind-kind="use">io_hdr</a><span class="p">,</span> <a class="ref sym-ref" href="ctl_io.h.html#L254" data-pop="field links (struct ctl_io_hdr)&#10;sys/cam/ctl/ctl_io.h:254&#10;struct (unnamed)&#10;Offset: +0x0100 (256 B)&#10;Canonical: struct ctl_io_hdr::(unnamed)" data-bind="field:sys/cam/ctl/ctl_io.h:254:links" data-bind-kind="use">links</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14520">
+        <a class="diff-ln" href="#S14520" aria-label="Link to line 14520" title="Link to line 14520">14520</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/mutex.h.html#L390" data-pop="macro mtx_unlock&#10;sys/sys/mutex.h:390&#10;#define mtx_unlock(m) mtx_unlock_flags((m), 0)">mtx_unlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p25.html#L14515" data-pop="variable thr&#10;sys/cam/ctl/ctl.c:14515&#10;struct ctl_thread *thr;" data-bind="v14515:21:thr" data-bind-kind="use">thr</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L378" data-pop="field queue_lock (struct ctl_thread)&#10;sys/cam/ctl/ctl_private.h:378&#10;struct mtx_padalign&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_private.h:378:queue_lock" data-bind-kind="use">queue_lock</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14521">
+        <a class="diff-ln" href="#S14521" aria-label="Link to line 14521" title="Link to line 14521">14521</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../kern/kern_synch.c.html#fn-341" data-pop="function wakeup&#10;sys/kern/kern_synch.c:341&#10;void wakeup(const void *ident)">wakeup</a></span><span class="p">(</span><a class="ref sym-ref" href="ctl.c.p25.html#L14515" data-pop="variable thr&#10;sys/cam/ctl/ctl.c:14515&#10;struct ctl_thread *thr;" data-bind="v14515:21:thr" data-bind-kind="use">thr</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14522">
+        <a class="diff-ln" href="#S14522" aria-label="Link to line 14522" title="Link to line 14522">14522</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14523">
+        <a class="diff-ln" href="#S14523" aria-label="Link to line 14523" title="Link to line 14523">14523</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S14524">
+        <a class="diff-ln" href="#S14524" aria-label="Link to line 14524" title="Link to line 14524">14524</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Place a completing command on the done queue of the worker thread that owns its LUN.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S14525">
+        <a class="diff-ln" href="#S14525" aria-label="Link to line 14525" title="Link to line 14525">14525</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="ctl.c.p25.html#fn-14525">ctl_enqueue_done</a></span><span class="p">(</span><span class="k">union</span> <a class="ref sym-ref" href="ctl.h.html#L149" data-pop="union ctl_io&#10;sys/cam/ctl/ctl.h:149">ctl_io</a> <span class="o">*</span><span class="bind-def" data-bind="v14525:32:io" data-bind-kind="def">io</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14526">
+        <a class="diff-ln" href="#S14526" aria-label="Link to line 14526" title="Link to line 14526">14526</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14527">
+        <a class="diff-ln" href="#S14527" aria-label="Link to line 14527" title="Link to line 14527">14527</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="ctl_private.h.html#L388" data-pop="struct ctl_softc&#10;sys/cam/ctl/ctl_private.h:388&#10;struct ctl_softc { ... }">ctl_softc</a> <span class="o">*</span><span class="bind-def" data-bind="v14527:20:softc" data-bind-kind="def">softc</span> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="ctl_io.h.html#L171" data-pop="macro CTL_SOFTC&#10;sys/cam/ctl/ctl_io.h:171&#10;#define CTL_SOFTC(io) ((io)-&gt;io_hdr.ctl_private[CTL_PRIV_LUN].ptrs[1])">CTL_SOFTC</a></span><span class="p">(</span><a class="ref sym-ref" href="ctl.c.p25.html#L14525" data-pop="variable io&#10;sys/cam/ctl/ctl.c:14525&#10;union ctl_io *io" data-bind="v14525:32:io" data-bind-kind="use">io</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14528">
+        <a class="diff-ln" href="#S14528" aria-label="Link to line 14528" title="Link to line 14528">14528</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="ctl_private.h.html#L377" data-pop="struct ctl_thread&#10;sys/cam/ctl/ctl_private.h:377&#10;struct ctl_thread { ... }&#10;Layout: sizeof 112 B, align 8, 7 fields">ctl_thread</a> <span class="o">*</span><span class="bind-def" data-bind="v14528:21:thr" data-bind-kind="def">thr</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14529">
+        <a class="diff-ln" href="#S14529" aria-label="Link to line 14529" title="Link to line 14529">14529</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14530">
+        <a class="diff-ln" href="#S14530" aria-label="Link to line 14530" title="Link to line 14530">14530</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="ctl.c.p25.html#L14528" data-pop="variable thr&#10;sys/cam/ctl/ctl.c:14528&#10;struct ctl_thread *thr;" data-bind="v14528:21:thr" data-bind-kind="use">thr</a> <span class="o">=</span> <span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p25.html#L14527" data-pop="variable softc&#10;sys/cam/ctl/ctl.c:14527&#10;struct ctl_softc *softc = CTL_SOFTC(io);" data-bind="v14527:20:softc" data-bind-kind="use">softc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L420" data-pop="field threads (struct ctl_softc)&#10;sys/cam/ctl/ctl_private.h:420&#10;struct ctl_thread[16]&#10;Offset: +0x0140 (320 B)" data-bind="field:sys/cam/ctl/ctl_private.h:420:threads" data-bind-kind="use">threads</a><span class="p">[</span><a class="ref sym-ref" href="ctl.c.p25.html#L14525" data-pop="variable io&#10;sys/cam/ctl/ctl.c:14525&#10;union ctl_io *io" data-bind="v14525:32:io" data-bind-kind="use">io</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_io.h.html#L660" data-pop="field io_hdr (union ctl_io)&#10;sys/cam/ctl/ctl_io.h:660&#10;struct ctl_io_hdr&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_io.h:660:io_hdr" data-bind-kind="use">io_hdr</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L232" data-pop="field nexus (struct ctl_io_hdr)&#10;sys/cam/ctl/ctl_io.h:232&#10;struct ctl_nexus&#10;Offset: +0x000c (12 B)" data-bind="field:sys/cam/ctl/ctl_io.h:232:nexus" data-bind-kind="use">nexus</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L205" data-pop="field targ_mapped_lun (struct ctl_nexus)&#10;sys/cam/ctl/ctl_io.h:205&#10;uint32_t&#10;Offset: +0x000c (12 B)&#10;Canonical: unsigned int" data-bind="field:sys/cam/ctl/ctl_io.h:205:targ_mapped_lun" data-bind-kind="use">targ_mapped_lun</a> <span class="o">%</span> <a class="ref sym-ref" href="ctl.c.html#L343" data-pop="variable worker_threads&#10;sys/cam/ctl/ctl.c:343&#10;static int worker_threads = -1;" data-bind="v343:12:worker_threads" data-bind-kind="use">worker_threads</a><span class="p">];</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14531">
+        <a class="diff-ln" href="#S14531" aria-label="Link to line 14531" title="Link to line 14531">14531</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/_mutex.h.html#L63" data-pop="field mtx_lock (struct mtx_padalign)&#10;sys/sys/_mutex.h:63&#10;volatile __uintptr_t&#10;Offset: +0x0018 (24 B)&#10;Canonical: volatile unsigned long" data-bind="field:sys/sys/_mutex.h:63:mtx_lock" data-bind-kind="use">mtx_lock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p25.html#L14528" data-pop="variable thr&#10;sys/cam/ctl/ctl.c:14528&#10;struct ctl_thread *thr;" data-bind="v14528:21:thr" data-bind-kind="use">thr</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L378" data-pop="field queue_lock (struct ctl_thread)&#10;sys/cam/ctl/ctl_private.h:378&#10;struct mtx_padalign&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_private.h:378:queue_lock" data-bind-kind="use">queue_lock</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14532">
+        <a class="diff-ln" href="#S14532" aria-label="Link to line 14532" title="Link to line 14532">14532</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/queue.h.html#L500" data-pop="macro STAILQ_INSERT_TAIL&#10;sys/sys/queue.h:500&#10;#define STAILQ_INSERT_TAIL(head, elm, field) do { \">STAILQ_INSERT_TAIL</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p25.html#L14528" data-pop="variable thr&#10;sys/cam/ctl/ctl.c:14528&#10;struct ctl_thread *thr;" data-bind="v14528:21:thr" data-bind-kind="use">thr</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L383" data-pop="field done_queue (struct ctl_thread)&#10;sys/cam/ctl/ctl_private.h:383&#10;struct (unnamed)&#10;Offset: +0x0070 (112 B)&#10;Canonical: struct ctl_thread::(unnamed)" data-bind="field:sys/cam/ctl/ctl_private.h:383:done_queue" data-bind-kind="use">done_queue</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p25.html#L14525" data-pop="variable io&#10;sys/cam/ctl/ctl.c:14525&#10;union ctl_io *io" data-bind="v14525:32:io" data-bind-kind="use">io</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_io.h.html#L660" data-pop="field io_hdr (union ctl_io)&#10;sys/cam/ctl/ctl_io.h:660&#10;struct ctl_io_hdr&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_io.h:660:io_hdr" data-bind-kind="use">io_hdr</a><span class="p">,</span> <a class="ref sym-ref" href="ctl_io.h.html#L254" data-pop="field links (struct ctl_io_hdr)&#10;sys/cam/ctl/ctl_io.h:254&#10;struct (unnamed)&#10;Offset: +0x0100 (256 B)&#10;Canonical: struct ctl_io_hdr::(unnamed)" data-bind="field:sys/cam/ctl/ctl_io.h:254:links" data-bind-kind="use">links</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14533">
+        <a class="diff-ln" href="#S14533" aria-label="Link to line 14533" title="Link to line 14533">14533</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/mutex.h.html#L390" data-pop="macro mtx_unlock&#10;sys/sys/mutex.h:390&#10;#define mtx_unlock(m) mtx_unlock_flags((m), 0)">mtx_unlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p25.html#L14528" data-pop="variable thr&#10;sys/cam/ctl/ctl.c:14528&#10;struct ctl_thread *thr;" data-bind="v14528:21:thr" data-bind-kind="use">thr</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L378" data-pop="field queue_lock (struct ctl_thread)&#10;sys/cam/ctl/ctl_private.h:378&#10;struct mtx_padalign&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_private.h:378:queue_lock" data-bind-kind="use">queue_lock</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14534">
+        <a class="diff-ln" href="#S14534" aria-label="Link to line 14534" title="Link to line 14534">14534</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../kern/kern_synch.c.html#fn-341" data-pop="function wakeup&#10;sys/kern/kern_synch.c:341&#10;void wakeup(const void *ident)">wakeup</a></span><span class="p">(</span><a class="ref sym-ref" href="ctl.c.p25.html#L14528" data-pop="variable thr&#10;sys/cam/ctl/ctl.c:14528&#10;struct ctl_thread *thr;" data-bind="v14528:21:thr" data-bind-kind="use">thr</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14535">
+        <a class="diff-ln" href="#S14535" aria-label="Link to line 14535" title="Link to line 14535">14535</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14536">
+        <a class="diff-ln" href="#S14536" aria-label="Link to line 14536" title="Link to line 14536">14536</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S14537">
+        <a class="diff-ln" href="#S14537" aria-label="Link to line 14537" title="Link to line 14537">14537</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Place an I/O received from the peer shelf on the ISC queue of the worker thread that owns its LUN.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S14538">
+        <a class="diff-ln" href="#S14538" aria-label="Link to line 14538" title="Link to line 14538">14538</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="ctl.c.p25.html#fn-14538">ctl_enqueue_isc</a></span><span class="p">(</span><span class="k">union</span> <a class="ref sym-ref" href="ctl.h.html#L149" data-pop="union ctl_io&#10;sys/cam/ctl/ctl.h:149">ctl_io</a> <span class="o">*</span><span class="bind-def" data-bind="v14538:31:io" data-bind-kind="def">io</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14539">
+        <a class="diff-ln" href="#S14539" aria-label="Link to line 14539" title="Link to line 14539">14539</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14540">
+        <a class="diff-ln" href="#S14540" aria-label="Link to line 14540" title="Link to line 14540">14540</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="ctl_private.h.html#L388" data-pop="struct ctl_softc&#10;sys/cam/ctl/ctl_private.h:388&#10;struct ctl_softc { ... }">ctl_softc</a> <span class="o">*</span><span class="bind-def" data-bind="v14540:20:softc" data-bind-kind="def">softc</span> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="ctl_io.h.html#L171" data-pop="macro CTL_SOFTC&#10;sys/cam/ctl/ctl_io.h:171&#10;#define CTL_SOFTC(io) ((io)-&gt;io_hdr.ctl_private[CTL_PRIV_LUN].ptrs[1])">CTL_SOFTC</a></span><span class="p">(</span><a class="ref sym-ref" href="ctl.c.p25.html#L14538" data-pop="variable io&#10;sys/cam/ctl/ctl.c:14538&#10;union ctl_io *io" data-bind="v14538:31:io" data-bind-kind="use">io</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14541">
+        <a class="diff-ln" href="#S14541" aria-label="Link to line 14541" title="Link to line 14541">14541</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="ctl_private.h.html#L377" data-pop="struct ctl_thread&#10;sys/cam/ctl/ctl_private.h:377&#10;struct ctl_thread { ... }&#10;Layout: sizeof 112 B, align 8, 7 fields">ctl_thread</a> <span class="o">*</span><span class="bind-def" data-bind="v14541:21:thr" data-bind-kind="def">thr</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14542">
+        <a class="diff-ln" href="#S14542" aria-label="Link to line 14542" title="Link to line 14542">14542</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14543">
+        <a class="diff-ln" href="#S14543" aria-label="Link to line 14543" title="Link to line 14543">14543</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="ctl.c.p25.html#L14541" data-pop="variable thr&#10;sys/cam/ctl/ctl.c:14541&#10;struct ctl_thread *thr;" data-bind="v14541:21:thr" data-bind-kind="use">thr</a> <span class="o">=</span> <span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p25.html#L14540" data-pop="variable softc&#10;sys/cam/ctl/ctl.c:14540&#10;struct ctl_softc *softc = CTL_SOFTC(io);" data-bind="v14540:20:softc" data-bind-kind="use">softc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L420" data-pop="field threads (struct ctl_softc)&#10;sys/cam/ctl/ctl_private.h:420&#10;struct ctl_thread[16]&#10;Offset: +0x0140 (320 B)" data-bind="field:sys/cam/ctl/ctl_private.h:420:threads" data-bind-kind="use">threads</a><span class="p">[</span><a class="ref sym-ref" href="ctl.c.p25.html#L14538" data-pop="variable io&#10;sys/cam/ctl/ctl.c:14538&#10;union ctl_io *io" data-bind="v14538:31:io" data-bind-kind="use">io</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_io.h.html#L660" data-pop="field io_hdr (union ctl_io)&#10;sys/cam/ctl/ctl_io.h:660&#10;struct ctl_io_hdr&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_io.h:660:io_hdr" data-bind-kind="use">io_hdr</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L232" data-pop="field nexus (struct ctl_io_hdr)&#10;sys/cam/ctl/ctl_io.h:232&#10;struct ctl_nexus&#10;Offset: +0x000c (12 B)" data-bind="field:sys/cam/ctl/ctl_io.h:232:nexus" data-bind-kind="use">nexus</a><span class="p">.</span><a class="ref sym-ref" href="ctl_io.h.html#L205" data-pop="field targ_mapped_lun (struct ctl_nexus)&#10;sys/cam/ctl/ctl_io.h:205&#10;uint32_t&#10;Offset: +0x000c (12 B)&#10;Canonical: unsigned int" data-bind="field:sys/cam/ctl/ctl_io.h:205:targ_mapped_lun" data-bind-kind="use">targ_mapped_lun</a> <span class="o">%</span> <a class="ref sym-ref" href="ctl.c.html#L343" data-pop="variable worker_threads&#10;sys/cam/ctl/ctl.c:343&#10;static int worker_threads = -1;" data-bind="v343:12:worker_threads" data-bind-kind="use">worker_threads</a><span class="p">];</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14544">
+        <a class="diff-ln" href="#S14544" aria-label="Link to line 14544" title="Link to line 14544">14544</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/_mutex.h.html#L63" data-pop="field mtx_lock (struct mtx_padalign)&#10;sys/sys/_mutex.h:63&#10;volatile __uintptr_t&#10;Offset: +0x0018 (24 B)&#10;Canonical: volatile unsigned long" data-bind="field:sys/sys/_mutex.h:63:mtx_lock" data-bind-kind="use">mtx_lock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p25.html#L14541" data-pop="variable thr&#10;sys/cam/ctl/ctl.c:14541&#10;struct ctl_thread *thr;" data-bind="v14541:21:thr" data-bind-kind="use">thr</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L378" data-pop="field queue_lock (struct ctl_thread)&#10;sys/cam/ctl/ctl_private.h:378&#10;struct mtx_padalign&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_private.h:378:queue_lock" data-bind-kind="use">queue_lock</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14545">
+        <a class="diff-ln" href="#S14545" aria-label="Link to line 14545" title="Link to line 14545">14545</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/queue.h.html#L500" data-pop="macro STAILQ_INSERT_TAIL&#10;sys/sys/queue.h:500&#10;#define STAILQ_INSERT_TAIL(head, elm, field) do { \">STAILQ_INSERT_TAIL</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p25.html#L14541" data-pop="variable thr&#10;sys/cam/ctl/ctl.c:14541&#10;struct ctl_thread *thr;" data-bind="v14541:21:thr" data-bind-kind="use">thr</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L384" data-pop="field isc_queue (struct ctl_thread)&#10;sys/cam/ctl/ctl_private.h:384&#10;struct (unnamed)&#10;Offset: +0x0080 (128 B)&#10;Canonical: struct ctl_thread::(unnamed)" data-bind="field:sys/cam/ctl/ctl_private.h:384:isc_queue" data-bind-kind="use">isc_queue</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p25.html#L14538" data-pop="variable io&#10;sys/cam/ctl/ctl.c:14538&#10;union ctl_io *io" data-bind="v14538:31:io" data-bind-kind="use">io</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_io.h.html#L660" data-pop="field io_hdr (union ctl_io)&#10;sys/cam/ctl/ctl_io.h:660&#10;struct ctl_io_hdr&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_io.h:660:io_hdr" data-bind-kind="use">io_hdr</a><span class="p">,</span> <a class="ref sym-ref" href="ctl_io.h.html#L254" data-pop="field links (struct ctl_io_hdr)&#10;sys/cam/ctl/ctl_io.h:254&#10;struct (unnamed)&#10;Offset: +0x0100 (256 B)&#10;Canonical: struct ctl_io_hdr::(unnamed)" data-bind="field:sys/cam/ctl/ctl_io.h:254:links" data-bind-kind="use">links</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14546">
+        <a class="diff-ln" href="#S14546" aria-label="Link to line 14546" title="Link to line 14546">14546</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/mutex.h.html#L390" data-pop="macro mtx_unlock&#10;sys/sys/mutex.h:390&#10;#define mtx_unlock(m) mtx_unlock_flags((m), 0)">mtx_unlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="ctl.c.p25.html#L14541" data-pop="variable thr&#10;sys/cam/ctl/ctl.c:14541&#10;struct ctl_thread *thr;" data-bind="v14541:21:thr" data-bind-kind="use">thr</a><span class="o">-&gt;</span><a class="ref sym-ref" href="ctl_private.h.html#L378" data-pop="field queue_lock (struct ctl_thread)&#10;sys/cam/ctl/ctl_private.h:378&#10;struct mtx_padalign&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/ctl/ctl_private.h:378:queue_lock" data-bind-kind="use">queue_lock</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14547">
+        <a class="diff-ln" href="#S14547" aria-label="Link to line 14547" title="Link to line 14547">14547</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../kern/kern_synch.c.html#fn-341" data-pop="function wakeup&#10;sys/kern/kern_synch.c:341&#10;void wakeup(const void *ident)">wakeup</a></span><span class="p">(</span><a class="ref sym-ref" href="ctl.c.p25.html#L14541" data-pop="variable thr&#10;sys/cam/ctl/ctl.c:14541&#10;struct ctl_thread *thr;" data-bind="v14541:21:thr" data-bind-kind="use">thr</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14548">
+        <a class="diff-ln" href="#S14548" aria-label="Link to line 14548" title="Link to line 14548">14548</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14549">
+        <a class="diff-ln" href="#S14549" aria-label="Link to line 14549" title="Link to line 14549">14549</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14550">
+        <a class="diff-ln" href="#S14550" aria-label="Link to line 14550" title="Link to line 14550">14550</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14551">
+        <a class="diff-ln" href="#S14551" aria-label="Link to line 14551" title="Link to line 14551">14551</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *  vim: ts=8</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14552">
+        <a class="diff-ln" href="#S14552" aria-label="Link to line 14552" title="Link to line 14552">14552</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+    </div>
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 14,401–14,552 of 14,552</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="ctl.c.p24.html?view=annotated" rel="prev">← Prev</a>
+    <a class="pager-num" href="ctl.c.html?view=annotated">1</a><span class="pager-gap" aria-hidden="true">…</span><a class="pager-num" href="ctl.c.p23.html?view=annotated">23</a><a class="pager-num" href="ctl.c.p24.html?view=annotated">24</a><span class="pager-num current" aria-current="page">25</span>
+    
+  </div>
+</nav>
+
+  </div>
+  
+</div>
+
+
+
+
+
+
+
+<div class="code-panel" id="view-functions" data-view="functions" role="tabpanel" hidden data-frag="../../../../_frag/sys/cam/ctl/ctl.c.p25.view-functions.html"></div>
+
+
+
+<div class="code-panel" id="view-source" data-view="source" role="tabpanel" hidden data-frag="../../../../_frag/sys/cam/ctl/ctl.c.p25.view-source.html"></div>
+<div class="code-panel" id="view-commented" data-view="commented" role="tabpanel" hidden data-frag="../../../../_frag/sys/cam/ctl/ctl.c.p25.view-commented.html"></div>
+
+<script type="application/json" id="inactive-variants">{"amd64":[[342,342],[345,345],[348,348],[351,351],[355,355],[365,365],[374,374],[467,468],[644,646],[648,650],[653,653],[677,678],[684,686],[688,690],[693,694],[750,750],[778,778],[840,840],[899,899],[905,905],[911,911],[917,917],[994,994],[1172,1172],[1181,1183],[1218,1218],[1227,1227],[1251,1251],[1266,1266],[1269,1269],[1281,1281],[1284,1284],[1296,1296],[1299,1299],[1445,1445],[1482,1482],[1513,1513],[1556,1556],[1623,1624],[1762,1762],[1773,1773],[1910,1910],[1928,1929],[1945,1946],[1954,1954],[1956,1956],[1963,1963],[1965,1965],[1973,1974],[1989,1990],[2028,2030],[2215,2217],[2224,2226],[2407,2407],[2745,2776],[2788,2788],[2851,2851],[3590,3592],[3594,3594],[3601,3601],[3603,3615],[3642,3642],[3901,3901],[3930,3930],[3937,3938],[3956,3956],[4079,4079],[4097,4098],[4100,4101],[4103,4104],[4106,4107],[4109,4110],[4117,4118],[4120,4121],[4123,4124],[4126,4127],[4129,4130],[4139,4140],[4142,4143],[4145,4146],[4148,4149],[4161,4162],[4173,4175],[4177,4179],[4181,4183],[4196,4199],[4206,4208],[4210,4212],[4214,4216],[4218,4221],[4235,4236],[4238,4239],[4241,4242],[4244,4245],[4253,4254],[4256,4257],[4259,4260],[4315,4316],[4329,4330],[4332,4333],[4335,4336],[4338,4339],[4341,4342],[4362,4362],[4470,4470],[4472,4472],[4474,4474],[4499,4499],[4633,4633],[4690,4690],[4739,4739],[4782,4782],[5589,5589],[5630,5630],[5953,5953],[5986,5986],[6594,6594],[6641,6643],[6686,6688],[7554,7554],[7962,7963],[8032,8033],[8109,8110],[8146,8147],[8454,8455],[9822,9822],[9831,9831],[10214,10214],[10826,10826],[10831,10831],[11379,11379],[11392,11392],[11408,11409],[11874,11874],[11876,11876],[11967,11967],[11971,11971],[11983,11983],[11985,11985],[12032,12032],[12036,12036],[12233,12233],[12449,12449],[12507,12508],[12667,12667],[12894,12896],[13006,13006],[13238,13239],[13267,13270],[13272,13272],[13274,13275],[13352,13355],[13357,13370],[13433,13433],[13696,13696],[13704,13704],[13706,13708],[13711,13711],[13871,13871],[14075,14075],[14104,14104],[14108,14108],[14183,14186],[14188,14190],[14216,14266],[14277,14280],[14282,14293],[14489,14489]],"arm64":[[342,342],[345,345],[348,348],[351,351],[355,355],[365,365],[374,374],[467,468],[644,646],[648,650],[653,653],[677,678],[684,686],[688,690],[693,694],[750,750],[778,778],[840,840],[899,899],[905,905],[911,911],[917,917],[994,994],[1172,1172],[1181,1183],[1218,1218],[1227,1227],[1251,1251],[1266,1266],[1269,1269],[1281,1281],[1284,1284],[1296,1296],[1299,1299],[1445,1445],[1482,1482],[1513,1513],[1556,1556],[1623,1624],[1762,1762],[1773,1773],[1910,1910],[1928,1929],[1945,1946],[1954,1954],[1956,1956],[1963,1963],[1965,1965],[1973,1974],[1989,1990],[2028,2030],[2215,2217],[2224,2226],[2407,2407],[2745,2776],[2788,2788],[2851,2851],[3590,3592],[3594,3594],[3601,3601],[3603,3615],[3642,3642],[3901,3901],[3930,3930],[3937,3938],[3956,3956],[4079,4079],[4097,4098],[4100,4101],[4103,4104],[4106,4107],[4109,4110],[4117,4118],[4120,4121],[4123,4124],[4126,4127],[4129,4130],[4139,4140],[4142,4143],[4145,4146],[4148,4149],[4161,4162],[4173,4175],[4177,4179],[4181,4183],[4196,4199],[4206,4208],[4210,4212],[4214,4216],[4218,4221],[4235,4236],[4238,4239],[4241,4242],[4244,4245],[4253,4254],[4256,4257],[4259,4260],[4315,4316],[4329,4330],[4332,4333],[4335,4336],[4338,4339],[4341,4342],[4362,4362],[4470,4470],[4472,4472],[4474,4474],[4499,4499],[4633,4633],[4690,4690],[4739,4739],[4782,4782],[5589,5589],[5630,5630],[5953,5953],[5986,5986],[6594,6594],[6641,6643],[6686,6688],[7554,7554],[7962,7963],[8032,8033],[8109,8110],[8146,8147],[8454,8455],[9822,9822],[9831,9831],[10214,10214],[10826,10826],[10831,10831],[11379,11379],[11392,11392],[11408,11409],[11874,11874],[11876,11876],[11967,11967],[11971,11971],[11983,11983],[11985,11985],[12032,12032],[12036,12036],[12233,12233],[12449,12449],[12507,12508],[12667,12667],[12894,12896],[13006,13006],[13238,13239],[13267,13270],[13272,13272],[13274,13275],[13352,13355],[13357,13370],[13433,13433],[13696,13696],[13704,13704],[13706,13708],[13711,13711],[13871,13871],[14075,14075],[14104,14104],[14108,14108],[14183,14186],[14188,14190],[14216,14266],[14277,14280],[14282,14293],[14489,14489]],"riscv":[[342,342],[345,345],[348,348],[351,351],[355,355],[365,365],[374,374],[467,468],[644,646],[648,650],[653,653],[677,678],[684,686],[688,690],[693,694],[750,750],[778,778],[840,840],[899,899],[905,905],[911,911],[917,917],[994,994],[1172,1172],[1181,1183],[1218,1218],[1227,1227],[1251,1251],[1266,1266],[1269,1269],[1281,1281],[1284,1284],[1296,1296],[1299,1299],[1445,1445],[1482,1482],[1513,1513],[1556,1556],[1623,1624],[1762,1762],[1773,1773],[1910,1910],[1928,1929],[1945,1946],[1954,1954],[1956,1956],[1963,1963],[1965,1965],[1973,1974],[1989,1990],[2028,2030],[2215,2217],[2224,2226],[2407,2407],[2745,2776],[2788,2788],[2851,2851],[3590,3592],[3594,3594],[3601,3601],[3603,3615],[3642,3642],[3901,3901],[3930,3930],[3937,3938],[3956,3956],[4079,4079],[4097,4098],[4100,4101],[4103,4104],[4106,4107],[4109,4110],[4117,4118],[4120,4121],[4123,4124],[4126,4127],[4129,4130],[4139,4140],[4142,4143],[4145,4146],[4148,4149],[4161,4162],[4173,4175],[4177,4179],[4181,4183],[4196,4199],[4206,4208],[4210,4212],[4214,4216],[4218,4221],[4235,4236],[4238,4239],[4241,4242],[4244,4245],[4253,4254],[4256,4257],[4259,4260],[4315,4316],[4329,4330],[4332,4333],[4335,4336],[4338,4339],[4341,4342],[4362,4362],[4470,4470],[4472,4472],[4474,4474],[4499,4499],[4633,4633],[4690,4690],[4739,4739],[4782,4782],[5589,5589],[5630,5630],[5953,5953],[5986,5986],[6594,6594],[6641,6643],[6686,6688],[7554,7554],[7962,7963],[8032,8033],[8109,8110],[8146,8147],[8454,8455],[9822,9822],[9831,9831],[10214,10214],[10826,10826],[10831,10831],[11379,11379],[11392,11392],[11408,11409],[11874,11874],[11876,11876],[11967,11967],[11971,11971],[11983,11983],[11985,11985],[12032,12032],[12036,12036],[12233,12233],[12449,12449],[12507,12508],[12667,12667],[12894,12896],[13006,13006],[13238,13239],[13267,13270],[13272,13272],[13274,13275],[13352,13355],[13357,13370],[13433,13433],[13696,13696],[13704,13704],[13706,13708],[13711,13711],[13871,13871],[14075,14075],[14104,14104],[14108,14108],[14183,14186],[14188,14190],[14216,14266],[14277,14280],[14282,14293],[14489,14489]]}</script>
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../../../../assets/app.js" defer></script>
+</body>
+</html>

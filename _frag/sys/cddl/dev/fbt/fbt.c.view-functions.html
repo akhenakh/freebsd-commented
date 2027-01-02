@@ -1,0 +1,1006 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-105">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">fbt_excluded</h3>
+          <div class="function-sig"><code>int fbt_excluded(const char *name)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L105">line 105</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Decide whether a symbol name may be instrumented at all. Called by every architecture's <a class="ref sym-ref" href="aarch64/fbt_isa.c.html#fn-84" title="fbt_provide_module_function" data-pop="function fbt_provide_module_function&#10;sys/cddl/dev/fbt/aarch64/fbt_isa.c:84&#10;int fbt_provide_module_function(linker_file_t lf, int symindx, linker_symval_t *symval, void *opaque)">fbt_provide_module_function</a>() before any patch point is chosen, so the rules here are the only global filter applied across platforms. The rules exist to avoid recursion and deadlock inside the tracing machinery itself: dtrace_* functions may be called from probe context (except those explicitly prefixed dtrace_safe_), db_* /kdb_* functions must stay debuggable, lock owner methods can run from probe context, the KMSAN runtime is not safe to instrument, <a class="ref sym-ref" href="../../../arm64/arm64/unwind.c.html#fn-36" title="unwind_frame" data-pop="function unwind_frame&#10;sys/arm64/arm64/unwind.c:36&#10;bool unwind_frame(struct thread *td, struct unwind_state *frame)">unwind_frame</a> is reachable from probe context on aarch64 and riscv, and -- when DTrace is built into the kernel rather than loaded as a module -- fbt_* functions must not be instrumented by themselves.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="fbt.h.html#L69"><code>sys/cddl/dev/fbt/fbt.h:69</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">5</span></div>
+          <ul><li><a href="aarch64/fbt_isa.c.html#fn-84" data-pop="int fbt_provide_module_function(linker_file_t lf, int symindx, linker_symval_t *symval, void *opaque)">fbt_provide_module_function</a> <code>sys/cddl/dev/fbt/aarch64/fbt_isa.c</code></li><li><a href="arm/fbt_isa.c.html#fn-88" data-pop="int fbt_provide_module_function(linker_file_t lf, int symindx, linker_symval_t *symval, void *opaque)">fbt_provide_module_function</a> <code>sys/cddl/dev/fbt/arm/fbt_isa.c</code></li><li><a href="powerpc/fbt_isa.c.html#fn-104" data-pop="int fbt_provide_module_function(linker_file_t lf, int symindx, linker_symval_t *symval, void *opaque)">fbt_provide_module_function</a> <code>sys/cddl/dev/fbt/powerpc/fbt_isa.c</code></li><li><a href="riscv/fbt_isa.c.html#fn-92" data-pop="int fbt_provide_module_function(linker_file_t lf, int symindx, linker_symval_t *symval, void *opaque)">fbt_provide_module_function</a> <code>sys/cddl/dev/fbt/riscv/fbt_isa.c</code></li><li><a href="x86/fbt_isa.c.html#fn-178" data-pop="int fbt_provide_module_function(linker_file_t lf, int symindx, linker_symval_t *symval, void *opaque)">fbt_provide_module_function</a> <code>sys/cddl/dev/fbt/x86/fbt_isa.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../libkern/strcmp.c.html#fn-42" data-pop="int (strcmp)(const char *s1, const char *s2)">strcmp</a> <code>sys/libkern/strcmp.c</code></li><li><a href="../../../libkern/strncmp.c.html#fn-36" data-pop="int strncmp(const char *s1, const char *s2, size_t n)">strncmp</a> <code>sys/libkern/strncmp.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-168">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">fbt_doubletrap</h3>
+          <div class="function-sig"><code>static void fbt_doubletrap(void)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L168">line 168</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Emergency cleanup hook installed as <a class="ref sym-ref" href="../../../kern/kern_dtrace.c.html#L53" title="dtrace_doubletrap_func" data-pop="variable dtrace_doubletrap_func&#10;sys/kern/kern_dtrace.c:53&#10;dtrace_doubletrap_func_t dtrace_doubletrap_func;">dtrace_doubletrap_func</a> by <a class="ref sym-ref" href="fbt.c.html#fn-1252" title="fbt_load" data-pop="function fbt_load&#10;sys/cddl/dev/fbt/fbt.c:1252&#10;static void fbt_load(void *dummy)">fbt_load</a>(). If the kernel takes a double fault while fbt breakpoints are armed, every patched instruction in the table is restored to its saved original word so that the faulting instruction stream can be re-executed. It walks the whole table, following both the fbtp_hashnext bucket chains and the fbtp_probenext chains that share a patchpoint, and calls the architecture <a class="ref sym-ref" href="aarch64/fbt_isa.c.html#fn-72" title="fbt_patch_tracepoint" data-pop="function fbt_patch_tracepoint&#10;sys/cddl/dev/fbt/aarch64/fbt_isa.c:72&#10;void fbt_patch_tracepoint(fbt_probe_t *fbt, fbt_patchval_t val)">fbt_patch_tracepoint</a>() for each probe.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="fbt.c.html#L1265"><code>sys/cddl/dev/fbt/fbt.c:1265</code> · fbt_load()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="aarch64/fbt_isa.c.html#fn-72" data-pop="void fbt_patch_tracepoint(fbt_probe_t *fbt, fbt_patchval_t val)">fbt_patch_tracepoint</a> <code>sys/cddl/dev/fbt/aarch64/fbt_isa.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-182">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">fbt_provide_module</h3>
+          <div class="function-sig"><code>static void fbt_provide_module(void *arg, <a class="ref sym-ref" href="../../compat/opensolaris/sys/modctl.h.html#L35" title="modctl_t" data-pop="typedef modctl_t&#10;sys/cddl/compat/opensolaris/sys/modctl.h:35&#10;typedef struct linker_file modctl_t;&#10;Alias: modctl_t → struct linker_file&#10;Canonical: struct linker_file (sizeof 200 B, align 8 B)">modctl_t</a> *lf)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L182">line 182</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Implementation of dtps_provide_module. Called from <a class="ref sym-ref" href="fbt.c.html#fn-1243" title="fbt_linker_file_cb" data-pop="function fbt_linker_file_cb&#10;sys/cddl/dev/fbt/fbt.c:1243&#10;static int fbt_linker_file_cb(linker_file_t lf, void *arg)">fbt_linker_file_cb</a>() through <a class="ref sym-ref" href="../../../kern/kern_linker.c.p2.html#fn-630" title="linker_file_foreach" data-pop="function linker_file_foreach&#10;sys/kern/kern_linker.c:630&#10;int linker_file_foreach(linker_predicate_t *predicate, void *context)">linker_file_foreach</a>() in <a class="ref file-ref" href="../../../kern/kern_linker.c.html">sys/kern/kern_linker.c</a>, once per loaded file, and again by the DTrace core for each newly loaded module. It derives a short module name from the linker file name, skips files that are themselves DTrace-related, and then hands the per-architecture <a class="ref sym-ref" href="aarch64/fbt_isa.c.html#fn-84" title="fbt_provide_module_function" data-pop="function fbt_provide_module_function&#10;sys/cddl/dev/fbt/aarch64/fbt_isa.c:84&#10;int fbt_provide_module_function(linker_file_t lf, int symindx, linker_symval_t *symval, void *opaque)">fbt_provide_module_function</a>() to <a class="ref sym-ref" href="../../../kern/kern_linker.c.p2.html#fn-876" title="linker_file_function_listall" data-pop="function linker_file_function_listall&#10;sys/kern/kern_linker.c:876&#10;int linker_file_function_listall(linker_file_t lf, linker_function_nameval_callback_t callback_func, void *arg)">linker_file_function_listall</a>() to walk every function symbol in the file.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="fbt.c.html#L72"><code>sys/cddl/dev/fbt/fbt.c:72</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="fbt.c.html#fn-1243" data-pop="static int fbt_linker_file_cb(linker_file_t lf, void *arg)">fbt_linker_file_cb</a> <code>sys/cddl/dev/fbt/fbt.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../../kern/kern_linker.c.p2.html#fn-876" data-pop="int linker_file_function_listall(linker_file_t lf, linker_function_nameval_callback_t callback_func, void *arg)">linker_file_function_listall</a> <code>sys/kern/kern_linker.c</code></li><li><a href="../../../libkern/strcmp.c.html#fn-42" data-pop="int (strcmp)(const char *s1, const char *s2)">strcmp</a> <code>sys/libkern/strcmp.c</code></li><li><a href="../../../libkern/strlcpy.c.html#fn-28" data-pop="size_t strlcpy(char * __restrict dst, const char * __restrict src, size_t dsize)">strlcpy</a> <code>sys/libkern/strlcpy.c</code></li><li><a href="../../../libkern/strlen.c.html#fn-74" data-pop="size_t (strlen)(const char *str)">strlen</a> <code>sys/libkern/strlen.c</code></li><li><a href="../../../libkern/strncmp.c.html#fn-36" data-pop="int strncmp(const char *s1, const char *s2, size_t n)">strncmp</a> <code>sys/libkern/strncmp.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-225">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">fbt_destroy_one</h3>
+          <div class="function-sig"><code>static void fbt_destroy_one(<a class="ref sym-ref" href="fbt.h.html#L59" title="fbt_probe_t" data-pop="typedef fbt_probe_t&#10;sys/cddl/dev/fbt/fbt.h:59&#10;typedef struct fbt_probe { struct fbt_probe *fbtp_hashnext; /* global hash table linkage */ struct fbt_probe *fbtp_tracenext; /* next probe for tracepoint */ struct fbt_probe *fbtp_probenext; /* next tracepoint for probe */ int fbtp_enab...&#10;Canonical: struct fbt_probe (sizeof 1 B, align 1 B)">fbt_probe_t</a> *fbt)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L225">line 225</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Remove a single <a class="ref sym-ref" href="fbt.h.html#L59" title="fbt_probe_t" data-pop="typedef fbt_probe_t&#10;sys/cddl/dev/fbt/fbt.h:59&#10;typedef struct fbt_probe { struct fbt_probe *fbtp_hashnext; /* global hash table linkage */ struct fbt_probe *fbtp_tracenext; /* next probe for tracepoint */ struct fbt_probe *fbtp_probenext; /* next tracepoint for probe */ int fbtp_enab...&#10;Canonical: struct fbt_probe (sizeof 1 B, align 1 B)">fbt_probe_t</a> from its <a class="ref sym-ref" href="fbt.c.html#L67" title="fbt_probetab" data-pop="variable fbt_probetab&#10;sys/cddl/dev/fbt/fbt.c:67&#10;fbt_probe_t **fbt_probetab;">fbt_probetab</a> bucket and free it. Because more than one probe can share a patchpoint -- the x86 provider chains such probes with fbtp_tracenext -- the unlink has two cases: the probe is the bucket entry itself, or it sits inside the tracenext chain of a bucket entry with the same patchpoint. hashprev tracks the preceding bucket element so the head of the bucket can be relinked when the first element is removed. If the probe cannot be found the table is inconsistent and the kernel panics rather than leaking or corrupting the chain.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="fbt.c.html#fn-260" data-pop="static void fbt_destroy(void *arg, dtrace_id_t id, void *parg)">fbt_destroy</a> <code>sys/cddl/dev/fbt/fbt.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../../kern/kern_malloc.c.p2.html#fn-958" data-pop="void free(void *addr, struct malloc_type *mtp)">free</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="../../../contrib/openzfs/lib/libzpool/kernel.c.p2.html#fn-716" data-pop="__attribute__((noreturn)) void panic(const char *fmt, ...)">panic</a> <code>sys/contrib/openzfs/lib/libzpool/kernel.c</code></li><li><a href="../../../kern/kern_shutdown.c.p2.html#fn-882" data-pop="void panic(const char *fmt, ...)">panic</a> <code>sys/kern/kern_shutdown.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-260">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">fbt_destroy</h3>
+          <div class="function-sig"><code>static void fbt_destroy(void *arg, <a class="ref sym-ref" href="../../contrib/opensolaris/uts/common/sys/dtrace.h.html#L101" title="dtrace_id_t" data-pop="typedef dtrace_id_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/dtrace.h:101&#10;typedef uint32_t dtrace_id_t;&#10;Alias: dtrace_id_t → uint32_t&#10;Canonical: unsigned int (sizeof 4 B, align 4 B)">dtrace_id_t</a> id, void *parg)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L260">line 260</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Implementation of dtps_destroy, invoked by the DTrace core when a probe is being torn down. parg points at the first <a class="ref sym-ref" href="fbt.h.html#L59" title="fbt_probe_t" data-pop="typedef fbt_probe_t&#10;sys/cddl/dev/fbt/fbt.h:59&#10;typedef struct fbt_probe { struct fbt_probe *fbtp_hashnext; /* global hash table linkage */ struct fbt_probe *fbtp_tracenext; /* next probe for tracepoint */ struct fbt_probe *fbtp_probenext; /* next tracepoint for probe */ int fbtp_enab...&#10;Canonical: struct fbt_probe (sizeof 1 B, align 1 B)">fbt_probe_t</a> of a chain linked by fbtp_probenext (entry and return probes of the same function share one chain), so the loop decrements the owning <a class="ref sym-ref" href="../../compat/opensolaris/sys/modctl.h.html#L35" title="modctl_t" data-pop="typedef modctl_t&#10;sys/cddl/compat/opensolaris/sys/modctl.h:35&#10;typedef struct linker_file modctl_t;&#10;Alias: modctl_t → struct linker_file&#10;Canonical: struct linker_file (sizeof 200 B, align 8 B)">modctl_t</a> entry count for each element and unlinks and frees it with <a class="ref sym-ref" href="fbt.c.html#fn-225" title="fbt_destroy_one" data-pop="function fbt_destroy_one&#10;sys/cddl/dev/fbt/fbt.c:225&#10;static void fbt_destroy_one(fbt_probe_t *fbt)">fbt_destroy_one</a>().</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="fbt.c.html#L73"><code>sys/cddl/dev/fbt/fbt.c:73</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="fbt.c.html#L98"><code>sys/cddl/dev/fbt/fbt.c:98</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="fbt.c.html#fn-225" data-pop="static void fbt_destroy_one(fbt_probe_t *fbt)">fbt_destroy_one</a> <code>sys/cddl/dev/fbt/fbt.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-276">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">fbt_enable</h3>
+          <div class="function-sig"><code>static void fbt_enable(void *arg, <a class="ref sym-ref" href="../../contrib/opensolaris/uts/common/sys/dtrace.h.html#L101" title="dtrace_id_t" data-pop="typedef dtrace_id_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/dtrace.h:101&#10;typedef uint32_t dtrace_id_t;&#10;Alias: dtrace_id_t → uint32_t&#10;Canonical: unsigned int (sizeof 4 B, align 4 B)">dtrace_id_t</a> id, void *parg)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L276">line 276</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Implementation of dtps_enable. Arms the probe by overwriting the saved instruction at each patch point with the architecture breakpoint value via <a class="ref sym-ref" href="aarch64/fbt_isa.c.html#fn-72" title="fbt_patch_tracepoint" data-pop="function fbt_patch_tracepoint&#10;sys/cddl/dev/fbt/aarch64/fbt_isa.c:72&#10;void fbt_patch_tracepoint(fbt_probe_t *fbt, fbt_patchval_t val)">fbt_patch_tracepoint</a>(). The loadcnt comparison is the guard against a module that has been unloaded and reloaded underneath us: fbtp_loadcnt records the linker file generation the probe was created for, and if ctl-&gt;loadcnt no longer matches, the code text has moved and patching would corrupt the new module.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="fbt.c.html#L74"><code>sys/cddl/dev/fbt/fbt.c:74</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="fbt.c.html#L91"><code>sys/cddl/dev/fbt/fbt.c:91</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="aarch64/fbt_isa.c.html#fn-72" data-pop="void fbt_patch_tracepoint(fbt_probe_t *fbt, fbt_patchval_t val)">fbt_patch_tracepoint</a> <code>sys/cddl/dev/fbt/aarch64/fbt_isa.c</code></li><li><a href="../../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-305">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">fbt_disable</h3>
+          <div class="function-sig"><code>static void fbt_disable(void *arg, <a class="ref sym-ref" href="../../contrib/opensolaris/uts/common/sys/dtrace.h.html#L101" title="dtrace_id_t" data-pop="typedef dtrace_id_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/dtrace.h:101&#10;typedef uint32_t dtrace_id_t;&#10;Alias: dtrace_id_t → uint32_t&#10;Canonical: unsigned int (sizeof 4 B, align 4 B)">dtrace_id_t</a> id, void *parg)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L305">line 305</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Implementation of dtps_disable. Disarms the probe, but only when no other probe still shares the same patchpoint: the inner scan walks the bucket for the patchpoint and then its tracenext chain looking for any element with fbtp_enabled &gt; 0. Only when none is found is the original instruction restored, which is what allows several D scripts to instrument the same function without one disabling the other's breakpoint.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="fbt.c.html#L75"><code>sys/cddl/dev/fbt/fbt.c:75</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="fbt.c.html#L92"><code>sys/cddl/dev/fbt/fbt.c:92</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="aarch64/fbt_isa.c.html#fn-72" data-pop="void fbt_patch_tracepoint(fbt_probe_t *fbt, fbt_patchval_t val)">fbt_patch_tracepoint</a> <code>sys/cddl/dev/fbt/aarch64/fbt_isa.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-334">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">fbt_suspend</h3>
+          <div class="function-sig"><code>static void fbt_suspend(void *arg, <a class="ref sym-ref" href="../../contrib/opensolaris/uts/common/sys/dtrace.h.html#L101" title="dtrace_id_t" data-pop="typedef dtrace_id_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/dtrace.h:101&#10;typedef uint32_t dtrace_id_t;&#10;Alias: dtrace_id_t → uint32_t&#10;Canonical: unsigned int (sizeof 4 B, align 4 B)">dtrace_id_t</a> id, void *parg)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L334">line 334</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Implementation of dtps_suspend. Called when a consumer is suspended (for example by dtrace_disable(1) or a forked dtrace process); it restores the saved instruction for the whole probe chain without touching the enabled counts, so a later <a class="ref sym-ref" href="fbt.c.html#fn-349" title="fbt_resume" data-pop="function fbt_resume&#10;sys/cddl/dev/fbt/fbt.c:349&#10;static void fbt_resume(void *arg, dtrace_id_t id, void *parg)">fbt_resume</a>() can re-arm the same breakpoints.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="fbt.c.html#L77"><code>sys/cddl/dev/fbt/fbt.c:77</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="fbt.c.html#L93"><code>sys/cddl/dev/fbt/fbt.c:93</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="aarch64/fbt_isa.c.html#fn-72" data-pop="void fbt_patch_tracepoint(fbt_probe_t *fbt, fbt_patchval_t val)">fbt_patch_tracepoint</a> <code>sys/cddl/dev/fbt/aarch64/fbt_isa.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-349">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">fbt_resume</h3>
+          <div class="function-sig"><code>static void fbt_resume(void *arg, <a class="ref sym-ref" href="../../contrib/opensolaris/uts/common/sys/dtrace.h.html#L101" title="dtrace_id_t" data-pop="typedef dtrace_id_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/dtrace.h:101&#10;typedef uint32_t dtrace_id_t;&#10;Alias: dtrace_id_t → uint32_t&#10;Canonical: unsigned int (sizeof 4 B, align 4 B)">dtrace_id_t</a> id, void *parg)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L349">line 349</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Implementation of dtps_resume, the mirror of <a class="ref sym-ref" href="fbt.c.html#fn-334" title="fbt_suspend" data-pop="function fbt_suspend&#10;sys/cddl/dev/fbt/fbt.c:334&#10;static void fbt_suspend(void *arg, dtrace_id_t id, void *parg)">fbt_suspend</a>(): re-arm every probe in the chain with fbtp_patchval. Both suspend and resume skip modules whose loadcnt no longer matches, for the same reason <a class="ref sym-ref" href="fbt.c.html#fn-276" title="fbt_enable" data-pop="function fbt_enable&#10;sys/cddl/dev/fbt/fbt.c:276&#10;static void fbt_enable(void *arg, dtrace_id_t id, void *parg)">fbt_enable</a>() does.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="fbt.c.html#L78"><code>sys/cddl/dev/fbt/fbt.c:78</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="fbt.c.html#L94"><code>sys/cddl/dev/fbt/fbt.c:94</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="aarch64/fbt_isa.c.html#fn-72" data-pop="void fbt_patch_tracepoint(fbt_probe_t *fbt, fbt_patchval_t val)">fbt_patch_tracepoint</a> <code>sys/cddl/dev/fbt/aarch64/fbt_isa.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-364">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">fbt_ctfoff_init</h3>
+          <div class="function-sig"><code>static int fbt_ctfoff_init(<a class="ref sym-ref" href="../../compat/opensolaris/sys/modctl.h.html#L35" title="modctl_t" data-pop="typedef modctl_t&#10;sys/cddl/compat/opensolaris/sys/modctl.h:35&#10;typedef struct linker_file modctl_t;&#10;Alias: modctl_t → struct linker_file&#10;Canonical: struct linker_file (sizeof 200 B, align 8 B)">modctl_t</a> *lf, <a class="ref sym-ref" href="../../../sys/linker.h.html#L346" title="linker_ctf_t" data-pop="typedef linker_ctf_t&#10;sys/sys/linker.h:346&#10;typedef struct linker_ctf { const uint8_t *ctftab; /* Decompressed CTF data. */ int ctfcnt; /* Number of CTF data bytes. */ const Elf_Sym *symtab; /* Ptr to the symbol table. */ int nsym; /* Number of symbols. */ const char *strtab; /* P...&#10;Canonical: struct linker_ctf (sizeof 72 B, align 8 B)">linker_ctf_t</a> *lc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L364">line 364</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Build the per-symbol CTF offset array for a linker file. For each ELF symbol in lc-&gt;symtab it records the byte offset, relative to the start of the CTF data, of the CTF type entry that describes that symbol, or 0xffffffff when the symbol has no CTF cross-reference. Two cursors are advanced in lockstep: objtoff walks the object section and funcoff walks the function section, each time skipping past the type entry plus its payload (for a function, the return type plus vlen argument types). The result is stored through *lc-&gt;ctfoffp so that the linker's CTF cache keeps it for subsequent lookups. Returns EINVAL when the CTF magic or symbol table is missing.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="fbt.c.html#fn-1143" data-pop="static void fbt_getargdesc(void *arg __unused, dtrace_id_t id __unused, void *parg, dtrace_argdesc_t *desc)">fbt_getargdesc</a> <code>sys/cddl/dev/fbt/fbt.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../../kern/kern_malloc.c.p2.html#fn-643" data-pop="void * (malloc)(size_t size, struct malloc_type *mtp, int flags)">malloc</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="../../../amd64/amd64/machdep.c.p4.html#fn-2077" data-pop="void * memcpy(void * _Nonnull dst, const void * _Nonnull src, size_t len)">memcpy</a> <code>sys/amd64/amd64/machdep.c</code></li><li><a href="../../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-449">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">fbt_get_ctt_index</h3>
+          <div class="function-sig"><code>static void fbt_get_ctt_index(uint8_t version, const void *v, uint_t *indexp, uint_t *typep, int *ischildp)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L449">line 449</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Decode the packed <a class="ref sym-ref" href="../../../sys/ctf.h.html#L102" title="ctt_type" data-pop="macro ctt_type&#10;sys/sys/ctf.h:102&#10;#define ctt_type _u._type">ctt_type</a> word of a CTF type entry into its index, its kind and its child flag, handling both the 16-bit (version 2) and 32-bit (version 3) encodings. Any of the three output pointers may be NULL when the caller only needs one of the values.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="fbt.c.html#L575"><code>sys/cddl/dev/fbt/fbt.c:575</code> · fbt_typoff_init()</a><a class="man-link" href="fbt.c.html#L964"><code>sys/cddl/dev/fbt/fbt.c:964</code> · ctf_decl_push()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="fbt.c.html#fn-947" data-pop="static void ctf_decl_push(ctf_decl_t *cd, linker_ctf_t *lc, ctf_id_t type)">ctf_decl_push</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="fbt.c.html#fn-543" data-pop="static int fbt_typoff_init(linker_ctf_t *lc)">fbt_typoff_init</a> <code>sys/cddl/dev/fbt/fbt.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-478">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">fbt_get_ctt_size</h3>
+          <div class="function-sig"><code>static ssize_t fbt_get_ctt_size(uint8_t version, const void *tp, ssize_t *sizep, ssize_t *incrementp)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L478">line 478</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Return the size of a CTF type entry and, through incrementp, the number of bytes to advance to reach the type's variable-length payload. CTF stores sizes inline, or, when the size does not fit, uses a sentinel value and a large-size form; the increment differs between the two forms (ctf_type_vN versus ctf_stype_vN) because the large form carries an extra size word.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="fbt.c.html#fn-878" data-pop="static void fbt_array_info(linker_ctf_t *lc, ctf_id_t type, ctf_arinfo_t *arp)">fbt_array_info</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="fbt.c.html#fn-543" data-pop="static int fbt_typoff_init(linker_ctf_t *lc)">fbt_typoff_init</a> <code>sys/cddl/dev/fbt/fbt.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-514">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">fbt_get_ctt_info</h3>
+          <div class="function-sig"><code>static void fbt_get_ctt_info(uint8_t version, const void *tp, uint_t *kindp, uint_t *vlenp, int *isrootp)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L514">line 514</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Decode the packed ctt_info word of a CTF type entry into kind, value length and root flag, again handling both CTF versions. This is the accessor used by every loop that has to skip over a type's payload.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="fbt.c.html#L574"><code>sys/cddl/dev/fbt/fbt.c:574</code> · fbt_typoff_init()</a><a class="man-link" href="fbt.c.html#L663"><code>sys/cddl/dev/fbt/fbt.c:663</code> · fbt_typoff_init()</a><a class="man-link" href="fbt.c.html#L890"><code>sys/cddl/dev/fbt/fbt.c:890</code> · fbt_array_info()</a><a class="man-link" href="fbt.c.html#L963"><code>sys/cddl/dev/fbt/fbt.c:963</code> · ctf_decl_push()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">3</span></div>
+          <ul><li><a href="fbt.c.html#fn-947" data-pop="static void ctf_decl_push(ctf_decl_t *cd, linker_ctf_t *lc, ctf_id_t type)">ctf_decl_push</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="fbt.c.html#fn-878" data-pop="static void fbt_array_info(linker_ctf_t *lc, ctf_id_t type, ctf_arinfo_t *arp)">fbt_array_info</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="fbt.c.html#fn-543" data-pop="static int fbt_typoff_init(linker_ctf_t *lc)">fbt_typoff_init</a> <code>sys/cddl/dev/fbt/fbt.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-543">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">fbt_typoff_init</h3>
+          <div class="function-sig"><code>static int fbt_typoff_init(<a class="ref sym-ref" href="../../../sys/linker.h.html#L346" title="linker_ctf_t" data-pop="typedef linker_ctf_t&#10;sys/sys/linker.h:346&#10;typedef struct linker_ctf { const uint8_t *ctftab; /* Decompressed CTF data. */ int ctfcnt; /* Number of CTF data bytes. */ const Elf_Sym *symtab; /* Ptr to the symbol table. */ int nsym; /* Number of symbols. */ const char *strtab; /* P...&#10;Canonical: struct linker_ctf (sizeof 72 B, align 8 B)">linker_ctf_t</a> *lc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L543">line 543</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Build the type offset table that lets a CTF type id be resolved to its type entry. The function makes two passes over the type section: the first counts every type so the array can be sized exactly, the second fills in the byte offset of each type relative to the start of the CTF data. The pop[] array tracks how many types of each kind were seen, and <a class="ref sym-ref" href="../../../sys/ctf.h.html#L214" title="CTF_K_FORWARD" data-pop="macro CTF_K_FORWARD&#10;sys/sys/ctf.h:214&#10;#define CTF_K_FORWARD 9">CTF_K_FORWARD</a> entries additionally bump the population of the tag kind they forward-declare. Index 0 of the returned array is left as a sentinel so that <a class="ref sym-ref" href="fbt.c.html#fn-855" title="ctf_lookup_by_id" data-pop="function ctf_lookup_by_id&#10;sys/cddl/dev/fbt/fbt.c:855&#10;static const void * ctf_lookup_by_id(linker_ctf_t *lc, ctf_id_t type)">ctf_lookup_by_id</a>() can reject type 0 and any type that was never cross-referenced. An unrecognised CTF kind is treated as corrupt data and returns EIO.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="fbt.c.html#fn-1143" data-pop="static void fbt_getargdesc(void *arg __unused, dtrace_id_t id __unused, void *parg, dtrace_argdesc_t *desc)">fbt_getargdesc</a> <code>sys/cddl/dev/fbt/fbt.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="fbt.c.html#fn-449" data-pop="static void fbt_get_ctt_index(uint8_t version, const void *v, uint_t *indexp, uint_t *typep, int *ischildp)">fbt_get_ctt_index</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="fbt.c.html#fn-514" data-pop="static void fbt_get_ctt_info(uint8_t version, const void *tp, uint_t *kindp, uint_t *vlenp, int *isrootp)">fbt_get_ctt_info</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="fbt.c.html#fn-478" data-pop="static ssize_t fbt_get_ctt_size(uint8_t version, const void *tp, ssize_t *sizep, ssize_t *incrementp)">fbt_get_ctt_size</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="../../../kern/kern_malloc.c.p2.html#fn-643" data-pop="void * (malloc)(size_t size, struct malloc_type *mtp, int flags)">malloc</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="../../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-786">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ctf_list_append</h3>
+          <div class="function-sig"><code>static void ctf_list_append(<a class="ref sym-ref" href="fbt.c.html#L746" title="ctf_list_t" data-pop="typedef ctf_list_t&#10;sys/cddl/dev/fbt/fbt.c:746&#10;typedef struct ctf_list { struct ctf_list *l_prev; /* previous pointer or tail pointer */ struct ctf_list *l_next; /* next pointer or head pointer */ } ctf_list_t;&#10;Canonical: struct ctf_list (sizeof 16 B, align 8 B)">ctf_list_t</a> *lp, void *new)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L786">line 786</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Simple doubly-linked list append routine.  This implementation assumes that each list element contains an embedded <a class="ref sym-ref" href="fbt.c.html#L746" title="ctf_list_t" data-pop="typedef ctf_list_t&#10;sys/cddl/dev/fbt/fbt.c:746&#10;typedef struct ctf_list { struct ctf_list *l_prev; /* previous pointer or tail pointer */ struct ctf_list *l_next; /* next pointer or head pointer */ } ctf_list_t;&#10;Canonical: struct ctf_list (sizeof 16 B, align 8 B)">ctf_list_t</a> as the first member. An additional <a class="ref sym-ref" href="fbt.c.html#L746" title="ctf_list_t" data-pop="typedef ctf_list_t&#10;sys/cddl/dev/fbt/fbt.c:746&#10;typedef struct ctf_list { struct ctf_list *l_prev; /* previous pointer or tail pointer */ struct ctf_list *l_next; /* next pointer or head pointer */ } ctf_list_t;&#10;Canonical: struct ctf_list (sizeof 16 B, align 8 B)">ctf_list_t</a> is used to store the head (l_next) and tail (l_prev) pointers.  The current head and tail list elements have their previous and next pointers set to NULL, respectively.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="fbt.c.html#fn-947" data-pop="static void ctf_decl_push(ctf_decl_t *cd, linker_ctf_t *lc, ctf_id_t type)">ctf_decl_push</a> <code>sys/cddl/dev/fbt/fbt.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-806">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ctf_list_prepend</h3>
+          <div class="function-sig"><code>static void ctf_list_prepend(<a class="ref sym-ref" href="fbt.c.html#L746" title="ctf_list_t" data-pop="typedef ctf_list_t&#10;sys/cddl/dev/fbt/fbt.c:746&#10;typedef struct ctf_list { struct ctf_list *l_prev; /* previous pointer or tail pointer */ struct ctf_list *l_next; /* next pointer or head pointer */ } ctf_list_t;&#10;Canonical: struct ctf_list (sizeof 16 B, align 8 B)">ctf_list_t</a> *lp, void *new)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L806">line 806</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Prepend the specified existing element to the given <a class="ref sym-ref" href="fbt.c.html#L746" title="ctf_list_t" data-pop="typedef ctf_list_t&#10;sys/cddl/dev/fbt/fbt.c:746&#10;typedef struct ctf_list { struct ctf_list *l_prev; /* previous pointer or tail pointer */ struct ctf_list *l_next; /* next pointer or head pointer */ } ctf_list_t;&#10;Canonical: struct ctf_list (sizeof 16 B, align 8 B)">ctf_list_t</a>.  The existing pointer should be pointing at a struct with embedded <a class="ref sym-ref" href="fbt.c.html#L746" title="ctf_list_t" data-pop="typedef ctf_list_t&#10;sys/cddl/dev/fbt/fbt.c:746&#10;typedef struct ctf_list { struct ctf_list *l_prev; /* previous pointer or tail pointer */ struct ctf_list *l_next; /* next pointer or head pointer */ } ctf_list_t;&#10;Canonical: struct ctf_list (sizeof 16 B, align 8 B)">ctf_list_t</a>.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="fbt.c.html#fn-947" data-pop="static void ctf_decl_push(ctf_decl_t *cd, linker_ctf_t *lc, ctf_id_t type)">ctf_decl_push</a> <code>sys/cddl/dev/fbt/fbt.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-822">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ctf_decl_init</h3>
+          <div class="function-sig"><code>static void ctf_decl_init(<a class="ref sym-ref" href="fbt.c.html#L776" title="ctf_decl_t" data-pop="typedef ctf_decl_t&#10;sys/cddl/dev/fbt/fbt.c:776&#10;typedef struct ctf_decl { ctf_list_t cd_nodes[CTF_PREC_MAX]; /* declaration node stacks */ int cd_order[CTF_PREC_MAX]; /* storage order of decls */ ctf_decl_prec_t cd_qualp; /* qualifier precision */ ctf_decl_prec_t cd_ordp; /* ordered p...&#10;Canonical: struct ctf_decl (sizeof 128 B, align 8 B)">ctf_decl_t</a> *cd, char *<a class="ref sym-ref" href="../../../sys/buf.h.html#L97" title="buf" data-pop="struct buf&#10;sys/sys/buf.h:97&#10;struct buf { ... }&#10;Layout: sizeof 344 B, align 8, 43 fields">buf</a>, size_t len)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L822">line 822</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Initialise a declaration context over a caller-supplied buffer. Zeroing the whole structure also clears the node stacks and the error field; cd_order[] is then set to CTF_PREC_BASE - 1 so that an unused precedence level compares as never-seen, and the qualifier and ordering cursors start at CTF_PREC_BASE.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="fbt.c.html#fn-1046" data-pop="static ssize_t fbt_type_name(linker_ctf_t *lc, ctf_id_t type, char *buf, size_t len)">fbt_type_name</a> <code>sys/cddl/dev/fbt/fbt.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../../lib/libc/aarch64/string/bzero.c.html#fn-10" data-pop="void bzero(void *b, size_t len)">bzero</a> <code>lib/libc/aarch64/string/bzero.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-840">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ctf_decl_fini</h3>
+          <div class="function-sig"><code>static void ctf_decl_fini(<a class="ref sym-ref" href="fbt.c.html#L776" title="ctf_decl_t" data-pop="typedef ctf_decl_t&#10;sys/cddl/dev/fbt/fbt.c:776&#10;typedef struct ctf_decl { ctf_list_t cd_nodes[CTF_PREC_MAX]; /* declaration node stacks */ int cd_order[CTF_PREC_MAX]; /* storage order of decls */ ctf_decl_prec_t cd_qualp; /* qualifier precision */ ctf_decl_prec_t cd_ordp; /* ordered p...&#10;Canonical: struct ctf_decl (sizeof 128 B, align 8 B)">ctf_decl_t</a> *cd)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L840">line 840</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Release every <a class="ref sym-ref" href="fbt.c.html#L764" title="ctf_decl_node_t" data-pop="typedef ctf_decl_node_t&#10;sys/cddl/dev/fbt/fbt.c:764&#10;typedef struct ctf_decl_node { ctf_list_t cd_list; /* linked list pointers */ ctf_id_t cd_type; /* type identifier */ uint_t cd_kind; /* type kind */ uint_t cd_n; /* type dimension if array */ } ctf_decl_node_t;&#10;Canonical: struct ctf_decl_node (sizeof 1 B, align 1 B)">ctf_decl_node_t</a> allocated while building a declaration. The saved ndp is read before the free because the node's own list link is what would be used to continue the walk.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="fbt.c.html#fn-1046" data-pop="static ssize_t fbt_type_name(linker_ctf_t *lc, ctf_id_t type, char *buf, size_t len)">fbt_type_name</a> <code>sys/cddl/dev/fbt/fbt.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../kern/kern_malloc.c.p2.html#fn-958" data-pop="void free(void *addr, struct malloc_type *mtp)">free</a> <code>sys/kern/kern_malloc.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-855">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ctf_lookup_by_id</h3>
+          <div class="function-sig"><code>static const void * ctf_lookup_by_id(<a class="ref sym-ref" href="../../../sys/linker.h.html#L346" title="linker_ctf_t" data-pop="typedef linker_ctf_t&#10;sys/sys/linker.h:346&#10;typedef struct linker_ctf { const uint8_t *ctftab; /* Decompressed CTF data. */ int ctfcnt; /* Number of CTF data bytes. */ const Elf_Sym *symtab; /* Ptr to the symbol table. */ int nsym; /* Number of symbols. */ const char *strtab; /* P...&#10;Canonical: struct linker_ctf (sizeof 72 B, align 8 B)">linker_ctf_t</a> *lc, <a class="ref sym-ref" href="../../contrib/opensolaris/uts/common/sys/ctf_api.h.html#L61" title="ctf_id_t" data-pop="typedef ctf_id_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/ctf_api.h:61&#10;typedef long ctf_id_t;&#10;Alias: ctf_id_t → long&#10;Canonical: long (sizeof 8 B, align 8 B)">ctf_id_t</a> type)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L855">line 855</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Resolve a CTF type id to a pointer to its type entry inside the linker file's CTF blob. Rejects ids beyond the table length and ids whose offset is the 0 sentinel, which means the type was never cross-referenced; both cases print a diagnostic and return NULL rather than dereferencing garbage.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">3</span></div>
+          <ul><li><a href="fbt.c.html#fn-947" data-pop="static void ctf_decl_push(ctf_decl_t *cd, linker_ctf_t *lc, ctf_id_t type)">ctf_decl_push</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="fbt.c.html#fn-878" data-pop="static void fbt_array_info(linker_ctf_t *lc, ctf_id_t type, ctf_arinfo_t *arp)">fbt_array_info</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="fbt.c.html#fn-1046" data-pop="static ssize_t fbt_type_name(linker_ctf_t *lc, ctf_id_t type, char *buf, size_t len)">fbt_type_name</a> <code>sys/cddl/dev/fbt/fbt.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-878">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">fbt_array_info</h3>
+          <div class="function-sig"><code>static void fbt_array_info(<a class="ref sym-ref" href="../../../sys/linker.h.html#L346" title="linker_ctf_t" data-pop="typedef linker_ctf_t&#10;sys/sys/linker.h:346&#10;typedef struct linker_ctf { const uint8_t *ctftab; /* Decompressed CTF data. */ int ctfcnt; /* Number of CTF data bytes. */ const Elf_Sym *symtab; /* Ptr to the symbol table. */ int nsym; /* Number of symbols. */ const char *strtab; /* P...&#10;Canonical: struct linker_ctf (sizeof 72 B, align 8 B)">linker_ctf_t</a> *lc, <a class="ref sym-ref" href="../../contrib/opensolaris/uts/common/sys/ctf_api.h.html#L61" title="ctf_id_t" data-pop="typedef ctf_id_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/ctf_api.h:61&#10;typedef long ctf_id_t;&#10;Alias: ctf_id_t → long&#10;Canonical: long (sizeof 8 B, align 8 B)">ctf_id_t</a> type, <a class="ref sym-ref" href="../../contrib/opensolaris/uts/common/sys/ctf_api.h.html#L102" title="ctf_arinfo_t" data-pop="typedef ctf_arinfo_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/ctf_api.h:102&#10;typedef struct ctf_arinfo { ctf_id_t ctr_contents; /* type of array contents */ ctf_id_t ctr_index; /* type of array index */ uint_t ctr_nelems; /* number of elements */ } ctf_arinfo_t;&#10;Canonical: struct ctf_arinfo (sizeof 1 B, align 1 B)">ctf_arinfo_t</a> *arp)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L878">line 878</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Fill in a <a class="ref sym-ref" href="../../contrib/opensolaris/uts/common/sys/ctf_api.h.html#L102" title="ctf_arinfo_t" data-pop="typedef ctf_arinfo_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/ctf_api.h:102&#10;typedef struct ctf_arinfo { ctf_id_t ctr_contents; /* type of array contents */ ctf_id_t ctr_index; /* type of array index */ uint_t ctr_nelems; /* number of elements */ } ctf_arinfo_t;&#10;Canonical: struct ctf_arinfo (sizeof 1 B, align 1 B)">ctf_arinfo_t</a> describing an array type: element (contents) type id, index type id and element count. The payload immediately follows the type entry, so <a class="ref sym-ref" href="fbt.c.html#fn-478" title="fbt_get_ctt_size" data-pop="function fbt_get_ctt_size&#10;sys/cddl/dev/fbt/fbt.c:478&#10;static ssize_t fbt_get_ctt_size(uint8_t version, const void *tp, ssize_t *sizep, ssize_t *incrementp)">fbt_get_ctt_size</a>() is called with a NULL size pointer purely to obtain the increment. A non-array type leaves the structure zeroed by the <a class="ref sym-ref" href="../../../sys/systm.h.html#L272" title="bzero" data-pop="macro bzero&#10;sys/sys/systm.h:272&#10;#define bzero(buf, len) SAN_INTERCEPTOR(memset)((buf), 0, (len))">bzero</a>() above.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="fbt.c.html#fn-947" data-pop="static void ctf_decl_push(ctf_decl_t *cd, linker_ctf_t *lc, ctf_id_t type)">ctf_decl_push</a> <code>sys/cddl/dev/fbt/fbt.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../../../lib/libc/aarch64/string/bzero.c.html#fn-10" data-pop="void bzero(void *b, size_t len)">bzero</a> <code>lib/libc/aarch64/string/bzero.c</code></li><li><a href="fbt.c.html#fn-855" data-pop="static const void * ctf_lookup_by_id(linker_ctf_t *lc, ctf_id_t type)">ctf_lookup_by_id</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="fbt.c.html#fn-514" data-pop="static void fbt_get_ctt_info(uint8_t version, const void *tp, uint_t *kindp, uint_t *vlenp, int *isrootp)">fbt_get_ctt_info</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="fbt.c.html#fn-478" data-pop="static ssize_t fbt_get_ctt_size(uint8_t version, const void *tp, ssize_t *sizep, ssize_t *incrementp)">fbt_get_ctt_size</a> <code>sys/cddl/dev/fbt/fbt.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-914">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ctf_strptr</h3>
+          <div class="function-sig"><code>static const char * ctf_strptr(<a class="ref sym-ref" href="../../../sys/linker.h.html#L346" title="linker_ctf_t" data-pop="typedef linker_ctf_t&#10;sys/sys/linker.h:346&#10;typedef struct linker_ctf { const uint8_t *ctftab; /* Decompressed CTF data. */ int ctfcnt; /* Number of CTF data bytes. */ const Elf_Sym *symtab; /* Ptr to the symbol table. */ int nsym; /* Number of symbols. */ const char *strtab; /* P...&#10;Canonical: struct linker_ctf (sizeof 72 B, align 8 B)">linker_ctf_t</a> *lc, int name)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L914">line 914</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Return the NUL-terminated string at a CTF string table offset, bounds-checked against cth_strlen. Out-of-range offsets yield the empty string, which callers such as <a class="ref sym-ref" href="fbt.c.html#fn-947" title="ctf_decl_push" data-pop="function ctf_decl_push&#10;sys/cddl/dev/fbt/fbt.c:947&#10;static void ctf_decl_push(ctf_decl_t *cd, linker_ctf_t *lc, ctf_id_t type)">ctf_decl_push</a>() test to detect an unnamed typedef.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="fbt.c.html#L943"><code>sys/cddl/dev/fbt/fbt.c:943</code> · ctf_type_rname()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="fbt.c.html#fn-928" data-pop="static const char * ctf_type_rname(linker_ctf_t *lc, const void *v)">ctf_type_rname</a> <code>sys/cddl/dev/fbt/fbt.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-928">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ctf_type_rname</h3>
+          <div class="function-sig"><code>static const char * ctf_type_rname(<a class="ref sym-ref" href="../../../sys/linker.h.html#L346" title="linker_ctf_t" data-pop="typedef linker_ctf_t&#10;sys/sys/linker.h:346&#10;typedef struct linker_ctf { const uint8_t *ctftab; /* Decompressed CTF data. */ int ctfcnt; /* Number of CTF data bytes. */ const Elf_Sym *symtab; /* Ptr to the symbol table. */ int nsym; /* Number of symbols. */ const char *strtab; /* P...&#10;Canonical: struct linker_ctf (sizeof 72 B, align 8 B)">linker_ctf_t</a> *lc, const void *v)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L928">line 928</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Return the name of a type entry, decoding ctt_name for either CTF version and translating it through the string table.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="fbt.c.html#fn-947" data-pop="static void ctf_decl_push(ctf_decl_t *cd, linker_ctf_t *lc, ctf_id_t type)">ctf_decl_push</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="fbt.c.html#fn-1046" data-pop="static ssize_t fbt_type_name(linker_ctf_t *lc, ctf_id_t type, char *buf, size_t len)">fbt_type_name</a> <code>sys/cddl/dev/fbt/fbt.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="fbt.c.html#fn-914" data-pop="static const char * ctf_strptr(linker_ctf_t *lc, int name)">ctf_strptr</a> <code>sys/cddl/dev/fbt/fbt.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-947">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ctf_decl_push</h3>
+          <div class="function-sig"><code>static void ctf_decl_push(<a class="ref sym-ref" href="fbt.c.html#L776" title="ctf_decl_t" data-pop="typedef ctf_decl_t&#10;sys/cddl/dev/fbt/fbt.c:776&#10;typedef struct ctf_decl { ctf_list_t cd_nodes[CTF_PREC_MAX]; /* declaration node stacks */ int cd_order[CTF_PREC_MAX]; /* storage order of decls */ ctf_decl_prec_t cd_qualp; /* qualifier precision */ ctf_decl_prec_t cd_ordp; /* ordered p...&#10;Canonical: struct ctf_decl (sizeof 128 B, align 8 B)">ctf_decl_t</a> *cd, <a class="ref sym-ref" href="../../../sys/linker.h.html#L346" title="linker_ctf_t" data-pop="typedef linker_ctf_t&#10;sys/sys/linker.h:346&#10;typedef struct linker_ctf { const uint8_t *ctftab; /* Decompressed CTF data. */ int ctfcnt; /* Number of CTF data bytes. */ const Elf_Sym *symtab; /* Ptr to the symbol table. */ int nsym; /* Number of symbols. */ const char *strtab; /* P...&#10;Canonical: struct linker_ctf (sizeof 72 B, align 8 B)">linker_ctf_t</a> *lc, <a class="ref sym-ref" href="../../contrib/opensolaris/uts/common/sys/ctf_api.h.html#L61" title="ctf_id_t" data-pop="typedef ctf_id_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/ctf_api.h:61&#10;typedef long ctf_id_t;&#10;Alias: ctf_id_t → long&#10;Canonical: long (sizeof 8 B, align 8 B)">ctf_id_t</a> type)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L947">line 947</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Push a type onto the declaration stacks, recursing into the types it is built from. Arrays push their contents type first and record the element count; typedefs, functions and pointers push their referent; qualifiers push the qualified type and inherit the current qualifier precedence. After the recursion, a <a class="ref sym-ref" href="fbt.c.html#L764" title="ctf_decl_node_t" data-pop="typedef ctf_decl_node_t&#10;sys/cddl/dev/fbt/fbt.c:764&#10;typedef struct ctf_decl_node { ctf_list_t cd_list; /* linked list pointers */ ctf_id_t cd_type; /* type identifier */ uint_t cd_kind; /* type kind */ uint_t cd_n; /* type dimension if array */ } ctf_decl_node_t;&#10;Canonical: struct ctf_decl_node (sizeof 1 B, align 1 B)">ctf_decl_node_t</a> is allocated for this type and placed on the stack for its precedence level. The first node seen at a level records the storage order in cd_order[], which <a class="ref sym-ref" href="fbt.c.html#fn-1046" title="fbt_type_name" data-pop="function fbt_type_name&#10;sys/cddl/dev/fbt/fbt.c:1046&#10;static ssize_t fbt_type_name(linker_ctf_t *lc, ctf_id_t type, char *buf, size_t len)">fbt_type_name</a>() later compares against lexical precedence to decide where parentheses are needed. Array declarators and base-type qualifiers are prepended rather than appended because C writes them inside out.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="fbt.c.html#L976"><code>sys/cddl/dev/fbt/fbt.c:976</code> · ctf_decl_push()</a><a class="man-link" href="fbt.c.html#L983"><code>sys/cddl/dev/fbt/fbt.c:983</code> · ctf_decl_push()</a><a class="man-link" href="fbt.c.html#L988"><code>sys/cddl/dev/fbt/fbt.c:988</code> · ctf_decl_push()</a><a class="man-link" href="fbt.c.html#L995"><code>sys/cddl/dev/fbt/fbt.c:995</code> · ctf_decl_push()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="fbt.c.html#fn-947" data-pop="static void ctf_decl_push(ctf_decl_t *cd, linker_ctf_t *lc, ctf_id_t type)">ctf_decl_push</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="fbt.c.html#fn-1046" data-pop="static ssize_t fbt_type_name(linker_ctf_t *lc, ctf_id_t type, char *buf, size_t len)">fbt_type_name</a> <code>sys/cddl/dev/fbt/fbt.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">9</span></div>
+          <ul><li><a href="fbt.c.html#fn-947" data-pop="static void ctf_decl_push(ctf_decl_t *cd, linker_ctf_t *lc, ctf_id_t type)">ctf_decl_push</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="fbt.c.html#fn-786" data-pop="static void ctf_list_append(ctf_list_t *lp, void *new)">ctf_list_append</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="fbt.c.html#fn-806" data-pop="static void ctf_list_prepend(ctf_list_t *lp, void *new)">ctf_list_prepend</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="fbt.c.html#fn-855" data-pop="static const void * ctf_lookup_by_id(linker_ctf_t *lc, ctf_id_t type)">ctf_lookup_by_id</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="fbt.c.html#fn-928" data-pop="static const char * ctf_type_rname(linker_ctf_t *lc, const void *v)">ctf_type_rname</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="fbt.c.html#fn-878" data-pop="static void fbt_array_info(linker_ctf_t *lc, ctf_id_t type, ctf_arinfo_t *arp)">fbt_array_info</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="fbt.c.html#fn-449" data-pop="static void fbt_get_ctt_index(uint8_t version, const void *v, uint_t *indexp, uint_t *typep, int *ischildp)">fbt_get_ctt_index</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="fbt.c.html#fn-514" data-pop="static void fbt_get_ctt_info(uint8_t version, const void *tp, uint_t *kindp, uint_t *vlenp, int *isrootp)">fbt_get_ctt_info</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="../../../kern/kern_malloc.c.p2.html#fn-643" data-pop="void * (malloc)(size_t size, struct malloc_type *mtp, int flags)">malloc</a> <code>sys/kern/kern_malloc.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1031">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ctf_decl_sprintf</h3>
+          <div class="function-sig"><code>static void ctf_decl_sprintf(<a class="ref sym-ref" href="fbt.c.html#L776" title="ctf_decl_t" data-pop="typedef ctf_decl_t&#10;sys/cddl/dev/fbt/fbt.c:776&#10;typedef struct ctf_decl { ctf_list_t cd_nodes[CTF_PREC_MAX]; /* declaration node stacks */ int cd_order[CTF_PREC_MAX]; /* storage order of decls */ ctf_decl_prec_t cd_qualp; /* qualifier precision */ ctf_decl_prec_t cd_ordp; /* ordered p...&#10;Canonical: struct ctf_decl (sizeof 128 B, align 8 B)">ctf_decl_t</a> *cd, const char *format, ...)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1031">line 1031</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Append formatted text to the declaration buffer. cd_len accumulates the number of characters <a class="ref sym-ref" href="../../../kern/subr_prf.c.html#fn-568" title="vsnprintf" data-pop="function vsnprintf&#10;sys/kern/subr_prf.c:568&#10;int vsnprintf(char *str, size_t size, const char *format, va_list ap)&#10;Attributes: UnexposedAttr">vsnprintf</a>() would have wanted to write, so it reports the full required length even when the buffer truncates, while cd_ptr only advances by what actually fit.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="fbt.c.html#fn-1046" data-pop="static ssize_t fbt_type_name(linker_ctf_t *lc, ctf_id_t type, char *buf, size_t len)">fbt_type_name</a> <code>sys/cddl/dev/fbt/fbt.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../kern/subr_prf.c.html#fn-568" data-pop="int vsnprintf(char *str, size_t size, const char *format, va_list ap)">vsnprintf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1046">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">fbt_type_name</h3>
+          <div class="function-sig"><code>static ssize_t fbt_type_name(<a class="ref sym-ref" href="../../../sys/linker.h.html#L346" title="linker_ctf_t" data-pop="typedef linker_ctf_t&#10;sys/sys/linker.h:346&#10;typedef struct linker_ctf { const uint8_t *ctftab; /* Decompressed CTF data. */ int ctfcnt; /* Number of CTF data bytes. */ const Elf_Sym *symtab; /* Ptr to the symbol table. */ int nsym; /* Number of symbols. */ const char *strtab; /* P...&#10;Canonical: struct linker_ctf (sizeof 72 B, align 8 B)">linker_ctf_t</a> *lc, <a class="ref sym-ref" href="../../contrib/opensolaris/uts/common/sys/ctf_api.h.html#L61" title="ctf_id_t" data-pop="typedef ctf_id_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/ctf_api.h:61&#10;typedef long ctf_id_t;&#10;Alias: ctf_id_t → long&#10;Canonical: long (sizeof 8 B, align 8 B)">ctf_id_t</a> type, char *<a class="ref sym-ref" href="../../../sys/buf.h.html#L97" title="buf" data-pop="struct buf&#10;sys/sys/buf.h:97&#10;struct buf { ... }&#10;Layout: sizeof 344 B, align 8, 43 fields">buf</a>, size_t len)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1046">line 1046</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Render the C declaration of a CTF type into buf. It initialises the declaration context, pushes the type (which recurses through the type graph), then walks the precedence stacks in lexical order emitting each node, inserting an opening parenthesis at the level where storage order and precedence disagree and the matching closing parenthesis after that level. Returns the length of the declaration, or -1 if the type could not be resolved; <a class="ref sym-ref" href="../../contrib/opensolaris/uts/common/sys/ctf_api.h.html#L120" title="CTF_ERR" data-pop="macro CTF_ERR&#10;sys/cddl/contrib/opensolaris/uts/common/sys/ctf_api.h:120&#10;#define CTF_ERR (-1L)">CTF_ERR</a> is accepted as a shortcut for the failure case so callers do not have to special-case it.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="fbt.c.html#fn-1143" data-pop="static void fbt_getargdesc(void *arg __unused, dtrace_id_t id __unused, void *parg, dtrace_argdesc_t *desc)">fbt_getargdesc</a> <code>sys/cddl/dev/fbt/fbt.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="fbt.c.html#fn-840" data-pop="static void ctf_decl_fini(ctf_decl_t *cd)">ctf_decl_fini</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="fbt.c.html#fn-822" data-pop="static void ctf_decl_init(ctf_decl_t *cd, char *buf, size_t len)">ctf_decl_init</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="fbt.c.html#fn-947" data-pop="static void ctf_decl_push(ctf_decl_t *cd, linker_ctf_t *lc, ctf_id_t type)">ctf_decl_push</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="fbt.c.html#fn-1031" data-pop="static void ctf_decl_sprintf(ctf_decl_t *cd, const char *format, ...)">ctf_decl_sprintf</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="fbt.c.html#fn-855" data-pop="static const void * ctf_lookup_by_id(linker_ctf_t *lc, ctf_id_t type)">ctf_lookup_by_id</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="fbt.c.html#fn-928" data-pop="static const char * ctf_type_rname(linker_ctf_t *lc, const void *v)">ctf_type_rname</a> <code>sys/cddl/dev/fbt/fbt.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1143">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">fbt_getargdesc</h3>
+          <div class="function-sig"><code>static void fbt_getargdesc(void *arg __unused, <a class="ref sym-ref" href="../../contrib/opensolaris/uts/common/sys/dtrace.h.html#L101" title="dtrace_id_t" data-pop="typedef dtrace_id_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/dtrace.h:101&#10;typedef uint32_t dtrace_id_t;&#10;Alias: dtrace_id_t → uint32_t&#10;Canonical: unsigned int (sizeof 4 B, align 4 B)">dtrace_id_t</a> id __unused, void *parg, <a class="ref sym-ref" href="../../contrib/opensolaris/uts/common/sys/dtrace.h.p3.html#L1211" title="dtrace_argdesc_t" data-pop="typedef dtrace_argdesc_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/dtrace.h:1211&#10;typedef struct dtrace_argdesc { dtrace_id_t dtargd_id; /* probe identifier */ int dtargd_ndx; /* arg number (-1 iff none) */ int dtargd_mapping; /* value mapping */ char dtargd_native[DTRACE_ARGTYPELEN]; /* native type name */ char dtarg...&#10;Canonical: struct dtrace_argdesc (sizeof 268 B, align 4 B)">dtrace_argdesc_t</a> *desc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          <span class="pill attr-pill" title="Clang attribute">__unused</span>
+          <a class="pill pill-link" href="#L1143">line 1143</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Implementation of dtps_getargdesc, called by the DTrace core to describe one argument of an fbt probe. It resolves the probe's function symbol through the CTF data of its linker file, lazily building the symbol and type offset tables on first use, then walks the CTF function entry to the requested argument id and renders its type name into desc-&gt;dtargd_native. Leaving desc-&gt;dtargd_ndx as <a class="ref sym-ref" href="../../contrib/opensolaris/uts/common/sys/dtrace.h.html#L91" title="DTRACE_ARGNONE" data-pop="macro DTRACE_ARGNONE&#10;sys/cddl/contrib/opensolaris/uts/common/sys/dtrace.h:91&#10;#define DTRACE_ARGNONE -1 /* invalid argument index */">DTRACE_ARGNONE</a> signals that the argument could not be described.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="fbt.c.html#L71"><code>sys/cddl/dev/fbt/fbt.c:71</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="fbt.c.html#L95"><code>sys/cddl/dev/fbt/fbt.c:95</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">7</span></div>
+          <ul><li><a href="fbt.c.html#fn-364" data-pop="static int fbt_ctfoff_init(modctl_t *lf, linker_ctf_t *lc)">fbt_ctfoff_init</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="fbt.c.html#fn-1046" data-pop="static ssize_t fbt_type_name(linker_ctf_t *lc, ctf_id_t type, char *buf, size_t len)">fbt_type_name</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="fbt.c.html#fn-543" data-pop="static int fbt_typoff_init(linker_ctf_t *lc)">fbt_typoff_init</a> <code>sys/cddl/dev/fbt/fbt.c</code></li><li><a href="../../../kern/kern_linker.c.p2.html#fn-808" data-pop="int linker_ctf_get(linker_file_t file, linker_ctf_t *lc)">linker_ctf_get</a> <code>sys/kern/kern_linker.c</code></li><li><a href="../../../amd64/amd64/machdep.c.p4.html#fn-2077" data-pop="void * memcpy(void * _Nonnull dst, const void * _Nonnull src, size_t len)">memcpy</a> <code>sys/amd64/amd64/machdep.c</code></li><li><a href="../../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li><li><a href="../../../libkern/strcpy.c.html#fn-36" data-pop="char * (strcpy)(char * __restrict to, const char * __restrict from)">strcpy</a> <code>sys/libkern/strcpy.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1243">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">fbt_linker_file_cb</h3>
+          <div class="function-sig"><code>static int fbt_linker_file_cb(<a class="ref sym-ref" href="../../../sys/linker.h.html#L48" title="linker_file_t" data-pop="typedef linker_file_t&#10;sys/sys/linker.h:48&#10;typedef struct linker_file* linker_file_t;&#10;Canonical: struct linker_file * (sizeof 8 B, align 8 B)">linker_file_t</a> lf, void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1243">line 1243</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Adapter that presents a <a class="ref sym-ref" href="../../../sys/linker.h.html#L48" title="linker_file_t" data-pop="typedef linker_file_t&#10;sys/sys/linker.h:48&#10;typedef struct linker_file* linker_file_t;&#10;Canonical: struct linker_file * (sizeof 8 B, align 8 B)">linker_file_t</a> to the <a class="ref sym-ref" href="../../../kern/kern_linker.c.p2.html#fn-630" title="linker_file_foreach" data-pop="function linker_file_foreach&#10;sys/kern/kern_linker.c:630&#10;int linker_file_foreach(linker_predicate_t *predicate, void *context)">linker_file_foreach</a>() predicate interface, which passes void * context; the context here is the module name string prepared by <a class="ref sym-ref" href="fbt.c.html#fn-1252" title="fbt_load" data-pop="function fbt_load&#10;sys/cddl/dev/fbt/fbt.c:1252&#10;static void fbt_load(void *dummy)">fbt_load</a>(). Always returns 0 so the walk continues over every loaded file.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="fbt.c.html#L1273"><code>sys/cddl/dev/fbt/fbt.c:1273</code> · fbt_load()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="fbt.c.html#fn-182" data-pop="static void fbt_provide_module(void *arg, modctl_t *lf)">fbt_provide_module</a> <code>sys/cddl/dev/fbt/fbt.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1252">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">fbt_load</h3>
+          <div class="function-sig"><code>static void fbt_load(void *dummy)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1252">line 1252</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Provider startup, run as a SYSINIT at SI_SUB_DTRACE_PROVIDER once the kernel linker has loaded the preloaded modules. It sizes and allocates the probe hash table, installs the double-fault recovery hook and joins the invalid-opcode handler chain, registers with the DTrace core, and finally instruments every file already in the linker file list. If <a class="ref sym-ref" href="../../contrib/opensolaris/uts/common/dtrace/dtrace.c.p15.html#fn-8751" title="dtrace_register" data-pop="function dtrace_register&#10;sys/cddl/contrib/opensolaris/uts/common/dtrace/dtrace.c:8751&#10;int dtrace_register(const char *name, const dtrace_pattr_t *pap, uint32_t priv, cred_t *cr, const dtrace_pops_t *pops, void *arg, dtrace_provider_id_t *idp)">dtrace_register</a>() fails the provider stays registered in the trap path but exposes no probes.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="fbt.c.html#L76"><code>sys/cddl/dev/fbt/fbt.c:76</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="fbt.c.html#L1322"><code>sys/cddl/dev/fbt/fbt.c:1322</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../dtrace/aarch64/dtrace_subr.c.html#fn-79" data-pop="void dtrace_invop_add(int (*func)(uintptr_t, struct trapframe *, uintptr_t))">dtrace_invop_add</a> <code>sys/cddl/dev/dtrace/aarch64/dtrace_subr.c</code></li><li><a href="../../contrib/opensolaris/uts/common/dtrace/dtrace.c.p15.html#fn-8751" data-pop="int dtrace_register(const char *name, const dtrace_pattr_t *pap, uint32_t priv, cred_t *cr, const dtrace_pops_t *pops, void *arg, dtrace_provider_id_t *idp)">dtrace_register</a> <code>sys/cddl/contrib/opensolaris/uts/common/dtrace/dtrace.c</code></li><li><a href="../../../kern/kern_linker.c.p2.html#fn-630" data-pop="int linker_file_foreach(linker_predicate_t *predicate, void *context)">linker_file_foreach</a> <code>sys/kern/kern_linker.c</code></li><li><a href="../../../kern/kern_malloc.c.p2.html#fn-643" data-pop="void * (malloc)(size_t size, struct malloc_type *mtp, int flags)">malloc</a> <code>sys/kern/kern_malloc.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1277">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">fbt_unload</h3>
+          <div class="function-sig"><code>static int fbt_unload(void)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1277">line 1277</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Provider teardown, run as a SYSUNINIT at the same subsystem. The invalid-opcode handler and the double-fault hook are removed first so that no trap can arrive while the probe table is being torn down, then the provider is unregistered -- which drives dtps_destroy for every live probe -- and finally the hash table is freed and the globals reset.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="fbt.c.html#L70"><code>sys/cddl/dev/fbt/fbt.c:70</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="fbt.c.html#L1323"><code>sys/cddl/dev/fbt/fbt.c:1323</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../dtrace/aarch64/dtrace_subr.c.html#fn-90" data-pop="void dtrace_invop_remove(int (*func)(uintptr_t, struct trapframe *, uintptr_t))">dtrace_invop_remove</a> <code>sys/cddl/dev/dtrace/aarch64/dtrace_subr.c</code></li><li><a href="../../contrib/opensolaris/uts/common/dtrace/dtrace.c.p15.html#fn-8890" data-pop="int dtrace_unregister(dtrace_provider_id_t id)">dtrace_unregister</a> <code>sys/cddl/contrib/opensolaris/uts/common/dtrace/dtrace.c</code></li><li><a href="../../../kern/kern_malloc.c.p2.html#fn-958" data-pop="void free(void *addr, struct malloc_type *mtp)">free</a> <code>sys/kern/kern_malloc.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1299">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">fbt_modevent</h3>
+          <div class="function-sig"><code>static int fbt_modevent(<a class="ref sym-ref" href="../../../sys/module.h.html#L50" title="module_t" data-pop="typedef module_t&#10;sys/sys/module.h:50&#10;typedef struct module *module_t;&#10;Canonical: struct module * (sizeof 8 B, align 8 B)">module_t</a> mod __unused, int type, void *data __unused)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          <span class="pill attr-pill" title="Clang attribute">__unused</span>
+          <a class="pill pill-link" href="#L1299">line 1299</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Module event handler required by <a class="ref sym-ref" href="../../../sys/conf.h.html#L248" title="DEV_MODULE" data-pop="macro DEV_MODULE&#10;sys/sys/conf.h:248&#10;#define DEV_MODULE(name, evh, arg) \">DEV_MODULE</a>(). All three standard events are no-ops because the provider is driven entirely by SYSINIT/SYSUNINIT and by the DTrace core; any other event type is rejected with EOPNOTSUPP.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="fbt.c.html#L1325"><code>sys/cddl/dev/fbt/fbt.c:1325</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kasan(9) · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../assets/chroma.css">
+<link rel="stylesheet" href="../assets/chroma-light.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-search-src="../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../index.html">Home</a>
+      <a class="" href="../boot.html">Boot Guide</a>
+      <a class="" href="../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="" href="../files.html">Source Files</a>
+      <a class="active" href="../manpages.html">Man Pages</a>
+      <a class="" href="../handbook.html">Developer Handbook</a>
+      <a class="" href="../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../index.html">Home</a><span class="sep">/</span><a href="../manpages.html">Man Pages</a><span class="sep">/</span><span>kasan(9)</span>
+</nav>
+<header class="page-head man-head">
+  <div class="eyebrow">FreeBSD kernel developer manual · section 9</div>
+  <h1>KASAN(9)</h1>
+  <p class="page-lede">Kernel Address SANitizer</p>
+  <div class="page-meta">
+    <span class="pill">October 13, 2023</span>
+    <span class="pill">3 documented names</span>
+    <a class="pill pill-link" href="../manpages.html">All man pages</a>
+  </div>
+</header>
+
+<article class="man-page">
+<h2 id="name">NAME</h2><p><strong>KASAN</strong> — Kernel Address SANitizer</p><h2 id="synopsis">SYNOPSIS</h2><p>The <code>GENERIC-KASAN</code> kernel configuration can be used to compile a KASAN-enabled kernel using <code>GENERIC</code> as a base configuration. Alternately, to compile KASAN into the kernel, place the following line in your kernel configuration file:</p><div class="man-display"><div class="man-display-line"><code>options KASAN</code></div></div><div class="man-synopsis-line"><code>#include &lt;<a class="ref file-ref" href="../file/sys/sys/asan.h.html">sys/asan.h</a>&gt;</code></div><div class="man-synopsis-line"><span class="man-type">void</span> <a class="ref sym-ref" href="../file/sys/kern/subr_asan.c.html#fn-258" data-pop="function kasan_mark&#10;sys/kern/subr_asan.c:258&#10;void kasan_mark(const void *addr, size_t size, size_t redzsize, uint8_t code)">kasan_mark</a>(<var>const void *addr</var>, <var>size_t size</var>, <var>size_t redzsize</var>, <var>uint8_t code</var>)</div><h2 id="description">DESCRIPTION</h2><p><strong>kasan</strong> is a subsystem which leverages compiler instrumentation to detect invalid memory accesses in the kernel. Currently it is implemented on the amd64 and arm64 platforms.</p><p>When <strong>kasan</strong> is compiled into the kernel, the compiler is configured to emit function calls upon every memory access. The functions are implemented by <strong>kasan</strong> and permit run-time detection of several types of bugs including use-after-frees, double frees and frees of invalid pointers, and out-of-bounds accesses. These protections apply to memory allocated by <span class="man-xref">uma(9)</span> <a class="man-xref" href="malloc.html">malloc(9)</a> and related functions, and <a class="ref sym-ref" href="../file/sys/vm/vm_kern.c.html#fn-508" data-pop="function kmem_malloc&#10;sys/vm/vm_kern.c:508&#10;void * kmem_malloc(vm_size_t size, int flags)">kmem_malloc</a>() and related functions, as well as global variables and kernel stacks. <strong>kasan</strong> is conservative and will not detect all instances of these types of bugs. Memory accesses through the kernel map are sanitized, but accesses via the direct map are not. When <strong>kasan</strong> is configured, the kernel aims to minimize its use of the direct map.</p><h2 id="implementation-notes">IMPLEMENTATION NOTES</h2><p><strong>kasan</strong> is implemented using compiler instrumentation and a kernel runtime. When a kernel is built with the KASAN option enabled, the compiler inserts function calls before most memory accesses in the generated code. The runtime implements the corresponding functions, which decide whether a given access is valid. If not, the runtime prints a warning or panics the kernel, depending on the value of the <strong>debug.kasan.<a class="ref sym-ref" href="../file/sys/kern/subr_asan.c.html#L91" title="panic_on_violation" data-pop="variable panic_on_violation&#10;sys/kern/subr_asan.c:91&#10;static int panic_on_violation = 1;">panic_on_violation</a></strong> sysctl/tunable.</p><p>The <strong>kasan</strong> runtime in a KASAN-configured kernel can be disabled by setting the loader tunable <strong>debug.kasan.disable=1 .</strong></p><p>The <strong>kasan</strong> runtime works by maintaining a shadow map for the kernel map. There exists a linear mapping between addresses in the kernel map and addresses in the shadow map. The shadow map is used to store information about the current state of allocations from the kernel map. For example, when a buffer is returned by <a class="man-xref" href="malloc.html">malloc(9)</a> the corresponding region of the shadow map is marked to indicate that the buffer is valid. When it is freed, the shadow map is updated to mark the buffer as invalid. Accesses to the buffer are intercepted by the <strong>kasan</strong> runtime and validated using the contents of the shadow map.</p><p>Upon booting, all kernel memory is marked as valid. Kernel allocators must mark cached but free buffers as invalid, and must mark them valid before freeing the kernel virtual address range. This slightly reduces the effectiveness of <strong>kasan</strong> but simplifies its maintenance and integration into the kernel.</p><p>Updates to the shadow map are performed by calling <a class="ref sym-ref" href="../file/sys/kern/subr_asan.c.html#fn-258" data-pop="function kasan_mark&#10;sys/kern/subr_asan.c:258&#10;void kasan_mark(const void *addr, size_t size, size_t redzsize, uint8_t code)">kasan_mark</a>(<var>.</var>) Parameter <var>addr</var> is the address of the buffer whose shadow is to be updated, <var>size</var> is the usable size of the buffer, and <var>redzsize</var> is the full size of the buffer allocated from lower layers of the system. <var>redzsize</var> must be greater than or equal to <var>size .</var> In some cases kernel allocators will return a buffer larger than that requested by the consumer; the unused space at the end is referred to as a red zone and is always marked as invalid. <var>code</var> allows the caller to specify an identifier used when marking a buffer as invalid. The identifier is included in any reports generated by <strong>kasan</strong> and helps identify the source of the invalid access. For instance, when an item is freed to a <span class="man-xref">uma(9)</span> zone, the item is marked with <code><a class="ref sym-ref" href="../file/sys/sys/asan.h.html#L52" title="KASAN_UMA_FREED" data-pop="macro KASAN_UMA_FREED&#10;sys/sys/asan.h:52&#10;#define KASAN_UMA_FREED 0xFD">KASAN_UMA_FREED</a> .</code> See</p><div class="man-synopsis-line"><code>#include &lt;<a class="ref file-ref" href="../file/sys/sys/asan.h.html">sys/asan.h</a>&gt;</code></div><p>for the available identifiers. If the entire buffer is to be marked valid, i.e., <var>size</var> and <var>redzsize</var> are equal, <var>code</var> should be 0.</p><h2 id="see-also">SEE ALSO</h2><p><span class="man-xref">build(7)</span> <span class="man-xref">KMSAN(9)</span> <a class="man-xref" href="malloc.html">malloc(9)</a> <a class="man-xref" href="memguard.html">memguard(9)</a> <a class="man-xref" href="redzone.html">redzone(9)</a> <span class="man-xref">uma(9)</span></p><h2 id="history">HISTORY</h2><p><strong>kasan</strong> was ported from and first appeared in 13.1 .</p><h2 id="bugs">BUGS</h2><p>Accesses to kernel memory outside of the kernel map are ignored by the <strong>kasan</strong> runtime. When <strong>kasan</strong> is configured, the kernel memory allocators are configured to use the kernel map, but some uses of the direct map remain. For example, on amd64 and arm64, accesses to page table pages are not tracked.</p><p>Some kernel memory allocators explicitly permit accesses after an object has been freed. These cannot be sanitized by <strong>.</strong> For example, memory from all <span class="man-xref">uma(9)</span> zones initialized with the <code><a class="ref sym-ref" href="../file/sys/vm/uma.h.html#L245" title="UMA_ZONE_NOFREE" data-pop="macro UMA_ZONE_NOFREE&#10;sys/vm/uma.h:245&#10;#define UMA_ZONE_NOFREE 0x0020 /* Do not free slabs of this type! */">UMA_ZONE_NOFREE</a></code> flag are not sanitized.</p>
+</article>
+
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

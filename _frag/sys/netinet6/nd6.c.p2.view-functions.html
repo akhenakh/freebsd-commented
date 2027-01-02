@@ -1,0 +1,228 @@
+
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">6 of 47 functions on lines 601–1,200</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="nd6.c.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="nd6.c.html?view=functions">1</a><span class="pager-num current" aria-current="page">2</span><a class="pager-num" href="nd6.c.p3.html?view=functions">3</a><a class="pager-num" href="nd6.c.p4.html?view=functions">4</a><a class="pager-num" href="nd6.c.p5.html?view=functions">5</a>
+    <a class="pager-btn" href="nd6.c.p3.html?view=functions" rel="next">Next →</a>
+  </div>
+</nav>
+
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-640">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">nd6_is_stale</h3>
+          <div class="function-sig"><code>static int nd6_is_stale(struct <a class="ref sym-ref" href="../net/if_llatbl.h.html#L51" title="llentry" data-pop="struct llentry&#10;sys/net/if_llatbl.h:51&#10;struct llentry { ... }">llentry</a> *lle, long *pdelay, int *do_switch)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L640">line 640</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Checks if we need to switch from STALE state. RFC 4861 requires switching from STALE to DELAY state on first packet matching entry, waiting <a class="ref sym-ref" href="nd6.c.html#L101" title="V_nd6_delay" data-pop="macro V_nd6_delay&#10;sys/netinet6/nd6.c:101&#10;#define V_nd6_delay VNET(nd6_delay)">V_nd6_delay</a> and transition to PROBE state (if upper layer confirmation was not received). This code performs a bit differently: On packet hit we don't change state (but desired state can be guessed by control plane). However, after <a class="ref sym-ref" href="nd6.c.html#L101" title="V_nd6_delay" data-pop="macro V_nd6_delay&#10;sys/netinet6/nd6.c:101&#10;#define V_nd6_delay VNET(nd6_delay)">V_nd6_delay</a> seconds code will transition to PROBE state (so DELAY state is kinda skipped in most situations). Typically, <a class="ref sym-ref" href="nd6.c.html#L120" title="V_nd6_gctimer" data-pop="macro V_nd6_gctimer&#10;sys/netinet6/nd6.c:120&#10;#define V_nd6_gctimer VNET(nd6_gctimer)">V_nd6_gctimer</a> is bigger than <a class="ref sym-ref" href="nd6.c.html#L101" title="V_nd6_delay" data-pop="macro V_nd6_delay&#10;sys/netinet6/nd6.c:101&#10;#define V_nd6_delay VNET(nd6_delay)">V_nd6_delay</a>, so we perform the following upon entering STALE state: 1) Arm timer to run each <a class="ref sym-ref" href="nd6.c.html#L101" title="V_nd6_delay" data-pop="macro V_nd6_delay&#10;sys/netinet6/nd6.c:101&#10;#define V_nd6_delay VNET(nd6_delay)">V_nd6_delay</a> seconds to make sure that if packet was transmitted at the start of given interval, we would be able to switch to PROBE state in <a class="ref sym-ref" href="nd6.c.html#L101" title="V_nd6_delay" data-pop="macro V_nd6_delay&#10;sys/netinet6/nd6.c:101&#10;#define V_nd6_delay VNET(nd6_delay)">V_nd6_delay</a> seconds as user expects. 2) Reschedule timer until original <a class="ref sym-ref" href="nd6.c.html#L120" title="V_nd6_gctimer" data-pop="macro V_nd6_gctimer&#10;sys/netinet6/nd6.c:120&#10;#define V_nd6_gctimer VNET(nd6_gctimer)">V_nd6_gctimer</a> expires keeping lle in STALE state (remaining timer value stored in lle_remtime). 3) Reschedule timer if packet was transmitted less that <a class="ref sym-ref" href="nd6.c.html#L101" title="V_nd6_delay" data-pop="macro V_nd6_delay&#10;sys/netinet6/nd6.c:101&#10;#define V_nd6_delay VNET(nd6_delay)">V_nd6_delay</a> seconds ago. Returns non-zero value if the entry is still STALE (storing the next timer interval in @pdelay). Returns zero value if original timer expired or we need to switch to PROBE (store that in @do_switch variable).</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="nd6.c.p2.html#fn-752" data-pop="static __noinline void nd6_llinfo_timer(void *arg)">nd6_llinfo_timer</a> <code>sys/netinet6/nd6.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../net/if_llatbl.c.html#fn-572" data-pop="time_t llentry_get_hittime(struct llentry *lle)">llentry_get_hittime</a> <code>sys/net/if_llatbl.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-704">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">nd6_llinfo_setstate</h3>
+          <div class="function-sig"><code>__noinline void nd6_llinfo_setstate(struct <a class="ref sym-ref" href="../net/if_llatbl.h.html#L51" title="llentry" data-pop="struct llentry&#10;sys/net/if_llatbl.h:51&#10;struct llentry { ... }">llentry</a> *lle, int newstate)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          <span class="pill attr-pill" title="Clang attribute">UnexposedAttr</span>
+          <a class="pill pill-link" href="#L704">line 704</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Switch @lle state to new state optionally arming timers. Set noinline to be dtrace-friendly</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="nd6.h.html#L361"><code>sys/netinet6/nd6.h:361</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">5</span></div>
+          <ul><li><a href="nd6.c.p4.html#fn-1963" data-pop="void nd6_cache_lladdr(struct ifnet *ifp, struct in6_addr *from, char *lladdr, int lladdrlen, int type, int code)">nd6_cache_lladdr</a> <code>sys/netinet6/nd6.c</code></li><li><a href="nd6.c.p4.html#fn-2168" data-pop="struct mbuf * nd6_grab_holdchain(struct llentry *ln)">nd6_grab_holdchain</a> <code>sys/netinet6/nd6.c</code></li><li><a href="nd6.c.p2.html#fn-752" data-pop="static __noinline void nd6_llinfo_timer(void *arg)">nd6_llinfo_timer</a> <code>sys/netinet6/nd6.c</code></li><li><a href="nd6_nbr.c.p2.html#fn-654" data-pop="void nd6_na_input(struct mbuf *m, int off, int icmp6len)">nd6_na_input</a> <code>sys/netinet6/nd6_nbr.c</code></li><li><a href="nd6.c.p4.html#fn-2389" data-pop="static __noinline int nd6_resolve_slow(struct ifnet *ifp, int family, int flags, struct mbuf *m, const struct sockaddr_in6 *dst, u_char *desten, uint32_t *pflags, struct llentry **plle)">nd6_resolve_slow</a> <code>sys/netinet6/nd6.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../net/if.c.p9.html#fn-5374" data-pop="void * if_getafdata(if_t ifp, int af)">if_getafdata</a> <code>sys/net/if.c</code></li><li><a href="../net/if_llatbl.c.html#fn-524" data-pop="void llentry_request_feedback(struct llentry *lle)">llentry_request_feedback</a> <code>sys/net/if_llatbl.c</code></li><li><a href="nd6.c.html#fn-545" data-pop="static void nd6_llinfo_settimer_locked(struct llentry *ln, long tick)">nd6_llinfo_settimer_locked</a> <code>sys/netinet6/nd6.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-752">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">nd6_llinfo_timer</h3>
+          <div class="function-sig"><code>static __noinline void nd6_llinfo_timer(void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          <span class="pill attr-pill" title="Clang attribute">UnexposedAttr</span>
+          <a class="pill pill-link" href="#L752">line 752</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Timer-dependent part of nd state machine. Set noinline to be dtrace-friendly</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="nd6.c.html#L159"><code>sys/netinet6/nd6.c:159</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">22</span></div>
+          <ul><li><a href="../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../kern/kern_rwlock.c.p2.html#fn-675" data-pop="void __rw_rlock_int(struct rwlock *rw LOCK_FILE_LINE_ARG_DEF)">__rw_rlock_int</a> <code>sys/kern/kern_rwlock.c</code></li><li><a href="../kern/kern_rwlock.c.p3.html#fn-1218" data-pop="void __rw_wunlock_hard(volatile uintptr_t *c, uintptr_t v LOCK_FILE_LINE_ARG_DEF)">__rw_wunlock_hard</a> <code>sys/kern/kern_rwlock.c</code></li><li><a href="../kern/subr_epoch.c.html#fn-467" data-pop="void _epoch_enter_preempt(epoch_t epoch, epoch_tracker_t et EPOCH_FILE_LINE)">_epoch_enter_preempt</a> <code>sys/kern/subr_epoch.c</code></li><li><a href="../kern/subr_epoch.c.html#fn-517" data-pop="void _epoch_exit_preempt(epoch_t epoch, epoch_tracker_t et EPOCH_FILE_LINE)">_epoch_exit_preempt</a> <code>sys/kern/subr_epoch.c</code></li><li><a href="../kern/kern_rwlock.c.p2.html#fn-856" data-pop="void _rw_runlock_cookie_int(struct rwlock *rw LOCK_FILE_LINE_ARG_DEF)">_rw_runlock_cookie_int</a> <code>sys/kern/kern_rwlock.c</code></li><li><a href="../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../../stand/kshim/bsd_kernel.c.html#fn-538" data-pop="int callout_pending(struct callout *c)">callout_pending</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../riscv/include/counter.h.html#fn-78" data-pop="static inline void counter_u64_add(counter_u64_t c, int64_t inc)">counter_u64_add</a> <code>sys/riscv/include/counter.h</code></li><li><a href="icmp6.c.html#fn-239" data-pop="void icmp6_error2(struct mbuf *m, int type, int code, int param, struct ifnet *ifp)">icmp6_error2</a> <code>sys/netinet6/icmp6.c</code></li><li><a href="../net/if.c.p9.html#fn-5374" data-pop="void * if_getafdata(if_t ifp, int af)">if_getafdata</a> <code>sys/net/if.c</code></li><li><a href="../net/if_llatbl.c.html#fn-949" data-pop="struct ifnet * lltable_get_ifp(const struct lltable *llt)">lltable_get_ifp</a> <code>sys/net/if_llatbl.c</code></li><li><a href="../kern/kern_mbuf.c.p3.html#fn-1603" data-pop="void m_freem(struct mbuf *mb)">m_freem</a> <code>sys/kern/kern_mbuf.c</code></li><li><a href="../netpfil/ipfw/test/test_dn_sched.c.html#fn-9" data-pop="void m_freem(struct mbuf *m)">m_freem</a> <code>sys/netpfil/ipfw/test/test_dn_sched.c</code></li><li><a href="nd6.c.p3.html#fn-1441" data-pop="static __noinline void nd6_free(struct llentry **lnp, int gc)">nd6_free</a> <code>sys/netinet6/nd6.c</code></li><li><a href="nd6.c.p2.html#fn-640" data-pop="static int nd6_is_stale(struct llentry *lle, long *pdelay, int *do_switch)">nd6_is_stale</a> <code>sys/netinet6/nd6.c</code></li><li><a href="nd6.c.html#fn-584" data-pop="in6_addr * nd6_llinfo_get_holdsrc(struct llentry *ln, struct in6_addr *src)">nd6_llinfo_get_holdsrc</a> <code>sys/netinet6/nd6.c</code></li><li><a href="nd6.c.p2.html#fn-704" data-pop="__noinline void nd6_llinfo_setstate(struct llentry *lle, int newstate)">nd6_llinfo_setstate</a> <code>sys/netinet6/nd6.c</code></li><li><a href="nd6.c.html#fn-545" data-pop="static void nd6_llinfo_settimer_locked(struct llentry *ln, long tick)">nd6_llinfo_settimer_locked</a> <code>sys/netinet6/nd6.c</code></li><li><a href="nd6_nbr.c.p2.html#fn-636" data-pop="void nd6_ns_output(struct ifnet *ifp, const struct in6_addr *saddr6, const struct in6_addr *daddr6, const struct in6_addr *taddr6,uint8_t *nonce)">nd6_ns_output</a> <code>sys/netinet6/nd6_nbr.c</code></li><li><a href="../contrib/openzfs/lib/libzpool/kernel.c.p2.html#fn-716" data-pop="__attribute__((noreturn)) void panic(const char *fmt, ...)">panic</a> <code>sys/contrib/openzfs/lib/libzpool/kernel.c</code></li><li><a href="../kern/kern_shutdown.c.p2.html#fn-882" data-pop="void panic(const char *fmt, ...)">panic</a> <code>sys/kern/kern_shutdown.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-935">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">nd6_timer</h3>
+          <div class="function-sig"><code>void nd6_timer(void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L935">line 935</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>ND6 timer routine to expire default route list and prefix list</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="nd6.h.html#L362"><code>sys/netinet6/nd6.h:362</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">20</span></div>
+          <ul><li><a href="../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../kern/kern_rwlock.c.p3.html#fn-1218" data-pop="void __rw_wunlock_hard(volatile uintptr_t *c, uintptr_t v LOCK_FILE_LINE_ARG_DEF)">__rw_wunlock_hard</a> <code>sys/kern/kern_rwlock.c</code></li><li><a href="../kern/subr_epoch.c.html#fn-467" data-pop="void _epoch_enter_preempt(epoch_t epoch, epoch_tracker_t et EPOCH_FILE_LINE)">_epoch_enter_preempt</a> <code>sys/kern/subr_epoch.c</code></li><li><a href="../kern/subr_epoch.c.html#fn-517" data-pop="void _epoch_exit_preempt(epoch_t epoch, epoch_tracker_t et EPOCH_FILE_LINE)">_epoch_exit_preempt</a> <code>sys/kern/subr_epoch.c</code></li><li><a href="../libkern/arc4random.c.html#fn-245" data-pop="uint32_t arc4random(void)">arc4random</a> <code>sys/libkern/arc4random.c</code></li><li><a href="../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../../stand/kshim/bsd_kernel.c.html#fn-497" data-pop="void callout_reset(struct callout *c, int to_ticks, void (*func) (void *), void *arg)">callout_reset</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../kern/kern_timeout.c.p2.html#fn-956" data-pop="int callout_reset_sbt_on(struct callout *c, sbintime_t sbt, sbintime_t prec, callout_func_t *ftn, void *arg, int cpu, int flags)">callout_reset_sbt_on</a> <code>sys/kern/kern_timeout.c</code></li><li><a href="../net/if.c.p9.html#fn-5374" data-pop="void * if_getafdata(if_t ifp, int af)">if_getafdata</a> <code>sys/net/if.c</code></li><li><a href="in6.c.p3.html#fn-1416" data-pop="void in6_purgeaddr(struct ifaddr *ifa)">in6_purgeaddr</a> <code>sys/netinet6/in6.c</code></li><li><a href="nd6_nbr.c.p3.html#fn-1295" data-pop="void nd6_dad_start(struct ifaddr *ifa, int delay)">nd6_dad_start</a> <code>sys/netinet6/nd6_nbr.c</code></li><li><a href="nd6_rtr.c.p5.html#fn-2508" data-pop="void nd6_defrouter_timer(void)">nd6_defrouter_timer</a> <code>sys/netinet6/nd6_rtr.c</code></li><li><a href="nd6_rtr.c.p3.html#fn-1414" data-pop="void nd6_prefix_del(struct nd_prefix *pr)">nd6_prefix_del</a> <code>sys/netinet6/nd6_rtr.c</code></li><li><a href="nd6_rtr.c.p4.html#fn-2164" data-pop="int nd6_prefix_offlink(struct nd_prefix *pr)">nd6_prefix_offlink</a> <code>sys/netinet6/nd6_rtr.c</code></li><li><a href="nd6_rtr.c.p3.html#fn-1319" data-pop="void nd6_prefix_ref(struct nd_prefix *pr)">nd6_prefix_ref</a> <code>sys/netinet6/nd6_rtr.c</code></li><li><a href="nd6_rtr.c.p3.html#fn-1326" data-pop="void nd6_prefix_rele(struct nd_prefix *pr)">nd6_prefix_rele</a> <code>sys/netinet6/nd6_rtr.c</code></li><li><a href="nd6_rtr.c.p3.html#fn-1399" data-pop="void nd6_prefix_unlink(struct nd_prefix *pr, struct nd_prhead *list)">nd6_prefix_unlink</a> <code>sys/netinet6/nd6_rtr.c</code></li><li><a href="nd6.c.p2.html#fn-1098" data-pop="static bool regen_tmpaddr(struct in6_ifaddr *ia6)">regen_tmpaddr</a> <code>sys/netinet6/nd6.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1098">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">regen_tmpaddr</h3>
+          <div class="function-sig"><code>static bool regen_tmpaddr(struct <a class="ref sym-ref" href="in6_var.h.html#L120" title="in6_ifaddr" data-pop="struct in6_ifaddr&#10;sys/netinet6/in6_var.h:120&#10;struct in6_ifaddr { ... }">in6_ifaddr</a> *ia6)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1098">line 1098</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>ia6 - deprecated/invalidated temporary address</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="nd6.c.html#L156"><code>sys/netinet6/nd6.c:156</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="nd6.c.p2.html#fn-935" data-pop="void nd6_timer(void *arg)">nd6_timer</a> <code>sys/netinet6/nd6.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../net/if.c.p4.html#fn-1821" data-pop="void ifa_free(struct ifaddr *ifa)">ifa_free</a> <code>sys/net/if.c</code></li><li><a href="../net/if.c.p3.html#fn-1791" data-pop="void ifa_ref(struct ifaddr *ifa)">ifa_ref</a> <code>sys/net/if.c</code></li><li><a href="nd6_rtr.c.p4.html#fn-2304" data-pop="int in6_tmpifadd(const struct in6_ifaddr *ia0, int forcegen, int delay)">in6_tmpifadd</a> <code>sys/netinet6/nd6_rtr.c</code></li><li><a href="../kern/subr_prf.c.html#fn-308" data-pop="void log(int level, const char *fmt, ...)">log</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1175">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">nd6_purge</h3>
+          <div class="function-sig"><code>void nd6_purge(struct <a class="ref sym-ref" href="../net/if_private.h.html#L39" title="ifnet" data-pop="struct ifnet&#10;sys/net/if_private.h:39&#10;struct ifnet { ... }">ifnet</a> *ifp)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L1175">line 1175</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Remove prefix and default router list entries corresponding to ifp. Neighbor cache entries are freed in <a class="ref sym-ref" href="in6.c.p5.html#fn-2650" title="in6_domifdetach" data-pop="function in6_domifdetach&#10;sys/netinet6/in6.c:2650&#10;void in6_domifdetach(struct ifnet *ifp, void *aux)">in6_domifdetach</a>().</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="nd6.h.html#L363"><code>sys/netinet6/nd6.h:363</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="in6_ifattach.c.html#fn-853" data-pop="static void _in6_ifdetach(struct ifnet *ifp, int purgeulp)">_in6_ifdetach</a> <code>sys/netinet6/in6_ifattach.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">9</span></div>
+          <ul><li><a href="../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../kern/kern_rwlock.c.p3.html#fn-1218" data-pop="void __rw_wunlock_hard(volatile uintptr_t *c, uintptr_t v LOCK_FILE_LINE_ARG_DEF)">__rw_wunlock_hard</a> <code>sys/kern/kern_rwlock.c</code></li><li><a href="../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="nd6_rtr.c.p2.html#fn-949" data-pop="void defrouter_select_fib(int fibnum)">defrouter_select_fib</a> <code>sys/netinet6/nd6_rtr.c</code></li><li><a href="../net/if.c.p9.html#fn-5374" data-pop="void * if_getafdata(if_t ifp, int af)">if_getafdata</a> <code>sys/net/if.c</code></li><li><a href="nd6_rtr.c.p5.html#fn-2533" data-pop="void nd6_defrouter_purge(struct ifnet *ifp)">nd6_defrouter_purge</a> <code>sys/netinet6/nd6_rtr.c</code></li><li><a href="nd6_rtr.c.p3.html#fn-1414" data-pop="void nd6_prefix_del(struct nd_prefix *pr)">nd6_prefix_del</a> <code>sys/netinet6/nd6_rtr.c</code></li><li><a href="nd6_rtr.c.p3.html#fn-1399" data-pop="void nd6_prefix_unlink(struct nd_prefix *pr, struct nd_prhead *list)">nd6_prefix_unlink</a> <code>sys/netinet6/nd6_rtr.c</code></li><li><a href="nd6_rtr.c.p5.html#fn-2470" data-pop="int nd6_setdefaultiface(int ifindex)">nd6_setdefaultiface</a> <code>sys/netinet6/nd6_rtr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">6 of 47 functions on lines 601–1,200</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="nd6.c.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="nd6.c.html?view=functions">1</a><span class="pager-num current" aria-current="page">2</span><a class="pager-num" href="nd6.c.p3.html?view=functions">3</a><a class="pager-num" href="nd6.c.p4.html?view=functions">4</a><a class="pager-num" href="nd6.c.p5.html?view=functions">5</a>
+    <a class="pager-btn" href="nd6.c.p3.html?view=functions" rel="next">Next →</a>
+  </div>
+</nav>
+

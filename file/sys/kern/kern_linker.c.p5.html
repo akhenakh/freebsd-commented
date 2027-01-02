@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sys/kern/kern_linker.c · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../../../assets/chroma.css">
+<link rel="stylesheet" href="../../../assets/chroma-light.css">
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body data-root="../../../" data-search-src="../../../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../../../index.html">Home</a>
+      <a class="" href="../../../boot.html">Boot Guide</a>
+      <a class="" href="../../../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="active" href="../../../files.html">Source Files</a>
+      <a class="" href="../../../manpages.html">Man Pages</a>
+      <a class="" href="../../../handbook.html">Developer Handbook</a>
+      <a class="" href="../../../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../../files.html">Source Files</a><span class="sep">/</span><a href="../../../file/sys/">sys</a><span class="sep">/</span><a href="../../../file/sys/kern/">kern</a><span class="sep">/</span><span>kern_linker.c</span>
+</nav>
+
+<header class="file-head">
+  <div>
+    <h1 class="file-title">kern_linker.c</h1>
+    <div class="file-path"><code>sys/kern/kern_linker.c</code></div>
+    
+  </div>
+  <div class="file-stats">
+    <span class="badge annotated">Annotated</span>
+    <span class="pill">C</span>
+    <span class="pill">2,434 lines</span>
+    <span class="pill">58.0 KiB</span>
+    
+    <label class="arch-select file-arch-select" title="Kernel architecture used to compute inactive #if branches in this source viewer">
+      <span class="arch-select-label">inactive #if</span>
+      <select id="arch-select" aria-label="Preprocessor architecture for inactive #if branches">
+        <option value="amd64">amd64</option>
+        <option value="arm64">arm64</option>
+        <option value="riscv">riscv</option>
+      </select>
+    </label>
+    
+  </div>
+</header>
+
+
+<div class="boot-callout">
+  <div class="eyebrow">Boot sequence · arm64 · step 7 · Startup core</div>
+  <strong>KLD and preloaded modules</strong>
+  <p>Kernel linker initialisation at SI_SUB_KLD: registers linker classes, preloads modules, and merges module SYSINITs into the boot list.</p>
+  <a href="../../../boot-arm64.html#step-7">Back to the arm64 boot guide →</a>
+</div>
+
+<div class="boot-callout">
+  <div class="eyebrow">Boot sequence · amd64 · step 7 · Startup core</div>
+  <strong>KLD and preloaded modules</strong>
+  <p>Kernel linker initialisation at SI_SUB_KLD: registers linker classes, preloads modules, and merges module SYSINITs into the boot list.</p>
+  <a href="../../../boot.html#step-7">Back to the amd64 boot guide →</a>
+</div>
+
+<div class="boot-callout">
+  <div class="eyebrow">Boot sequence · riscv · step 7 · Startup core</div>
+  <strong>KLD and preloaded modules</strong>
+  <p>Kernel linker initialisation at SI_SUB_KLD: registers linker classes, preloads modules, and merges module SYSINITs into the boot list.</p>
+  <a href="../../../boot-riscv.html#step-7">Back to the riscv boot guide →</a>
+</div>
+
+
+
+
+
+<div class="tabs" role="tablist" aria-label="File views">
+  <button class="tab active" type="button" data-tab="annotated" role="tab" aria-selected="true">Side by side</button>
+  <button class="tab" type="button" data-tab="functions" role="tab" aria-selected="false">Functions <span class="tab-count">1</span></button>
+  <button class="tab" type="button" data-tab="types" role="tab" aria-selected="false">Struct layouts <span class="tab-count">0</span></button>
+  <button class="tab" type="button" data-tab="clang" role="tab" aria-selected="false">Clang facts</button>
+  <button class="tab" type="button" data-tab="source" role="tab" aria-selected="false">Source</button>
+  <button class="tab" type="button" data-tab="commented" role="tab" aria-selected="false">Commented code</button>
+</div>
+
+
+
+
+<div class="code-panel" id="view-annotated" data-view="annotated" role="tabpanel">
+  <div class="annotation-note">
+    <span><strong>AI-assisted annotations</strong>, aligned to the original source by line diff. Click any linked symbol, function or file reference to jump to its definition, call graph or man page; switch tabs for plain source or the full commented copy.</span>
+    <a class="btn btn-small" href="#source">Plain source view</a>
+  </div>
+  
+  <div class="annotation-version" data-version="Qwen4-35B-A3B">
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 2,401–2,434 of 2,434</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="kern_linker.c.p4.html?view=annotated" rel="prev">← Prev</a>
+    <a class="pager-num" href="kern_linker.c.html?view=annotated">1</a><a class="pager-num" href="kern_linker.c.p2.html?view=annotated">2</a><a class="pager-num" href="kern_linker.c.p3.html?view=annotated">3</a><a class="pager-num" href="kern_linker.c.p4.html?view=annotated">4</a><span class="pager-num current" aria-current="page">5</span>
+    
+  </div>
+</nav>
+
+    <div class="diff-view" role="table" aria-label="Source with side-by-side annotations">
+      
+      <div class="diff-row" id="S2401">
+        <a class="diff-ln" href="#S2401" aria-label="Link to line 2401" title="Link to line 2401">2401</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Export a nul-separated, double-nul-terminated list of all function names</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2402">
+        <a class="diff-ln" href="#S2402" aria-label="Link to line 2402" title="Link to line 2402">2402</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * in the kernel.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2403">
+        <a class="diff-ln" href="#S2403" aria-label="Link to line 2403" title="Link to line 2403">2403</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S2404">
+        <a class="diff-ln" href="#S2404" aria-label="Link to line 2404" title="Link to line 2404">2404</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Handler for kern.function_list: export the names of every function symbol in every loaded file as a NUL-separated list terminated by an extra empty string. The old buffer is wired first so that the output can be produced with <a class="ref sym-ref" href="kern_linker.c.html#L107" title="kld_sx" data-pop="variable kld_sx&#10;sys/kern/kern_linker.c:107&#10;static struct sx kld_sx;">kld_sx</a> held, and MAC is consulted before disclosing symbol names.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S2405">
+        <a class="diff-ln" href="#S2405" aria-label="Link to line 2405" title="Link to line 2405">2405</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="kern_linker.c.p5.html#fn-2405">sysctl_kern_function_list</a></span><span class="p">(</span><a class="ref sym-ref" href="../sys/sysctl.h.html#L145" data-pop="macro SYSCTL_HANDLER_ARGS&#10;sys/sys/sysctl.h:145&#10;#define SYSCTL_HANDLER_ARGS struct sysctl_oid *oidp, void *arg1, \">SYSCTL_HANDLER_ARGS</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2406">
+        <a class="diff-ln" href="#S2406" aria-label="Link to line 2406" title="Link to line 2406">2406</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2407">
+        <a class="diff-ln" href="#S2407" aria-label="Link to line 2407" title="Link to line 2407">2407</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt"><a class="ref sym-ref" href="../sys/linker.h.html#L48" data-pop="typedef linker_file_t&#10;sys/sys/linker.h:48&#10;typedef struct linker_file* linker_file_t;&#10;Canonical: struct linker_file * (sizeof 8 B, align 8 B)">linker_file_t</a></span> <span class="bind-def" data-bind="v2407:16:lf" data-bind-kind="def">lf</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2408">
+        <a class="diff-ln" href="#S2408" aria-label="Link to line 2408" title="Link to line 2408">2408</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">int</span> <span class="bind-def" data-bind="v2408:6:error" data-bind-kind="def">error</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2409">
+        <a class="diff-ln" href="#S2409" aria-label="Link to line 2409" title="Link to line 2409">2409</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2410">
+        <a class="diff-ln" href="#S2410" aria-label="Link to line 2410" title="Link to line 2410">2410</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#ifdef MAC</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2411">
+        <a class="diff-ln" href="#S2411" aria-label="Link to line 2411" title="Link to line 2411">2411</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="kern_linker.c.p5.html#L2408" data-pop="variable error&#10;sys/kern/kern_linker.c:2408&#10;int error;">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../security/mac/mac_system.c.html#fn-142" data-pop="function mac_kld_check_stat&#10;sys/security/mac/mac_system.c:142&#10;int mac_kld_check_stat(struct ucred *cred)">mac_kld_check_stat</a></span><span class="p">(</span>req<span class="o">-&gt;</span>td<span class="o">-&gt;</span>td_ucred<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2412">
+        <a class="diff-ln" href="#S2412" aria-label="Link to line 2412" title="Link to line 2412">2412</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="kern_linker.c.p5.html#L2408" data-pop="variable error&#10;sys/kern/kern_linker.c:2408&#10;int error;">error</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2413">
+        <a class="diff-ln" href="#S2413" aria-label="Link to line 2413" title="Link to line 2413">2413</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="kern_linker.c.p5.html#L2408" data-pop="variable error&#10;sys/kern/kern_linker.c:2408&#10;int error;">error</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2414">
+        <a class="diff-ln" href="#S2414" aria-label="Link to line 2414" title="Link to line 2414">2414</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#endif</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2415">
+        <a class="diff-ln" href="#S2415" aria-label="Link to line 2415" title="Link to line 2415">2415</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="kern_linker.c.p5.html#L2408" data-pop="variable error&#10;sys/kern/kern_linker.c:2408&#10;int error;" data-bind="v2408:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="kern_sysctl.c.p4.html#fn-2259" data-pop="function sysctl_wire_old_buffer&#10;sys/kern/kern_sysctl.c:2259&#10;int sysctl_wire_old_buffer(struct sysctl_req *req, size_t len)">sysctl_wire_old_buffer</a></span><span class="p">(</span>req<span class="p">,</span> <span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2416">
+        <a class="diff-ln" href="#S2416" aria-label="Link to line 2416" title="Link to line 2416">2416</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="kern_linker.c.p5.html#L2408" data-pop="variable error&#10;sys/kern/kern_linker.c:2408&#10;int error;" data-bind="v2408:6:error" data-bind-kind="use">error</a> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2417">
+        <a class="diff-ln" href="#S2417" aria-label="Link to line 2417" title="Link to line 2417">2417</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="kern_linker.c.p5.html#L2408" data-pop="variable error&#10;sys/kern/kern_linker.c:2408&#10;int error;" data-bind="v2408:6:error" data-bind-kind="use">error</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2418">
+        <a class="diff-ln" href="#S2418" aria-label="Link to line 2418" title="Link to line 2418">2418</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../sys/sx.h.html#L234" data-pop="macro sx_xlock&#10;sys/sys/sx.h:234&#10;#define sx_xlock(sx) sx_xlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="kern_linker.c.html#L107" data-pop="variable kld_sx&#10;sys/kern/kern_linker.c:107&#10;static struct sx kld_sx;" data-bind="v107:18:kld_sx" data-bind-kind="use">kld_sx</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2419">
+        <a class="diff-ln" href="#S2419" aria-label="Link to line 2419" title="Link to line 2419">2419</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../sys/queue.h.html#L906" data-pop="macro TAILQ_FOREACH&#10;sys/sys/queue.h:906&#10;#define TAILQ_FOREACH(var, head, field) \">TAILQ_FOREACH</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_linker.c.p5.html#L2407" data-pop="variable lf&#10;sys/kern/kern_linker.c:2407&#10;linker_file_t lf;" data-bind="v2407:16:lf" data-bind-kind="use">lf</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="kern_linker.c.html#L118" data-pop="variable linker_files&#10;sys/kern/kern_linker.c:118&#10;static linker_file_list_t linker_files;" data-bind="v118:27:linker_files" data-bind-kind="use">linker_files</a><span class="p">,</span> <a class="ref sym-ref" href="../sys/linker.h.html#L79" data-pop="field link (struct linker_file)&#10;sys/sys/linker.h:79&#10;struct (unnamed)&#10;Offset: +0x0018 (24 B)&#10;Canonical: struct linker_file::(unnamed)" data-bind="field:sys/sys/linker.h:79:link" data-bind-kind="use">link</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2420">
+        <a class="diff-ln" href="#S2420" aria-label="Link to line 2420" title="Link to line 2420">2420</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="kern_linker.c.p5.html#L2408" data-pop="variable error&#10;sys/kern/kern_linker.c:2408&#10;int error;" data-bind="v2408:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf">LINKER_EACH_FUNCTION_NAME</span><span class="p">(</span><a class="ref sym-ref" href="kern_linker.c.p5.html#L2407" data-pop="variable lf&#10;sys/kern/kern_linker.c:2407&#10;linker_file_t lf;" data-bind="v2407:16:lf" data-bind-kind="use">lf</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2421">
+        <a class="diff-ln" href="#S2421" aria-label="Link to line 2421" title="Link to line 2421">2421</a>
+        <div class="diff-code"><pre class="line-code"><code>		    sysctl_kern_function_list_iterate<span class="p">,</span> req<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2422">
+        <a class="diff-ln" href="#S2422" aria-label="Link to line 2422" title="Link to line 2422">2422</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="kern_linker.c.p5.html#L2408" data-pop="variable error&#10;sys/kern/kern_linker.c:2408&#10;int error;" data-bind="v2408:6:error" data-bind-kind="use">error</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2423">
+        <a class="diff-ln" href="#S2423" aria-label="Link to line 2423" title="Link to line 2423">2423</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="../sys/sx.h.html#L236" data-pop="macro sx_xunlock&#10;sys/sys/sx.h:236&#10;#define sx_xunlock(sx) sx_xunlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xunlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="kern_linker.c.html#L107" data-pop="variable kld_sx&#10;sys/kern/kern_linker.c:107&#10;static struct sx kld_sx;" data-bind="v107:18:kld_sx" data-bind-kind="use">kld_sx</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2424">
+        <a class="diff-ln" href="#S2424" aria-label="Link to line 2424" title="Link to line 2424">2424</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="kern_linker.c.p5.html#L2408" data-pop="variable error&#10;sys/kern/kern_linker.c:2408&#10;int error;" data-bind="v2408:6:error" data-bind-kind="use">error</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2425">
+        <a class="diff-ln" href="#S2425" aria-label="Link to line 2425" title="Link to line 2425">2425</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2426">
+        <a class="diff-ln" href="#S2426" aria-label="Link to line 2426" title="Link to line 2426">2426</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2427">
+        <a class="diff-ln" href="#S2427" aria-label="Link to line 2427" title="Link to line 2427">2427</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../sys/sx.h.html#L236" data-pop="macro sx_xunlock&#10;sys/sys/sx.h:236&#10;#define sx_xunlock(sx) sx_xunlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xunlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="kern_linker.c.html#L107" data-pop="variable kld_sx&#10;sys/kern/kern_linker.c:107&#10;static struct sx kld_sx;" data-bind="v107:18:kld_sx" data-bind-kind="use">kld_sx</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2428">
+        <a class="diff-ln" href="#S2428" aria-label="Link to line 2428" title="Link to line 2428">2428</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../sys/sysctl.h.html#L219" data-pop="macro SYSCTL_OUT&#10;sys/sys/sysctl.h:219&#10;#define SYSCTL_OUT(r, p, l) (r-&gt;oldfunc)(r, p, l)">SYSCTL_OUT</a></span><span class="p">(</span>req<span class="p">,</span> <span class="s">""</span><span class="p">,</span> <span class="mi">1</span><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2429">
+        <a class="diff-ln" href="#S2429" aria-label="Link to line 2429" title="Link to line 2429">2429</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2430">
+        <a class="diff-ln" href="#S2430" aria-label="Link to line 2430" title="Link to line 2430">2430</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S2431">
+        <a class="diff-ln" href="#S2431" aria-label="Link to line 2431" title="Link to line 2431">2431</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../sys/sysctl.h.html#L813" data-pop="macro SYSCTL_PROC&#10;sys/sys/sysctl.h:813&#10;#define SYSCTL_PROC(parent, nbr, name, access, ptr, arg, handler, fmt, descr) \">SYSCTL_PROC</a></span><span class="p">(</span>_kern<span class="p">,</span> <a class="ref sym-ref" href="../sys/sysctl.h.html#L127" data-pop="macro OID_AUTO&#10;sys/sys/sysctl.h:127&#10;#define OID_AUTO (-1)">OID_AUTO</a><span class="p">,</span> function_list<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"><p>Read-only, MPSAFE sysctl node. <a class="ref sym-ref" href="../sys/sysctl.h.html#L94" title="CTLFLAG_MPSAFE" data-pop="macro CTLFLAG_MPSAFE&#10;sys/sys/sysctl.h:94&#10;#define CTLFLAG_MPSAFE 0x00040000 /* Handler is MP safe */">CTLFLAG_MPSAFE</a> is appropriate because the handler takes <a class="ref sym-ref" href="kern_linker.c.html#L107" title="kld_sx" data-pop="variable kld_sx&#10;sys/kern/kern_linker.c:107&#10;static struct sx kld_sx;">kld_sx</a> itself and does not rely on Giant.</p></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2432">
+        <a class="diff-ln" href="#S2432" aria-label="Link to line 2432" title="Link to line 2432">2432</a>
+        <div class="diff-code"><pre class="line-code"><code>    <a class="ref sym-ref" href="../sys/sysctl.h.html#L68" data-pop="macro CTLTYPE_OPAQUE&#10;sys/sys/sysctl.h:68&#10;#define CTLTYPE_OPAQUE 5 /* name describes a structure */">CTLTYPE_OPAQUE</a> <span class="o">|</span> <a class="ref sym-ref" href="../sys/sysctl.h.html#L81" data-pop="macro CTLFLAG_RD&#10;sys/sys/sysctl.h:81&#10;#define CTLFLAG_RD 0x80000000 /* Allow reads of variable */">CTLFLAG_RD</a> <span class="o">|</span> <a class="ref sym-ref" href="../sys/sysctl.h.html#L94" data-pop="macro CTLFLAG_MPSAFE&#10;sys/sys/sysctl.h:94&#10;#define CTLFLAG_MPSAFE 0x00040000 /* Handler is MP safe */">CTLFLAG_MPSAFE</a><span class="p">,</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2433">
+        <a class="diff-ln" href="#S2433" aria-label="Link to line 2433" title="Link to line 2433">2433</a>
+        <div class="diff-code"><pre class="line-code"><code>    sysctl_kern_function_list<span class="p">,</span> <span class="s">""</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2434">
+        <a class="diff-ln" href="#S2434" aria-label="Link to line 2434" title="Link to line 2434">2434</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="s">"kernel function list"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+    </div>
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 2,401–2,434 of 2,434</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="kern_linker.c.p4.html?view=annotated" rel="prev">← Prev</a>
+    <a class="pager-num" href="kern_linker.c.html?view=annotated">1</a><a class="pager-num" href="kern_linker.c.p2.html?view=annotated">2</a><a class="pager-num" href="kern_linker.c.p3.html?view=annotated">3</a><a class="pager-num" href="kern_linker.c.p4.html?view=annotated">4</a><span class="pager-num current" aria-current="page">5</span>
+    
+  </div>
+</nav>
+
+  </div>
+  
+</div>
+
+
+
+<div class="code-panel" id="view-types" data-view="types" role="tabpanel" hidden>
+  <div class="annotation-note">
+    <span><strong>Clang memory layouts</strong> — <code>sizeof</code>, alignment and top-level field offsets from <code>clang -fdump-record-layouts-complete</code> with the kernel config. The bar shows byte spans across the record; bitfields are listed in the table.</span>
+  </div>
+  <div class="struct-list">
+    <div class="empty-state">No struct or union definitions start in this line range. Use the pager to visit other pages.</div>
+    
+  </div>
+</div>
+
+
+
+<div class="code-panel" id="view-clang" data-view="clang" role="tabpanel" hidden>
+  <div class="annotation-note">
+    <span><strong>Clang facts</strong> — compiler-derived facts from libclang for <code>amd64 · GENERIC</code>: active generated config options, resolved direct includes and reverse includers, evaluated enum/file constants, <code>_Static_assert</code> results, attributes/contracts, prototype ↔ implementation links, and canonical typedef types. Field offsets, constants and attributes also enrich source links and popovers. <span id="inactive-lines-note"><strong id="inactive-line-count">108</strong> lines in inactive <code>#if</code> branches are dimmed in the Source and Side-by-side views for the selected architecture <code id="inactive-arch-label">amd64</code>.</span></span>
+  </div>
+  <div class="clang-facts">
+    
+    <section class="clang-section">
+      <h4>Active generated config options</h4>
+      <div class="clang-options">
+        
+        <div class="clang-option"><code>opt_ddb.h</code> <span class="pill">DDB_CTF 1</span></div>
+        
+        <div class="clang-option"><code>opt_hwpmc_hooks.h</code> <span class="pill">HWPMC_HOOKS 1</span></div>
+        
+      </div>
+    </section>
+    
+    
+    
+    
+    
+    <section class="clang-section">
+      <h4>Static assertions</h4>
+      <ul class="clang-list">
+        
+        <li><a href="#L2431">line 2431</a> <span class="pill">pass</span> <code></code></li>
+        
+      </ul>
+    </section>
+    
+    
+    
+    
+  </div>
+</div>
+
+
+
+<div class="code-panel" id="view-functions" data-view="functions" role="tabpanel" hidden>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">1 of 68 functions on lines 2,401–2,434</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="kern_linker.c.p4.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="kern_linker.c.html?view=functions">1</a><a class="pager-num" href="kern_linker.c.p2.html?view=functions">2</a><a class="pager-num" href="kern_linker.c.p3.html?view=functions">3</a><a class="pager-num" href="kern_linker.c.p4.html?view=functions">4</a><span class="pager-num current" aria-current="page">5</span>
+    
+  </div>
+</nav>
+
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-2405">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">sysctl_kern_function_list</h3>
+          <div class="function-sig"><code>static int sysctl_kern_function_list(SYSCTL_HANDLER_ARGS)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L2405">line 2405</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Export a nul-separated, double-nul-terminated list of all function names in the kernel.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="kern_linker.c.p5.html#L2431"><code>sys/kern/kern_linker.c:2431</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">7</span></div>
+          <ul><li><a href="../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../sys/sx.h.html#fn-157" data-pop="static __inline int __sx_xlock(struct sx *sx, struct thread *td, int opts, const char *file, int line)">__sx_xlock</a> <code>sys/sys/sx.h</code></li><li><a href="../sys/sx.h.html#fn-173" data-pop="static __inline void __sx_xunlock(struct sx *sx, struct thread *td, const char *file, int line)">__sx_xunlock</a> <code>sys/sys/sx.h</code></li><li><a href="../security/mac/mac_system.c.html#fn-142" data-pop="int mac_kld_check_stat(struct ucred *cred)">mac_kld_check_stat</a> <code>sys/security/mac/mac_system.c</code></li><li><a href="../../stand/kshim/bsd_kernel.c.html#fn-321" data-pop="void sx_xlock(struct sx *sx)">sx_xlock</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../../stand/kshim/bsd_kernel.c.html#fn-327" data-pop="void sx_xunlock(struct sx *sx)">sx_xunlock</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="kern_sysctl.c.p4.html#fn-2259" data-pop="int sysctl_wire_old_buffer(struct sysctl_req *req, size_t len)">sysctl_wire_old_buffer</a> <code>sys/kern/kern_sysctl.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">1 of 68 functions on lines 2,401–2,434</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="kern_linker.c.p4.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="kern_linker.c.html?view=functions">1</a><a class="pager-num" href="kern_linker.c.p2.html?view=functions">2</a><a class="pager-num" href="kern_linker.c.p3.html?view=functions">3</a><a class="pager-num" href="kern_linker.c.p4.html?view=functions">4</a><span class="pager-num current" aria-current="page">5</span>
+    
+  </div>
+</nav>
+
+</div>
+
+
+
+<div class="code-panel" id="view-source" data-view="source" role="tabpanel" hidden>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 2,401–2,434 of 2,434</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="kern_linker.c.p4.html?view=source" rel="prev">← Prev</a>
+    <a class="pager-num" href="kern_linker.c.html?view=source">1</a><a class="pager-num" href="kern_linker.c.p2.html?view=source">2</a><a class="pager-num" href="kern_linker.c.p3.html?view=source">3</a><a class="pager-num" href="kern_linker.c.p4.html?view=source">4</a><span class="pager-num current" aria-current="page">5</span>
+    
+  </div>
+</nav>
+
+  <pre class="chroma code-block"><code><span class="sl" id="L2401"><a class="line-link" href="#L2401" aria-label="Link to line 2401" title="Link to line 2401">2401</a><span class="cm"> * Export a nul-separated, double-nul-terminated list of all function names</span></span><span class="sl" id="L2402"><a class="line-link" href="#L2402" aria-label="Link to line 2402" title="Link to line 2402">2402</a><span class="cm"> * in the kernel.</span></span><span class="sl" id="L2403"><a class="line-link" href="#L2403" aria-label="Link to line 2403" title="Link to line 2403">2403</a><span class="cm"> */</span></span><span class="sl" id="L2404"><a class="line-link" href="#L2404" aria-label="Link to line 2404" title="Link to line 2404">2404</a><span class="k">static</span> <span class="kt">int</span></span><span class="sl" id="L2405"><a class="line-link" href="#L2405" aria-label="Link to line 2405" title="Link to line 2405">2405</a><span class="nf"><a class="ref sym-ref" href="kern_linker.c.p5.html#fn-2405">sysctl_kern_function_list</a></span><span class="p">(</span><a class="ref sym-ref" href="../sys/sysctl.h.html#L145" data-pop="macro SYSCTL_HANDLER_ARGS&#10;sys/sys/sysctl.h:145&#10;#define SYSCTL_HANDLER_ARGS struct sysctl_oid *oidp, void *arg1, \">SYSCTL_HANDLER_ARGS</a><span class="p">)</span></span><span class="sl" id="L2406"><a class="line-link" href="#L2406" aria-label="Link to line 2406" title="Link to line 2406">2406</a><span class="p">{</span></span><span class="sl" id="L2407"><a class="line-link" href="#L2407" aria-label="Link to line 2407" title="Link to line 2407">2407</a>	<span class="kt"><a class="ref sym-ref" href="../sys/linker.h.html#L48" data-pop="typedef linker_file_t&#10;sys/sys/linker.h:48&#10;typedef struct linker_file* linker_file_t;&#10;Canonical: struct linker_file * (sizeof 8 B, align 8 B)">linker_file_t</a></span> <span class="bind-def" data-bind="v2407:16:lf" data-bind-kind="def">lf</span><span class="p">;</span></span><span class="sl" id="L2408"><a class="line-link" href="#L2408" aria-label="Link to line 2408" title="Link to line 2408">2408</a>	<span class="kt">int</span> <span class="bind-def" data-bind="v2408:6:error" data-bind-kind="def">error</span><span class="p">;</span></span><span class="sl" id="L2409"><a class="line-link" href="#L2409" aria-label="Link to line 2409" title="Link to line 2409">2409</a></span><span class="sl" id="L2410"><a class="line-link" href="#L2410" aria-label="Link to line 2410" title="Link to line 2410">2410</a><span class="cp">#ifdef MAC</span></span><span class="sl inactive" id="L2411"><a class="line-link" href="#L2411" aria-label="Link to line 2411" title="Link to line 2411">2411</a>	<a class="ref sym-ref" href="kern_linker.c.p5.html#L2408" data-pop="variable error&#10;sys/kern/kern_linker.c:2408&#10;int error;">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../security/mac/mac_system.c.html#fn-142" data-pop="function mac_kld_check_stat&#10;sys/security/mac/mac_system.c:142&#10;int mac_kld_check_stat(struct ucred *cred)">mac_kld_check_stat</a></span><span class="p">(</span>req<span class="o">-&gt;</span>td<span class="o">-&gt;</span>td_ucred<span class="p">);</span></span><span class="sl inactive" id="L2412"><a class="line-link" href="#L2412" aria-label="Link to line 2412" title="Link to line 2412">2412</a>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="kern_linker.c.p5.html#L2408" data-pop="variable error&#10;sys/kern/kern_linker.c:2408&#10;int error;">error</a><span class="p">)</span></span><span class="sl inactive" id="L2413"><a class="line-link" href="#L2413" aria-label="Link to line 2413" title="Link to line 2413">2413</a>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="kern_linker.c.p5.html#L2408" data-pop="variable error&#10;sys/kern/kern_linker.c:2408&#10;int error;">error</a><span class="p">);</span></span><span class="sl" id="L2414"><a class="line-link" href="#L2414" aria-label="Link to line 2414" title="Link to line 2414">2414</a><span class="cp">#endif</span></span><span class="sl" id="L2415"><a class="line-link" href="#L2415" aria-label="Link to line 2415" title="Link to line 2415">2415</a>	<a class="ref sym-ref" href="kern_linker.c.p5.html#L2408" data-pop="variable error&#10;sys/kern/kern_linker.c:2408&#10;int error;" data-bind="v2408:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="kern_sysctl.c.p4.html#fn-2259" data-pop="function sysctl_wire_old_buffer&#10;sys/kern/kern_sysctl.c:2259&#10;int sysctl_wire_old_buffer(struct sysctl_req *req, size_t len)">sysctl_wire_old_buffer</a></span><span class="p">(</span>req<span class="p">,</span> <span class="mi">0</span><span class="p">);</span></span><span class="sl" id="L2416"><a class="line-link" href="#L2416" aria-label="Link to line 2416" title="Link to line 2416">2416</a>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="kern_linker.c.p5.html#L2408" data-pop="variable error&#10;sys/kern/kern_linker.c:2408&#10;int error;" data-bind="v2408:6:error" data-bind-kind="use">error</a> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></span><span class="sl" id="L2417"><a class="line-link" href="#L2417" aria-label="Link to line 2417" title="Link to line 2417">2417</a>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="kern_linker.c.p5.html#L2408" data-pop="variable error&#10;sys/kern/kern_linker.c:2408&#10;int error;" data-bind="v2408:6:error" data-bind-kind="use">error</a><span class="p">);</span></span><span class="sl" id="L2418"><a class="line-link" href="#L2418" aria-label="Link to line 2418" title="Link to line 2418">2418</a>	<span class="nf"><a class="ref sym-ref" href="../sys/sx.h.html#L234" data-pop="macro sx_xlock&#10;sys/sys/sx.h:234&#10;#define sx_xlock(sx) sx_xlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="kern_linker.c.html#L107" data-pop="variable kld_sx&#10;sys/kern/kern_linker.c:107&#10;static struct sx kld_sx;" data-bind="v107:18:kld_sx" data-bind-kind="use">kld_sx</a><span class="p">);</span></span><span class="sl" id="L2419"><a class="line-link" href="#L2419" aria-label="Link to line 2419" title="Link to line 2419">2419</a>	<span class="nf"><a class="ref sym-ref" href="../sys/queue.h.html#L906" data-pop="macro TAILQ_FOREACH&#10;sys/sys/queue.h:906&#10;#define TAILQ_FOREACH(var, head, field) \">TAILQ_FOREACH</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_linker.c.p5.html#L2407" data-pop="variable lf&#10;sys/kern/kern_linker.c:2407&#10;linker_file_t lf;" data-bind="v2407:16:lf" data-bind-kind="use">lf</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="kern_linker.c.html#L118" data-pop="variable linker_files&#10;sys/kern/kern_linker.c:118&#10;static linker_file_list_t linker_files;" data-bind="v118:27:linker_files" data-bind-kind="use">linker_files</a><span class="p">,</span> <a class="ref sym-ref" href="../sys/linker.h.html#L79" data-pop="field link (struct linker_file)&#10;sys/sys/linker.h:79&#10;struct (unnamed)&#10;Offset: +0x0018 (24 B)&#10;Canonical: struct linker_file::(unnamed)" data-bind="field:sys/sys/linker.h:79:link" data-bind-kind="use">link</a><span class="p">)</span> <span class="p">{</span></span><span class="sl" id="L2420"><a class="line-link" href="#L2420" aria-label="Link to line 2420" title="Link to line 2420">2420</a>		<a class="ref sym-ref" href="kern_linker.c.p5.html#L2408" data-pop="variable error&#10;sys/kern/kern_linker.c:2408&#10;int error;" data-bind="v2408:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf">LINKER_EACH_FUNCTION_NAME</span><span class="p">(</span><a class="ref sym-ref" href="kern_linker.c.p5.html#L2407" data-pop="variable lf&#10;sys/kern/kern_linker.c:2407&#10;linker_file_t lf;" data-bind="v2407:16:lf" data-bind-kind="use">lf</a><span class="p">,</span></span><span class="sl" id="L2421"><a class="line-link" href="#L2421" aria-label="Link to line 2421" title="Link to line 2421">2421</a>		    sysctl_kern_function_list_iterate<span class="p">,</span> req<span class="p">);</span></span><span class="sl" id="L2422"><a class="line-link" href="#L2422" aria-label="Link to line 2422" title="Link to line 2422">2422</a>		<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="kern_linker.c.p5.html#L2408" data-pop="variable error&#10;sys/kern/kern_linker.c:2408&#10;int error;" data-bind="v2408:6:error" data-bind-kind="use">error</a><span class="p">)</span> <span class="p">{</span></span><span class="sl" id="L2423"><a class="line-link" href="#L2423" aria-label="Link to line 2423" title="Link to line 2423">2423</a>			<span class="nf"><a class="ref sym-ref" href="../sys/sx.h.html#L236" data-pop="macro sx_xunlock&#10;sys/sys/sx.h:236&#10;#define sx_xunlock(sx) sx_xunlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xunlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="kern_linker.c.html#L107" data-pop="variable kld_sx&#10;sys/kern/kern_linker.c:107&#10;static struct sx kld_sx;" data-bind="v107:18:kld_sx" data-bind-kind="use">kld_sx</a><span class="p">);</span></span><span class="sl" id="L2424"><a class="line-link" href="#L2424" aria-label="Link to line 2424" title="Link to line 2424">2424</a>			<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="kern_linker.c.p5.html#L2408" data-pop="variable error&#10;sys/kern/kern_linker.c:2408&#10;int error;" data-bind="v2408:6:error" data-bind-kind="use">error</a><span class="p">);</span></span><span class="sl" id="L2425"><a class="line-link" href="#L2425" aria-label="Link to line 2425" title="Link to line 2425">2425</a>		<span class="p">}</span></span><span class="sl" id="L2426"><a class="line-link" href="#L2426" aria-label="Link to line 2426" title="Link to line 2426">2426</a>	<span class="p">}</span></span><span class="sl" id="L2427"><a class="line-link" href="#L2427" aria-label="Link to line 2427" title="Link to line 2427">2427</a>	<span class="nf"><a class="ref sym-ref" href="../sys/sx.h.html#L236" data-pop="macro sx_xunlock&#10;sys/sys/sx.h:236&#10;#define sx_xunlock(sx) sx_xunlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xunlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="kern_linker.c.html#L107" data-pop="variable kld_sx&#10;sys/kern/kern_linker.c:107&#10;static struct sx kld_sx;" data-bind="v107:18:kld_sx" data-bind-kind="use">kld_sx</a><span class="p">);</span></span><span class="sl" id="L2428"><a class="line-link" href="#L2428" aria-label="Link to line 2428" title="Link to line 2428">2428</a>	<span class="k">return</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../sys/sysctl.h.html#L219" data-pop="macro SYSCTL_OUT&#10;sys/sys/sysctl.h:219&#10;#define SYSCTL_OUT(r, p, l) (r-&gt;oldfunc)(r, p, l)">SYSCTL_OUT</a></span><span class="p">(</span>req<span class="p">,</span> <span class="s">""</span><span class="p">,</span> <span class="mi">1</span><span class="p">));</span></span><span class="sl" id="L2429"><a class="line-link" href="#L2429" aria-label="Link to line 2429" title="Link to line 2429">2429</a><span class="p">}</span></span><span class="sl" id="L2430"><a class="line-link" href="#L2430" aria-label="Link to line 2430" title="Link to line 2430">2430</a></span><span class="sl" id="L2431"><a class="line-link" href="#L2431" aria-label="Link to line 2431" title="Link to line 2431">2431</a><span class="nf"><a class="ref sym-ref" href="../sys/sysctl.h.html#L813" data-pop="macro SYSCTL_PROC&#10;sys/sys/sysctl.h:813&#10;#define SYSCTL_PROC(parent, nbr, name, access, ptr, arg, handler, fmt, descr) \">SYSCTL_PROC</a></span><span class="p">(</span>_kern<span class="p">,</span> <a class="ref sym-ref" href="../sys/sysctl.h.html#L127" data-pop="macro OID_AUTO&#10;sys/sys/sysctl.h:127&#10;#define OID_AUTO (-1)">OID_AUTO</a><span class="p">,</span> function_list<span class="p">,</span></span><span class="sl inactive" id="L2432"><a class="line-link" href="#L2432" aria-label="Link to line 2432" title="Link to line 2432">2432</a>    <a class="ref sym-ref" href="../sys/sysctl.h.html#L68" data-pop="macro CTLTYPE_OPAQUE&#10;sys/sys/sysctl.h:68&#10;#define CTLTYPE_OPAQUE 5 /* name describes a structure */">CTLTYPE_OPAQUE</a> <span class="o">|</span> <a class="ref sym-ref" href="../sys/sysctl.h.html#L81" data-pop="macro CTLFLAG_RD&#10;sys/sys/sysctl.h:81&#10;#define CTLFLAG_RD 0x80000000 /* Allow reads of variable */">CTLFLAG_RD</a> <span class="o">|</span> <a class="ref sym-ref" href="../sys/sysctl.h.html#L94" data-pop="macro CTLFLAG_MPSAFE&#10;sys/sys/sysctl.h:94&#10;#define CTLFLAG_MPSAFE 0x00040000 /* Handler is MP safe */">CTLFLAG_MPSAFE</a><span class="p">,</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span></span><span class="sl inactive" id="L2433"><a class="line-link" href="#L2433" aria-label="Link to line 2433" title="Link to line 2433">2433</a>    sysctl_kern_function_list<span class="p">,</span> <span class="s">""</span><span class="p">,</span></span><span class="sl inactive" id="L2434"><a class="line-link" href="#L2434" aria-label="Link to line 2434" title="Link to line 2434">2434</a>    <span class="s">"kernel function list"</span><span class="p">);</span></span></code></pre>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 2,401–2,434 of 2,434</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="kern_linker.c.p4.html?view=source" rel="prev">← Prev</a>
+    <a class="pager-num" href="kern_linker.c.html?view=source">1</a><a class="pager-num" href="kern_linker.c.p2.html?view=source">2</a><a class="pager-num" href="kern_linker.c.p3.html?view=source">3</a><a class="pager-num" href="kern_linker.c.p4.html?view=source">4</a><span class="pager-num current" aria-current="page">5</span>
+    
+  </div>
+</nav>
+
+</div>
+<div class="code-panel" id="view-commented" data-view="commented" role="tabpanel" hidden>
+  <div class="annotation-note">
+    <span><strong>Commented code</strong> — the full <code>.annotated</code> copy with comments inserted. Original code is preserved; comments are linkified.</span>
+    <button class="btn btn-small js-show-source" type="button">Plain source view</button>
+  </div>
+  
+  <div class="annotation-version" data-version="Qwen4-35B-A3B">
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 2,401–2,434 of 2,434</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="kern_linker.c.p4.html?view=commented" rel="prev">← Prev</a>
+    <a class="pager-num" href="kern_linker.c.html?view=commented">1</a><a class="pager-num" href="kern_linker.c.p2.html?view=commented">2</a><a class="pager-num" href="kern_linker.c.p3.html?view=commented">3</a><a class="pager-num" href="kern_linker.c.p4.html?view=commented">4</a><span class="pager-num current" aria-current="page">5</span>
+    
+  </div>
+</nav>
+
+    <pre class="chroma code-block"><code><span class="sl" id="A3501"><a class="line-link" href="#A3501" aria-label="Link to line 3501" title="Link to line 3501">3501</a><span class="cm"> * Export a nul-separated, double-nul-terminated list of all function names</span></span><span class="sl" id="A3502"><a class="line-link" href="#A3502" aria-label="Link to line 3502" title="Link to line 3502">3502</a><span class="cm"> * in the kernel.</span></span><span class="sl" id="A3503"><a class="line-link" href="#A3503" aria-label="Link to line 3503" title="Link to line 3503">3503</a><span class="cm"> */</span></span><span class="sl" id="A3504"><a class="line-link" href="#A3504" aria-label="Link to line 3504" title="Link to line 3504">3504</a><span class="cm">/*</span></span><span class="sl" id="A3505"><a class="line-link" href="#A3505" aria-label="Link to line 3505" title="Link to line 3505">3505</a><span class="cm"> * Handler for kern.function_list: export the names of every function symbol in every</span></span><span class="sl" id="A3506"><a class="line-link" href="#A3506" aria-label="Link to line 3506" title="Link to line 3506">3506</a><span class="cm"> * loaded file as a NUL-separated list terminated by an extra empty string. The old</span></span><span class="sl" id="A3507"><a class="line-link" href="#A3507" aria-label="Link to line 3507" title="Link to line 3507">3507</a><span class="cm"> * buffer is wired first so that the output can be produced with <a class="ref sym-ref" href="kern_linker.c.html#L107" title="kld_sx" data-pop="variable kld_sx&#10;sys/kern/kern_linker.c:107&#10;static struct sx kld_sx;">kld_sx</a> held, and MAC is</span></span><span class="sl" id="A3508"><a class="line-link" href="#A3508" aria-label="Link to line 3508" title="Link to line 3508">3508</a><span class="cm"> * consulted before disclosing symbol names.</span></span><span class="sl" id="A3509"><a class="line-link" href="#A3509" aria-label="Link to line 3509" title="Link to line 3509">3509</a><span class="cm"> */</span></span><span class="sl" id="A3510"><a class="line-link" href="#A3510" aria-label="Link to line 3510" title="Link to line 3510">3510</a><span class="k">static</span> <span class="kt">int</span></span><span class="sl" id="A3511"><a class="line-link" href="#A3511" aria-label="Link to line 3511" title="Link to line 3511">3511</a><span class="nf"><a class="ref sym-ref" href="kern_linker.c.p5.html#fn-2405" data-pop="function sysctl_kern_function_list&#10;sys/kern/kern_linker.c:2405&#10;static int sysctl_kern_function_list(SYSCTL_HANDLER_ARGS)">sysctl_kern_function_list</a></span><span class="p">(</span><a class="ref sym-ref" href="../sys/sysctl.h.html#L145" data-pop="macro SYSCTL_HANDLER_ARGS&#10;sys/sys/sysctl.h:145&#10;#define SYSCTL_HANDLER_ARGS struct sysctl_oid *oidp, void *arg1, \">SYSCTL_HANDLER_ARGS</a><span class="p">)</span></span><span class="sl" id="A3512"><a class="line-link" href="#A3512" aria-label="Link to line 3512" title="Link to line 3512">3512</a><span class="p">{</span></span><span class="sl" id="A3513"><a class="line-link" href="#A3513" aria-label="Link to line 3513" title="Link to line 3513">3513</a>	<span class="kt"><a class="ref sym-ref" href="../sys/linker.h.html#L48" data-pop="typedef linker_file_t&#10;sys/sys/linker.h:48&#10;typedef struct linker_file* linker_file_t;&#10;Canonical: struct linker_file * (sizeof 8 B, align 8 B)">linker_file_t</a></span> lf<span class="p">;</span></span><span class="sl" id="A3514"><a class="line-link" href="#A3514" aria-label="Link to line 3514" title="Link to line 3514">3514</a>	<span class="kt">int</span> error<span class="p">;</span></span><span class="sl" id="A3515"><a class="line-link" href="#A3515" aria-label="Link to line 3515" title="Link to line 3515">3515</a></span><span class="sl" id="A3516"><a class="line-link" href="#A3516" aria-label="Link to line 3516" title="Link to line 3516">3516</a><span class="cp">#ifdef MAC</span></span><span class="sl" id="A3517"><a class="line-link" href="#A3517" aria-label="Link to line 3517" title="Link to line 3517">3517</a>	error <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../security/mac/mac_system.c.html#fn-142" data-pop="function mac_kld_check_stat&#10;sys/security/mac/mac_system.c:142&#10;int mac_kld_check_stat(struct ucred *cred)">mac_kld_check_stat</a></span><span class="p">(</span>req<span class="o">-&gt;</span>td<span class="o">-&gt;</span>td_ucred<span class="p">);</span></span><span class="sl" id="A3518"><a class="line-link" href="#A3518" aria-label="Link to line 3518" title="Link to line 3518">3518</a>	<span class="k">if</span> <span class="p">(</span>error<span class="p">)</span></span><span class="sl" id="A3519"><a class="line-link" href="#A3519" aria-label="Link to line 3519" title="Link to line 3519">3519</a>		<span class="k">return</span> <span class="p">(</span>error<span class="p">);</span></span><span class="sl" id="A3520"><a class="line-link" href="#A3520" aria-label="Link to line 3520" title="Link to line 3520">3520</a><span class="cp">#endif</span></span><span class="sl" id="A3521"><a class="line-link" href="#A3521" aria-label="Link to line 3521" title="Link to line 3521">3521</a>	error <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="kern_sysctl.c.p4.html#fn-2259" data-pop="function sysctl_wire_old_buffer&#10;sys/kern/kern_sysctl.c:2259&#10;int sysctl_wire_old_buffer(struct sysctl_req *req, size_t len)">sysctl_wire_old_buffer</a></span><span class="p">(</span>req<span class="p">,</span> <span class="mi">0</span><span class="p">);</span></span><span class="sl" id="A3522"><a class="line-link" href="#A3522" aria-label="Link to line 3522" title="Link to line 3522">3522</a>	<span class="k">if</span> <span class="p">(</span>error <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></span><span class="sl" id="A3523"><a class="line-link" href="#A3523" aria-label="Link to line 3523" title="Link to line 3523">3523</a>		<span class="k">return</span> <span class="p">(</span>error<span class="p">);</span></span><span class="sl" id="A3524"><a class="line-link" href="#A3524" aria-label="Link to line 3524" title="Link to line 3524">3524</a>	<span class="nf"><a class="ref sym-ref" href="../sys/sx.h.html#L234" data-pop="macro sx_xlock&#10;sys/sys/sx.h:234&#10;#define sx_xlock(sx) sx_xlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="kern_linker.c.html#L107" data-pop="variable kld_sx&#10;sys/kern/kern_linker.c:107&#10;static struct sx kld_sx;">kld_sx</a><span class="p">);</span></span><span class="sl" id="A3525"><a class="line-link" href="#A3525" aria-label="Link to line 3525" title="Link to line 3525">3525</a>	<span class="nf"><a class="ref sym-ref" href="../sys/queue.h.html#L906" data-pop="macro TAILQ_FOREACH&#10;sys/sys/queue.h:906&#10;#define TAILQ_FOREACH(var, head, field) \">TAILQ_FOREACH</a></span><span class="p">(</span>lf<span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="kern_linker.c.html#L118" data-pop="variable linker_files&#10;sys/kern/kern_linker.c:118&#10;static linker_file_list_t linker_files;">linker_files</a><span class="p">,</span> <a class="ref sym-ref" href="../dev/acpica/acpi_pci_link.c.html#L104" data-pop="struct link&#10;sys/dev/acpica/acpi_pci_link.c:104&#10;struct link { ... }&#10;Layout: sizeof 120 B, align 8, 12 fields">link</a><span class="p">)</span> <span class="p">{</span></span><span class="sl" id="A3526"><a class="line-link" href="#A3526" aria-label="Link to line 3526" title="Link to line 3526">3526</a>		error <span class="o">=</span> <span class="nf">LINKER_EACH_FUNCTION_NAME</span><span class="p">(</span>lf<span class="p">,</span></span><span class="sl" id="A3527"><a class="line-link" href="#A3527" aria-label="Link to line 3527" title="Link to line 3527">3527</a>		    sysctl_kern_function_list_iterate<span class="p">,</span> req<span class="p">);</span></span><span class="sl" id="A3528"><a class="line-link" href="#A3528" aria-label="Link to line 3528" title="Link to line 3528">3528</a>		<span class="k">if</span> <span class="p">(</span>error<span class="p">)</span> <span class="p">{</span></span><span class="sl" id="A3529"><a class="line-link" href="#A3529" aria-label="Link to line 3529" title="Link to line 3529">3529</a>			<span class="nf"><a class="ref sym-ref" href="../sys/sx.h.html#L236" data-pop="macro sx_xunlock&#10;sys/sys/sx.h:236&#10;#define sx_xunlock(sx) sx_xunlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xunlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="kern_linker.c.html#L107" data-pop="variable kld_sx&#10;sys/kern/kern_linker.c:107&#10;static struct sx kld_sx;">kld_sx</a><span class="p">);</span></span><span class="sl" id="A3530"><a class="line-link" href="#A3530" aria-label="Link to line 3530" title="Link to line 3530">3530</a>			<span class="k">return</span> <span class="p">(</span>error<span class="p">);</span></span><span class="sl" id="A3531"><a class="line-link" href="#A3531" aria-label="Link to line 3531" title="Link to line 3531">3531</a>		<span class="p">}</span></span><span class="sl" id="A3532"><a class="line-link" href="#A3532" aria-label="Link to line 3532" title="Link to line 3532">3532</a>	<span class="p">}</span></span><span class="sl" id="A3533"><a class="line-link" href="#A3533" aria-label="Link to line 3533" title="Link to line 3533">3533</a>	<span class="nf"><a class="ref sym-ref" href="../sys/sx.h.html#L236" data-pop="macro sx_xunlock&#10;sys/sys/sx.h:236&#10;#define sx_xunlock(sx) sx_xunlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xunlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="kern_linker.c.html#L107" data-pop="variable kld_sx&#10;sys/kern/kern_linker.c:107&#10;static struct sx kld_sx;">kld_sx</a><span class="p">);</span></span><span class="sl" id="A3534"><a class="line-link" href="#A3534" aria-label="Link to line 3534" title="Link to line 3534">3534</a>	<span class="k">return</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../sys/sysctl.h.html#L219" data-pop="macro SYSCTL_OUT&#10;sys/sys/sysctl.h:219&#10;#define SYSCTL_OUT(r, p, l) (r-&gt;oldfunc)(r, p, l)">SYSCTL_OUT</a></span><span class="p">(</span>req<span class="p">,</span> <span class="s">""</span><span class="p">,</span> <span class="mi">1</span><span class="p">));</span></span><span class="sl" id="A3535"><a class="line-link" href="#A3535" aria-label="Link to line 3535" title="Link to line 3535">3535</a><span class="p">}</span></span><span class="sl" id="A3536"><a class="line-link" href="#A3536" aria-label="Link to line 3536" title="Link to line 3536">3536</a></span><span class="sl" id="A3537"><a class="line-link" href="#A3537" aria-label="Link to line 3537" title="Link to line 3537">3537</a><span class="cm">/*</span></span><span class="sl" id="A3538"><a class="line-link" href="#A3538" aria-label="Link to line 3538" title="Link to line 3538">3538</a><span class="cm"> * Read-only, MPSAFE sysctl node. <a class="ref sym-ref" href="../sys/sysctl.h.html#L94" title="CTLFLAG_MPSAFE" data-pop="macro CTLFLAG_MPSAFE&#10;sys/sys/sysctl.h:94&#10;#define CTLFLAG_MPSAFE 0x00040000 /* Handler is MP safe */">CTLFLAG_MPSAFE</a> is appropriate because the handler takes</span></span><span class="sl" id="A3539"><a class="line-link" href="#A3539" aria-label="Link to line 3539" title="Link to line 3539">3539</a><span class="cm"> * <a class="ref sym-ref" href="kern_linker.c.html#L107" title="kld_sx" data-pop="variable kld_sx&#10;sys/kern/kern_linker.c:107&#10;static struct sx kld_sx;">kld_sx</a> itself and does not rely on Giant.</span></span><span class="sl" id="A3540"><a class="line-link" href="#A3540" aria-label="Link to line 3540" title="Link to line 3540">3540</a><span class="cm"> */</span></span><span class="sl" id="A3541"><a class="line-link" href="#A3541" aria-label="Link to line 3541" title="Link to line 3541">3541</a><span class="nf"><a class="ref sym-ref" href="../sys/sysctl.h.html#L813" data-pop="macro SYSCTL_PROC&#10;sys/sys/sysctl.h:813&#10;#define SYSCTL_PROC(parent, nbr, name, access, ptr, arg, handler, fmt, descr) \">SYSCTL_PROC</a></span><span class="p">(</span>_kern<span class="p">,</span> <a class="ref sym-ref" href="../sys/sysctl.h.html#L127" data-pop="macro OID_AUTO&#10;sys/sys/sysctl.h:127&#10;#define OID_AUTO (-1)">OID_AUTO</a><span class="p">,</span> function_list<span class="p">,</span></span><span class="sl" id="A3542"><a class="line-link" href="#A3542" aria-label="Link to line 3542" title="Link to line 3542">3542</a>    <a class="ref sym-ref" href="../sys/sysctl.h.html#L68" data-pop="macro CTLTYPE_OPAQUE&#10;sys/sys/sysctl.h:68&#10;#define CTLTYPE_OPAQUE 5 /* name describes a structure */">CTLTYPE_OPAQUE</a> <span class="o">|</span> <a class="ref sym-ref" href="../sys/sysctl.h.html#L81" data-pop="macro CTLFLAG_RD&#10;sys/sys/sysctl.h:81&#10;#define CTLFLAG_RD 0x80000000 /* Allow reads of variable */">CTLFLAG_RD</a> <span class="o">|</span> <a class="ref sym-ref" href="../sys/sysctl.h.html#L94" data-pop="macro CTLFLAG_MPSAFE&#10;sys/sys/sysctl.h:94&#10;#define CTLFLAG_MPSAFE 0x00040000 /* Handler is MP safe */">CTLFLAG_MPSAFE</a><span class="p">,</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span></span><span class="sl" id="A3543"><a class="line-link" href="#A3543" aria-label="Link to line 3543" title="Link to line 3543">3543</a>    sysctl_kern_function_list<span class="p">,</span> <span class="s">""</span><span class="p">,</span></span><span class="sl" id="A3544"><a class="line-link" href="#A3544" aria-label="Link to line 3544" title="Link to line 3544">3544</a>    <span class="s">"kernel function list"</span><span class="p">);</span></span></code></pre>
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 2,401–2,434 of 2,434</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="kern_linker.c.p4.html?view=commented" rel="prev">← Prev</a>
+    <a class="pager-num" href="kern_linker.c.html?view=commented">1</a><a class="pager-num" href="kern_linker.c.p2.html?view=commented">2</a><a class="pager-num" href="kern_linker.c.p3.html?view=commented">3</a><a class="pager-num" href="kern_linker.c.p4.html?view=commented">4</a><span class="pager-num current" aria-current="page">5</span>
+    
+  </div>
+</nav>
+
+  </div>
+  
+</div>
+
+<script type="application/json" id="inactive-variants">{"amd64":[[73,75],[200,200],[239,239],[255,255],[296,296],[311,312],[357,358],[379,379],[402,402],[424,424],[447,447],[463,463],[478,478],[499,499],[582,582],[591,591],[674,675],[712,712],[723,723],[750,753],[778,778],[817,817],[819,822],[832,832],[834,837],[852,853],[908,908],[920,920],[935,935],[945,945],[961,961],[971,972],[979,979],[997,1000],[1002,1007],[1081,1083],[1085,1086],[1122,1123],[1151,1151],[1161,1162],[1340,1342],[1371,1373],[1431,1431],[1433,1435],[1466,1468],[1471,1471],[1473,1479],[1490,1492],[1522,1524],[1763,1763],[1901,1901],[1922,1922],[2207,2207],[2221,2221],[2263,2263],[2411,2413],[2432,2434]],"arm64":[[73,75],[200,200],[239,239],[255,255],[296,296],[311,312],[357,358],[379,379],[402,402],[424,424],[447,447],[463,463],[478,478],[499,499],[582,582],[591,591],[674,675],[712,712],[723,723],[750,753],[778,778],[817,817],[819,822],[832,832],[834,837],[852,853],[908,908],[920,920],[935,935],[945,945],[961,961],[971,972],[979,979],[997,1000],[1002,1007],[1081,1083],[1085,1086],[1122,1123],[1151,1151],[1161,1162],[1340,1342],[1371,1373],[1431,1431],[1433,1435],[1466,1468],[1471,1471],[1473,1479],[1490,1492],[1522,1524],[1763,1763],[1901,1901],[1922,1922],[2193,2198],[2200,2203],[2206,2209],[2211,2215],[2217,2217],[2220,2221],[2223,2224],[2263,2263],[2411,2413],[2432,2434]],"riscv":[[73,75],[200,200],[239,239],[255,255],[296,296],[311,312],[357,358],[379,379],[402,402],[424,424],[447,447],[463,463],[478,478],[499,499],[582,582],[591,591],[674,675],[712,712],[723,723],[750,753],[778,778],[817,817],[819,822],[832,832],[834,837],[852,853],[908,908],[920,920],[935,935],[945,945],[961,961],[971,972],[979,979],[997,1000],[1002,1007],[1081,1083],[1085,1086],[1122,1123],[1151,1151],[1161,1162],[1340,1342],[1371,1373],[1431,1431],[1433,1435],[1466,1468],[1471,1471],[1473,1479],[1490,1492],[1522,1524],[1763,1763],[1901,1901],[1922,1922],[2193,2198],[2200,2203],[2206,2209],[2211,2215],[2217,2217],[2220,2221],[2223,2224],[2263,2263],[2411,2413],[2432,2434]]}</script>
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../../../assets/app.js" defer></script>
+</body>
+</html>

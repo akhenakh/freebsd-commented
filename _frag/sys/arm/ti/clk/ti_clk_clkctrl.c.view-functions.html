@@ -1,0 +1,132 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-80">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ti_clkctrl_init</h3>
+          <div class="function-sig"><code>static int ti_clkctrl_init(struct <a class="ref sym-ref" href="../../../dev/clk/clk.c.html#L91" title="clknode" data-pop="struct clknode&#10;sys/dev/clk/clk.c:91&#10;struct clknode { ... }&#10;Layout: sizeof 208 B, align 8, 20 fields">clknode</a> *<a class="ref sym-ref" href="../../freescale/vybrid/vf_ccm.c.html#L153" title="clk" data-pop="struct clk&#10;sys/arm/freescale/vybrid/vf_ccm.c:153&#10;struct clk { ... }&#10;Layout: sizeof 36 B, align 4, 9 fields">clk</a>, <a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L80">line 80</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>clknode_init method for a clkctrl node. It is invoked from <a class="ref sym-ref" href="../../../dev/clk/clk.c.p2.html#fn-703" title="clknode_register" data-pop="function clknode_register&#10;sys/dev/clk/clk.c:703&#10;struct clknode * clknode_register(struct clkdom * clkdom, struct clknode *clknode)">clknode_register</a>() via the CLKNODE_INIT() macro, which runs with the exclusive clock topology lock held. The only work is to record the owning device in the softc and to declare the parent topology: <a class="ref sym-ref" href="ti_clkctrl.c.html#fn-275" title="create_clkctrl" data-pop="function create_clkctrl&#10;sys/arm/ti/clk/ti_clkctrl.c:275&#10;static int create_clkctrl(struct ti_clkctrl_softc *sc, cell_t *reg, uint32_t index, uint32_t reg_offset, uint64_t parent_offset, const char *org_name, bool special_gdbclk_reg)">create_clkctrl</a>() in <a class="ref file-ref" href="ti_clkctrl.c.html">sys/arm/ti/clk/ti_clkctrl.c</a> sets parent_cnt to 0, so <a class="ref sym-ref" href="../../../dev/clk/clk.c.p2.html#fn-774" title="clknode_init_parent_idx" data-pop="function clknode_init_parent_idx&#10;sys/dev/clk/clk.c:774&#10;void clknode_init_parent_idx(struct clknode *clknode, int idx)">clknode_init_parent_idx</a>() takes its parent_cnt == 0 path and leaves parent_idx at <a class="ref sym-ref" href="../../../dev/clk/clk.h.html#L38" title="CLKNODE_IDX_NONE" data-pop="macro CLKNODE_IDX_NONE&#10;sys/dev/clk/clk.h:38&#10;#define CLKNODE_IDX_NONE -1 /* Not-selected index */">CLKNODE_IDX_NONE</a> with parent == NULL. These nodes are therefore root clocks in the clock graph, and the framework never tries to walk up to a parent for them.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../dev/clk/clk.c.p2.html#fn-915" data-pop="void * clknode_get_softc(struct clknode *clknode)">clknode_get_softc</a> <code>sys/dev/clk/clk.c</code></li><li><a href="../../../dev/clk/clk.c.p2.html#fn-774" data-pop="void clknode_init_parent_idx(struct clknode *clknode, int idx)">clknode_init_parent_idx</a> <code>sys/dev/clk/clk.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-92">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ti_clkctrl_set_gdbclk_gate</h3>
+          <div class="function-sig"><code>static int ti_clkctrl_set_gdbclk_gate(struct <a class="ref sym-ref" href="../../../dev/clk/clk.c.html#L91" title="clknode" data-pop="struct clknode&#10;sys/dev/clk/clk.c:91&#10;struct clknode { ... }&#10;Layout: sizeof 208 B, align 8, 20 fields">clknode</a> *<a class="ref sym-ref" href="../../freescale/vybrid/vf_ccm.c.html#L153" title="clk" data-pop="struct clk&#10;sys/arm/freescale/vybrid/vf_ccm.c:153&#10;struct clk { ... }&#10;Layout: sizeof 36 B, align 4, 9 fields">clk</a>, bool enable)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L92">line 92</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Gate implementation for the special GPIO debug clock (GDBCLK) registers. On AM335x the GDBCLK gate for a few modules is not in the normal clkctrl block but in the GPIO controller's register space (offsets 0x74, 0x78 and 0x7C of l4ls-clkctrl@38, and 0x8 of l4-wkup-clkctrl@0); the bus driver creates extra nodes with gdbclk set for exactly those offsets. The routine performs a read-modify-write that preserves the MODULEMODE field while setting or clearing bit 18, then polls the register until the bit reads back in the requested state. It returns 1 on timeout rather than a standard errno; callers in <a class="ref file-ref" href="../../../dev/clk/clk.c.html">sys/dev/clk/clk.c</a> only test for non-zero.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="ti_clk_clkctrl.c.html#fn-136" data-pop="static int ti_clkctrl_set_gate(struct clknode *clk, bool enable)">ti_clkctrl_set_gate</a> <code>sys/arm/ti/clk/ti_clk_clkctrl.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../arm/generic_timer.c.html#fn-889" data-pop="void DELAY(int usec)">DELAY</a> <code>sys/arm/arm/generic_timer.c</code></li><li><a href="../../../x86/x86/delay.c.html#fn-109" data-pop="void DELAY(int n)">DELAY</a> <code>sys/x86/x86/delay.c</code></li><li><a href="../../../dev/clk/clk.c.p2.html#fn-922" data-pop="device_t clknode_get_device(struct clknode *clknode)">clknode_get_device</a> <code>sys/dev/clk/clk.c</code></li><li><a href="../../../dev/clk/clk.c.p2.html#fn-915" data-pop="void * clknode_get_softc(struct clknode *clknode)">clknode_get_softc</a> <code>sys/dev/clk/clk.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-136">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ti_clkctrl_set_gate</h3>
+          <div class="function-sig"><code>static int ti_clkctrl_set_gate(struct <a class="ref sym-ref" href="../../../dev/clk/clk.c.html#L91" title="clknode" data-pop="struct clknode&#10;sys/dev/clk/clk.c:91&#10;struct clknode { ... }&#10;Layout: sizeof 208 B, align 8, 20 fields">clknode</a> *<a class="ref sym-ref" href="../../freescale/vybrid/vf_ccm.c.html#L153" title="clk" data-pop="struct clk&#10;sys/arm/freescale/vybrid/vf_ccm.c:153&#10;struct clk { ... }&#10;Layout: sizeof 36 B, align 4, 9 fields">clk</a>, bool enable)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L136">line 136</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>clknode_set_gate method for a normal clkctrl module. It is reached from <a class="ref sym-ref" href="../../../dev/clk/clk.c.p2.html#fn-1074" title="clknode_enable" data-pop="function clknode_enable&#10;sys/dev/clk/clk.c:1074&#10;int clknode_enable(struct clknode *clknode)">clknode_enable</a>()/<a class="ref sym-ref" href="../../../dev/clk/clk.c.p2.html#fn-1103" title="clknode_disable" data-pop="function clknode_disable&#10;sys/dev/clk/clk.c:1103&#10;int clknode_disable(struct clknode *clknode)">clknode_disable</a>()/<a class="ref sym-ref" href="../../../dev/clk/clk.c.p2.html#fn-1130" title="clknode_stop" data-pop="function clknode_stop&#10;sys/dev/clk/clk.c:1130&#10;int clknode_stop(struct clknode *clknode, int depth)">clknode_stop</a>() in <a class="ref file-ref" href="../../../dev/clk/clk.c.html">sys/dev/clk/clk.c</a>, which hold the per-node sx lock and the exclusive topology lock. Nodes flagged gdbclk are delegated to <a class="ref sym-ref" href="ti_clk_clkctrl.c.html#fn-92" title="ti_clkctrl_set_gdbclk_gate" data-pop="function ti_clkctrl_set_gdbclk_gate&#10;sys/arm/ti/clk/ti_clk_clkctrl.c:92&#10;static int ti_clkctrl_set_gdbclk_gate(struct clknode *clk, bool enable)">ti_clkctrl_set_gdbclk_gate</a>() and return its result unchanged; everything else uses the standard MODULEMODE/IDLEST sequence below.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../../arm/generic_timer.c.html#fn-889" data-pop="void DELAY(int usec)">DELAY</a> <code>sys/arm/arm/generic_timer.c</code></li><li><a href="../../../x86/x86/delay.c.html#fn-109" data-pop="void DELAY(int n)">DELAY</a> <code>sys/x86/x86/delay.c</code></li><li><a href="../../../dev/clk/clk.c.p2.html#fn-922" data-pop="device_t clknode_get_device(struct clknode *clknode)">clknode_get_device</a> <code>sys/dev/clk/clk.c</code></li><li><a href="../../../dev/clk/clk.c.p2.html#fn-915" data-pop="void * clknode_get_softc(struct clknode *clknode)">clknode_get_softc</a> <code>sys/dev/clk/clk.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li><li><a href="ti_clk_clkctrl.c.html#fn-92" data-pop="static int ti_clkctrl_set_gdbclk_gate(struct clknode *clk, bool enable)">ti_clkctrl_set_gdbclk_gate</a> <code>sys/arm/ti/clk/ti_clk_clkctrl.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-193">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ti_clknode_clkctrl_register</h3>
+          <div class="function-sig"><code>int ti_clknode_clkctrl_register(struct <a class="ref sym-ref" href="../../../dev/clk/clk.c.html#L140" title="clkdom" data-pop="struct clkdom&#10;sys/dev/clk/clk.c:140&#10;struct clkdom { ... }&#10;Layout: sizeof 40 B, align 8, 3 fields">clkdom</a> *<a class="ref sym-ref" href="../../../dev/clk/clk.c.html#L140" title="clkdom" data-pop="struct clkdom&#10;sys/dev/clk/clk.c:140&#10;struct clkdom { ... }&#10;Layout: sizeof 40 B, align 8, 3 fields">clkdom</a>, struct <a class="ref sym-ref" href="ti_clk_clkctrl.h.html#L33" title="ti_clk_clkctrl_def" data-pop="struct ti_clk_clkctrl_def&#10;sys/arm/ti/clk/ti_clk_clkctrl.h:33&#10;struct ti_clk_clkctrl_def { ... }&#10;Layout: sizeof 40 B, align 8, 3 fields">ti_clk_clkctrl_def</a> *clkdef)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L193">line 193</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Entry point used by the bus driver: <a class="ref sym-ref" href="ti_clkctrl.c.html#fn-275" title="create_clkctrl" data-pop="function create_clkctrl&#10;sys/arm/ti/clk/ti_clkctrl.c:275&#10;static int create_clkctrl(struct ti_clkctrl_softc *sc, cell_t *reg, uint32_t index, uint32_t reg_offset, uint64_t parent_offset, const char *org_name, bool special_gdbclk_reg)">create_clkctrl</a>() in <a class="ref file-ref" href="ti_clkctrl.c.html">sys/arm/ti/clk/ti_clkctrl.c</a> calls this once per module register discovered in the clkctrl node's reg property. It runs with the exclusive clock topology lock held, because <a class="ref sym-ref" href="../../../dev/clk/clk.c.html#fn-392" title="clkdom_create" data-pop="function clkdom_create&#10;sys/dev/clk/clk.c:392&#10;struct clkdom * clkdom_create(device_t dev)">clkdom_create</a>() returns with that lock taken and <a class="ref sym-ref" href="../../../dev/clk/clk.c.html#fn-433" title="clkdom_finit" data-pop="function clkdom_finit&#10;sys/dev/clk/clk.c:433&#10;int clkdom_finit(struct clkdom *clkdom)">clkdom_finit</a>() releases it. The node is created with <a class="ref sym-ref" href="../../../dev/clk/clk.c.html#fn-537" title="clknode_create" data-pop="function clknode_create&#10;sys/dev/clk/clk.c:537&#10;struct clknode * clknode_create(struct clkdom * clkdom, clknode_class_t clknode_class, const struct clknode_init_def *def)">clknode_create</a>(), the driver-private fields are filled into the freshly allocated softc, and <a class="ref sym-ref" href="../../../dev/clk/clk.c.p2.html#fn-703" title="clknode_register" data-pop="function clknode_register&#10;sys/dev/clk/clk.c:703&#10;struct clknode * clknode_register(struct clkdom * clkdom, struct clknode *clknode)">clknode_register</a>() links the node into the domain list and invokes <a class="ref sym-ref" href="ti_clk_clkctrl.c.html#fn-80" title="ti_clkctrl_init" data-pop="function ti_clkctrl_init&#10;sys/arm/ti/clk/ti_clk_clkctrl.c:80&#10;static int ti_clkctrl_init(struct clknode *clk, device_t dev)">ti_clkctrl_init</a>() through CLKNODE_INIT(). The node only becomes globally visible by name after <a class="ref sym-ref" href="../../../dev/clk/clk.c.html#fn-433" title="clkdom_finit" data-pop="function clkdom_finit&#10;sys/dev/clk/clk.c:433&#10;int clkdom_finit(struct clkdom *clkdom)">clkdom_finit</a>() inserts it into the system-wide <a class="ref sym-ref" href="../../../dev/clk/clk.c.html#L158" title="clknode_list" data-pop="variable clknode_list&#10;sys/dev/clk/clk.c:158&#10;static clknode_list_t clknode_list = TAILQ_HEAD_INITIALIZER(clknode_list);">clknode_list</a>. The return values 1 and 2 are not errno values; the caller collapses any non-zero result into ENXIO.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="ti_clk_clkctrl.h.html#L39"><code>sys/arm/ti/clk/ti_clk_clkctrl.h:39</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="ti_clkctrl.c.html#fn-275" data-pop="static int create_clkctrl(struct ti_clkctrl_softc *sc, cell_t *reg, uint32_t index, uint32_t reg_offset, uint64_t parent_offset, const char *org_name, bool special_gdbclk_reg)">create_clkctrl</a> <code>sys/arm/ti/clk/ti_clkctrl.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../../dev/clk/clk.c.html#fn-537" data-pop="struct clknode * clknode_create(struct clkdom * clkdom, clknode_class_t clknode_class, const struct clknode_init_def *def)">clknode_create</a> <code>sys/dev/clk/clk.c</code></li><li><a href="../../../dev/clk/clk.c.p2.html#fn-915" data-pop="void * clknode_get_softc(struct clknode *clknode)">clknode_get_softc</a> <code>sys/dev/clk/clk.c</code></li><li><a href="../../../dev/clk/clk.c.p2.html#fn-703" data-pop="struct clknode * clknode_register(struct clkdom * clkdom, struct clknode *clknode)">clknode_register</a> <code>sys/dev/clk/clk.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

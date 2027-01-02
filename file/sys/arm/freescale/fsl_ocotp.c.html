@@ -1,0 +1,1374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sys/arm/freescale/fsl_ocotp.c · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../../../../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../../../../assets/chroma.css">
+<link rel="stylesheet" href="../../../../assets/chroma-light.css">
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body data-root="../../../../" data-search-src="../../../../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../../../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../../../../index.html">Home</a>
+      <a class="" href="../../../../boot.html">Boot Guide</a>
+      <a class="" href="../../../../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="active" href="../../../../files.html">Source Files</a>
+      <a class="" href="../../../../manpages.html">Man Pages</a>
+      <a class="" href="../../../../handbook.html">Developer Handbook</a>
+      <a class="" href="../../../../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../../../files.html">Source Files</a><span class="sep">/</span><a href="../../../../file/sys/">sys</a><span class="sep">/</span><a href="../../../../file/sys/arm/">arm</a><span class="sep">/</span><a href="../../../../file/sys/arm/freescale/">freescale</a><span class="sep">/</span><span>fsl_ocotp.c</span>
+</nav>
+
+<header class="file-head">
+  <div>
+    <h1 class="file-title">fsl_ocotp.c</h1>
+    <div class="file-path"><code>sys/arm/freescale/fsl_ocotp.c</code></div>
+    
+  </div>
+  <div class="file-stats">
+    <span class="badge annotated">Annotated</span>
+    <span class="pill">C</span>
+    <span class="pill">201 lines</span>
+    <span class="pill">5.0 KiB</span>
+    
+    <label class="arch-select file-arch-select" title="Kernel architecture used to compute inactive #if branches in this source viewer">
+      <span class="arch-select-label">inactive #if</span>
+      <select id="arch-select" aria-label="Preprocessor architecture for inactive #if branches">
+        <option value="amd64">amd64</option>
+        <option value="arm64">arm64</option>
+        <option value="riscv">riscv</option>
+      </select>
+    </label>
+    
+  </div>
+</header>
+
+
+
+
+
+
+<div class="tabs" role="tablist" aria-label="File views">
+  <button class="tab active" type="button" data-tab="annotated" role="tab" aria-selected="true">Side by side</button>
+  <button class="tab" type="button" data-tab="functions" role="tab" aria-selected="false">Functions <span class="tab-count">6</span></button>
+  <button class="tab" type="button" data-tab="types" role="tab" aria-selected="false">Struct layouts <span class="tab-count">1</span></button>
+  <button class="tab" type="button" data-tab="clang" role="tab" aria-selected="false">Clang facts</button>
+  <button class="tab" type="button" data-tab="source" role="tab" aria-selected="false">Source</button>
+  <button class="tab" type="button" data-tab="commented" role="tab" aria-selected="false">Commented code</button>
+</div>
+
+
+
+
+<div class="code-panel" id="view-annotated" data-view="annotated" role="tabpanel">
+  <div class="annotation-note">
+    <span><strong>AI-assisted annotations</strong>, aligned to the original source by line diff. Click any linked symbol, function or file reference to jump to its definition, call graph or man page; switch tabs for plain source or the full commented copy.</span>
+    <a class="btn btn-small" href="#source">Plain source view</a>
+  </div>
+  
+  <div class="annotation-version" data-version="Qwen4-35B-A3B">
+    
+    <div class="diff-view" role="table" aria-label="Source with side-by-side annotations">
+      
+      <div class="diff-row" id="S1">
+        <a class="diff-ln" href="#S1" aria-label="Link to line 1" title="Link to line 1">1</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*-</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2">
+        <a class="diff-ln" href="#S2" aria-label="Link to line 2" title="Link to line 2">2</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * SPDX-License-Identifier: BSD-2-Clause</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3">
+        <a class="diff-ln" href="#S3" aria-label="Link to line 3" title="Link to line 3">3</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4">
+        <a class="diff-ln" href="#S4" aria-label="Link to line 4" title="Link to line 4">4</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Copyright (c) 2014 Steven Lawrance &lt;stl@koffein.net&gt;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5">
+        <a class="diff-ln" href="#S5" aria-label="Link to line 5" title="Link to line 5">5</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * All rights reserved.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S6">
+        <a class="diff-ln" href="#S6" aria-label="Link to line 6" title="Link to line 6">6</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S7">
+        <a class="diff-ln" href="#S7" aria-label="Link to line 7" title="Link to line 7">7</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Redistribution and use in source and binary forms, with or without</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S8">
+        <a class="diff-ln" href="#S8" aria-label="Link to line 8" title="Link to line 8">8</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * modification, are permitted provided that the following conditions</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S9">
+        <a class="diff-ln" href="#S9" aria-label="Link to line 9" title="Link to line 9">9</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * are met:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S10">
+        <a class="diff-ln" href="#S10" aria-label="Link to line 10" title="Link to line 10">10</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * 1. Redistributions of source code must retain the above copyright</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S11">
+        <a class="diff-ln" href="#S11" aria-label="Link to line 11" title="Link to line 11">11</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    notice, this list of conditions and the following disclaimer.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S12">
+        <a class="diff-ln" href="#S12" aria-label="Link to line 12" title="Link to line 12">12</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * 2. Redistributions in binary form must reproduce the above copyright</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S13">
+        <a class="diff-ln" href="#S13" aria-label="Link to line 13" title="Link to line 13">13</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    notice, this list of conditions and the following disclaimer in the</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14">
+        <a class="diff-ln" href="#S14" aria-label="Link to line 14" title="Link to line 14">14</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    documentation and/or other materials provided with the distribution.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S15">
+        <a class="diff-ln" href="#S15" aria-label="Link to line 15" title="Link to line 15">15</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S16">
+        <a class="diff-ln" href="#S16" aria-label="Link to line 16" title="Link to line 16">16</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S17">
+        <a class="diff-ln" href="#S17" aria-label="Link to line 17" title="Link to line 17">17</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S18">
+        <a class="diff-ln" href="#S18" aria-label="Link to line 18" title="Link to line 18">18</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S19">
+        <a class="diff-ln" href="#S19" aria-label="Link to line 19" title="Link to line 19">19</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S20">
+        <a class="diff-ln" href="#S20" aria-label="Link to line 20" title="Link to line 20">20</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S21">
+        <a class="diff-ln" href="#S21" aria-label="Link to line 21" title="Link to line 21">21</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S22">
+        <a class="diff-ln" href="#S22" aria-label="Link to line 22" title="Link to line 22">22</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S23">
+        <a class="diff-ln" href="#S23" aria-label="Link to line 23" title="Link to line 23">23</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S24">
+        <a class="diff-ln" href="#S24" aria-label="Link to line 24" title="Link to line 24">24</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S25">
+        <a class="diff-ln" href="#S25" aria-label="Link to line 25" title="Link to line 25">25</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S26">
+        <a class="diff-ln" href="#S26" aria-label="Link to line 26" title="Link to line 26">26</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * SUCH DAMAGE.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S27">
+        <a class="diff-ln" href="#S27" aria-label="Link to line 27" title="Link to line 27">27</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S28">
+        <a class="diff-ln" href="#S28" aria-label="Link to line 28" title="Link to line 28">28</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S29">
+        <a class="diff-ln" href="#S29" aria-label="Link to line 29" title="Link to line 29">29</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/cdefs.h.html">sys/cdefs.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Driver for the Freescale i.MX6 On-Chip One-Time-Programmable (OCOTP) memory controller, the bank of fuses the kernel reads to obtain chip revision, calibration constants and other factory-programmed values. Its responsibilities are: (1) export a single register-read entry point, <a class="ref sym-ref" href="fsl_ocotp.c.html#fn-163" title="fsl_ocotp_read_4" data-pop="function fsl_ocotp_read_4&#10;sys/arm/freescale/fsl_ocotp.c:163&#10;uint32_t fsl_ocotp_read_4(bus_size_t off)">fsl_ocotp_read_4</a>(), declared in <a class="ref file-ref" href="fsl_ocotpvar.h.html">sys/arm/freescale/fsl_ocotpvar.h</a> and consumed by early boot code such as <a class="ref sym-ref" href="imx/imx6_anatop.c.html#fn-391" title="cpufreq_initialize" data-pop="function cpufreq_initialize&#10;sys/arm/freescale/imx/imx6_anatop.c:391&#10;static void cpufreq_initialize(struct imx6_anatop_softc *sc)">cpufreq_initialize</a>() and <a class="ref sym-ref" href="imx/imx6_anatop.c.html#fn-583" title="initialize_tempmon" data-pop="function initialize_tempmon&#10;sys/arm/freescale/imx/imx6_anatop.c:583&#10;static void initialize_tempmon(struct imx6_anatop_softc *sc)">initialize_tempmon</a>() in <a class="ref file-ref" href="imx/imx6_anatop.c.html">sys/arm/freescale/imx/imx6_anatop.c</a>; (2) attach as a simplebus child so the registers can also be reached through ordinary <a class="ref sym-ref" href="../include/bus.h.html#L89" title="bus_space" data-pop="struct bus_space&#10;sys/arm/include/bus.h:89&#10;struct bus_space { ... }&#10;Layout: sizeof 544 B, align 8, 68 fields">bus_space</a>; (3) provide a temporary <a class="ref sym-ref" href="../../kern/subr_devmap.c.html#fn-250" title="pmap_mapdev" data-pop="function pmap_mapdev&#10;sys/kern/subr_devmap.c:250&#10;void * pmap_mapdev(vm_paddr_t pa, vm_size_t size)">pmap_mapdev</a>() fallback for consumers that run before this driver has attached. There is no write path and no real teardown: the block is treated as permanently present and read-only.</p><p>Compiler and host-environment macros (<a class="ref sym-ref" href="../../sys/cdefs.h.html#L150" title="__unused" data-pop="macro __unused&#10;sys/sys/cdefs.h:150&#10;#define __unused __attribute__((__unused__))">__unused</a>, <a class="ref sym-ref" href="../../sys/cdefs.h.html#L154" title="__packed" data-pop="macro __packed&#10;sys/sys/cdefs.h:154&#10;#define __packed __attribute__((__packed__))">__packed</a>, <a class="ref sym-ref" href="../../sys/cdefs.h.html#L503" title="__DECONST" data-pop="macro __DECONST&#10;sys/sys/cdefs.h:503&#10;#define __DECONST(type, var) ((type)(__uintptr_t)(const void *)(var))">__DECONST</a> and friends) that the headers pulled in below rely on.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S30">
+        <a class="diff-ln" href="#S30" aria-label="Link to line 30" title="Link to line 30">30</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S31">
+        <a class="diff-ln" href="#S31" aria-label="Link to line 31" title="Link to line 31">31</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Access to the Freescale i.MX6 On-Chip One-Time-Programmable Memory</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S32">
+        <a class="diff-ln" href="#S32" aria-label="Link to line 32" title="Link to line 32">32</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S33">
+        <a class="diff-ln" href="#S33" aria-label="Link to line 33" title="Link to line 33">33</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S34">
+        <a class="diff-ln" href="#S34" aria-label="Link to line 34" title="Link to line 34">34</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/param.h.html">sys/param.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Basic kernel parameters and types (BSD, <a class="ref sym-ref" href="../../sys/param.h.html#L77" title="__FreeBSD_version" data-pop="macro __FreeBSD_version&#10;sys/sys/param.h:77&#10;#define __FreeBSD_version 1502000">__FreeBSD_version</a>) assumed by the rest of the kernel headers.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S35">
+        <a class="diff-ln" href="#S35" aria-label="Link to line 35" title="Link to line 35">35</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/systm.h.html">sys/systm.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Core kernel prototypes; in particular <a class="ref sym-ref" href="../../kern/kern_shutdown.c.p2.html#fn-882" title="panic" data-pop="function panic&#10;sys/kern/kern_shutdown.c:882&#10;void panic(const char *fmt, ...)&#10;Attributes: UnexposedAttr">panic</a>(), used by the fatal paths in <a class="ref sym-ref" href="fsl_ocotp.c.html#fn-67" title="fsl_ocotp_devmap" data-pop="function fsl_ocotp_devmap&#10;sys/arm/freescale/fsl_ocotp.c:67&#10;static void fsl_ocotp_devmap(void)">fsl_ocotp_devmap</a>() and by the bounds check in <a class="ref sym-ref" href="fsl_ocotp.c.html#fn-163" title="fsl_ocotp_read_4" data-pop="function fsl_ocotp_read_4&#10;sys/arm/freescale/fsl_ocotp.c:163&#10;uint32_t fsl_ocotp_read_4(bus_size_t off)">fsl_ocotp_read_4</a>().</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S36">
+        <a class="diff-ln" href="#S36" aria-label="Link to line 36" title="Link to line 36">36</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/kernel.h.html">sys/kernel.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Boot-time infrastructure (sysinit ordering, tunables) needed by the driver registration at the bottom of this file.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S37">
+        <a class="diff-ln" href="#S37" aria-label="Link to line 37" title="Link to line 37">37</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/module.h.html">sys/module.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Module framework; <a class="ref sym-ref" href="../arm/generic_timer.c.html#fn-820" title="EARLY_DRIVER_MODULE" data-pop="function EARLY_DRIVER_MODULE&#10;sys/arm/arm/generic_timer.c:820&#10;static DEFINE_CLASS_0(generic_timer, arm_tmr_fdt_driver, arm_tmr_fdt_methods, sizeof(struct arm_tmr_softc)); EARLY_DRIVER_MODULE(timer, simplebus, arm_tmr_fdt_driver, 0, 0, BUS_PASS_TIMER + BUS_PASS_ORDER_MIDDLE); EARLY_DRIVER_MODULE(tim...">EARLY_DRIVER_MODULE</a> expands into a <a class="ref sym-ref" href="../../sys/module.h.html#L60" title="moduledata_t" data-pop="typedef moduledata_t&#10;sys/sys/module.h:60&#10;typedef struct moduledata { const char *name; /* module name */ modeventhand_t evhand; /* event handler */ void *priv; /* extra data */ } moduledata_t;&#10;Canonical: struct moduledata (sizeof 24 B, align 8 B)">moduledata_t</a> and a <a class="ref sym-ref" href="../../sys/module.h.html#L148" title="DECLARE_MODULE" data-pop="macro DECLARE_MODULE&#10;sys/sys/module.h:148&#10;#define DECLARE_MODULE(name, data, sub, order) \">DECLARE_MODULE</a> that references <a class="ref sym-ref" href="../../kern/subr_bus.c.p9.html#fn-5269" title="driver_module_handler" data-pop="function driver_module_handler&#10;sys/kern/subr_bus.c:5269&#10;int driver_module_handler(module_t mod, int what, void *arg)">driver_module_handler</a>() from here.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S38">
+        <a class="diff-ln" href="#S38" aria-label="Link to line 38" title="Link to line 38">38</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/bus.h.html">sys/bus.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>The device/driver framework used throughout: <a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a>, <a class="ref sym-ref" href="../../sys/bus.h.html#L184" title="driver_t" data-pop="typedef driver_t&#10;sys/sys/bus.h:184&#10;typedef struct kobj_class driver_t;&#10;Alias: driver_t → struct kobj_class&#10;Canonical: struct kobj_class (sizeof 48 B, align 8 B)">driver_t</a>, <a class="ref sym-ref" href="../../sys/bus.h.html#L211" title="device_method_t" data-pop="macro device_method_t&#10;sys/sys/bus.h:211&#10;#define device_method_t kobj_method_t">device_method_t</a>, DEVMETHOD/DEVMETHOD_END, <a class="ref sym-ref" href="../../sys/bus.h.html#L647" title="bus_alloc_resource_any" data-pop="macro bus_alloc_resource_any&#10;sys/sys/bus.h:647&#10;#define bus_alloc_resource_any(dev, type, rid, flags) \">bus_alloc_resource_any</a>(), <a class="ref sym-ref" href="../../kern/subr_bus.c.p4.html#fn-2006" title="device_printf" data-pop="function device_printf&#10;sys/kern/subr_bus.c:2006&#10;int device_printf(device_t dev, const char * fmt, ...)&#10;Attributes: UnexposedAttr">device_printf</a>(), <a class="ref sym-ref" href="../../kern/subr_bus.c.p4.html#fn-2104" title="device_set_desc" data-pop="function device_set_desc&#10;sys/kern/subr_bus.c:2104&#10;void device_set_desc(device_t dev, const char *desc)">device_set_desc</a>(), <a class="ref sym-ref" href="../../sys/bus.h.html#L837" title="BUS_PROBE_DEFAULT" data-pop="macro BUS_PROBE_DEFAULT&#10;sys/sys/bus.h:837&#10;#define BUS_PROBE_DEFAULT (-20) /* Base OS default driver */">BUS_PROBE_DEFAULT</a>, <a class="ref sym-ref" href="../../sys/bus.h.html#L854" title="BUS_PASS_CPU" data-pop="macro BUS_PASS_CPU&#10;sys/sys/bus.h:854&#10;#define BUS_PASS_CPU 20 /* CPU devices. */">BUS_PASS_CPU</a>, <a class="ref sym-ref" href="../../sys/bus.h.html#L862" title="BUS_PASS_ORDER_FIRST" data-pop="macro BUS_PASS_ORDER_FIRST&#10;sys/sys/bus.h:862&#10;#define BUS_PASS_ORDER_FIRST 0">BUS_PASS_ORDER_FIRST</a> and <a class="ref sym-ref" href="../arm/generic_timer.c.html#fn-820" title="EARLY_DRIVER_MODULE" data-pop="function EARLY_DRIVER_MODULE&#10;sys/arm/arm/generic_timer.c:820&#10;static DEFINE_CLASS_0(generic_timer, arm_tmr_fdt_driver, arm_tmr_fdt_methods, sizeof(struct arm_tmr_softc)); EARLY_DRIVER_MODULE(timer, simplebus, arm_tmr_fdt_driver, 0, 0, BUS_PASS_TIMER + BUS_PASS_ORDER_MIDDLE); EARLY_DRIVER_MODULE(tim...">EARLY_DRIVER_MODULE</a>.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S39">
+        <a class="diff-ln" href="#S39" aria-label="Link to line 39" title="Link to line 39">39</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/rman.h.html">sys/rman.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Resource manager interface: struct resource and the <a class="ref sym-ref" href="../../sys/rman.h.html#L43" title="RF_ACTIVE" data-pop="macro RF_ACTIVE&#10;sys/sys/rman.h:43&#10;#define RF_ACTIVE 0x0002 /* resource allocation has been activated */">RF_ACTIVE</a> flag used when claiming the memory resource in <a class="ref sym-ref" href="fsl_ocotp.c.html#fn-113" title="ocotp_attach" data-pop="function ocotp_attach&#10;sys/arm/freescale/fsl_ocotp.c:113&#10;static int ocotp_attach(device_t dev)">ocotp_attach</a>().</p></div>
+      </div>
+      
+      <div class="diff-row" id="S40">
+        <a class="diff-ln" href="#S40" aria-label="Link to line 40" title="Link to line 40">40</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S41">
+        <a class="diff-ln" href="#S41" aria-label="Link to line 41" title="Link to line 41">41</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../dev/ofw/ofw_bus.h.html">dev/ofw/ofw_bus.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Open Firmware / flattened device tree bus accessors (<a class="ref sym-ref" href="../../dev/ofw/ofw_bus.h.html#fn-60" title="ofw_bus_get_node" data-pop="function ofw_bus_get_node&#10;sys/dev/ofw/ofw_bus.h:60&#10;static __inline phandle_t ofw_bus_get_node(device_t dev)">ofw_bus_get_node</a>() and friends) that back the <a class="ref sym-ref" href="../../dev/ofw/ofw_bus_subr.c.html#fn-265" title="ofw_bus_is_compatible" data-pop="function ofw_bus_is_compatible&#10;sys/dev/ofw/ofw_bus_subr.c:265&#10;int ofw_bus_is_compatible(device_t dev, const char *onecompat)">ofw_bus_is_compatible</a>() test in <a class="ref sym-ref" href="fsl_ocotp.c.html#fn-147" title="ocotp_probe" data-pop="function ocotp_probe&#10;sys/arm/freescale/fsl_ocotp.c:147&#10;static int ocotp_probe(device_t dev)">ocotp_probe</a>().</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S42">
+        <a class="diff-ln" href="#S42" aria-label="Link to line 42" title="Link to line 42">42</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../dev/ofw/ofw_bus_subr.h.html">dev/ofw/ofw_bus_subr.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>OFW bus helpers; supplies <a class="ref sym-ref" href="../../dev/ofw/ofw_bus_subr.c.html#fn-189" title="ofw_bus_status_okay" data-pop="function ofw_bus_status_okay&#10;sys/dev/ofw/ofw_bus_subr.c:189&#10;int ofw_bus_status_okay(device_t dev)">ofw_bus_status_okay</a>() and <a class="ref sym-ref" href="../../dev/ofw/ofw_bus_subr.c.html#fn-265" title="ofw_bus_is_compatible" data-pop="function ofw_bus_is_compatible&#10;sys/dev/ofw/ofw_bus_subr.c:265&#10;int ofw_bus_is_compatible(device_t dev, const char *onecompat)">ofw_bus_is_compatible</a>() used by <a class="ref sym-ref" href="fsl_ocotp.c.html#fn-147" title="ocotp_probe" data-pop="function ocotp_probe&#10;sys/arm/freescale/fsl_ocotp.c:147&#10;static int ocotp_probe(device_t dev)">ocotp_probe</a>() to match the device tree node.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S43">
+        <a class="diff-ln" href="#S43" aria-label="Link to line 43" title="Link to line 43">43</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S44">
+        <a class="diff-ln" href="#S44" aria-label="Link to line 44" title="Link to line 44">44</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../include/bus.h.html">machine/bus.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Machine-dependent <a class="ref sym-ref" href="../include/bus.h.html#L89" title="bus_space" data-pop="struct bus_space&#10;sys/arm/include/bus.h:89&#10;struct bus_space { ... }&#10;Layout: sizeof 544 B, align 8, 68 fields">bus_space</a> interface; supplies the <a class="ref sym-ref" href="../../sys/bus.h.html#L1101" title="bus_read_4" data-pop="macro bus_read_4&#10;sys/sys/bus.h:1101&#10;#define bus_read_4(r, o) \">bus_read_4</a>() macro (<a class="ref sym-ref" href="../../sys/bus_san.h.html#L183" title="bus_space_read_4" data-pop="macro bus_space_read_4&#10;sys/sys/bus_san.h:183&#10;#define bus_space_read_4 BUS_SAN(read_4)">bus_space_read_4</a>()) used by <a class="ref sym-ref" href="fsl_ocotp.c.html#fn-98" title="RD4" data-pop="function RD4&#10;sys/arm/freescale/fsl_ocotp.c:98&#10;static inline uint32_t RD4(struct ocotp_softc *sc, bus_size_t off)">RD4</a>().</p></div>
+      </div>
+      
+      <div class="diff-row" id="S45">
+        <a class="diff-ln" href="#S45" aria-label="Link to line 45" title="Link to line 45">45</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S46">
+        <a class="diff-ln" href="#S46" aria-label="Link to line 46" title="Link to line 46">46</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="fsl_ocotpreg.h.html">arm/freescale/fsl_ocotpreg.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>OCOTP register offsets, notably <a class="ref sym-ref" href="fsl_ocotpreg.h.html#L86" title="FSL_OCOTP_LAST_REG" data-pop="macro FSL_OCOTP_LAST_REG&#10;sys/arm/freescale/fsl_ocotpreg.h:86&#10;#define FSL_OCOTP_LAST_REG FSL_OCOTP_SRK_REVOKE">FSL_OCOTP_LAST_REG</a> which bounds the offset accepted by <a class="ref sym-ref" href="fsl_ocotp.c.html#fn-163" title="fsl_ocotp_read_4" data-pop="function fsl_ocotp_read_4&#10;sys/arm/freescale/fsl_ocotp.c:163&#10;uint32_t fsl_ocotp_read_4(bus_size_t off)">fsl_ocotp_read_4</a>().</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S47">
+        <a class="diff-ln" href="#S47" aria-label="Link to line 47" title="Link to line 47">47</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="fsl_ocotpvar.h.html">arm/freescale/fsl_ocotpvar.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Driver-internal header declaring <a class="ref sym-ref" href="fsl_ocotp.c.html#fn-163" title="fsl_ocotp_read_4" data-pop="function fsl_ocotp_read_4&#10;sys/arm/freescale/fsl_ocotp.c:163&#10;uint32_t fsl_ocotp_read_4(bus_size_t off)">fsl_ocotp_read_4</a>(), the only symbol this file exports.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S48">
+        <a class="diff-ln" href="#S48" aria-label="Link to line 48" title="Link to line 48">48</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S49">
+        <a class="diff-ln" href="#S49" aria-label="Link to line 49" title="Link to line 49">49</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S50">
+        <a class="diff-ln" href="#S50" aria-label="Link to line 50" title="Link to line 50">50</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Find the physical address and size of the ocotp registers and devmap them,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S51">
+        <a class="diff-ln" href="#S51" aria-label="Link to line 51" title="Link to line 51">51</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * returning a pointer to the virtual address of the base.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S52">
+        <a class="diff-ln" href="#S52" aria-label="Link to line 52" title="Link to line 52">52</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S53">
+        <a class="diff-ln" href="#S53" aria-label="Link to line 53" title="Link to line 53">53</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * XXX This is temporary until we've worked out all the details of controlling</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S54">
+        <a class="diff-ln" href="#S54" aria-label="Link to line 54" title="Link to line 54">54</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * the load order of devices.  In an ideal world this device would be up and</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S55">
+        <a class="diff-ln" href="#S55" aria-label="Link to line 55" title="Link to line 55">55</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * running before anything that needs it.  When we're at a point to make that</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S56">
+        <a class="diff-ln" href="#S56" aria-label="Link to line 56" title="Link to line 56">56</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * happen, this little block of code, and the few lines in <a class="ref sym-ref" href="fsl_ocotp.c.html#fn-163" title="fsl_ocotp_read_4" data-pop="function fsl_ocotp_read_4&#10;sys/arm/freescale/fsl_ocotp.c:163&#10;uint32_t fsl_ocotp_read_4(bus_size_t off)">fsl_ocotp_read_4</a>()</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S57">
+        <a class="diff-ln" href="#S57" aria-label="Link to line 57" title="Link to line 57">57</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * that refer to it can be deleted.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S58">
+        <a class="diff-ln" href="#S58" aria-label="Link to line 58" title="Link to line 58">58</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S59">
+        <a class="diff-ln" href="#S59" aria-label="Link to line 59" title="Link to line 59">59</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../vm/vm.h.html">vm/vm.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Virtual memory types (<a class="ref sym-ref" href="../../sys/types.h.html#L264" title="vm_paddr_t" data-pop="typedef vm_paddr_t&#10;sys/sys/types.h:264&#10;typedef __vm_paddr_t vm_paddr_t;&#10;Alias: vm_paddr_t → __vm_paddr_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_paddr_t</a>, <a class="ref sym-ref" href="../../sys/types.h.html#L266" title="vm_size_t" data-pop="typedef vm_size_t&#10;sys/sys/types.h:266&#10;typedef __vm_size_t vm_size_t;&#10;Alias: vm_size_t → __vm_size_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_size_t</a>) used by the temporary device mapping described in the comment above.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S60">
+        <a class="diff-ln" href="#S60" aria-label="Link to line 60" title="Link to line 60">60</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../vm/pmap.h.html">vm/pmap.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="../../kern/subr_devmap.c.html#fn-250" title="pmap_mapdev" data-pop="function pmap_mapdev&#10;sys/kern/subr_devmap.c:250&#10;void * pmap_mapdev(vm_paddr_t pa, vm_size_t size)">pmap_mapdev</a>() and <a class="ref sym-ref" href="../../kern/subr_devmap.c.html#fn-306" title="pmap_unmapdev" data-pop="function pmap_unmapdev&#10;sys/kern/subr_devmap.c:306&#10;void pmap_unmapdev(void *p, vm_size_t size)">pmap_unmapdev</a>(), used to map the OCOTP registers before the bus framework is available and to release that mapping once <a class="ref sym-ref" href="fsl_ocotp.c.html#fn-113" title="ocotp_attach" data-pop="function ocotp_attach&#10;sys/arm/freescale/fsl_ocotp.c:113&#10;static int ocotp_attach(device_t dev)">ocotp_attach</a>() succeeds.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S61">
+        <a class="diff-ln" href="#S61" aria-label="Link to line 61" title="Link to line 61">61</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../dev/fdt/fdt_common.h.html">dev/fdt/fdt_common.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Flattened device tree helpers: <a class="ref sym-ref" href="../../dev/fdt/fdt_common.c.html#fn-234" title="fdt_depth_search_compatible" data-pop="function fdt_depth_search_compatible&#10;sys/dev/fdt/fdt_common.c:234&#10;phandle_t fdt_depth_search_compatible(phandle_t start, const char *compat, int strict)">fdt_depth_search_compatible</a>() to locate the ocotp node and <a class="ref sym-ref" href="../../dev/fdt/fdt_common.c.html#fn-321" title="fdt_regsize" data-pop="function fdt_regsize&#10;sys/dev/fdt/fdt_common.c:321&#10;int fdt_regsize(phandle_t node, u_long *base, u_long *size)">fdt_regsize</a>() to read its reg property.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S62">
+        <a class="diff-ln" href="#S62" aria-label="Link to line 62" title="Link to line 62">62</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S63">
+        <a class="diff-ln" href="#S63" aria-label="Link to line 63" title="Link to line 63">63</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">uint32_t</span>   <span class="o">*</span><span class="bind-def" data-bind="v63:20:ocotp_regs" data-bind-kind="def">ocotp_regs</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p>State for the temporary mapping. <a class="ref sym-ref" href="fsl_ocotp.c.html#L63" title="ocotp_regs" data-pop="variable ocotp_regs&#10;sys/arm/freescale/fsl_ocotp.c:63&#10;static uint32_t *ocotp_regs;">ocotp_regs</a> is a kernel virtual address of the OCOTP register block, <a class="ref sym-ref" href="fsl_ocotp.c.html#L64" title="ocotp_size" data-pop="variable ocotp_size&#10;sys/arm/freescale/fsl_ocotp.c:64&#10;static vm_size_t ocotp_size;">ocotp_size</a> its length; both are NULL/0 until <a class="ref sym-ref" href="fsl_ocotp.c.html#fn-67" title="fsl_ocotp_devmap" data-pop="function fsl_ocotp_devmap&#10;sys/arm/freescale/fsl_ocotp.c:67&#10;static void fsl_ocotp_devmap(void)">fsl_ocotp_devmap</a>() runs and are cleared of use (by <a class="ref sym-ref" href="../../kern/subr_devmap.c.html#fn-306" title="pmap_unmapdev" data-pop="function pmap_unmapdev&#10;sys/kern/subr_devmap.c:306&#10;void pmap_unmapdev(void *p, vm_size_t size)">pmap_unmapdev</a>()) once the real <a class="ref sym-ref" href="../include/bus.h.html#L89" title="bus_space" data-pop="struct bus_space&#10;sys/arm/include/bus.h:89&#10;struct bus_space { ... }&#10;Layout: sizeof 544 B, align 8, 68 fields">bus_space</a> resource exists. Neither variable is protected by a lock, which is acceptable because the only consumer, <a class="ref sym-ref" href="fsl_ocotp.c.html#fn-163" title="fsl_ocotp_read_4" data-pop="function fsl_ocotp_read_4&#10;sys/arm/freescale/fsl_ocotp.c:163&#10;uint32_t fsl_ocotp_read_4(bus_size_t off)">fsl_ocotp_read_4</a>(), runs single-threaded during early boot.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S64">
+        <a class="diff-ln" href="#S64" aria-label="Link to line 64" title="Link to line 64">64</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt"><a class="ref sym-ref" href="../../sys/types.h.html#L266" data-pop="typedef vm_size_t&#10;sys/sys/types.h:266&#10;typedef __vm_size_t vm_size_t;&#10;Alias: vm_size_t → __vm_size_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_size_t</a></span>   <span class="bind-def" data-bind="v64:20:ocotp_size" data-bind-kind="def">ocotp_size</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S65">
+        <a class="diff-ln" href="#S65" aria-label="Link to line 65" title="Link to line 65">65</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S66">
+        <a class="diff-ln" href="#S66" aria-label="Link to line 66" title="Link to line 66">66</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Locate the OCOTP node in the flattened device tree and map its registers with <a class="ref sym-ref" href="../../kern/subr_devmap.c.html#fn-250" title="pmap_mapdev" data-pop="function pmap_mapdev&#10;sys/kern/subr_devmap.c:250&#10;void * pmap_mapdev(vm_paddr_t pa, vm_size_t size)">pmap_mapdev</a>(). This exists only because the device tree is available long before the bus framework can attach this driver, while consumers such as the ANATOP temperature monitor need OCOTP values immediately. It searches from the tree root for a node compatible with "fsl,imx6q-ocotp", reads the physical base and length from its reg property, and caches the resulting mapping in ocotp_regs/ocotp_size. Any failure is fatal: the registers are mandatory on i.MX6 and there is no meaningful degraded mode, so the function panics rather than returning an error.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S67">
+        <a class="diff-ln" href="#S67" aria-label="Link to line 67" title="Link to line 67">67</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="fsl_ocotp.c.html#fn-67">fsl_ocotp_devmap</a></span><span class="p">(</span><span class="kt">void</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S68">
+        <a class="diff-ln" href="#S68" aria-label="Link to line 68" title="Link to line 68">68</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S69">
+        <a class="diff-ln" href="#S69" aria-label="Link to line 69" title="Link to line 69">69</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt"><a class="ref sym-ref" href="../../dev/ofw/openfirm.h.html#L71" data-pop="typedef phandle_t&#10;sys/dev/ofw/openfirm.h:71&#10;typedef uint32_t phandle_t;&#10;Alias: phandle_t → uint32_t&#10;Canonical: unsigned int (sizeof 4 B, align 4 B)">phandle_t</a></span> <span class="bind-def" data-bind="v69:12:child" data-bind-kind="def">child</span><span class="p">,</span> <span class="bind-def" data-bind="v69:19:root" data-bind-kind="def">root</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S70">
+        <a class="diff-ln" href="#S70" aria-label="Link to line 70" title="Link to line 70">70</a>
+        <div class="diff-code"><pre class="line-code"><code>	u_long <span class="bind-def" data-bind="v70:9:base" data-bind-kind="def">base</span><span class="p">,</span> <span class="bind-def" data-bind="v70:15:size" data-bind-kind="def">size</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S71">
+        <a class="diff-ln" href="#S71" aria-label="Link to line 71" title="Link to line 71">71</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S72">
+        <a class="diff-ln" href="#S72" aria-label="Link to line 72" title="Link to line 72">72</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L69" data-pop="variable root&#10;sys/arm/freescale/fsl_ocotp.c:69&#10;phandle_t child, root;" data-bind="v69:19:root" data-bind-kind="use">root</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../dev/ofw/openfirm.c.html#fn-571" data-pop="function OF_finddevice&#10;sys/dev/ofw/openfirm.c:571&#10;phandle_t OF_finddevice(const char *device)">OF_finddevice</a></span><span class="p">(</span><span class="s">"/"</span><span class="p">))</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="../../dev/ofw/openfirm.c.html#fn-571" title="OF_finddevice" data-pop="function OF_finddevice&#10;sys/dev/ofw/openfirm.c:571&#10;phandle_t OF_finddevice(const char *device)">OF_finddevice</a>("/") returns -1 when no device tree implementation is installed at all, which is the only way this can fail here; every other failure below is a malformed or missing device tree node.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S73">
+        <a class="diff-ln" href="#S73" aria-label="Link to line 73" title="Link to line 73">73</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">goto</span> fatal<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S74">
+        <a class="diff-ln" href="#S74" aria-label="Link to line 74" title="Link to line 74">74</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L69" data-pop="variable child&#10;sys/arm/freescale/fsl_ocotp.c:69&#10;phandle_t child, root;" data-bind="v69:12:child" data-bind-kind="use">child</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../dev/fdt/fdt_common.c.html#fn-234" data-pop="function fdt_depth_search_compatible&#10;sys/dev/fdt/fdt_common.c:234&#10;phandle_t fdt_depth_search_compatible(phandle_t start, const char *compat, int strict)">fdt_depth_search_compatible</a></span><span class="p">(</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L69" data-pop="variable root&#10;sys/arm/freescale/fsl_ocotp.c:69&#10;phandle_t child, root;" data-bind="v69:19:root" data-bind-kind="use">root</a><span class="p">,</span> <span class="s">"fsl,imx6q-ocotp"</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S75">
+        <a class="diff-ln" href="#S75" aria-label="Link to line 75" title="Link to line 75">75</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">goto</span> fatal<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S76">
+        <a class="diff-ln" href="#S76" aria-label="Link to line 76" title="Link to line 76">76</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../dev/fdt/fdt_common.c.html#fn-321" data-pop="function fdt_regsize&#10;sys/dev/fdt/fdt_common.c:321&#10;int fdt_regsize(phandle_t node, u_long *base, u_long *size)">fdt_regsize</a></span><span class="p">(</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L69" data-pop="variable child&#10;sys/arm/freescale/fsl_ocotp.c:69&#10;phandle_t child, root;" data-bind="v69:12:child" data-bind-kind="use">child</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L70" data-pop="variable base&#10;sys/arm/freescale/fsl_ocotp.c:70&#10;u_long base, size;" data-bind="v70:9:base" data-bind-kind="use">base</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L70" data-pop="variable size&#10;sys/arm/freescale/fsl_ocotp.c:70&#10;u_long base, size;" data-bind="v70:15:size" data-bind-kind="use">size</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S77">
+        <a class="diff-ln" href="#S77" aria-label="Link to line 77" title="Link to line 77">77</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">goto</span> fatal<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S78">
+        <a class="diff-ln" href="#S78" aria-label="Link to line 78" title="Link to line 78">78</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S79">
+        <a class="diff-ln" href="#S79" aria-label="Link to line 79" title="Link to line 79">79</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="fsl_ocotp.c.html#L64" data-pop="variable ocotp_size&#10;sys/arm/freescale/fsl_ocotp.c:64&#10;static vm_size_t ocotp_size;" data-bind="v64:20:ocotp_size" data-bind-kind="use">ocotp_size</a> <span class="o">=</span> <span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../sys/types.h.html#L266" data-pop="typedef vm_size_t&#10;sys/sys/types.h:266&#10;typedef __vm_size_t vm_size_t;&#10;Alias: vm_size_t → __vm_size_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_size_t</a></span><span class="p">)</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L70" data-pop="variable size&#10;sys/arm/freescale/fsl_ocotp.c:70&#10;u_long base, size;" data-bind="v70:15:size" data-bind-kind="use">size</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S80">
+        <a class="diff-ln" href="#S80" aria-label="Link to line 80" title="Link to line 80">80</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S81">
+        <a class="diff-ln" href="#S81" aria-label="Link to line 81" title="Link to line 81">81</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L63" data-pop="variable ocotp_regs&#10;sys/arm/freescale/fsl_ocotp.c:63&#10;static uint32_t *ocotp_regs;" data-bind="v63:20:ocotp_regs" data-bind-kind="use">ocotp_regs</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../kern/subr_devmap.c.html#fn-250" data-pop="function pmap_mapdev&#10;sys/kern/subr_devmap.c:250&#10;void * pmap_mapdev(vm_paddr_t pa, vm_size_t size)">pmap_mapdev</a></span><span class="p">((</span><span class="kt"><a class="ref sym-ref" href="../../sys/types.h.html#L264" data-pop="typedef vm_paddr_t&#10;sys/sys/types.h:264&#10;typedef __vm_paddr_t vm_paddr_t;&#10;Alias: vm_paddr_t → __vm_paddr_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_paddr_t</a></span><span class="p">)</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L70" data-pop="variable base&#10;sys/arm/freescale/fsl_ocotp.c:70&#10;u_long base, size;" data-bind="v70:9:base" data-bind-kind="use">base</a><span class="p">,</span> <a class="ref sym-ref" href="fsl_ocotp.c.html#L64" data-pop="variable ocotp_size&#10;sys/arm/freescale/fsl_ocotp.c:64&#10;static vm_size_t ocotp_size;" data-bind="v64:20:ocotp_size" data-bind-kind="use">ocotp_size</a><span class="p">))</span> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="../../kern/subr_devmap.c.html#fn-250" title="pmap_mapdev" data-pop="function pmap_mapdev&#10;sys/kern/subr_devmap.c:250&#10;void * pmap_mapdev(vm_paddr_t pa, vm_size_t size)">pmap_mapdev</a>() maps the physical register window uncached into kernel virtual address space and returns NULL only on allocation failure, which again is treated as fatal.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S82">
+        <a class="diff-ln" href="#S82" aria-label="Link to line 82" title="Link to line 82">82</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">goto</span> fatal<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S83">
+        <a class="diff-ln" href="#S83" aria-label="Link to line 83" title="Link to line 83">83</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S84">
+        <a class="diff-ln" href="#S84" aria-label="Link to line 84" title="Link to line 84">84</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S85">
+        <a class="diff-ln" href="#S85" aria-label="Link to line 85" title="Link to line 85">85</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nl">fatal</span><span class="p">:</span></code></pre></div>
+        <div class="diff-ann"><p>Single panic site for all failure modes, so the message does not distinguish a missing device tree from a mapping failure.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S86">
+        <a class="diff-ln" href="#S86" aria-label="Link to line 86" title="Link to line 86">86</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../kern/kern_shutdown.c.p2.html#fn-882" data-pop="function panic&#10;sys/kern/kern_shutdown.c:882&#10;void panic(const char *fmt, ...)&#10;Attributes: UnexposedAttr">panic</a></span><span class="p">(</span><span class="s">"cannot find/map the ocotp registers"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S87">
+        <a class="diff-ln" href="#S87" aria-label="Link to line 87" title="Link to line 87">87</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S88">
+        <a class="diff-ln" href="#S88" aria-label="Link to line 88" title="Link to line 88">88</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/* XXX end of temporary code */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S89">
+        <a class="diff-ln" href="#S89" aria-label="Link to line 89" title="Link to line 89">89</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S90">
+        <a class="diff-ln" href="#S90" aria-label="Link to line 90" title="Link to line 90">90</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">struct</span> ocotp_softc <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>Per-device softc, allocated and zeroed by the bus framework because sizeof(struct <a class="ref sym-ref" href="fsl_ocotp.c.html#L90" title="ocotp_softc" data-pop="struct ocotp_softc&#10;sys/arm/freescale/fsl_ocotp.c:90&#10;struct ocotp_softc { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">ocotp_softc</a>) is given in <a class="ref sym-ref" href="fsl_ocotp.c.html#L194" title="ocotp_driver" data-pop="variable ocotp_driver&#10;sys/arm/freescale/fsl_ocotp.c:194&#10;static driver_t ocotp_driver = { &quot;ocotp&quot;, ocotp_methods, sizeof(struct ocotp_softc) };">ocotp_driver</a>. It holds only the <a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> back-pointer and the <a class="ref sym-ref" href="../include/bus.h.html#L89" title="bus_space" data-pop="struct bus_space&#10;sys/arm/include/bus.h:89&#10;struct bus_space { ... }&#10;Layout: sizeof 544 B, align 8, 68 fields">bus_space</a> resource for the register window; clang reports 16 bytes with dev at offset 0 and mem_res at offset 8.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S91">
+        <a class="diff-ln" href="#S91" aria-label="Link to line 91" title="Link to line 91">91</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt"><a class="ref sym-ref" href="../../sys/types.h.html#L274" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a></span>	<span class="bind-def" data-bind="field:sys/arm/freescale/fsl_ocotp.c:91:dev" data-bind-kind="def">dev</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S92">
+        <a class="diff-ln" href="#S92" aria-label="Link to line 92" title="Link to line 92">92</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="../../sys/rman.h.html#L102" data-pop="struct resource&#10;sys/sys/rman.h:102&#10;struct resource { ... }&#10;Layout: sizeof 24 B, align 8, 3 fields">resource</a>	<span class="o">*</span><span class="bind-def" data-bind="field:sys/arm/freescale/fsl_ocotp.c:92:mem_res" data-bind-kind="def">mem_res</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S93">
+        <a class="diff-ln" href="#S93" aria-label="Link to line 93" title="Link to line 93">93</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">};</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S94">
+        <a class="diff-ln" href="#S94" aria-label="Link to line 94" title="Link to line 94">94</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S95">
+        <a class="diff-ln" href="#S95" aria-label="Link to line 95" title="Link to line 95">95</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="k">struct</span> <a class="ref sym-ref" href="fsl_ocotp.c.html#L90" data-pop="struct ocotp_softc&#10;sys/arm/freescale/fsl_ocotp.c:90&#10;struct ocotp_softc { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">ocotp_softc</a> <span class="o">*</span><span class="bind-def" data-bind="v95:28:ocotp_sc" data-bind-kind="def">ocotp_sc</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p>File-scope pointer to the attached softc, published by <a class="ref sym-ref" href="fsl_ocotp.c.html#fn-113" title="ocotp_attach" data-pop="function ocotp_attach&#10;sys/arm/freescale/fsl_ocotp.c:113&#10;static int ocotp_attach(device_t dev)">ocotp_attach</a>() and used by <a class="ref sym-ref" href="fsl_ocotp.c.html#fn-163" title="fsl_ocotp_read_4" data-pop="function fsl_ocotp_read_4&#10;sys/arm/freescale/fsl_ocotp.c:163&#10;uint32_t fsl_ocotp_read_4(bus_size_t off)">fsl_ocotp_read_4</a>() as the flag that says "the normal bus path is available". It is never cleared, because this driver never really detaches.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S96">
+        <a class="diff-ln" href="#S96" aria-label="Link to line 96" title="Link to line 96">96</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S97">
+        <a class="diff-ln" href="#S97" aria-label="Link to line 97" title="Link to line 97">97</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kr">inline</span> <span class="kt">uint32_t</span></code></pre></div>
+        <div class="diff-ann"><p>Thin wrapper around <a class="ref sym-ref" href="../../sys/bus.h.html#L1101" title="bus_read_4" data-pop="macro bus_read_4&#10;sys/sys/bus.h:1101&#10;#define bus_read_4(r, o) \">bus_read_4</a>() so that the <a class="ref sym-ref" href="../include/bus.h.html#L89" title="bus_space" data-pop="struct bus_space&#10;sys/arm/include/bus.h:89&#10;struct bus_space { ... }&#10;Layout: sizeof 544 B, align 8, 68 fields">bus_space</a> tag and handle stored in the resource are not repeated at each call site. The offset is relative to the start of the resource, which the bus layer established from the reg property of the device tree node.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S98">
+        <a class="diff-ln" href="#S98" aria-label="Link to line 98" title="Link to line 98">98</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="fsl_ocotp.c.html#fn-98">RD4</a></span><span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="fsl_ocotp.c.html#L90" data-pop="struct ocotp_softc&#10;sys/arm/freescale/fsl_ocotp.c:90&#10;struct ocotp_softc { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">ocotp_softc</a> <span class="o">*</span><span class="bind-def" data-bind="v98:25:sc" data-bind-kind="def">sc</span><span class="p">,</span> <span class="kt"><a class="ref sym-ref" href="../include/_bus.h.html#L20" data-pop="typedef bus_size_t&#10;sys/arm/include/_bus.h:20&#10;typedef u_long bus_size_t;&#10;Alias: bus_size_t → u_long → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">bus_size_t</a></span> <span class="bind-def" data-bind="v98:40:off" data-bind-kind="def">off</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S99">
+        <a class="diff-ln" href="#S99" aria-label="Link to line 99" title="Link to line 99">99</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S100">
+        <a class="diff-ln" href="#S100" aria-label="Link to line 100" title="Link to line 100">100</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S101">
+        <a class="diff-ln" href="#S101" aria-label="Link to line 101" title="Link to line 101">101</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../sys/bus.h.html#L1101" data-pop="macro bus_read_4&#10;sys/sys/bus.h:1101&#10;#define bus_read_4(r, o) \">bus_read_4</a></span><span class="p">(</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L98" data-pop="variable sc&#10;sys/arm/freescale/fsl_ocotp.c:98&#10;struct ocotp_softc *sc" data-bind="v98:25:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L92" data-pop="field mem_res (struct ocotp_softc)&#10;sys/arm/freescale/fsl_ocotp.c:92&#10;struct resource *&#10;Offset: +0x0008 (8 B)" data-bind="field:sys/arm/freescale/fsl_ocotp.c:92:mem_res" data-bind-kind="use">mem_res</a><span class="p">,</span> <a class="ref sym-ref" href="fsl_ocotp.c.html#L98" data-pop="variable off&#10;sys/arm/freescale/fsl_ocotp.c:98&#10;bus_size_t off" data-bind="v98:40:off" data-bind-kind="use">off</a><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S102">
+        <a class="diff-ln" href="#S102" aria-label="Link to line 102" title="Link to line 102">102</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S103">
+        <a class="diff-ln" href="#S103" aria-label="Link to line 103" title="Link to line 103">103</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S104">
+        <a class="diff-ln" href="#S104" aria-label="Link to line 104" title="Link to line 104">104</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Detach is deliberately refused: the OCOTP block is permanently present and its registers are always accessible, so there is nothing to release and no reason to allow the device to disappear. Returning EBUSY makes <a class="ref sym-ref" href="../../kern/subr_bus.c.p5.html#fn-2692" title="device_detach" data-pop="function device_detach&#10;sys/kern/subr_bus.c:2692&#10;int device_detach(device_t dev)">device_detach</a>() in <a class="ref file-ref" href="../../kern/subr_bus.c.html">sys/kern/subr_bus.c</a> fail, which keeps the memory resource and <a class="ref sym-ref" href="fsl_ocotp.c.html#L95" title="ocotp_sc" data-pop="variable ocotp_sc&#10;sys/arm/freescale/fsl_ocotp.c:95&#10;static struct ocotp_softc *ocotp_sc;">ocotp_sc</a> valid for any later <a class="ref sym-ref" href="fsl_ocotp.c.html#fn-163" title="fsl_ocotp_read_4" data-pop="function fsl_ocotp_read_4&#10;sys/arm/freescale/fsl_ocotp.c:163&#10;uint32_t fsl_ocotp_read_4(bus_size_t off)">fsl_ocotp_read_4</a>() caller. Note that <a class="ref sym-ref" href="fsl_ocotp.c.html#fn-113" title="ocotp_attach" data-pop="function ocotp_attach&#10;sys/arm/freescale/fsl_ocotp.c:113&#10;static int ocotp_attach(device_t dev)">ocotp_attach</a>() calls this function directly on its own error path, where the EBUSY return value is simply discarded.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S105">
+        <a class="diff-ln" href="#S105" aria-label="Link to line 105" title="Link to line 105">105</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="fsl_ocotp.c.html#fn-105">ocotp_detach</a></span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../sys/types.h.html#L274" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a></span> <span class="bind-def" data-bind="v105:23:dev" data-bind-kind="def">dev</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S106">
+        <a class="diff-ln" href="#S106" aria-label="Link to line 106" title="Link to line 106">106</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S107">
+        <a class="diff-ln" href="#S107" aria-label="Link to line 107" title="Link to line 107">107</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S108">
+        <a class="diff-ln" href="#S108" aria-label="Link to line 108" title="Link to line 108">108</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* The ocotp registers are always accessible. */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S109">
+        <a class="diff-ln" href="#S109" aria-label="Link to line 109" title="Link to line 109">109</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/errno.h.html#L66" data-pop="macro EBUSY&#10;sys/sys/errno.h:66&#10;#define EBUSY 16 /* Device busy */">EBUSY</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S110">
+        <a class="diff-ln" href="#S110" aria-label="Link to line 110" title="Link to line 110">110</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S111">
+        <a class="diff-ln" href="#S111" aria-label="Link to line 111" title="Link to line 111">111</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S112">
+        <a class="diff-ln" href="#S112" aria-label="Link to line 112" title="Link to line 112">112</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Attach the driver: claim the memory resource for the register window, publish the softc so that <a class="ref sym-ref" href="fsl_ocotp.c.html#fn-163" title="fsl_ocotp_read_4" data-pop="function fsl_ocotp_read_4&#10;sys/arm/freescale/fsl_ocotp.c:163&#10;uint32_t fsl_ocotp_read_4(bus_size_t off)">fsl_ocotp_read_4</a>() switches to <a class="ref sym-ref" href="../include/bus.h.html#L89" title="bus_space" data-pop="struct bus_space&#10;sys/arm/include/bus.h:89&#10;struct bus_space { ... }&#10;Layout: sizeof 544 B, align 8, 68 fields">bus_space</a>, and tear down the temporary <a class="ref sym-ref" href="../../kern/subr_devmap.c.html#fn-250" title="pmap_mapdev" data-pop="function pmap_mapdev&#10;sys/kern/subr_devmap.c:250&#10;void * pmap_mapdev(vm_paddr_t pa, vm_size_t size)">pmap_mapdev</a>() mapping if one was ever created. Returns 0 on success or ENXIO if the resource cannot be allocated.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S113">
+        <a class="diff-ln" href="#S113" aria-label="Link to line 113" title="Link to line 113">113</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="fsl_ocotp.c.html#fn-113">ocotp_attach</a></span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../sys/types.h.html#L274" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a></span> <span class="bind-def" data-bind="v113:23:dev" data-bind-kind="def">dev</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S114">
+        <a class="diff-ln" href="#S114" aria-label="Link to line 114" title="Link to line 114">114</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S115">
+        <a class="diff-ln" href="#S115" aria-label="Link to line 115" title="Link to line 115">115</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="fsl_ocotp.c.html#L90" data-pop="struct ocotp_softc&#10;sys/arm/freescale/fsl_ocotp.c:90&#10;struct ocotp_softc { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">ocotp_softc</a> <span class="o">*</span><span class="bind-def" data-bind="v115:22:sc" data-bind-kind="def">sc</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S116">
+        <a class="diff-ln" href="#S116" aria-label="Link to line 116" title="Link to line 116">116</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">int</span> <span class="bind-def" data-bind="v116:6:err" data-bind-kind="def">err</span><span class="p">,</span> <span class="bind-def" data-bind="v116:11:rid" data-bind-kind="def">rid</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S117">
+        <a class="diff-ln" href="#S117" aria-label="Link to line 117" title="Link to line 117">117</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S118">
+        <a class="diff-ln" href="#S118" aria-label="Link to line 118" title="Link to line 118">118</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="fsl_ocotp.c.html#L115" data-pop="variable sc&#10;sys/arm/freescale/fsl_ocotp.c:115&#10;struct ocotp_softc *sc;" data-bind="v115:22:sc" data-bind-kind="use">sc</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="function device_get_softc&#10;sys/kern/subr_bus.c:2157&#10;void * device_get_softc(device_t dev)">device_get_softc</a></span><span class="p">(</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L113" data-pop="variable dev&#10;sys/arm/freescale/fsl_ocotp.c:113&#10;device_t dev" data-bind="v113:23:dev" data-bind-kind="use">dev</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S119">
+        <a class="diff-ln" href="#S119" aria-label="Link to line 119" title="Link to line 119">119</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="fsl_ocotp.c.html#L115" data-pop="variable sc&#10;sys/arm/freescale/fsl_ocotp.c:115&#10;struct ocotp_softc *sc;" data-bind="v115:22:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L91" data-pop="field dev (struct ocotp_softc)&#10;sys/arm/freescale/fsl_ocotp.c:91&#10;device_t&#10;Offset: +0x0000 (0 B)&#10;Canonical: struct _device *" data-bind="field:sys/arm/freescale/fsl_ocotp.c:91:dev" data-bind-kind="use">dev</a> <span class="o">=</span> <a class="ref sym-ref" href="fsl_ocotp.c.html#L113" data-pop="variable dev&#10;sys/arm/freescale/fsl_ocotp.c:113&#10;device_t dev" data-bind="v113:23:dev" data-bind-kind="use">dev</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S120">
+        <a class="diff-ln" href="#S120" aria-label="Link to line 120" title="Link to line 120">120</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S121">
+        <a class="diff-ln" href="#S121" aria-label="Link to line 121" title="Link to line 121">121</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Allocate <a class="ref sym-ref" href="../include/bus.h.html#L89" title="bus_space" data-pop="struct bus_space&#10;sys/arm/include/bus.h:89&#10;struct bus_space { ... }&#10;Layout: sizeof 544 B, align 8, 68 fields">bus_space</a> resources. */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S122">
+        <a class="diff-ln" href="#S122" aria-label="Link to line 122" title="Link to line 122">122</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="fsl_ocotp.c.html#L116" data-pop="variable rid&#10;sys/arm/freescale/fsl_ocotp.c:116&#10;int err, rid;" data-bind="v116:11:rid" data-bind-kind="use">rid</a> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S123">
+        <a class="diff-ln" href="#S123" aria-label="Link to line 123" title="Link to line 123">123</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="fsl_ocotp.c.html#L115" data-pop="variable sc&#10;sys/arm/freescale/fsl_ocotp.c:115&#10;struct ocotp_softc *sc;" data-bind="v115:22:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L92" data-pop="field mem_res (struct ocotp_softc)&#10;sys/arm/freescale/fsl_ocotp.c:92&#10;struct resource *&#10;Offset: +0x0008 (8 B)" data-bind="field:sys/arm/freescale/fsl_ocotp.c:92:mem_res" data-bind-kind="use">mem_res</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../sys/bus.h.html#L647" data-pop="macro bus_alloc_resource_any&#10;sys/sys/bus.h:647&#10;#define bus_alloc_resource_any(dev, type, rid, flags) \">bus_alloc_resource_any</a></span><span class="p">(</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L113" data-pop="variable dev&#10;sys/arm/freescale/fsl_ocotp.c:113&#10;device_t dev" data-bind="v113:23:dev" data-bind-kind="use">dev</a><span class="p">,</span> <a class="ref sym-ref" href="../include/resource.h.html#L40" data-pop="macro SYS_RES_MEMORY&#10;sys/arm/include/resource.h:40&#10;#define SYS_RES_MEMORY 3 /* i/o memory */">SYS_RES_MEMORY</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L116" data-pop="variable rid&#10;sys/arm/freescale/fsl_ocotp.c:116&#10;int err, rid;" data-bind="v116:11:rid" data-bind-kind="use">rid</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="../../sys/bus.h.html#L647" title="bus_alloc_resource_any" data-pop="macro bus_alloc_resource_any&#10;sys/sys/bus.h:647&#10;#define bus_alloc_resource_any(dev, type, rid, flags) \">bus_alloc_resource_any</a>() asks the parent simplebus for any <a class="ref sym-ref" href="../include/resource.h.html#L40" title="SYS_RES_MEMORY" data-pop="macro SYS_RES_MEMORY&#10;sys/arm/include/resource.h:40&#10;#define SYS_RES_MEMORY 3 /* i/o memory */">SYS_RES_MEMORY</a> resource with rid 0 and activates it (<a class="ref sym-ref" href="../../sys/rman.h.html#L43" title="RF_ACTIVE" data-pop="macro RF_ACTIVE&#10;sys/sys/rman.h:43&#10;#define RF_ACTIVE 0x0002 /* resource allocation has been activated */">RF_ACTIVE</a>), which maps the registers into the bus space tag. Failure is reported with <a class="ref sym-ref" href="../../kern/subr_bus.c.p4.html#fn-2006" title="device_printf" data-pop="function device_printf&#10;sys/kern/subr_bus.c:2006&#10;int device_printf(device_t dev, const char * fmt, ...)&#10;Attributes: UnexposedAttr">device_printf</a>() and turned into ENXIO.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S124">
+        <a class="diff-ln" href="#S124" aria-label="Link to line 124" title="Link to line 124">124</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <a class="ref sym-ref" href="../../sys/rman.h.html#L43" data-pop="macro RF_ACTIVE&#10;sys/sys/rman.h:43&#10;#define RF_ACTIVE 0x0002 /* resource allocation has been activated */">RF_ACTIVE</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S125">
+        <a class="diff-ln" href="#S125" aria-label="Link to line 125" title="Link to line 125">125</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L115" data-pop="variable sc&#10;sys/arm/freescale/fsl_ocotp.c:115&#10;struct ocotp_softc *sc;" data-bind="v115:22:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L92" data-pop="field mem_res (struct ocotp_softc)&#10;sys/arm/freescale/fsl_ocotp.c:92&#10;struct resource *&#10;Offset: +0x0008 (8 B)" data-bind="field:sys/arm/freescale/fsl_ocotp.c:92:mem_res" data-bind-kind="use">mem_res</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S126">
+        <a class="diff-ln" href="#S126" aria-label="Link to line 126" title="Link to line 126">126</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../../kern/subr_bus.c.p4.html#fn-2006" data-pop="function device_printf&#10;sys/kern/subr_bus.c:2006&#10;int device_printf(device_t dev, const char * fmt, ...)&#10;Attributes: UnexposedAttr">device_printf</a></span><span class="p">(</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L113" data-pop="variable dev&#10;sys/arm/freescale/fsl_ocotp.c:113&#10;device_t dev" data-bind="v113:23:dev" data-bind-kind="use">dev</a><span class="p">,</span> <span class="s">"Cannot allocate memory resources</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S127">
+        <a class="diff-ln" href="#S127" aria-label="Link to line 127" title="Link to line 127">127</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="fsl_ocotp.c.html#L116" data-pop="variable err&#10;sys/arm/freescale/fsl_ocotp.c:116&#10;int err, rid;" data-bind="v116:6:err" data-bind-kind="use">err</a> <span class="o">=</span> <a class="ref sym-ref" href="../../sys/errno.h.html#L53" data-pop="macro ENXIO&#10;sys/sys/errno.h:53&#10;#define ENXIO 6 /* Device not configured */">ENXIO</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S128">
+        <a class="diff-ln" href="#S128" aria-label="Link to line 128" title="Link to line 128">128</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">goto</span> out<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S129">
+        <a class="diff-ln" href="#S129" aria-label="Link to line 129" title="Link to line 129">129</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S130">
+        <a class="diff-ln" href="#S130" aria-label="Link to line 130" title="Link to line 130">130</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S131">
+        <a class="diff-ln" href="#S131" aria-label="Link to line 131" title="Link to line 131">131</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="fsl_ocotp.c.html#L95" data-pop="variable ocotp_sc&#10;sys/arm/freescale/fsl_ocotp.c:95&#10;static struct ocotp_softc *ocotp_sc;" data-bind="v95:28:ocotp_sc" data-bind-kind="use">ocotp_sc</a> <span class="o">=</span> <a class="ref sym-ref" href="fsl_ocotp.c.html#L115" data-pop="variable sc&#10;sys/arm/freescale/fsl_ocotp.c:115&#10;struct ocotp_softc *sc;" data-bind="v115:22:sc" data-bind-kind="use">sc</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p>Publishing <a class="ref sym-ref" href="fsl_ocotp.c.html#L95" title="ocotp_sc" data-pop="variable ocotp_sc&#10;sys/arm/freescale/fsl_ocotp.c:95&#10;static struct ocotp_softc *ocotp_sc;">ocotp_sc</a> is the point of no return for the read path: from here on <a class="ref sym-ref" href="fsl_ocotp.c.html#fn-163" title="fsl_ocotp_read_4" data-pop="function fsl_ocotp_read_4&#10;sys/arm/freescale/fsl_ocotp.c:163&#10;uint32_t fsl_ocotp_read_4(bus_size_t off)">fsl_ocotp_read_4</a>() uses <a class="ref sym-ref" href="fsl_ocotp.c.html#fn-98" title="RD4" data-pop="function RD4&#10;sys/arm/freescale/fsl_ocotp.c:98&#10;static inline uint32_t RD4(struct ocotp_softc *sc, bus_size_t off)">RD4</a>() instead of the raw pointer. The temporary mapping is then released with <a class="ref sym-ref" href="../../kern/subr_devmap.c.html#fn-306" title="pmap_unmapdev" data-pop="function pmap_unmapdev&#10;sys/kern/subr_devmap.c:306&#10;void pmap_unmapdev(void *p, vm_size_t size)">pmap_unmapdev</a>(); if the registers had been served from the direct map, <a class="ref sym-ref" href="../../kern/subr_devmap.c.html#fn-306" title="pmap_unmapdev" data-pop="function pmap_unmapdev&#10;sys/kern/subr_devmap.c:306&#10;void pmap_unmapdev(void *p, vm_size_t size)">pmap_unmapdev</a>() is a no-op and nothing is torn down.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S132">
+        <a class="diff-ln" href="#S132" aria-label="Link to line 132" title="Link to line 132">132</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S133">
+        <a class="diff-ln" href="#S133" aria-label="Link to line 133" title="Link to line 133">133</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* We're done with the temporary mapping now. */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S134">
+        <a class="diff-ln" href="#S134" aria-label="Link to line 134" title="Link to line 134">134</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L63" data-pop="variable ocotp_regs&#10;sys/arm/freescale/fsl_ocotp.c:63&#10;static uint32_t *ocotp_regs;" data-bind="v63:20:ocotp_regs" data-bind-kind="use">ocotp_regs</a> <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S135">
+        <a class="diff-ln" href="#S135" aria-label="Link to line 135" title="Link to line 135">135</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../../kern/subr_devmap.c.html#fn-306" data-pop="function pmap_unmapdev&#10;sys/kern/subr_devmap.c:306&#10;void pmap_unmapdev(void *p, vm_size_t size)">pmap_unmapdev</a></span><span class="p">(</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L63" data-pop="variable ocotp_regs&#10;sys/arm/freescale/fsl_ocotp.c:63&#10;static uint32_t *ocotp_regs;" data-bind="v63:20:ocotp_regs" data-bind-kind="use">ocotp_regs</a><span class="p">,</span> <a class="ref sym-ref" href="fsl_ocotp.c.html#L64" data-pop="variable ocotp_size&#10;sys/arm/freescale/fsl_ocotp.c:64&#10;static vm_size_t ocotp_size;" data-bind="v64:20:ocotp_size" data-bind-kind="use">ocotp_size</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S136">
+        <a class="diff-ln" href="#S136" aria-label="Link to line 136" title="Link to line 136">136</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S137">
+        <a class="diff-ln" href="#S137" aria-label="Link to line 137" title="Link to line 137">137</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="fsl_ocotp.c.html#L116" data-pop="variable err&#10;sys/arm/freescale/fsl_ocotp.c:116&#10;int err, rid;" data-bind="v116:6:err" data-bind-kind="use">err</a> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S138">
+        <a class="diff-ln" href="#S138" aria-label="Link to line 138" title="Link to line 138">138</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S139">
+        <a class="diff-ln" href="#S139" aria-label="Link to line 139" title="Link to line 139">139</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nl">out</span><span class="p">:</span></code></pre></div>
+        <div class="diff-ann"><p>Failure path. Calling <a class="ref sym-ref" href="fsl_ocotp.c.html#fn-105" title="ocotp_detach" data-pop="function ocotp_detach&#10;sys/arm/freescale/fsl_ocotp.c:105&#10;static int ocotp_detach(device_t dev)">ocotp_detach</a>() here is only a formality because it always returns EBUSY; the real effect is that the caller in <a class="ref file-ref" href="../../kern/subr_bus.c.html">sys/kern/subr_bus.c</a> sees a non-zero return from DEVICE_ATTACH and leaves the device unattached.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S140">
+        <a class="diff-ln" href="#S140" aria-label="Link to line 140" title="Link to line 140">140</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L116" data-pop="variable err&#10;sys/arm/freescale/fsl_ocotp.c:116&#10;int err, rid;" data-bind="v116:6:err" data-bind-kind="use">err</a> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S141">
+        <a class="diff-ln" href="#S141" aria-label="Link to line 141" title="Link to line 141">141</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="fsl_ocotp.c.html#fn-105" data-pop="function ocotp_detach&#10;sys/arm/freescale/fsl_ocotp.c:105&#10;static int ocotp_detach(device_t dev)">ocotp_detach</a></span><span class="p">(</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L113" data-pop="variable dev&#10;sys/arm/freescale/fsl_ocotp.c:113&#10;device_t dev" data-bind="v113:23:dev" data-bind-kind="use">dev</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S142">
+        <a class="diff-ln" href="#S142" aria-label="Link to line 142" title="Link to line 142">142</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S143">
+        <a class="diff-ln" href="#S143" aria-label="Link to line 143" title="Link to line 143">143</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L116" data-pop="variable err&#10;sys/arm/freescale/fsl_ocotp.c:116&#10;int err, rid;" data-bind="v116:6:err" data-bind-kind="use">err</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S144">
+        <a class="diff-ln" href="#S144" aria-label="Link to line 144" title="Link to line 144">144</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S145">
+        <a class="diff-ln" href="#S145" aria-label="Link to line 145" title="Link to line 145">145</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S146">
+        <a class="diff-ln" href="#S146" aria-label="Link to line 146" title="Link to line 146">146</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Probe: accept the device only if its device tree node is enabled and compatible with "fsl,imx6q-ocotp". <a class="ref sym-ref" href="../../dev/ofw/ofw_bus_subr.c.html#fn-189" title="ofw_bus_status_okay" data-pop="function ofw_bus_status_okay&#10;sys/dev/ofw/ofw_bus_subr.c:189&#10;int ofw_bus_status_okay(device_t dev)">ofw_bus_status_okay</a>() treats a missing status property as okay, so boards that omit it still match. <a class="ref sym-ref" href="../../sys/bus.h.html#L837" title="BUS_PROBE_DEFAULT" data-pop="macro BUS_PROBE_DEFAULT&#10;sys/sys/bus.h:837&#10;#define BUS_PROBE_DEFAULT (-20) /* Base OS default driver */">BUS_PROBE_DEFAULT</a> is returned on success, the standard priority for a driver that matches an explicit compatible string.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S147">
+        <a class="diff-ln" href="#S147" aria-label="Link to line 147" title="Link to line 147">147</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="fsl_ocotp.c.html#fn-147">ocotp_probe</a></span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../sys/types.h.html#L274" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a></span> <span class="bind-def" data-bind="v147:22:dev" data-bind-kind="def">dev</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S148">
+        <a class="diff-ln" href="#S148" aria-label="Link to line 148" title="Link to line 148">148</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S149">
+        <a class="diff-ln" href="#S149" aria-label="Link to line 149" title="Link to line 149">149</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S150">
+        <a class="diff-ln" href="#S150" aria-label="Link to line 150" title="Link to line 150">150</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nf"><a class="ref sym-ref" href="../../dev/ofw/ofw_bus_subr.c.html#fn-189" data-pop="function ofw_bus_status_okay&#10;sys/dev/ofw/ofw_bus_subr.c:189&#10;int ofw_bus_status_okay(device_t dev)">ofw_bus_status_okay</a></span><span class="p">(</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L147" data-pop="variable dev&#10;sys/arm/freescale/fsl_ocotp.c:147&#10;device_t dev" data-bind="v147:22:dev" data-bind-kind="use">dev</a><span class="p">))</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S151">
+        <a class="diff-ln" href="#S151" aria-label="Link to line 151" title="Link to line 151">151</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/errno.h.html#L53" data-pop="macro ENXIO&#10;sys/sys/errno.h:53&#10;#define ENXIO 6 /* Device not configured */">ENXIO</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S152">
+        <a class="diff-ln" href="#S152" aria-label="Link to line 152" title="Link to line 152">152</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S153">
+        <a class="diff-ln" href="#S153" aria-label="Link to line 153" title="Link to line 153">153</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../dev/ofw/ofw_bus_subr.c.html#fn-265" data-pop="function ofw_bus_is_compatible&#10;sys/dev/ofw/ofw_bus_subr.c:265&#10;int ofw_bus_is_compatible(device_t dev, const char *onecompat)">ofw_bus_is_compatible</a></span><span class="p">(</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L147" data-pop="variable dev&#10;sys/arm/freescale/fsl_ocotp.c:147&#10;device_t dev" data-bind="v147:22:dev" data-bind-kind="use">dev</a><span class="p">,</span> <span class="s">"fsl,imx6q-ocotp"</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S154">
+        <a class="diff-ln" href="#S154" aria-label="Link to line 154" title="Link to line 154">154</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/errno.h.html#L53" data-pop="macro ENXIO&#10;sys/sys/errno.h:53&#10;#define ENXIO 6 /* Device not configured */">ENXIO</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S155">
+        <a class="diff-ln" href="#S155" aria-label="Link to line 155" title="Link to line 155">155</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S156">
+        <a class="diff-ln" href="#S156" aria-label="Link to line 156" title="Link to line 156">156</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../kern/subr_bus.c.p4.html#fn-2104" data-pop="function device_set_desc&#10;sys/kern/subr_bus.c:2104&#10;void device_set_desc(device_t dev, const char *desc)">device_set_desc</a></span><span class="p">(</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L147" data-pop="variable dev&#10;sys/arm/freescale/fsl_ocotp.c:147&#10;device_t dev" data-bind="v147:22:dev" data-bind-kind="use">dev</a><span class="p">,</span> </code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S157">
+        <a class="diff-ln" href="#S157" aria-label="Link to line 157" title="Link to line 157">157</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <span class="s">"Freescale On-Chip One-Time-Programmable Memory"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S158">
+        <a class="diff-ln" href="#S158" aria-label="Link to line 158" title="Link to line 158">158</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S159">
+        <a class="diff-ln" href="#S159" aria-label="Link to line 159" title="Link to line 159">159</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/bus.h.html#L837" data-pop="macro BUS_PROBE_DEFAULT&#10;sys/sys/bus.h:837&#10;#define BUS_PROBE_DEFAULT (-20) /* Base OS default driver */">BUS_PROBE_DEFAULT</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S160">
+        <a class="diff-ln" href="#S160" aria-label="Link to line 160" title="Link to line 160">160</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S161">
+        <a class="diff-ln" href="#S161" aria-label="Link to line 161" title="Link to line 161">161</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S162">
+        <a class="diff-ln" href="#S162" aria-label="Link to line 162" title="Link to line 162">162</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">uint32_t</span></code></pre></div>
+        <div class="diff-ann"><p>The exported register accessor. off is a byte offset into the OCOTP register block and must be a multiple of 4; the function returns the 32-bit register value. It is called from early boot code in <a class="ref file-ref" href="imx/imx6_anatop.c.html">sys/arm/freescale/imx/imx6_anatop.c</a>, so it must work both before and after this driver has attached, and it performs no locking because its callers are single-threaded at that point.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S163">
+        <a class="diff-ln" href="#S163" aria-label="Link to line 163" title="Link to line 163">163</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="fsl_ocotp.c.html#fn-163">fsl_ocotp_read_4</a></span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../include/_bus.h.html#L20" data-pop="typedef bus_size_t&#10;sys/arm/include/_bus.h:20&#10;typedef u_long bus_size_t;&#10;Alias: bus_size_t → u_long → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">bus_size_t</a></span> <span class="bind-def" data-bind="v163:29:off" data-bind-kind="def">off</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S164">
+        <a class="diff-ln" href="#S164" aria-label="Link to line 164" title="Link to line 164">164</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S165">
+        <a class="diff-ln" href="#S165" aria-label="Link to line 165" title="Link to line 165">165</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S166">
+        <a class="diff-ln" href="#S166" aria-label="Link to line 166" title="Link to line 166">166</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L163" data-pop="variable off&#10;sys/arm/freescale/fsl_ocotp.c:163&#10;bus_size_t off" data-bind="v163:29:off" data-bind-kind="use">off</a> <span class="o">&gt;</span> <a class="ref sym-ref" href="fsl_ocotpreg.h.html#L86" data-pop="macro FSL_OCOTP_LAST_REG&#10;sys/arm/freescale/fsl_ocotpreg.h:86&#10;#define FSL_OCOTP_LAST_REG FSL_OCOTP_SRK_REVOKE">FSL_OCOTP_LAST_REG</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Bounds check against <a class="ref sym-ref" href="fsl_ocotpreg.h.html#L86" title="FSL_OCOTP_LAST_REG" data-pop="macro FSL_OCOTP_LAST_REG&#10;sys/arm/freescale/fsl_ocotpreg.h:86&#10;#define FSL_OCOTP_LAST_REG FSL_OCOTP_SRK_REVOKE">FSL_OCOTP_LAST_REG</a> from <a class="ref file-ref" href="fsl_ocotpreg.h.html">sys/arm/freescale/fsl_ocotpreg.h</a>. An out-of-range offset is a programming error in the caller rather than a runtime condition, so it panics instead of returning a bogus value.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S167">
+        <a class="diff-ln" href="#S167" aria-label="Link to line 167" title="Link to line 167">167</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../../kern/kern_shutdown.c.p2.html#fn-882" data-pop="function panic&#10;sys/kern/kern_shutdown.c:882&#10;void panic(const char *fmt, ...)&#10;Attributes: UnexposedAttr">panic</a></span><span class="p">(</span><span class="s">"fsl_ocotp_read_4: offset out of range"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S168">
+        <a class="diff-ln" href="#S168" aria-label="Link to line 168" title="Link to line 168">168</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S169">
+        <a class="diff-ln" href="#S169" aria-label="Link to line 169" title="Link to line 169">169</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* If we have a softcontext use the regular <a class="ref sym-ref" href="../include/bus.h.html#L89" title="bus_space" data-pop="struct bus_space&#10;sys/arm/include/bus.h:89&#10;struct bus_space { ... }&#10;Layout: sizeof 544 B, align 8, 68 fields">bus_space</a> read. */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S170">
+        <a class="diff-ln" href="#S170" aria-label="Link to line 170" title="Link to line 170">170</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L95" data-pop="variable ocotp_sc&#10;sys/arm/freescale/fsl_ocotp.c:95&#10;static struct ocotp_softc *ocotp_sc;" data-bind="v95:28:ocotp_sc" data-bind-kind="use">ocotp_sc</a> <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Fast path once <a class="ref sym-ref" href="fsl_ocotp.c.html#fn-113" title="ocotp_attach" data-pop="function ocotp_attach&#10;sys/arm/freescale/fsl_ocotp.c:113&#10;static int ocotp_attach(device_t dev)">ocotp_attach</a>() has run: read through the <a class="ref sym-ref" href="../include/bus.h.html#L89" title="bus_space" data-pop="struct bus_space&#10;sys/arm/include/bus.h:89&#10;struct bus_space { ... }&#10;Layout: sizeof 544 B, align 8, 68 fields">bus_space</a> resource, which carries the correct caching attributes and any bus-specific barriers.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S171">
+        <a class="diff-ln" href="#S171" aria-label="Link to line 171" title="Link to line 171">171</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="fsl_ocotp.c.html#fn-98" data-pop="function RD4&#10;sys/arm/freescale/fsl_ocotp.c:98&#10;static inline uint32_t RD4(struct ocotp_softc *sc, bus_size_t off)">RD4</a></span><span class="p">(</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L95" data-pop="variable ocotp_sc&#10;sys/arm/freescale/fsl_ocotp.c:95&#10;static struct ocotp_softc *ocotp_sc;" data-bind="v95:28:ocotp_sc" data-bind-kind="use">ocotp_sc</a><span class="p">,</span> <a class="ref sym-ref" href="fsl_ocotp.c.html#L163" data-pop="variable off&#10;sys/arm/freescale/fsl_ocotp.c:163&#10;bus_size_t off" data-bind="v163:29:off" data-bind-kind="use">off</a><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S172">
+        <a class="diff-ln" href="#S172" aria-label="Link to line 172" title="Link to line 172">172</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S173">
+        <a class="diff-ln" href="#S173" aria-label="Link to line 173" title="Link to line 173">173</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S174">
+        <a class="diff-ln" href="#S174" aria-label="Link to line 174" title="Link to line 174">174</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * Otherwise establish a tempory device mapping if necessary, and read</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S175">
+        <a class="diff-ln" href="#S175" aria-label="Link to line 175" title="Link to line 175">175</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * the device without any help from <a class="ref sym-ref" href="../include/bus.h.html#L89" title="bus_space" data-pop="struct bus_space&#10;sys/arm/include/bus.h:89&#10;struct bus_space { ... }&#10;Layout: sizeof 544 B, align 8, 68 fields">bus_space</a>.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S176">
+        <a class="diff-ln" href="#S176" aria-label="Link to line 176" title="Link to line 176">176</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S177">
+        <a class="diff-ln" href="#S177" aria-label="Link to line 177" title="Link to line 177">177</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * XXX Eventually the code from there down can be deleted.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S178">
+        <a class="diff-ln" href="#S178" aria-label="Link to line 178" title="Link to line 178">178</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S179">
+        <a class="diff-ln" href="#S179" aria-label="Link to line 179" title="Link to line 179">179</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L63" data-pop="variable ocotp_regs&#10;sys/arm/freescale/fsl_ocotp.c:63&#10;static uint32_t *ocotp_regs;" data-bind="v63:20:ocotp_regs" data-bind-kind="use">ocotp_regs</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Fallback for callers that run before attach: establish the temporary <a class="ref sym-ref" href="../../kern/subr_devmap.c.html#fn-250" title="pmap_mapdev" data-pop="function pmap_mapdev&#10;sys/kern/subr_devmap.c:250&#10;void * pmap_mapdev(vm_paddr_t pa, vm_size_t size)">pmap_mapdev</a>() mapping on first use and read the register with a plain pointer dereference. The off / 4 index is only correct because every OCOTP register is 4 bytes wide and offsets are 4-byte aligned; the earlier bounds check keeps the access inside the mapped window.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S180">
+        <a class="diff-ln" href="#S180" aria-label="Link to line 180" title="Link to line 180">180</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="fsl_ocotp.c.html#fn-67" data-pop="function fsl_ocotp_devmap&#10;sys/arm/freescale/fsl_ocotp.c:67&#10;static void fsl_ocotp_devmap(void)">fsl_ocotp_devmap</a></span><span class="p">();</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S181">
+        <a class="diff-ln" href="#S181" aria-label="Link to line 181" title="Link to line 181">181</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S182">
+        <a class="diff-ln" href="#S182" aria-label="Link to line 182" title="Link to line 182">182</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L63" data-pop="variable ocotp_regs&#10;sys/arm/freescale/fsl_ocotp.c:63&#10;static uint32_t *ocotp_regs;" data-bind="v63:20:ocotp_regs" data-bind-kind="use">ocotp_regs</a><span class="p">[</span><a class="ref sym-ref" href="fsl_ocotp.c.html#L163" data-pop="variable off&#10;sys/arm/freescale/fsl_ocotp.c:163&#10;bus_size_t off" data-bind="v163:29:off" data-bind-kind="use">off</a> <span class="o">/</span> <span class="mi">4</span><span class="p">]);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S183">
+        <a class="diff-ln" href="#S183" aria-label="Link to line 183" title="Link to line 183">183</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S184">
+        <a class="diff-ln" href="#S184" aria-label="Link to line 184" title="Link to line 184">184</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S185">
+        <a class="diff-ln" href="#S185" aria-label="Link to line 185" title="Link to line 185">185</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">device_method_t</span> <span class="bind-def" data-bind="v185:24:ocotp_methods" data-bind-kind="def">ocotp_methods</span><span class="p">[]</span> <span class="o">=</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>Method table for the driver. Only the three core device methods are provided; there is no suspend/resume, shutdown or bus interface, consistent with a block that is always present and never reconfigured.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S186">
+        <a class="diff-ln" href="#S186" aria-label="Link to line 186" title="Link to line 186">186</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Device interface */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S187">
+        <a class="diff-ln" href="#S187" aria-label="Link to line 187" title="Link to line 187">187</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/bus.h.html#L887" data-pop="macro DEVMETHOD&#10;sys/sys/bus.h:887&#10;#define DEVMETHOD KOBJMETHOD">DEVMETHOD</a></span><span class="p">(</span>device_probe<span class="p">,</span>  ocotp_probe<span class="p">),</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S188">
+        <a class="diff-ln" href="#S188" aria-label="Link to line 188" title="Link to line 188">188</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/bus.h.html#L887" data-pop="macro DEVMETHOD&#10;sys/sys/bus.h:887&#10;#define DEVMETHOD KOBJMETHOD">DEVMETHOD</a></span><span class="p">(</span>device_attach<span class="p">,</span> ocotp_attach<span class="p">),</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S189">
+        <a class="diff-ln" href="#S189" aria-label="Link to line 189" title="Link to line 189">189</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/bus.h.html#L887" data-pop="macro DEVMETHOD&#10;sys/sys/bus.h:887&#10;#define DEVMETHOD KOBJMETHOD">DEVMETHOD</a></span><span class="p">(</span>device_detach<span class="p">,</span> ocotp_detach<span class="p">),</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S190">
+        <a class="diff-ln" href="#S190" aria-label="Link to line 190" title="Link to line 190">190</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S191">
+        <a class="diff-ln" href="#S191" aria-label="Link to line 191" title="Link to line 191">191</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="../../sys/bus.h.html#L888" data-pop="macro DEVMETHOD_END&#10;sys/sys/bus.h:888&#10;#define DEVMETHOD_END KOBJMETHOD_END">DEVMETHOD_END</a></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S192">
+        <a class="diff-ln" href="#S192" aria-label="Link to line 192" title="Link to line 192">192</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">};</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S193">
+        <a class="diff-ln" href="#S193" aria-label="Link to line 193" title="Link to line 193">193</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S194">
+        <a class="diff-ln" href="#S194" aria-label="Link to line 194" title="Link to line 194">194</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt"><a class="ref sym-ref" href="../../sys/bus.h.html#L184" data-pop="typedef driver_t&#10;sys/sys/bus.h:184&#10;typedef struct kobj_class driver_t;&#10;Alias: driver_t → struct kobj_class&#10;Canonical: struct kobj_class (sizeof 48 B, align 8 B)">driver_t</a></span> <span class="bind-def" data-bind="v194:17:ocotp_driver" data-bind-kind="def">ocotp_driver</span> <span class="o">=</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>Driver descriptor: the devclass name "ocotp", the method table above, and the softc size that <a class="ref sym-ref" href="../../kern/subr_bus.c.p5.html#fn-2471" title="device_set_driver" data-pop="function device_set_driver&#10;sys/kern/subr_bus.c:2471&#10;int device_set_driver(device_t dev, driver_t *driver)">device_set_driver</a>() in <a class="ref file-ref" href="../../kern/subr_bus.c.html">sys/kern/subr_bus.c</a> uses to allocate and zero struct <a class="ref sym-ref" href="fsl_ocotp.c.html#L90" title="ocotp_softc" data-pop="struct ocotp_softc&#10;sys/arm/freescale/fsl_ocotp.c:90&#10;struct ocotp_softc { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">ocotp_softc</a>.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S195">
+        <a class="diff-ln" href="#S195" aria-label="Link to line 195" title="Link to line 195">195</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="s">"ocotp"</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S196">
+        <a class="diff-ln" href="#S196" aria-label="Link to line 196" title="Link to line 196">196</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="fsl_ocotp.c.html#L185" data-pop="variable ocotp_methods&#10;sys/arm/freescale/fsl_ocotp.c:185&#10;static device_method_t ocotp_methods[] = { /* Device interface */ DEVMETHOD(device_probe, ocotp_probe), DEVMETHOD(device_attach, ocotp_attach), DEVMETHOD(device_detach, ocotp_detach), DEVMETHOD_END };" data-bind="v185:24:ocotp_methods" data-bind-kind="use">ocotp_methods</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S197">
+        <a class="diff-ln" href="#S197" aria-label="Link to line 197" title="Link to line 197">197</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">sizeof</span><span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="fsl_ocotp.c.html#L90" data-pop="struct ocotp_softc&#10;sys/arm/freescale/fsl_ocotp.c:90&#10;struct ocotp_softc { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">ocotp_softc</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S198">
+        <a class="diff-ln" href="#S198" aria-label="Link to line 198" title="Link to line 198">198</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">};</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S199">
+        <a class="diff-ln" href="#S199" aria-label="Link to line 199" title="Link to line 199">199</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S200">
+        <a class="diff-ln" href="#S200" aria-label="Link to line 200" title="Link to line 200">200</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../arm/generic_timer.c.html#fn-820" data-pop="function EARLY_DRIVER_MODULE&#10;sys/arm/arm/generic_timer.c:820&#10;static DEFINE_CLASS_0(generic_timer, arm_tmr_fdt_driver, arm_tmr_fdt_methods, sizeof(struct arm_tmr_softc)); EARLY_DRIVER_MODULE(timer, simplebus, arm_tmr_fdt_driver, 0, 0, BUS_PASS_TIMER + BUS_PASS_ORDER_MIDDLE); EARLY_DRIVER_MODULE(tim...">EARLY_DRIVER_MODULE</a></span><span class="p">(</span>ocotp<span class="p">,</span> simplebus<span class="p">,</span> <a class="ref sym-ref" href="fsl_ocotp.c.html#L194" data-pop="variable ocotp_driver&#10;sys/arm/freescale/fsl_ocotp.c:194&#10;static driver_t ocotp_driver = { &#34;ocotp&#34;, ocotp_methods, sizeof(struct ocotp_softc) };" data-bind="v194:17:ocotp_driver" data-bind-kind="use">ocotp_driver</a><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"><p>Registers the driver as an early driver on the simplebus at pass <a class="ref sym-ref" href="../../sys/bus.h.html#L854" title="BUS_PASS_CPU" data-pop="macro BUS_PASS_CPU&#10;sys/sys/bus.h:854&#10;#define BUS_PASS_CPU 20 /* CPU devices. */">BUS_PASS_CPU</a> + <a class="ref sym-ref" href="../../sys/bus.h.html#L862" title="BUS_PASS_ORDER_FIRST" data-pop="macro BUS_PASS_ORDER_FIRST&#10;sys/sys/bus.h:862&#10;#define BUS_PASS_ORDER_FIRST 0">BUS_PASS_ORDER_FIRST</a>, the earliest CPU-related pass. This ordering exists so that the OCOTP registers are reachable through the normal bus path as soon as possible, although the <a class="ref sym-ref" href="../../kern/subr_devmap.c.html#fn-250" title="pmap_mapdev" data-pop="function pmap_mapdev&#10;sys/kern/subr_devmap.c:250&#10;void * pmap_mapdev(vm_paddr_t pa, vm_size_t size)">pmap_mapdev</a>() fallback means correctness does not actually depend on it. The macro expands to a <a class="ref sym-ref" href="../../sys/module.h.html#L60" title="moduledata_t" data-pop="typedef moduledata_t&#10;sys/sys/module.h:60&#10;typedef struct moduledata { const char *name; /* module name */ modeventhand_t evhand; /* event handler */ void *priv; /* extra data */ } moduledata_t;&#10;Canonical: struct moduledata (sizeof 24 B, align 8 B)">moduledata_t</a> whose handler is <a class="ref sym-ref" href="../../kern/subr_bus.c.p9.html#fn-5269" title="driver_module_handler" data-pop="function driver_module_handler&#10;sys/kern/subr_bus.c:5269&#10;int driver_module_handler(module_t mod, int what, void *arg)">driver_module_handler</a>() and a <a class="ref sym-ref" href="../../sys/module.h.html#L148" title="DECLARE_MODULE" data-pop="macro DECLARE_MODULE&#10;sys/sys/module.h:148&#10;#define DECLARE_MODULE(name, data, sub, order) \">DECLARE_MODULE</a> at the corresponding sysinit level.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S201">
+        <a class="diff-ln" href="#S201" aria-label="Link to line 201" title="Link to line 201">201</a>
+        <div class="diff-code"><pre class="line-code"><code>    <a class="ref sym-ref" href="../../sys/bus.h.html#L854" data-pop="macro BUS_PASS_CPU&#10;sys/sys/bus.h:854&#10;#define BUS_PASS_CPU 20 /* CPU devices. */">BUS_PASS_CPU</a> <span class="o">+</span> <a class="ref sym-ref" href="../../sys/bus.h.html#L862" data-pop="macro BUS_PASS_ORDER_FIRST&#10;sys/sys/bus.h:862&#10;#define BUS_PASS_ORDER_FIRST 0">BUS_PASS_ORDER_FIRST</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+    </div>
+    
+  </div>
+  
+</div>
+
+
+
+<div class="code-panel" id="view-types" data-view="types" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm/freescale/fsl_ocotp.c.view-types.html"></div>
+
+
+
+<div class="code-panel" id="view-clang" data-view="clang" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm/freescale/fsl_ocotp.c.view-clang.html"></div>
+
+
+
+<div class="code-panel" id="view-functions" data-view="functions" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm/freescale/fsl_ocotp.c.view-functions.html"></div>
+
+
+
+<div class="code-panel" id="view-source" data-view="source" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm/freescale/fsl_ocotp.c.view-source.html"></div>
+<div class="code-panel" id="view-commented" data-view="commented" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm/freescale/fsl_ocotp.c.view-commented.html"></div>
+
+<script type="application/json" id="inactive-variants">{"amd64":[],"arm64":[],"riscv":[]}</script>
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../../../../assets/app.js" defer></script>
+</body>
+</html>

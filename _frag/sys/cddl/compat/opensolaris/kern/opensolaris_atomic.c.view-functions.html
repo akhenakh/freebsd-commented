@@ -1,0 +1,214 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-50">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">atomic_init</h3>
+          <div class="function-sig"><code>static __attribute__((constructor)) void atomic_init(void)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L50">line 50</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Library constructor that initializes <a class="ref sym-ref" href="opensolaris_atomic.c.html#L39" title="atomic_mtx" data-pop="variable atomic_mtx&#10;sys/cddl/compat/opensolaris/kern/opensolaris_atomic.c:39&#10;struct mtx atomic_mtx;">atomic_mtx</a> before main() runs, giving userland builds the same "lock is ready before first use" property that <a class="ref sym-ref" href="../../../../sys/mutex.h.html#L526" title="MTX_SYSINIT" data-pop="macro MTX_SYSINIT&#10;sys/sys/mutex.h:526&#10;#define MTX_SYSINIT(name, mtx, desc, opts) \">MTX_SYSINIT</a>() provides in the kernel. The <a class="ref sym-ref" href="../../../../dev/hpt27xx/hptintf.h.html#L44" title="__attribute__" data-pop="macro __attribute__&#10;sys/dev/hpt27xx/hptintf.h:44&#10;#define __attribute__(x)">__attribute__</a>((constructor)) means no explicit init call is required from the caller.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-57">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">atomic_add_64</h3>
+          <div class="function-sig"><code>void atomic_add_64(volatile uint64_t *target, int64_t delta)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L57">line 57</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Out-of-line 64-bit add. This is the backend for <a class="ref sym-ref" href="../sys/atomic.h.html#fn-141" title="atomic_inc_64" data-pop="function atomic_inc_64&#10;sys/cddl/compat/opensolaris/sys/atomic.h:141&#10;static __inline void atomic_inc_64(volatile uint64_t *target)">atomic_inc_64</a>() and <a class="ref sym-ref" href="../sys/atomic.h.html#fn-147" title="atomic_inc_64_nv" data-pop="function atomic_inc_64_nv&#10;sys/cddl/compat/opensolaris/sys/atomic.h:147&#10;static __inline uint64_t atomic_inc_64_nv(volatile uint64_t *target)">atomic_inc_64_nv</a>() in the SPL header, so nearly every 64-bit counter update in OpenZFS on a 32-bit target funnels through here: arc_loaned_bytes_update() and arc_tempreserve_space() in <a class="ref file-ref" href="../../../../contrib/openzfs/module/zfs/arc.c.html">sys/contrib/openzfs/module/zfs/arc.c</a>, count_block_issued() and count_block_skipped() in <a class="ref file-ref" href="../../../../contrib/openzfs/module/zfs/dsl_scan.c.html">sys/contrib/openzfs/module/zfs/dsl_scan.c</a>, and the per-CPU counter helpers. The read-modify-write is protected by <a class="ref sym-ref" href="opensolaris_atomic.c.html#L39" title="atomic_mtx" data-pop="variable atomic_mtx&#10;sys/cddl/compat/opensolaris/kern/opensolaris_atomic.c:39&#10;struct mtx atomic_mtx;">atomic_mtx</a>, which makes it atomic with respect to other users of this shim but not with respect to unrelated accesses to the same word, and the sleepable lock means callers must not be in an interrupt or critical section.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">13</span></div>
+          <ul><li><a href="../sys/atomic.h.html#fn-141" data-pop="static __inline void atomic_inc_64(volatile uint64_t *target)">atomic_inc_64</a> <code>sys/cddl/compat/opensolaris/sys/atomic.h</code></li><li><a href="../../../../arm/include/counter.h.html#fn-81" data-pop="static inline void counter_u64_add(counter_u64_t c, int64_t inc)">counter_u64_add</a> <code>sys/arm/include/counter.h</code></li><li><a href="../../../../arm64/include/counter.h.html#fn-83" data-pop="static inline void counter_u64_add(counter_u64_t c, int64_t inc)">counter_u64_add</a> <code>sys/arm64/include/counter.h</code></li><li><a href="../../../../riscv/include/counter.h.html#fn-78" data-pop="static inline void counter_u64_add(counter_u64_t c, int64_t inc)">counter_u64_add</a> <code>sys/riscv/include/counter.h</code></li><li><a href="../../../../i386/include/counter.h.html#fn-93" data-pop="static void counter_u64_fetch_cx8_one(void *arg1)">counter_u64_fetch_cx8_one</a> <code>sys/i386/include/counter.h</code></li><li><a href="../../../../dev/mlx5/mlx5_en/mlx5_en_rl.c.p2.html#fn-1175" data-pop="static int mlx5e_find_available_tx_ring_index(struct mlx5e_rl_worker *rlw, struct mlx5e_rl_channel **pchannel)">mlx5e_find_available_tx_ring_index</a> <code>sys/dev/mlx5/mlx5_en/mlx5_en_rl.c</code></li><li><a href="../../../../dev/mlx5/mlx5_en/mlx5_en_rl.c.html#fn-243" data-pop="static int mlx5e_rl_open_channel(struct mlx5e_rl_worker *rlw, int eq_ix, struct mlx5e_rl_channel_param *cparam, struct mlx5e_sq *volatile *ppsq)">mlx5e_rl_open_channel</a> <code>sys/dev/mlx5/mlx5_en/mlx5_en_rl.c</code></li><li><a href="../../../../dev/mlx5/mlx5_en/mlx5_en_rl.c.html#fn-593" data-pop="static void mlx5e_rl_worker(void *arg)">mlx5e_rl_worker</a> <code>sys/dev/mlx5/mlx5_en/mlx5_en_rl.c</code></li><li><a href="../../../../dev/mlx5/mlx5_en/mlx5_en_rl.c.html#fn-498" data-pop="static int mlx5e_rlw_channel_set_rate_locked(struct mlx5e_rl_worker *rlw, struct mlx5e_rl_channel *channel, uint64_t rate)">mlx5e_rlw_channel_set_rate_locked</a> <code>sys/dev/mlx5/mlx5_en/mlx5_en_rl.c</code></li><li><a href="../../../../netpfil/pf/pf_syncookies.c.html#fn-298" data-pop="void pf_syncookie_send(struct pf_pdesc *pd)">pf_syncookie_send</a> <code>sys/netpfil/pf/pf_syncookies.c</code></li><li><a href="../../../../netpfil/pf/pf_syncookies.c.html#fn-358" data-pop="uint8_t pf_syncookie_validate(struct pf_pdesc *pd)">pf_syncookie_validate</a> <code>sys/netpfil/pf/pf_syncookies.c</code></li><li><a href="../../../../netinet/tcp_ratelimit.c.p2.html#fn-1142" data-pop="static const struct tcp_hwrate_limit_table * rt_setup_rate(struct inpcb *inp, struct ifnet *ifp, uint64_t bytes_per_sec, uint32_t flags, int *error, uint64_t *lower_rate)">rt_setup_rate</a> <code>sys/netinet/tcp_ratelimit.c</code></li><li><a href="../../../../vm/uma_core.c.p7.html#fn-4179" data-pop="static int zone_alloc_limit_hard(uma_zone_t zone, int count, int flags)">zone_alloc_limit_hard</a> <code>sys/vm/uma_core.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../../../lib/libstdthreads/mtx.c.html#fn-72" data-pop="int mtx_lock(mtx_t *mtx)">mtx_lock</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="../../../../../lib/libstdthreads/mtx.c.html#fn-109" data-pop="int mtx_unlock(mtx_t *mtx)">mtx_unlock</a> <code>lib/libstdthreads/mtx.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-66">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">atomic_dec_64</h3>
+          <div class="function-sig"><code>void atomic_dec_64(volatile uint64_t *target)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L66">line 66</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Out-of-line 64-bit decrement by one, expressed as a locked subtraction rather than a separate instruction sequence. Callers include l2arc_remove_vdev() in <a class="ref file-ref" href="../../../../contrib/openzfs/module/zfs/arc.c.html">sys/contrib/openzfs/module/zfs/arc.c</a> and the fasttrap provider refcount paths in <a class="ref file-ref" href="../../../contrib/opensolaris/uts/common/dtrace/fasttrap.c.html">sys/cddl/contrib/opensolaris/uts/common/dtrace/fasttrap.c</a>.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="../../../contrib/opensolaris/uts/common/dtrace/fasttrap.c.p3.html#fn-1722" data-pop="static void fasttrap_provider_free(fasttrap_provider_t *provider)">fasttrap_provider_free</a> <code>sys/cddl/contrib/opensolaris/uts/common/dtrace/fasttrap.c</code></li><li><a href="../../../contrib/opensolaris/uts/common/dtrace/fasttrap.c.p3.html#fn-1771" data-pop="static void fasttrap_provider_retire(pid_t pid, const char *name, int mprov)">fasttrap_provider_retire</a> <code>sys/cddl/contrib/opensolaris/uts/common/dtrace/fasttrap.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../../../lib/libstdthreads/mtx.c.html#fn-72" data-pop="int mtx_lock(mtx_t *mtx)">mtx_lock</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="../../../../../lib/libstdthreads/mtx.c.html#fn-109" data-pop="int mtx_unlock(mtx_t *mtx)">mtx_unlock</a> <code>lib/libstdthreads/mtx.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-75">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">atomic_swap_64</h3>
+          <div class="function-sig"><code>uint64_t atomic_swap_64(volatile uint64_t *a, uint64_t value)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L75">line 75</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Out-of-line 64-bit exchange: returns the previous value and stores the new one under <a class="ref sym-ref" href="opensolaris_atomic.c.html#L39" title="atomic_mtx" data-pop="variable atomic_mtx&#10;sys/cddl/compat/opensolaris/kern/opensolaris_atomic.c:39&#10;struct mtx atomic_mtx;">atomic_mtx</a>. Used by <a class="ref sym-ref" href="../../../../dev/drm2/drm_atomic.h.html#L62" title="atomic64_xchg" data-pop="macro atomic64_xchg&#10;sys/dev/drm2/drm_atomic.h:62&#10;#define atomic64_xchg(p, v) atomic_swap_64(p, v)">atomic64_xchg</a>() in <a class="ref file-ref" href="../../../../compat/linuxkpi/common/include/asm/atomic64.h.html">sys/compat/linuxkpi/common/include/asm/atomic64.h</a>, by dmu_object_alloc_impl() and feature_sync() to publish a new value into a per-CPU or cached slot, and by the mpr/mps interrupt handlers. Note that the LP64 inline version in the SPL header may fail spuriously on some architectures, whereas this mutex-based version always performs the swap.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">3</span></div>
+          <ul><li><a href="../../../../compat/linuxkpi/common/include/asm/atomic64.h.html#fn-124" data-pop="static inline int64_t atomic64_xchg(atomic64_t *v, int64_t i)">atomic64_xchg</a> <code>sys/compat/linuxkpi/common/include/asm/atomic64.h</code></li><li><a href="../../../../dev/mpr/mpr.c.p5.html#fn-2526" data-pop="void mpr_intr_locked(void *data)">mpr_intr_locked</a> <code>sys/dev/mpr/mpr.c</code></li><li><a href="../../../../dev/mps/mps.c.p4.html#fn-2367" data-pop="void mps_intr_locked(void *data)">mps_intr_locked</a> <code>sys/dev/mps/mps.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../../../lib/libstdthreads/mtx.c.html#fn-72" data-pop="int mtx_lock(mtx_t *mtx)">mtx_lock</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="../../../../../lib/libstdthreads/mtx.c.html#fn-109" data-pop="int mtx_unlock(mtx_t *mtx)">mtx_unlock</a> <code>lib/libstdthreads/mtx.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-87">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">atomic_load_64</h3>
+          <div class="function-sig"><code>uint64_t atomic_load_64(volatile uint64_t *a)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L87">line 87</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Out-of-line 64-bit load. Taking a mutex for a read is expensive, so this path matters for performance: aggsum_lower_bound() and aggsum_upper_bound() in <a class="ref file-ref" href="../../../../contrib/openzfs/module/zfs/aggsum.c.html">sys/contrib/openzfs/module/zfs/aggsum.c</a> are implemented with it, and those are consulted on hot ARC paths such as arc_is_overflowing(). It is also used by the per-CPU counter fetch helpers and by the minidump code on arm64 and riscv.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">29</span></div>
+          <ul><li><a href="../../../../dev/ena/ena.c.p6.html#fn-3215" data-pop="static int check_missing_comp_in_tx_queue(struct ena_adapter *adapter, struct ena_ring *tx_ring)">check_missing_comp_in_tx_queue</a> <code>sys/dev/ena/ena.c</code></li><li><a href="../../../../arm/include/counter.h.html#fn-43" data-pop="static inline uint64_t counter_u64_read_one(uint64_t *p, int cpu)">counter_u64_read_one</a> <code>sys/arm/include/counter.h</code></li><li><a href="../../../../amd64/amd64/minidump_machdep.c.html#fn-162" data-pop="int cpu_minidumpsys(struct dumperinfo *di, const struct minidumpstate *state)">cpu_minidumpsys</a> <code>sys/amd64/amd64/minidump_machdep.c</code></li><li><a href="../../../../arm64/arm64/minidump_machdep.c.html#fn-149" data-pop="int cpu_minidumpsys(struct dumperinfo *di, const struct minidumpstate *state)">cpu_minidumpsys</a> <code>sys/arm64/arm64/minidump_machdep.c</code></li><li><a href="../../../../riscv/riscv/minidump_machdep.c.html#fn-154" data-pop="int cpu_minidumpsys(struct dumperinfo *di, const struct minidumpstate *state)">cpu_minidumpsys</a> <code>sys/riscv/riscv/minidump_machdep.c</code></li><li><a href="../../../../dev/cxgbe/t4_mp_ring.c.html#fn-115" data-pop="static void drain_ring(struct mp_ring *r, int budget)">drain_ring</a> <code>sys/dev/cxgbe/t4_mp_ring.c</code></li><li><a href="../../../../dev/cxgbe/t4_mp_ring.c.html#fn-227" data-pop="static void drain_txpkts(struct mp_ring *r, union ring_state os, int budget)">drain_txpkts</a> <code>sys/dev/cxgbe/t4_mp_ring.c</code></li><li><a href="../../../../arm64/arm64/mp_machdep.c.html#fn-459" data-pop="static int enable_cpu_spin(uint64_t cpu, vm_paddr_t entry, vm_paddr_t release_paddr)">enable_cpu_spin</a> <code>sys/arm64/arm64/mp_machdep.c</code></li><li><a href="../../../../dev/gve/gve_utils.c.html#fn-463" data-pop="int64_t gve_seconds_since(int64_t *timestamp_sec)">gve_seconds_since</a> <code>sys/dev/gve/gve_utils.c</code></li><li><a href="../../../../dev/gve/gve_utils.c.html#fn-485" data-pop="bool gve_timestamp_valid(int64_t *timestamp_sec)">gve_timestamp_valid</a> <code>sys/dev/gve/gve_utils.c</code></li><li><a href="../../../../x86/iommu/iommu_utils.c.html#fn-340" data-pop="static bool iommu_qi_seq_processed(struct iommu_unit *unit, const struct iommu_qi_genseq *pseq)">iommu_qi_seq_processed</a> <code>sys/x86/iommu/iommu_utils.c</code></li><li><a href="../../../../dev/cxgbe/t4_mp_ring.c.html#fn-555" data-pop="void mp_ring_check_drainage(struct mp_ring *r, int budget)">mp_ring_check_drainage</a> <code>sys/dev/cxgbe/t4_mp_ring.c</code></li><li><a href="../../../../dev/cxgbe/t4_mp_ring.c.html#fn-343" data-pop="int mp_ring_enqueue(struct mp_ring *r, void **items, int n, int budget)">mp_ring_enqueue</a> <code>sys/dev/cxgbe/t4_mp_ring.c</code></li><li><a href="../../../../dev/cxgbe/t4_mp_ring.c.html#fn-481" data-pop="int mp_ring_enqueue_only(struct mp_ring *r, void **items, int n)">mp_ring_enqueue_only</a> <code>sys/dev/cxgbe/t4_mp_ring.c</code></li><li><a href="../../../../dev/cxgbe/t4_mp_ring.c.html#fn-598" data-pop="bool mp_ring_is_idle(struct mp_ring *r)">mp_ring_is_idle</a> <code>sys/dev/cxgbe/t4_mp_ring.c</code></li><li><a href="../../../../dev/wg/wg_noise.c.html#fn-858" data-pop="int noise_keep_key_fresh_send(struct noise_remote *r)">noise_keep_key_fresh_send</a> <code>sys/dev/wg/wg_noise.c</code></li><li><a href="../../../../dev/wg/wg_noise.c.html#fn-918" data-pop="int noise_keypair_decrypt(struct noise_keypair *kp, uint64_t nonce, struct mbuf *m)">noise_keypair_decrypt</a> <code>sys/dev/wg/wg_noise.c</code></li><li><a href="../../../../netpfil/pf/pf_syncookies.c.html#fn-333" data-pop="bool pf_syncookie_check(struct pf_pdesc *pd)">pf_syncookie_check</a> <code>sys/netpfil/pf/pf_syncookies.c</code></li><li><a href="../../../../netpfil/pf/pf_syncookies.c.html#fn-379" data-pop="void pf_syncookie_rotate(void *arg)">pf_syncookie_rotate</a> <code>sys/netpfil/pf/pf_syncookies.c</code></li><li><a href="../../../../kern/uipc_shm.c.html#fn-498" data-pop="static int shm_write(struct file *fp, struct uio *uio, struct ucred *active_cred, int flags, struct thread *td)">shm_write</a> <code>sys/kern/uipc_shm.c</code></li><li><a href="../../../../vm/uma_core.c.p10.html#fn-5790" data-pop="static int sysctl_handle_uma_zone_items(SYSCTL_HANDLER_ARGS)">sysctl_handle_uma_zone_items</a> <code>sys/vm/uma_core.c</code></li><li><a href="../../../../vm/uma_core.c.p9.html#fn-5088" data-pop="int uma_zone_get_cur(uma_zone_t zone)">uma_zone_get_cur</a> <code>sys/vm/uma_core.c</code></li><li><a href="../../../../vm/uma_core.c.p9.html#fn-5059" data-pop="int uma_zone_get_max(uma_zone_t zone)">uma_zone_get_max</a> <code>sys/vm/uma_core.c</code></li><li><a href="../../../../arm64/vmm/vmm_mmu.c.html#fn-286" data-pop="bool vmmpmap_enter(vm_offset_t va, vm_size_t size, vm_paddr_t pa, vm_prot_t prot)">vmmpmap_enter</a> <code>sys/arm64/vmm/vmm_mmu.c</code></li><li><a href="../../../../arm64/vmm/vmm_mmu.c.html#fn-158" data-pop="static pt_entry_t * vmmpmap_l1_table(vm_offset_t va)">vmmpmap_l1_table</a> <code>sys/arm64/vmm/vmm_mmu.c</code></li><li><a href="../../../../arm64/vmm/vmm_mmu.c.html#fn-197" data-pop="static pt_entry_t * vmmpmap_l2_table(vm_offset_t va)">vmmpmap_l2_table</a> <code>sys/arm64/vmm/vmm_mmu.c</code></li><li><a href="../../../../arm64/vmm/vmm_mmu.c.html#fn-240" data-pop="static pd_entry_t * vmmpmap_l3_table(vm_offset_t va)">vmmpmap_l3_table</a> <code>sys/arm64/vmm/vmm_mmu.c</code></li><li><a href="../../../../arm64/vmm/vmm_mmu.c.html#fn-340" data-pop="void vmmpmap_remove(vm_offset_t va, vm_size_t size, bool invalidate)">vmmpmap_remove</a> <code>sys/arm64/vmm/vmm_mmu.c</code></li><li><a href="../../../../kern/vfs_vnops.c.p2.html#fn-1149" data-pop="int vn_read_from_obj(struct vnode *vp, struct uio *uio)">vn_read_from_obj</a> <code>sys/kern/vfs_vnops.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../../../lib/libstdthreads/mtx.c.html#fn-72" data-pop="int mtx_lock(mtx_t *mtx)">mtx_lock</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="../../../../../lib/libstdthreads/mtx.c.html#fn-109" data-pop="int mtx_unlock(mtx_t *mtx)">mtx_unlock</a> <code>lib/libstdthreads/mtx.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-98">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">atomic_add_64_nv</h3>
+          <div class="function-sig"><code>uint64_t atomic_add_64_nv(volatile uint64_t *target, int64_t delta)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L98">line 98</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Out-of-line 64-bit add that returns the value after the addition. The assignment inside the locked region yields the new value directly, matching the semantics of <a class="ref sym-ref" href="../../../../amd64/include/atomic.h.html#L564" title="atomic_fetchadd_64" data-pop="macro atomic_fetchadd_64&#10;sys/amd64/include/atomic.h:564&#10;#define atomic_fetchadd_64 atomic_fetchadd_long">atomic_fetchadd_64</a>() plus delta used by the LP64 inline version. Callers include zfs_refcount_add_many() and zfs_refcount_remove_many() in <a class="ref file-ref" href="../../../../contrib/openzfs/module/zfs/refcount.c.html">sys/contrib/openzfs/module/zfs/refcount.c</a>, arc_adapt() and arc_tempreserve_space() in <a class="ref file-ref" href="../../../../contrib/openzfs/module/zfs/arc.c.html">sys/contrib/openzfs/module/zfs/arc.c</a>, and the metaslab class throttle accounting.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../../../lib/libstdthreads/mtx.c.html#fn-72" data-pop="int mtx_lock(mtx_t *mtx)">mtx_lock</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="../../../../../lib/libstdthreads/mtx.c.html#fn-109" data-pop="int mtx_unlock(mtx_t *mtx)">mtx_unlock</a> <code>lib/libstdthreads/mtx.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-109">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">atomic_cas_64</h3>
+          <div class="function-sig"><code>uint64_t atomic_cas_64(volatile uint64_t *target, uint64_t cmp, uint64_t newval)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L109">line 109</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Out-of-line 64-bit compare-and-swap: reads the current value, replaces it with newval only if it equals cmp, and returns the value observed. Because the whole sequence runs under <a class="ref sym-ref" href="opensolaris_atomic.c.html#L39" title="atomic_mtx" data-pop="variable atomic_mtx&#10;sys/cddl/compat/opensolaris/kern/opensolaris_atomic.c:39&#10;struct mtx atomic_mtx;">atomic_mtx</a> the comparison can never fail spuriously, which is a stronger guarantee than the <a class="ref sym-ref" href="../sys/atomic.h.html#L39" title="STRONG_FCMPSET" data-pop="macro STRONG_FCMPSET&#10;sys/cddl/compat/opensolaris/sys/atomic.h:39&#10;#define STRONG_FCMPSET">STRONG_FCMPSET</a>-less inline loops in the headers. Callers include zfs_write() and zfs_clone_range() in <a class="ref file-ref" href="../../../../contrib/openzfs/module/zfs/zfs_vnops.c.html">sys/contrib/openzfs/module/zfs/zfs_vnops.c</a>, vdev_child_slow_outlier() in <a class="ref file-ref" href="../../../../contrib/openzfs/module/zfs/vdev_raidz.c.html">sys/contrib/openzfs/module/zfs/vdev_raidz.c</a> and zfs_ioc_send_progress() in <a class="ref file-ref" href="../../../../contrib/openzfs/module/zfs/zfs_ioctl.c.html">sys/contrib/openzfs/module/zfs/zfs_ioctl.c</a>.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../../../lib/libstdthreads/mtx.c.html#fn-72" data-pop="int mtx_lock(mtx_t *mtx)">mtx_lock</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="../../../../../lib/libstdthreads/mtx.c.html#fn-109" data-pop="int mtx_unlock(mtx_t *mtx)">mtx_unlock</a> <code>lib/libstdthreads/mtx.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

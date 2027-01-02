@@ -1,0 +1,214 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-104">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">cfg_write</h3>
+          <div class="function-sig"><code>static void cfg_write(struct <a class="ref sym-ref" href="rk_pcie_phy.c.html#L80" title="rk_pcie_phy_softc" data-pop="struct rk_pcie_phy_softc&#10;sys/arm64/rockchip/rk_pcie_phy.c:80&#10;struct rk_pcie_phy_softc { ... }&#10;Layout: sizeof 72 B, align 8, 6 fields">rk_pcie_phy_softc</a> *sc, uint32_t <a class="ref sym-ref" href="../include/reg.h.html#L40" title="reg" data-pop="struct reg&#10;sys/arm64/include/reg.h:40&#10;struct reg { ... }&#10;Layout: sizeof 272 B, align 8, 5 fields">reg</a>, uint32_t data)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L104">line 104</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Indirect write to a PHY configuration register. The PHY has no direct MMIO window for its configuration space, so <a class="ref sym-ref" href="rk_pcie_phy.c.html#L58" title="GRF_SOC_CON8" data-pop="macro GRF_SOC_CON8&#10;sys/arm64/rockchip/rk_pcie_phy.c:58&#10;#define GRF_SOC_CON8 0xE220">GRF_SOC_CON8</a> is used as a small command port: the first write loads the 6-bit register address into bits 1..6 and the 4-bit data into bits 7..10 (mask 0x7FF), the following write sets bit 0 as a strobe, and the strobe is then cleared. The DELAY(10) calls between the writes give the PHY time to sample the command, and the dummy <a class="ref sym-ref" href="rk_pcie_phy.c.html#L97" title="RD4" data-pop="macro RD4&#10;sys/arm64/rockchip/rk_pcie_phy.c:97&#10;#define RD4(sc, reg) SYSCON_READ_4((sc)-&gt;syscon, (reg))">RD4</a>() reads force the preceding posted syscon write to complete before the next one is issued. Callers must hold <a class="ref sym-ref" href="rk_pcie_phy.c.html#L89" title="PHY_LOCK" data-pop="macro PHY_LOCK&#10;sys/arm64/rockchip/rk_pcie_phy.c:89&#10;#define PHY_LOCK(_sc) mtx_lock(&amp;(_sc)-&gt;mtx)">PHY_LOCK</a>, since the whole sequence is a multi-step transaction on shared hardware state.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="rk_pcie_phy.c.html#fn-134" data-pop="static int rk_pcie_phy_up(struct rk_pcie_phy_softc *sc, int id)">rk_pcie_phy_up</a> <code>sys/arm64/rockchip/rk_pcie_phy.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../arm/arm/generic_timer.c.html#fn-889" data-pop="void DELAY(int usec)">DELAY</a> <code>sys/arm/arm/generic_timer.c</code></li><li><a href="../../x86/x86/delay.c.html#fn-109" data-pop="void DELAY(int n)">DELAY</a> <code>sys/x86/x86/delay.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-122">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">cfg_read</h3>
+          <div class="function-sig"><code>static uint32_t cfg_read(struct <a class="ref sym-ref" href="rk_pcie_phy.c.html#L80" title="rk_pcie_phy_softc" data-pop="struct rk_pcie_phy_softc&#10;sys/arm64/rockchip/rk_pcie_phy.c:80&#10;struct rk_pcie_phy_softc { ... }&#10;Layout: sizeof 72 B, align 8, 6 fields">rk_pcie_phy_softc</a> *sc, uint32_t <a class="ref sym-ref" href="../include/reg.h.html#L40" title="reg" data-pop="struct reg&#10;sys/arm64/include/reg.h:40&#10;struct reg { ... }&#10;Layout: sizeof 272 B, align 8, 5 fields">reg</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L122">line 122</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Indirect read of a PHY configuration register. It loads only the address (mask 0x3FF, so no data bits are written), waits, then reads the result from <a class="ref sym-ref" href="rk_pcie_phy.c.html#L59" title="GRF_SOC_STATUS1" data-pop="macro GRF_SOC_STATUS1&#10;sys/arm64/rockchip/rk_pcie_phy.c:59&#10;#define GRF_SOC_STATUS1 0xE2A4">GRF_SOC_STATUS1</a> and returns bits 8..11, i.e. the 4-bit value written by the PHY. Like <a class="ref sym-ref" href="rk_pcie_phy.c.html#fn-104" title="cfg_write" data-pop="function cfg_write&#10;sys/arm64/rockchip/rk_pcie_phy.c:104&#10;static void cfg_write(struct rk_pcie_phy_softc *sc, uint32_t reg, uint32_t data)">cfg_write</a>(), this is a multi-step transaction and is only safe with <a class="ref sym-ref" href="rk_pcie_phy.c.html#L89" title="PHY_LOCK" data-pop="macro PHY_LOCK&#10;sys/arm64/rockchip/rk_pcie_phy.c:89&#10;#define PHY_LOCK(_sc) mtx_lock(&amp;(_sc)-&gt;mtx)">PHY_LOCK</a> held; it is called from the PLL lock polling loops in <a class="ref sym-ref" href="rk_pcie_phy.c.html#fn-134" title="rk_pcie_phy_up" data-pop="function rk_pcie_phy_up&#10;sys/arm64/rockchip/rk_pcie_phy.c:134&#10;static int rk_pcie_phy_up(struct rk_pcie_phy_softc *sc, int id)">rk_pcie_phy_up</a>().</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="rk_pcie_phy.c.html#fn-134" data-pop="static int rk_pcie_phy_up(struct rk_pcie_phy_softc *sc, int id)">rk_pcie_phy_up</a> <code>sys/arm64/rockchip/rk_pcie_phy.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../arm/arm/generic_timer.c.html#fn-889" data-pop="void DELAY(int usec)">DELAY</a> <code>sys/arm/arm/generic_timer.c</code></li><li><a href="../../x86/x86/delay.c.html#fn-109" data-pop="void DELAY(int n)">DELAY</a> <code>sys/x86/x86/delay.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-134">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">rk_pcie_phy_up</h3>
+          <div class="function-sig"><code>static int rk_pcie_phy_up(struct <a class="ref sym-ref" href="rk_pcie_phy.c.html#L80" title="rk_pcie_phy_softc" data-pop="struct rk_pcie_phy_softc&#10;sys/arm64/rockchip/rk_pcie_phy.c:80&#10;struct rk_pcie_phy_softc { ... }&#10;Layout: sizeof 72 B, align 8, 6 fields">rk_pcie_phy_softc</a> *sc, int id)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L134">line 134</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Bring the PHY up, reference counted by lane. The whole body runs under <a class="ref sym-ref" href="rk_pcie_phy.c.html#L89" title="PHY_LOCK" data-pop="macro PHY_LOCK&#10;sys/arm64/rockchip/rk_pcie_phy.c:89&#10;#define PHY_LOCK(_sc) mtx_lock(&amp;(_sc)-&gt;mtx)">PHY_LOCK</a>. The enable_count is incremented first and any call beyond the first returns immediately, so the hardware sequence below only runs for the lane that transitions the PHY from fully off to on. The id parameter is not used here: the up path un-idles every lane, while only the down path needs the specific lane index.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="rk_pcie_phy.c.html#fn-232" data-pop="static int rk_pcie_phy_enable(struct phynode *phynode, bool enable)">rk_pcie_phy_enable</a> <code>sys/arm64/rockchip/rk_pcie_phy.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">10</span></div>
+          <ul><li><a href="../../arm/arm/generic_timer.c.html#fn-889" data-pop="void DELAY(int usec)">DELAY</a> <code>sys/arm/arm/generic_timer.c</code></li><li><a href="../../x86/x86/delay.c.html#fn-109" data-pop="void DELAY(int n)">DELAY</a> <code>sys/x86/x86/delay.c</code></li><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="rk_pcie_phy.c.html#fn-122" data-pop="static uint32_t cfg_read(struct rk_pcie_phy_softc *sc, uint32_t reg)">cfg_read</a> <code>sys/arm64/rockchip/rk_pcie_phy.c</code></li><li><a href="rk_pcie_phy.c.html#fn-104" data-pop="static void cfg_write(struct rk_pcie_phy_softc *sc, uint32_t reg, uint32_t data)">cfg_write</a> <code>sys/arm64/rockchip/rk_pcie_phy.c</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../dev/hwreset/hwreset.c.html#fn-59" data-pop="int hwreset_deassert(hwreset_t rst)">hwreset_deassert</a> <code>sys/dev/hwreset/hwreset.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-205">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">rk_pcie_phy_down</h3>
+          <div class="function-sig"><code>static int rk_pcie_phy_down(struct <a class="ref sym-ref" href="rk_pcie_phy.c.html#L80" title="rk_pcie_phy_softc" data-pop="struct rk_pcie_phy_softc&#10;sys/arm64/rockchip/rk_pcie_phy.c:80&#10;struct rk_pcie_phy_softc { ... }&#10;Layout: sizeof 72 B, align 8, 6 fields">rk_pcie_phy_softc</a> *sc, int id)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L205">line 205</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Take a lane back down. The count is decremented under <a class="ref sym-ref" href="rk_pcie_phy.c.html#L89" title="PHY_LOCK" data-pop="macro PHY_LOCK&#10;sys/arm64/rockchip/rk_pcie_phy.c:89&#10;#define PHY_LOCK(_sc) mtx_lock(&amp;(_sc)-&gt;mtx)">PHY_LOCK</a> and an unbalanced call is treated as a programming error and panics. Note the asymmetry with the up path: only the lane named by id is idled here, whereas <a class="ref sym-ref" href="rk_pcie_phy.c.html#fn-134" title="rk_pcie_phy_up" data-pop="function rk_pcie_phy_up&#10;sys/arm64/rockchip/rk_pcie_phy.c:134&#10;static int rk_pcie_phy_up(struct rk_pcie_phy_softc *sc, int id)">rk_pcie_phy_up</a>() un-idles all lanes, so the PHY is only fully reset when the last lane is released.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="rk_pcie_phy.c.html#fn-232" data-pop="static int rk_pcie_phy_enable(struct phynode *phynode, bool enable)">rk_pcie_phy_enable</a> <code>sys/arm64/rockchip/rk_pcie_phy.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">8</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../dev/hwreset/hwreset.c.html#fn-52" data-pop="int hwreset_assert(hwreset_t rst)">hwreset_assert</a> <code>sys/dev/hwreset/hwreset.c</code></li><li><a href="../../contrib/openzfs/lib/libzpool/kernel.c.p2.html#fn-716" data-pop="__attribute__((noreturn)) void panic(const char *fmt, ...)">panic</a> <code>sys/contrib/openzfs/lib/libzpool/kernel.c</code></li><li><a href="../../kern/kern_shutdown.c.p2.html#fn-882" data-pop="void panic(const char *fmt, ...)">panic</a> <code>sys/kern/kern_shutdown.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-232">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">rk_pcie_phy_enable</h3>
+          <div class="function-sig"><code>static int rk_pcie_phy_enable(struct <a class="ref sym-ref" href="../../dev/phy/phy_internal.h.html#L39" title="phynode" data-pop="struct phynode&#10;sys/dev/phy/phy_internal.h:39&#10;struct phynode { ... }">phynode</a> *<a class="ref sym-ref" href="../../dev/phy/phy_internal.h.html#L39" title="phynode" data-pop="struct phynode&#10;sys/dev/phy/phy_internal.h:39&#10;struct phynode { ... }">phynode</a>, bool enable)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L232">line 232</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="../../dev/phy/phy.c.html#fn-230" title="phynode_enable" data-pop="function phynode_enable&#10;sys/dev/phy/phy.c:230&#10;int phynode_enable(struct phynode *phynode)">phynode_enable</a> method installed in the phynode class below. It recovers the owning device with <a class="ref sym-ref" href="../../dev/phy/phy.c.html#fn-199" title="phynode_get_device" data-pop="function phynode_get_device&#10;sys/dev/phy/phy.c:199&#10;device_t phynode_get_device(struct phynode *phynode)">phynode_get_device</a>(), the lane index with <a class="ref sym-ref" href="../../dev/phy/phy.c.html#fn-205" title="phynode_get_id" data-pop="function phynode_get_id&#10;sys/dev/phy/phy.c:205&#10;intptr_t phynode_get_id(struct phynode *phynode)">phynode_get_id</a>(), and the softc with <a class="ref sym-ref" href="../../kern/subr_bus.c.p4.html#fn-2157" title="device_get_softc" data-pop="function device_get_softc&#10;sys/kern/subr_bus.c:2157&#10;void * device_get_softc(device_t dev)">device_get_softc</a>(), then dispatches to the up or down path. The PHY framework in <a class="ref file-ref" href="../../dev/phy/phy.c.html">sys/dev/phy/phy.c</a> already keeps its own per-phynode enable count and only calls this method on 0-to-1 and 1-to-0 transitions, so the driver's enable_count is a second, redundant layer of counting.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../dev/phy/phy.c.html#fn-199" data-pop="device_t phynode_get_device(struct phynode *phynode)">phynode_get_device</a> <code>sys/dev/phy/phy.c</code></li><li><a href="../../dev/phy/phy.c.html#fn-205" data-pop="intptr_t phynode_get_id(struct phynode *phynode)">phynode_get_id</a> <code>sys/dev/phy/phy.c</code></li><li><a href="rk_pcie_phy.c.html#fn-205" data-pop="static int rk_pcie_phy_down(struct rk_pcie_phy_softc *sc, int id)">rk_pcie_phy_down</a> <code>sys/arm64/rockchip/rk_pcie_phy.c</code></li><li><a href="rk_pcie_phy.c.html#fn-134" data-pop="static int rk_pcie_phy_up(struct rk_pcie_phy_softc *sc, int id)">rk_pcie_phy_up</a> <code>sys/arm64/rockchip/rk_pcie_phy.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-262">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">rk_pcie_phy_probe</h3>
+          <div class="function-sig"><code>static int rk_pcie_phy_probe(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L262">line 262</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Probe method. It first rejects nodes whose device tree "status" property is not okay or ok via <a class="ref sym-ref" href="../../dev/ofw/ofw_bus_subr.c.html#fn-189" title="ofw_bus_status_okay" data-pop="function ofw_bus_status_okay&#10;sys/dev/ofw/ofw_bus_subr.c:189&#10;int ofw_bus_status_okay(device_t dev)">ofw_bus_status_okay</a>(), then matches the compatible property against <a class="ref sym-ref" href="rk_pcie_phy.c.html#L75" title="compat_data" data-pop="variable compat_data&#10;sys/arm64/rockchip/rk_pcie_phy.c:75&#10;static struct ofw_compat_data compat_data[] = { {&quot;rockchip,rk3399-pcie-phy&quot;, 1}, {NULL, 0} };">compat_data</a>. <a class="ref sym-ref" href="../../dev/ofw/ofw_bus_subr.c.html#fn-302" title="ofw_bus_search_compatible" data-pop="function ofw_bus_search_compatible&#10;sys/dev/ofw/ofw_bus_subr.c:302&#10;const struct ofw_compat_data * ofw_bus_search_compatible(device_t dev, const struct ofw_compat_data *compat)">ofw_bus_search_compatible</a>() returns either the matching entry or the terminating entry, so a zero ocd_data means "no match". On success it sets the description used by <a class="ref sym-ref" href="../../kern/subr_bus.c.p4.html#fn-2006" title="device_printf" data-pop="function device_printf&#10;sys/kern/subr_bus.c:2006&#10;int device_printf(device_t dev, const char * fmt, ...)&#10;Attributes: UnexposedAttr">device_printf</a>() and by the sysctl device tree, and returns <a class="ref sym-ref" href="../../sys/bus.h.html#L837" title="BUS_PROBE_DEFAULT" data-pop="macro BUS_PROBE_DEFAULT&#10;sys/sys/bus.h:837&#10;#define BUS_PROBE_DEFAULT (-20) /* Base OS default driver */">BUS_PROBE_DEFAULT</a> so that a more specific driver could still win the auction.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../kern/subr_bus.c.p4.html#fn-2104" data-pop="void device_set_desc(device_t dev, const char *desc)">device_set_desc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../dev/ofw/ofw_bus_subr.c.html#fn-302" data-pop="const struct ofw_compat_data * ofw_bus_search_compatible(device_t dev, const struct ofw_compat_data *compat)">ofw_bus_search_compatible</a> <code>sys/dev/ofw/ofw_bus_subr.c</code></li><li><a href="../../dev/ofw/ofw_bus_subr.c.html#fn-189" data-pop="int ofw_bus_status_okay(device_t dev)">ofw_bus_status_okay</a> <code>sys/dev/ofw/ofw_bus_subr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-276">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">rk_pcie_phy_attach</h3>
+          <div class="function-sig"><code>static int rk_pcie_phy_attach(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L276">line 276</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Attach method. It records the device in the softc, initialises the mutex, acquires the syscon handle for the parent GRF node, applies any assigned-clock properties from the device tree, obtains the "refclk" clock and the "phy" reset by name, asserts the reset, enables the reference clock, and finally creates and registers one phynode per lane. Every failure jumps to the fail label, which only returns the error code: the mutex, the clock handle and the reset handle acquired so far are not released, and there is no <a class="ref sym-ref" href="../../kern/subr_bus.c.p5.html#fn-2692" title="device_detach" data-pop="function device_detach&#10;sys/kern/subr_bus.c:2692&#10;int device_detach(device_t dev)">device_detach</a> method, so a failed attach leaves those resources held for the life of the system.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">12</span></div>
+          <ul><li><a href="../../kern/kern_mutex.c.html#fn-1154" data-pop="void _mtx_init(volatile uintptr_t *c, const char *name, const char *type, int opts)">_mtx_init</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../dev/clk/clk.c.p3.html#fn-1272" data-pop="int clk_enable(clk_t clk)">clk_enable</a> <code>sys/dev/clk/clk.c</code></li><li><a href="../../dev/clk/clk.c.p3.html#fn-1550" data-pop="int clk_get_by_ofw_name(device_t dev, phandle_t cnode, const char *name, clk_t *clk)">clk_get_by_ofw_name</a> <code>sys/dev/clk/clk.c</code></li><li><a href="../../dev/clk/clk.c.p3.html#fn-1440" data-pop="int clk_set_assigned(device_t dev, phandle_t node)">clk_set_assigned</a> <code>sys/dev/clk/clk.c</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-1939" data-pop="const char * device_get_nameunit(device_t dev)">device_get_nameunit</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../dev/hwreset/hwreset.c.html#fn-52" data-pop="int hwreset_assert(hwreset_t rst)">hwreset_assert</a> <code>sys/dev/hwreset/hwreset.c</code></li><li><a href="../../dev/hwreset/hwreset.c.html#fn-148" data-pop="int hwreset_get_by_ofw_name(device_t consumer_dev, phandle_t cnode, char *name, hwreset_t *rst)">hwreset_get_by_ofw_name</a> <code>sys/dev/hwreset/hwreset.c</code></li><li><a href="../../dev/ofw/ofw_bus.h.html#fn-60" data-pop="static __inline phandle_t ofw_bus_get_node(device_t dev)">ofw_bus_get_node</a> <code>sys/dev/ofw/ofw_bus.h</code></li><li><a href="../../dev/phy/phy.c.html#fn-113" data-pop="struct phynode * phynode_create(device_t pdev, phynode_class_t phynode_class, struct phynode_init_def *def)">phynode_create</a> <code>sys/dev/phy/phy.c</code></li><li><a href="../../dev/phy/phy.c.html#fn-143" data-pop="struct phynode * phynode_register(struct phynode *phynode)">phynode_register</a> <code>sys/dev/phy/phy.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

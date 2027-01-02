@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sys/cam/scsi/scsi_enc_ses.c · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../../../../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../../../../assets/chroma.css">
+<link rel="stylesheet" href="../../../../assets/chroma-light.css">
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body data-root="../../../../" data-search-src="../../../../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../../../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../../../../index.html">Home</a>
+      <a class="" href="../../../../boot.html">Boot Guide</a>
+      <a class="" href="../../../../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="active" href="../../../../files.html">Source Files</a>
+      <a class="" href="../../../../manpages.html">Man Pages</a>
+      <a class="" href="../../../../handbook.html">Developer Handbook</a>
+      <a class="" href="../../../../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../../../files.html">Source Files</a><span class="sep">/</span><a href="../../../../file/sys/">sys</a><span class="sep">/</span><a href="../../../../file/sys/cam/">cam</a><span class="sep">/</span><a href="../../../../file/sys/cam/scsi/">scsi</a><span class="sep">/</span><span>scsi_enc_ses.c</span>
+</nav>
+
+<header class="file-head">
+  <div>
+    <h1 class="file-title">scsi_enc_ses.c</h1>
+    <div class="file-path"><code>sys/cam/scsi/scsi_enc_ses.c</code></div>
+    
+  </div>
+  <div class="file-stats">
+    <span class="badge annotated">Annotated</span>
+    <span class="pill">C</span>
+    <span class="pill">3,042 lines</span>
+    <span class="pill">84.8 KiB</span>
+    
+    <label class="arch-select file-arch-select" title="Kernel architecture used to compute inactive #if branches in this source viewer">
+      <span class="arch-select-label">inactive #if</span>
+      <select id="arch-select" aria-label="Preprocessor architecture for inactive #if branches">
+        <option value="amd64">amd64</option>
+        <option value="arm64">arm64</option>
+        <option value="riscv">riscv</option>
+      </select>
+    </label>
+    
+  </div>
+</header>
+
+
+
+
+
+
+<div class="tabs" role="tablist" aria-label="File views">
+  <button class="tab active" type="button" data-tab="annotated" role="tab" aria-selected="true">Side by side</button>
+  <button class="tab" type="button" data-tab="functions" role="tab" aria-selected="false">Functions <span class="tab-count">1</span></button>
+  <button class="tab" type="button" data-tab="types" role="tab" aria-selected="false">Struct layouts <span class="tab-count">0</span></button>
+  
+  <button class="tab" type="button" data-tab="source" role="tab" aria-selected="false">Source</button>
+  <button class="tab" type="button" data-tab="commented" role="tab" aria-selected="false">Commented code</button>
+</div>
+
+
+
+
+<div class="code-panel" id="view-annotated" data-view="annotated" role="tabpanel">
+  <div class="annotation-note">
+    <span><strong>AI-assisted annotations</strong>, aligned to the original source by line diff. Click any linked symbol, function or file reference to jump to its definition, call graph or man page; switch tabs for plain source or the full commented copy.</span>
+    <a class="btn btn-small" href="#source">Plain source view</a>
+  </div>
+  
+  <div class="annotation-version" data-version="Qwen4-35B-A3B">
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 3,001–3,042 of 3,042</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="scsi_enc_ses.c.p5.html?view=annotated" rel="prev">← Prev</a>
+    <a class="pager-num" href="scsi_enc_ses.c.html?view=annotated">1</a><a class="pager-num" href="scsi_enc_ses.c.p2.html?view=annotated">2</a><a class="pager-num" href="scsi_enc_ses.c.p3.html?view=annotated">3</a><a class="pager-num" href="scsi_enc_ses.c.p4.html?view=annotated">4</a><a class="pager-num" href="scsi_enc_ses.c.p5.html?view=annotated">5</a><span class="pager-num current" aria-current="page">6</span>
+    
+  </div>
+</nav>
+
+    <div class="diff-view" role="table" aria-label="Source with side-by-side annotations">
+      
+      <div class="diff-row" id="S3001">
+        <a class="diff-ln" href="#S3001" aria-label="Link to line 3001" title="Link to line 3001">3001</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3002">
+        <a class="diff-ln" href="#S3002" aria-label="Link to line 3002" title="Link to line 3002">3002</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * \return		0 on success, errno otherwise.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3003">
+        <a class="diff-ln" href="#S3003" aria-label="Link to line 3003" title="Link to line 3003">3003</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S3004">
+        <a class="diff-ln" href="#S3004" aria-label="Link to line 3004" title="Link to line 3004">3004</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Entry point called by the generic enclosure driver when a new SES instance is created. It installs the operation vector and the FSM table, allocates the SES softc and the two <a class="ref sym-ref" href="scsi_enc_ses.c.html#L362" title="ses_cache_t" data-pop="typedef ses_cache_t&#10;sys/cam/scsi/scsi_enc_ses.c:362&#10;typedef struct ses_cache { /* Source for all the configuration data pointers */ const struct ses_cfg_page *cfg_page; /* References into the config page. */ int ses_nsubencs; const struct ses_enc_desc * const *subencs; int ses_ntypes; con...&#10;Canonical: struct ses_cache (sizeof 64 B, align 8 B)">ses_cache_t</a> structures, initialises the control request queues and kicks the FSM with SES_UPDATE_PAGES so capability discovery happens asynchronously. If any allocation fails, everything already allocated is freed and ENOMEM is returned.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S3005">
+        <a class="diff-ln" href="#S3005" aria-label="Link to line 3005" title="Link to line 3005">3005</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#fn-3005">ses_softc_init</a></span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="scsi_enc_internal.h.html#L62" data-pop="typedef enc_softc_t&#10;sys/cam/scsi/scsi_enc_internal.h:62&#10;typedef struct enc_softc enc_softc_t;&#10;Alias: enc_softc_t → struct enc_softc&#10;Canonical: struct enc_softc (sizeof 1 B, align 1 B)">enc_softc_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v3005:29:enc" data-bind-kind="def">enc</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3006">
+        <a class="diff-ln" href="#S3006" aria-label="Link to line 3006" title="Link to line 3006">3006</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3007">
+        <a class="diff-ln" href="#S3007" aria-label="Link to line 3007" title="Link to line 3007">3007</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt"><a class="ref sym-ref" href="scsi_enc_ses.c.html#L372" data-pop="typedef ses_softc_t&#10;sys/cam/scsi/scsi_enc_ses.c:372&#10;typedef struct ses_softc { uint32_t ses_flags; #define SES_FLAG_TIMEDCOMP 0x01 #define SES_FLAG_ADDLSTATUS 0x02 #define SES_FLAG_DESC 0x04 ses_control_reqlist_t ses_requests; ses_control_reqlist_t ses_pending_requests; } ses_softc_t;&#10;Canonical: struct ses_softc (sizeof 40 B, align 8 B)">ses_softc_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v3007:15:ses_softc" data-bind-kind="def">ses_softc</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3008">
+        <a class="diff-ln" href="#S3008" aria-label="Link to line 3008" title="Link to line 3008">3008</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3009">
+        <a class="diff-ln" href="#S3009" aria-label="Link to line 3009" title="Link to line 3009">3009</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../cam_debug.h.html#L100" data-pop="macro CAM_DEBUG&#10;sys/cam/cam_debug.h:100&#10;#define CAM_DEBUG(path, flag, printfargs) \">CAM_DEBUG</a></span><span class="p">(</span><a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L144" data-pop="field periph (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:144&#10;struct cam_periph *&#10;Offset: +0x00c8 (200 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:144:periph" data-bind-kind="use">periph</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../cam_periph.h.html#L122" data-pop="field path (struct cam_periph)&#10;sys/cam/cam_periph.h:122&#10;struct cam_path *&#10;Offset: +0x0020 (32 B)" data-bind="field:sys/cam/cam_periph.h:122:path" data-bind-kind="use">path</a><span class="p">,</span> <a class="ref sym-ref" href="../cam_debug.h.html#L40" data-pop="enum constant CAM_DEBUG_SUBTRACE&#10;sys/cam/cam_debug.h:40&#10;int = 4 (0x4)" data-bind="const:sys/cam/cam_debug.h:40:CAM_DEBUG_SUBTRACE" data-bind-kind="use">CAM_DEBUG_SUBTRACE</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S3010">
+        <a class="diff-ln" href="#S3010" aria-label="Link to line 3010" title="Link to line 3010">3010</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <span class="p">(</span><span class="s">"entering enc_softc_init(%p)</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span> <a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3011">
+        <a class="diff-ln" href="#S3011" aria-label="Link to line 3011" title="Link to line 3011">3011</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3012">
+        <a class="diff-ln" href="#S3012" aria-label="Link to line 3012" title="Link to line 3012">3012</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L123" data-pop="field enc_vec (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:123&#10;struct enc_vec&#10;Offset: +0x0008 (8 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:123:enc_vec" data-bind-kind="use">enc_vec</a> <span class="o">=</span> <a class="ref sym-ref" href="scsi_enc_ses.c.p5.html#L2981" data-pop="variable ses_enc_vec&#10;sys/cam/scsi/scsi_enc_ses.c:2981&#10;static struct enc_vec ses_enc_vec = { .softc_invalidate = ses_softc_invalidate, .softc_cleanup = ses_softc_cleanup, .init_enc = ses_init_enc, .set_enc_status = ses_set_enc_status, .get_elm_status = ses_get_elm_status, .set_elm_status = s..." data-bind="v2981:23:ses_enc_vec" data-bind-kind="use">ses_enc_vec</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3013">
+        <a class="diff-ln" href="#S3013" aria-label="Link to line 3013" title="Link to line 3013">3013</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L160" data-pop="field enc_fsm_states (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:160&#10;struct enc_fsm_state *&#10;Offset: +0x0128 (296 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:160:enc_fsm_states" data-bind-kind="use">enc_fsm_states</a> <span class="o">=</span> <a class="ref sym-ref" href="scsi_enc_ses.c.html#L266" data-pop="variable enc_fsm_states&#10;sys/cam/scsi/scsi_enc_ses.c:266&#10;static struct enc_fsm_state enc_fsm_states[SES_NUM_UPDATE_STATES] = { { &#34;SES_UPDATE_NONE&#34;, 0, 0, 0, NULL, NULL, NULL }, { &#34;SES_UPDATE_PAGES&#34;, SesSupportedPages, SCSZ, 60 * 1000, ses_fill_rcv_diag_io, ses_process_pages, enc_error }, { &#34;SE..." data-bind="v266:29:enc_fsm_states" data-bind-kind="use">enc_fsm_states</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3014">
+        <a class="diff-ln" href="#S3014" aria-label="Link to line 3014" title="Link to line 3014">3014</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3015">
+        <a class="diff-ln" href="#S3015" aria-label="Link to line 3015" title="Link to line 3015">3015</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L124" data-pop="field enc_private (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:124&#10;void *&#10;Offset: +0x0060 (96 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:124:enc_private" data-bind-kind="use">enc_private</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3016">
+        <a class="diff-ln" href="#S3016" aria-label="Link to line 3016" title="Link to line 3016">3016</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L124" data-pop="field enc_private (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:124&#10;void *&#10;Offset: +0x0060 (96 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:124:enc_private" data-bind-kind="use">enc_private</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="scsi_enc_internal.h.html#L216" data-pop="macro ENC_MALLOCZ&#10;sys/cam/scsi/scsi_enc_internal.h:216&#10;#define ENC_MALLOCZ(amt) malloc(amt, M_SCSIENC, M_ZERO|M_NOWAIT)">ENC_MALLOCZ</a></span><span class="p">(</span><span class="k">sizeof</span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="scsi_enc_ses.c.html#L372" data-pop="typedef ses_softc_t&#10;sys/cam/scsi/scsi_enc_ses.c:372&#10;typedef struct ses_softc { uint32_t ses_flags; #define SES_FLAG_TIMEDCOMP 0x01 #define SES_FLAG_ADDLSTATUS 0x02 #define SES_FLAG_DESC 0x04 ses_control_reqlist_t ses_requests; ses_control_reqlist_t ses_pending_requests; } ses_softc_t;&#10;Canonical: struct ses_softc (sizeof 40 B, align 8 B)">ses_softc_t</a></span><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3017">
+        <a class="diff-ln" href="#S3017" aria-label="Link to line 3017" title="Link to line 3017">3017</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L130" data-pop="field enc_cache (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:130&#10;enc_cache_t&#10;Offset: +0x0068 (104 B)&#10;Canonical: struct enc_cache" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:130:enc_cache" data-bind-kind="use">enc_cache</a><span class="p">.</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L117" data-pop="field private (struct enc_cache)&#10;sys/cam/scsi/scsi_enc_internal.h:117&#10;void *&#10;Offset: +0x0010 (16 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:117:private" data-bind-kind="use">private</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3018">
+        <a class="diff-ln" href="#S3018" aria-label="Link to line 3018" title="Link to line 3018">3018</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L130" data-pop="field enc_cache (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:130&#10;enc_cache_t&#10;Offset: +0x0068 (104 B)&#10;Canonical: struct enc_cache" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:130:enc_cache" data-bind-kind="use">enc_cache</a><span class="p">.</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L117" data-pop="field private (struct enc_cache)&#10;sys/cam/scsi/scsi_enc_internal.h:117&#10;void *&#10;Offset: +0x0010 (16 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:117:private" data-bind-kind="use">private</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="scsi_enc_internal.h.html#L216" data-pop="macro ENC_MALLOCZ&#10;sys/cam/scsi/scsi_enc_internal.h:216&#10;#define ENC_MALLOCZ(amt) malloc(amt, M_SCSIENC, M_ZERO|M_NOWAIT)">ENC_MALLOCZ</a></span><span class="p">(</span><span class="k">sizeof</span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="scsi_enc_ses.c.html#L362" data-pop="typedef ses_cache_t&#10;sys/cam/scsi/scsi_enc_ses.c:362&#10;typedef struct ses_cache { /* Source for all the configuration data pointers */ const struct ses_cfg_page *cfg_page; /* References into the config page. */ int ses_nsubencs; const struct ses_enc_desc * const *subencs; int ses_ntypes; con...&#10;Canonical: struct ses_cache (sizeof 64 B, align 8 B)">ses_cache_t</a></span><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3019">
+        <a class="diff-ln" href="#S3019" aria-label="Link to line 3019" title="Link to line 3019">3019</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L136" data-pop="field enc_daemon_cache (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:136&#10;enc_cache_t&#10;Offset: +0x0080 (128 B)&#10;Canonical: struct enc_cache" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:136:enc_daemon_cache" data-bind-kind="use">enc_daemon_cache</a><span class="p">.</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L117" data-pop="field private (struct enc_cache)&#10;sys/cam/scsi/scsi_enc_internal.h:117&#10;void *&#10;Offset: +0x0010 (16 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:117:private" data-bind-kind="use">private</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3020">
+        <a class="diff-ln" href="#S3020" aria-label="Link to line 3020" title="Link to line 3020">3020</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L136" data-pop="field enc_daemon_cache (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:136&#10;enc_cache_t&#10;Offset: +0x0080 (128 B)&#10;Canonical: struct enc_cache" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:136:enc_daemon_cache" data-bind-kind="use">enc_daemon_cache</a><span class="p">.</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L117" data-pop="field private (struct enc_cache)&#10;sys/cam/scsi/scsi_enc_internal.h:117&#10;void *&#10;Offset: +0x0010 (16 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:117:private" data-bind-kind="use">private</a> <span class="o">=</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3021">
+        <a class="diff-ln" href="#S3021" aria-label="Link to line 3021" title="Link to line 3021">3021</a>
+        <div class="diff-code"><pre class="line-code"><code>		     <span class="nf"><a class="ref sym-ref" href="scsi_enc_internal.h.html#L216" data-pop="macro ENC_MALLOCZ&#10;sys/cam/scsi/scsi_enc_internal.h:216&#10;#define ENC_MALLOCZ(amt) malloc(amt, M_SCSIENC, M_ZERO|M_NOWAIT)">ENC_MALLOCZ</a></span><span class="p">(</span><span class="k">sizeof</span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="scsi_enc_ses.c.html#L362" data-pop="typedef ses_cache_t&#10;sys/cam/scsi/scsi_enc_ses.c:362&#10;typedef struct ses_cache { /* Source for all the configuration data pointers */ const struct ses_cfg_page *cfg_page; /* References into the config page. */ int ses_nsubencs; const struct ses_enc_desc * const *subencs; int ses_ntypes; con...&#10;Canonical: struct ses_cache (sizeof 64 B, align 8 B)">ses_cache_t</a></span><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3022">
+        <a class="diff-ln" href="#S3022" aria-label="Link to line 3022" title="Link to line 3022">3022</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3023">
+        <a class="diff-ln" href="#S3023" aria-label="Link to line 3023" title="Link to line 3023">3023</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L124" data-pop="field enc_private (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:124&#10;void *&#10;Offset: +0x0060 (96 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:124:enc_private" data-bind-kind="use">enc_private</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3024">
+        <a class="diff-ln" href="#S3024" aria-label="Link to line 3024" title="Link to line 3024">3024</a>
+        <div class="diff-code"><pre class="line-code"><code>	 <span class="o">||</span> <a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L130" data-pop="field enc_cache (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:130&#10;enc_cache_t&#10;Offset: +0x0068 (104 B)&#10;Canonical: struct enc_cache" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:130:enc_cache" data-bind-kind="use">enc_cache</a><span class="p">.</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L117" data-pop="field private (struct enc_cache)&#10;sys/cam/scsi/scsi_enc_internal.h:117&#10;void *&#10;Offset: +0x0010 (16 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:117:private" data-bind-kind="use">private</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3025">
+        <a class="diff-ln" href="#S3025" aria-label="Link to line 3025" title="Link to line 3025">3025</a>
+        <div class="diff-code"><pre class="line-code"><code>	 <span class="o">||</span> <a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L136" data-pop="field enc_daemon_cache (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:136&#10;enc_cache_t&#10;Offset: +0x0080 (128 B)&#10;Canonical: struct enc_cache" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:136:enc_daemon_cache" data-bind-kind="use">enc_daemon_cache</a><span class="p">.</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L117" data-pop="field private (struct enc_cache)&#10;sys/cam/scsi/scsi_enc_internal.h:117&#10;void *&#10;Offset: +0x0010 (16 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:117:private" data-bind-kind="use">private</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3026">
+        <a class="diff-ln" href="#S3026" aria-label="Link to line 3026" title="Link to line 3026">3026</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="scsi_enc_internal.h.html#L219" data-pop="macro ENC_FREE_AND_NULL&#10;sys/cam/scsi/scsi_enc_internal.h:219&#10;#define ENC_FREE_AND_NULL(ptr) do { \">ENC_FREE_AND_NULL</a></span><span class="p">(</span><a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L124" data-pop="field enc_private (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:124&#10;void *&#10;Offset: +0x0060 (96 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:124:enc_private" data-bind-kind="use">enc_private</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3027">
+        <a class="diff-ln" href="#S3027" aria-label="Link to line 3027" title="Link to line 3027">3027</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="scsi_enc_internal.h.html#L219" data-pop="macro ENC_FREE_AND_NULL&#10;sys/cam/scsi/scsi_enc_internal.h:219&#10;#define ENC_FREE_AND_NULL(ptr) do { \">ENC_FREE_AND_NULL</a></span><span class="p">(</span><a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L130" data-pop="field enc_cache (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:130&#10;enc_cache_t&#10;Offset: +0x0068 (104 B)&#10;Canonical: struct enc_cache" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:130:enc_cache" data-bind-kind="use">enc_cache</a><span class="p">.</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L117" data-pop="field private (struct enc_cache)&#10;sys/cam/scsi/scsi_enc_internal.h:117&#10;void *&#10;Offset: +0x0010 (16 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:117:private" data-bind-kind="use">private</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3028">
+        <a class="diff-ln" href="#S3028" aria-label="Link to line 3028" title="Link to line 3028">3028</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="scsi_enc_internal.h.html#L219" data-pop="macro ENC_FREE_AND_NULL&#10;sys/cam/scsi/scsi_enc_internal.h:219&#10;#define ENC_FREE_AND_NULL(ptr) do { \">ENC_FREE_AND_NULL</a></span><span class="p">(</span><a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L136" data-pop="field enc_daemon_cache (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:136&#10;enc_cache_t&#10;Offset: +0x0080 (128 B)&#10;Canonical: struct enc_cache" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:136:enc_daemon_cache" data-bind-kind="use">enc_daemon_cache</a><span class="p">.</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L117" data-pop="field private (struct enc_cache)&#10;sys/cam/scsi/scsi_enc_internal.h:117&#10;void *&#10;Offset: +0x0010 (16 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:117:private" data-bind-kind="use">private</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3029">
+        <a class="diff-ln" href="#S3029" aria-label="Link to line 3029" title="Link to line 3029">3029</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/errno.h.html#L60" data-pop="macro ENOMEM&#10;sys/sys/errno.h:60&#10;#define ENOMEM 12 /* Cannot allocate memory */">ENOMEM</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3030">
+        <a class="diff-ln" href="#S3030" aria-label="Link to line 3030" title="Link to line 3030">3030</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3031">
+        <a class="diff-ln" href="#S3031" aria-label="Link to line 3031" title="Link to line 3031">3031</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3032">
+        <a class="diff-ln" href="#S3032" aria-label="Link to line 3032" title="Link to line 3032">3032</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3007" data-pop="variable ses_softc&#10;sys/cam/scsi/scsi_enc_ses.c:3007&#10;ses_softc_t *ses_softc;" data-bind="v3007:15:ses_softc" data-bind-kind="use">ses_softc</a> <span class="o">=</span> <a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L124" data-pop="field enc_private (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:124&#10;void *&#10;Offset: +0x0060 (96 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:124:enc_private" data-bind-kind="use">enc_private</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3033">
+        <a class="diff-ln" href="#S3033" aria-label="Link to line 3033" title="Link to line 3033">3033</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/queue.h.html#L946" data-pop="macro TAILQ_INIT&#10;sys/sys/queue.h:946&#10;#define TAILQ_INIT(head) do { \">TAILQ_INIT</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3007" data-pop="variable ses_softc&#10;sys/cam/scsi/scsi_enc_ses.c:3007&#10;ses_softc_t *ses_softc;" data-bind="v3007:15:ses_softc" data-bind-kind="use">ses_softc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_ses.c.html#L370" data-pop="field ses_requests (struct ses_softc)&#10;sys/cam/scsi/scsi_enc_ses.c:370&#10;ses_control_reqlist_t&#10;Offset: +0x0008 (8 B)&#10;Canonical: struct ses_control_reqlist" data-bind="field:sys/cam/scsi/scsi_enc_ses.c:370:ses_requests" data-bind-kind="use">ses_requests</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3034">
+        <a class="diff-ln" href="#S3034" aria-label="Link to line 3034" title="Link to line 3034">3034</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/queue.h.html#L946" data-pop="macro TAILQ_INIT&#10;sys/sys/queue.h:946&#10;#define TAILQ_INIT(head) do { \">TAILQ_INIT</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3007" data-pop="variable ses_softc&#10;sys/cam/scsi/scsi_enc_ses.c:3007&#10;ses_softc_t *ses_softc;" data-bind="v3007:15:ses_softc" data-bind-kind="use">ses_softc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_ses.c.html#L371" data-pop="field ses_pending_requests (struct ses_softc)&#10;sys/cam/scsi/scsi_enc_ses.c:371&#10;ses_control_reqlist_t&#10;Offset: +0x0018 (24 B)&#10;Canonical: struct ses_control_reqlist" data-bind="field:sys/cam/scsi/scsi_enc_ses.c:371:ses_pending_requests" data-bind-kind="use">ses_pending_requests</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3035">
+        <a class="diff-ln" href="#S3035" aria-label="Link to line 3035" title="Link to line 3035">3035</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3036">
+        <a class="diff-ln" href="#S3036" aria-label="Link to line 3036" title="Link to line 3036">3036</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="scsi_enc.c.html#fn-731" data-pop="function enc_update_request&#10;sys/cam/scsi/scsi_enc.c:731&#10;void enc_update_request(enc_softc_t *enc, uint32_t action)">enc_update_request</a></span><span class="p">(</span><a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="p">,</span> <a class="ref sym-ref" href="scsi_enc_ses.c.html#L240" data-pop="enum constant SES_UPDATE_PAGES&#10;sys/cam/scsi/scsi_enc_ses.c:240&#10;int = 1 (0x1)" data-bind="const:sys/cam/scsi/scsi_enc_ses.c:240:SES_UPDATE_PAGES" data-bind-kind="use">SES_UPDATE_PAGES</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3037">
+        <a class="diff-ln" href="#S3037" aria-label="Link to line 3037" title="Link to line 3037">3037</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3038">
+        <a class="diff-ln" href="#S3038" aria-label="Link to line 3038" title="Link to line 3038">3038</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="c1">// XXX: Move this to the FSM so it doesn't hang init</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S3039">
+        <a class="diff-ln" href="#S3039" aria-label="Link to line 3039" title="Link to line 3039">3039</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="p">(</span><span class="kt">void</span><span class="p">)</span> <span class="nf"><a class="ref sym-ref" href="scsi_enc_ses.c.p2.html#fn-1198" data-pop="function ses_set_timed_completion&#10;sys/cam/scsi/scsi_enc_ses.c:1198&#10;static int ses_set_timed_completion(enc_softc_t *enc, uint8_t tc_en)">ses_set_timed_completion</a></span><span class="p">(</span><a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="p">,</span> <span class="mi">1</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p>The timed completion negotiation is deliberately disabled here; the XXX comment notes that it should move into the FSM so that enclosure initialisation does not block on a MODE SELECT that may time out.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S3040">
+        <a class="diff-ln" href="#S3040" aria-label="Link to line 3040" title="Link to line 3040">3040</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3041">
+        <a class="diff-ln" href="#S3041" aria-label="Link to line 3041" title="Link to line 3041">3041</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3042">
+        <a class="diff-ln" href="#S3042" aria-label="Link to line 3042" title="Link to line 3042">3042</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+    </div>
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 3,001–3,042 of 3,042</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="scsi_enc_ses.c.p5.html?view=annotated" rel="prev">← Prev</a>
+    <a class="pager-num" href="scsi_enc_ses.c.html?view=annotated">1</a><a class="pager-num" href="scsi_enc_ses.c.p2.html?view=annotated">2</a><a class="pager-num" href="scsi_enc_ses.c.p3.html?view=annotated">3</a><a class="pager-num" href="scsi_enc_ses.c.p4.html?view=annotated">4</a><a class="pager-num" href="scsi_enc_ses.c.p5.html?view=annotated">5</a><span class="pager-num current" aria-current="page">6</span>
+    
+  </div>
+</nav>
+
+  </div>
+  
+</div>
+
+
+
+<div class="code-panel" id="view-types" data-view="types" role="tabpanel" hidden>
+  <div class="annotation-note">
+    <span><strong>Clang memory layouts</strong> — <code>sizeof</code>, alignment and top-level field offsets from <code>clang -fdump-record-layouts-complete</code> with the kernel config. The bar shows byte spans across the record; bitfields are listed in the table.</span>
+  </div>
+  <div class="struct-list">
+    <div class="empty-state">No struct or union definitions start in this line range. Use the pager to visit other pages.</div>
+    
+  </div>
+</div>
+
+
+
+
+
+<div class="code-panel" id="view-functions" data-view="functions" role="tabpanel" hidden>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">1 of 62 functions on lines 3,001–3,042</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="scsi_enc_ses.c.p5.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="scsi_enc_ses.c.html?view=functions">1</a><a class="pager-num" href="scsi_enc_ses.c.p2.html?view=functions">2</a><a class="pager-num" href="scsi_enc_ses.c.p3.html?view=functions">3</a><a class="pager-num" href="scsi_enc_ses.c.p4.html?view=functions">4</a><a class="pager-num" href="scsi_enc_ses.c.p5.html?view=functions">5</a><span class="pager-num current" aria-current="page">6</span>
+    
+  </div>
+</nav>
+
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-3005">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ses_softc_init</h3>
+          <div class="function-sig"><code>int ses_softc_init(<a class="ref sym-ref" href="scsi_enc_internal.h.html#L62" title="enc_softc_t" data-pop="typedef enc_softc_t&#10;sys/cam/scsi/scsi_enc_internal.h:62&#10;typedef struct enc_softc enc_softc_t;&#10;Alias: enc_softc_t → struct enc_softc&#10;Canonical: struct enc_softc (sizeof 1 B, align 1 B)">enc_softc_t</a> *enc)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L3005">line 3005</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>\brief Initialize a new SES instance. \param enc		SES softc structure to set up the instance in. \param doinit	Do the initialization (see main driver). \return		0 on success, errno otherwise.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="scsi_enc_internal.h.html#L194"><code>sys/cam/scsi/scsi_enc_internal.h:194</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="scsi_enc.c.html#fn-882" data-pop="static cam_status enc_ctor(struct cam_periph *periph, void *arg)">enc_ctor</a> <code>sys/cam/scsi/scsi_enc.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="scsi_enc.c.html#fn-731" data-pop="void enc_update_request(enc_softc_t *enc, uint32_t action)">enc_update_request</a> <code>sys/cam/scsi/scsi_enc.c</code></li><li><a href="../../kern/kern_malloc.c.p2.html#fn-958" data-pop="void free(void *addr, struct malloc_type *mtp)">free</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="../../kern/kern_malloc.c.p2.html#fn-643" data-pop="void * (malloc)(size_t size, struct malloc_type *mtp, int flags)">malloc</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="scsi_enc_ses.c.p2.html#fn-1198" data-pop="static int ses_set_timed_completion(enc_softc_t *enc, uint8_t tc_en)">ses_set_timed_completion</a> <code>sys/cam/scsi/scsi_enc_ses.c</code></li><li><a href="../cam_xpt.c.p10.html#fn-5547" data-pop="void xpt_cam_path_debug(struct cam_path *path, const char *fmt, ...)">xpt_cam_path_debug</a> <code>sys/cam/cam_xpt.c</code></li><li><a href="../cam_xpt.c.p7.html#fn-3637" data-pop="int xpt_path_comp(struct cam_path *path1, struct cam_path *path2)">xpt_path_comp</a> <code>sys/cam/cam_xpt.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">1 of 62 functions on lines 3,001–3,042</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="scsi_enc_ses.c.p5.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="scsi_enc_ses.c.html?view=functions">1</a><a class="pager-num" href="scsi_enc_ses.c.p2.html?view=functions">2</a><a class="pager-num" href="scsi_enc_ses.c.p3.html?view=functions">3</a><a class="pager-num" href="scsi_enc_ses.c.p4.html?view=functions">4</a><a class="pager-num" href="scsi_enc_ses.c.p5.html?view=functions">5</a><span class="pager-num current" aria-current="page">6</span>
+    
+  </div>
+</nav>
+
+</div>
+
+
+
+<div class="code-panel" id="view-source" data-view="source" role="tabpanel" hidden>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 3,001–3,042 of 3,042</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="scsi_enc_ses.c.p5.html?view=source" rel="prev">← Prev</a>
+    <a class="pager-num" href="scsi_enc_ses.c.html?view=source">1</a><a class="pager-num" href="scsi_enc_ses.c.p2.html?view=source">2</a><a class="pager-num" href="scsi_enc_ses.c.p3.html?view=source">3</a><a class="pager-num" href="scsi_enc_ses.c.p4.html?view=source">4</a><a class="pager-num" href="scsi_enc_ses.c.p5.html?view=source">5</a><span class="pager-num current" aria-current="page">6</span>
+    
+  </div>
+</nav>
+
+  <pre class="chroma code-block"><code><span class="sl" id="L3001"><a class="line-link" href="#L3001" aria-label="Link to line 3001" title="Link to line 3001">3001</a><span class="cm"> *</span></span><span class="sl" id="L3002"><a class="line-link" href="#L3002" aria-label="Link to line 3002" title="Link to line 3002">3002</a><span class="cm"> * \return		0 on success, errno otherwise.</span></span><span class="sl" id="L3003"><a class="line-link" href="#L3003" aria-label="Link to line 3003" title="Link to line 3003">3003</a><span class="cm"> */</span></span><span class="sl" id="L3004"><a class="line-link" href="#L3004" aria-label="Link to line 3004" title="Link to line 3004">3004</a><span class="kt">int</span></span><span class="sl" id="L3005"><a class="line-link" href="#L3005" aria-label="Link to line 3005" title="Link to line 3005">3005</a><span class="nf"><a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#fn-3005">ses_softc_init</a></span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="scsi_enc_internal.h.html#L62" data-pop="typedef enc_softc_t&#10;sys/cam/scsi/scsi_enc_internal.h:62&#10;typedef struct enc_softc enc_softc_t;&#10;Alias: enc_softc_t → struct enc_softc&#10;Canonical: struct enc_softc (sizeof 1 B, align 1 B)">enc_softc_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v3005:29:enc" data-bind-kind="def">enc</span><span class="p">)</span></span><span class="sl" id="L3006"><a class="line-link" href="#L3006" aria-label="Link to line 3006" title="Link to line 3006">3006</a><span class="p">{</span></span><span class="sl" id="L3007"><a class="line-link" href="#L3007" aria-label="Link to line 3007" title="Link to line 3007">3007</a>	<span class="kt"><a class="ref sym-ref" href="scsi_enc_ses.c.html#L372" data-pop="typedef ses_softc_t&#10;sys/cam/scsi/scsi_enc_ses.c:372&#10;typedef struct ses_softc { uint32_t ses_flags; #define SES_FLAG_TIMEDCOMP 0x01 #define SES_FLAG_ADDLSTATUS 0x02 #define SES_FLAG_DESC 0x04 ses_control_reqlist_t ses_requests; ses_control_reqlist_t ses_pending_requests; } ses_softc_t;&#10;Canonical: struct ses_softc (sizeof 40 B, align 8 B)">ses_softc_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v3007:15:ses_softc" data-bind-kind="def">ses_softc</span><span class="p">;</span></span><span class="sl" id="L3008"><a class="line-link" href="#L3008" aria-label="Link to line 3008" title="Link to line 3008">3008</a></span><span class="sl" id="L3009"><a class="line-link" href="#L3009" aria-label="Link to line 3009" title="Link to line 3009">3009</a>	<span class="nf"><a class="ref sym-ref" href="../cam_debug.h.html#L100" data-pop="macro CAM_DEBUG&#10;sys/cam/cam_debug.h:100&#10;#define CAM_DEBUG(path, flag, printfargs) \">CAM_DEBUG</a></span><span class="p">(</span><a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L144" data-pop="field periph (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:144&#10;struct cam_periph *&#10;Offset: +0x00c8 (200 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:144:periph" data-bind-kind="use">periph</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../cam_periph.h.html#L122" data-pop="field path (struct cam_periph)&#10;sys/cam/cam_periph.h:122&#10;struct cam_path *&#10;Offset: +0x0020 (32 B)" data-bind="field:sys/cam/cam_periph.h:122:path" data-bind-kind="use">path</a><span class="p">,</span> <a class="ref sym-ref" href="../cam_debug.h.html#L40" data-pop="enum constant CAM_DEBUG_SUBTRACE&#10;sys/cam/cam_debug.h:40&#10;int = 4 (0x4)" data-bind="const:sys/cam/cam_debug.h:40:CAM_DEBUG_SUBTRACE" data-bind-kind="use">CAM_DEBUG_SUBTRACE</a><span class="p">,</span></span><span class="sl inactive" id="L3010"><a class="line-link" href="#L3010" aria-label="Link to line 3010" title="Link to line 3010">3010</a>	    <span class="p">(</span><span class="s">"entering enc_softc_init(%p)</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span> <a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="p">));</span></span><span class="sl" id="L3011"><a class="line-link" href="#L3011" aria-label="Link to line 3011" title="Link to line 3011">3011</a></span><span class="sl" id="L3012"><a class="line-link" href="#L3012" aria-label="Link to line 3012" title="Link to line 3012">3012</a>	<a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L123" data-pop="field enc_vec (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:123&#10;struct enc_vec&#10;Offset: +0x0008 (8 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:123:enc_vec" data-bind-kind="use">enc_vec</a> <span class="o">=</span> <a class="ref sym-ref" href="scsi_enc_ses.c.p5.html#L2981" data-pop="variable ses_enc_vec&#10;sys/cam/scsi/scsi_enc_ses.c:2981&#10;static struct enc_vec ses_enc_vec = { .softc_invalidate = ses_softc_invalidate, .softc_cleanup = ses_softc_cleanup, .init_enc = ses_init_enc, .set_enc_status = ses_set_enc_status, .get_elm_status = ses_get_elm_status, .set_elm_status = s..." data-bind="v2981:23:ses_enc_vec" data-bind-kind="use">ses_enc_vec</a><span class="p">;</span></span><span class="sl" id="L3013"><a class="line-link" href="#L3013" aria-label="Link to line 3013" title="Link to line 3013">3013</a>	<a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L160" data-pop="field enc_fsm_states (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:160&#10;struct enc_fsm_state *&#10;Offset: +0x0128 (296 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:160:enc_fsm_states" data-bind-kind="use">enc_fsm_states</a> <span class="o">=</span> <a class="ref sym-ref" href="scsi_enc_ses.c.html#L266" data-pop="variable enc_fsm_states&#10;sys/cam/scsi/scsi_enc_ses.c:266&#10;static struct enc_fsm_state enc_fsm_states[SES_NUM_UPDATE_STATES] = { { &#34;SES_UPDATE_NONE&#34;, 0, 0, 0, NULL, NULL, NULL }, { &#34;SES_UPDATE_PAGES&#34;, SesSupportedPages, SCSZ, 60 * 1000, ses_fill_rcv_diag_io, ses_process_pages, enc_error }, { &#34;SE..." data-bind="v266:29:enc_fsm_states" data-bind-kind="use">enc_fsm_states</a><span class="p">;</span></span><span class="sl" id="L3014"><a class="line-link" href="#L3014" aria-label="Link to line 3014" title="Link to line 3014">3014</a></span><span class="sl" id="L3015"><a class="line-link" href="#L3015" aria-label="Link to line 3015" title="Link to line 3015">3015</a>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L124" data-pop="field enc_private (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:124&#10;void *&#10;Offset: +0x0060 (96 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:124:enc_private" data-bind-kind="use">enc_private</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></span><span class="sl" id="L3016"><a class="line-link" href="#L3016" aria-label="Link to line 3016" title="Link to line 3016">3016</a>		<a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L124" data-pop="field enc_private (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:124&#10;void *&#10;Offset: +0x0060 (96 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:124:enc_private" data-bind-kind="use">enc_private</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="scsi_enc_internal.h.html#L216" data-pop="macro ENC_MALLOCZ&#10;sys/cam/scsi/scsi_enc_internal.h:216&#10;#define ENC_MALLOCZ(amt) malloc(amt, M_SCSIENC, M_ZERO|M_NOWAIT)">ENC_MALLOCZ</a></span><span class="p">(</span><span class="k">sizeof</span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="scsi_enc_ses.c.html#L372" data-pop="typedef ses_softc_t&#10;sys/cam/scsi/scsi_enc_ses.c:372&#10;typedef struct ses_softc { uint32_t ses_flags; #define SES_FLAG_TIMEDCOMP 0x01 #define SES_FLAG_ADDLSTATUS 0x02 #define SES_FLAG_DESC 0x04 ses_control_reqlist_t ses_requests; ses_control_reqlist_t ses_pending_requests; } ses_softc_t;&#10;Canonical: struct ses_softc (sizeof 40 B, align 8 B)">ses_softc_t</a></span><span class="p">));</span></span><span class="sl" id="L3017"><a class="line-link" href="#L3017" aria-label="Link to line 3017" title="Link to line 3017">3017</a>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L130" data-pop="field enc_cache (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:130&#10;enc_cache_t&#10;Offset: +0x0068 (104 B)&#10;Canonical: struct enc_cache" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:130:enc_cache" data-bind-kind="use">enc_cache</a><span class="p">.</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L117" data-pop="field private (struct enc_cache)&#10;sys/cam/scsi/scsi_enc_internal.h:117&#10;void *&#10;Offset: +0x0010 (16 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:117:private" data-bind-kind="use">private</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></span><span class="sl" id="L3018"><a class="line-link" href="#L3018" aria-label="Link to line 3018" title="Link to line 3018">3018</a>		<a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L130" data-pop="field enc_cache (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:130&#10;enc_cache_t&#10;Offset: +0x0068 (104 B)&#10;Canonical: struct enc_cache" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:130:enc_cache" data-bind-kind="use">enc_cache</a><span class="p">.</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L117" data-pop="field private (struct enc_cache)&#10;sys/cam/scsi/scsi_enc_internal.h:117&#10;void *&#10;Offset: +0x0010 (16 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:117:private" data-bind-kind="use">private</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="scsi_enc_internal.h.html#L216" data-pop="macro ENC_MALLOCZ&#10;sys/cam/scsi/scsi_enc_internal.h:216&#10;#define ENC_MALLOCZ(amt) malloc(amt, M_SCSIENC, M_ZERO|M_NOWAIT)">ENC_MALLOCZ</a></span><span class="p">(</span><span class="k">sizeof</span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="scsi_enc_ses.c.html#L362" data-pop="typedef ses_cache_t&#10;sys/cam/scsi/scsi_enc_ses.c:362&#10;typedef struct ses_cache { /* Source for all the configuration data pointers */ const struct ses_cfg_page *cfg_page; /* References into the config page. */ int ses_nsubencs; const struct ses_enc_desc * const *subencs; int ses_ntypes; con...&#10;Canonical: struct ses_cache (sizeof 64 B, align 8 B)">ses_cache_t</a></span><span class="p">));</span></span><span class="sl" id="L3019"><a class="line-link" href="#L3019" aria-label="Link to line 3019" title="Link to line 3019">3019</a>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L136" data-pop="field enc_daemon_cache (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:136&#10;enc_cache_t&#10;Offset: +0x0080 (128 B)&#10;Canonical: struct enc_cache" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:136:enc_daemon_cache" data-bind-kind="use">enc_daemon_cache</a><span class="p">.</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L117" data-pop="field private (struct enc_cache)&#10;sys/cam/scsi/scsi_enc_internal.h:117&#10;void *&#10;Offset: +0x0010 (16 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:117:private" data-bind-kind="use">private</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></span><span class="sl" id="L3020"><a class="line-link" href="#L3020" aria-label="Link to line 3020" title="Link to line 3020">3020</a>		<a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L136" data-pop="field enc_daemon_cache (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:136&#10;enc_cache_t&#10;Offset: +0x0080 (128 B)&#10;Canonical: struct enc_cache" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:136:enc_daemon_cache" data-bind-kind="use">enc_daemon_cache</a><span class="p">.</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L117" data-pop="field private (struct enc_cache)&#10;sys/cam/scsi/scsi_enc_internal.h:117&#10;void *&#10;Offset: +0x0010 (16 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:117:private" data-bind-kind="use">private</a> <span class="o">=</span></span><span class="sl" id="L3021"><a class="line-link" href="#L3021" aria-label="Link to line 3021" title="Link to line 3021">3021</a>		     <span class="nf"><a class="ref sym-ref" href="scsi_enc_internal.h.html#L216" data-pop="macro ENC_MALLOCZ&#10;sys/cam/scsi/scsi_enc_internal.h:216&#10;#define ENC_MALLOCZ(amt) malloc(amt, M_SCSIENC, M_ZERO|M_NOWAIT)">ENC_MALLOCZ</a></span><span class="p">(</span><span class="k">sizeof</span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="scsi_enc_ses.c.html#L362" data-pop="typedef ses_cache_t&#10;sys/cam/scsi/scsi_enc_ses.c:362&#10;typedef struct ses_cache { /* Source for all the configuration data pointers */ const struct ses_cfg_page *cfg_page; /* References into the config page. */ int ses_nsubencs; const struct ses_enc_desc * const *subencs; int ses_ntypes; con...&#10;Canonical: struct ses_cache (sizeof 64 B, align 8 B)">ses_cache_t</a></span><span class="p">));</span></span><span class="sl" id="L3022"><a class="line-link" href="#L3022" aria-label="Link to line 3022" title="Link to line 3022">3022</a></span><span class="sl" id="L3023"><a class="line-link" href="#L3023" aria-label="Link to line 3023" title="Link to line 3023">3023</a>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L124" data-pop="field enc_private (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:124&#10;void *&#10;Offset: +0x0060 (96 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:124:enc_private" data-bind-kind="use">enc_private</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span></span><span class="sl" id="L3024"><a class="line-link" href="#L3024" aria-label="Link to line 3024" title="Link to line 3024">3024</a>	 <span class="o">||</span> <a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L130" data-pop="field enc_cache (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:130&#10;enc_cache_t&#10;Offset: +0x0068 (104 B)&#10;Canonical: struct enc_cache" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:130:enc_cache" data-bind-kind="use">enc_cache</a><span class="p">.</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L117" data-pop="field private (struct enc_cache)&#10;sys/cam/scsi/scsi_enc_internal.h:117&#10;void *&#10;Offset: +0x0010 (16 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:117:private" data-bind-kind="use">private</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span></span><span class="sl" id="L3025"><a class="line-link" href="#L3025" aria-label="Link to line 3025" title="Link to line 3025">3025</a>	 <span class="o">||</span> <a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L136" data-pop="field enc_daemon_cache (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:136&#10;enc_cache_t&#10;Offset: +0x0080 (128 B)&#10;Canonical: struct enc_cache" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:136:enc_daemon_cache" data-bind-kind="use">enc_daemon_cache</a><span class="p">.</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L117" data-pop="field private (struct enc_cache)&#10;sys/cam/scsi/scsi_enc_internal.h:117&#10;void *&#10;Offset: +0x0010 (16 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:117:private" data-bind-kind="use">private</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span> <span class="p">{</span></span><span class="sl" id="L3026"><a class="line-link" href="#L3026" aria-label="Link to line 3026" title="Link to line 3026">3026</a>		<span class="nf"><a class="ref sym-ref" href="scsi_enc_internal.h.html#L219" data-pop="macro ENC_FREE_AND_NULL&#10;sys/cam/scsi/scsi_enc_internal.h:219&#10;#define ENC_FREE_AND_NULL(ptr) do { \">ENC_FREE_AND_NULL</a></span><span class="p">(</span><a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L124" data-pop="field enc_private (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:124&#10;void *&#10;Offset: +0x0060 (96 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:124:enc_private" data-bind-kind="use">enc_private</a><span class="p">);</span></span><span class="sl" id="L3027"><a class="line-link" href="#L3027" aria-label="Link to line 3027" title="Link to line 3027">3027</a>		<span class="nf"><a class="ref sym-ref" href="scsi_enc_internal.h.html#L219" data-pop="macro ENC_FREE_AND_NULL&#10;sys/cam/scsi/scsi_enc_internal.h:219&#10;#define ENC_FREE_AND_NULL(ptr) do { \">ENC_FREE_AND_NULL</a></span><span class="p">(</span><a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L130" data-pop="field enc_cache (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:130&#10;enc_cache_t&#10;Offset: +0x0068 (104 B)&#10;Canonical: struct enc_cache" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:130:enc_cache" data-bind-kind="use">enc_cache</a><span class="p">.</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L117" data-pop="field private (struct enc_cache)&#10;sys/cam/scsi/scsi_enc_internal.h:117&#10;void *&#10;Offset: +0x0010 (16 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:117:private" data-bind-kind="use">private</a><span class="p">);</span></span><span class="sl" id="L3028"><a class="line-link" href="#L3028" aria-label="Link to line 3028" title="Link to line 3028">3028</a>		<span class="nf"><a class="ref sym-ref" href="scsi_enc_internal.h.html#L219" data-pop="macro ENC_FREE_AND_NULL&#10;sys/cam/scsi/scsi_enc_internal.h:219&#10;#define ENC_FREE_AND_NULL(ptr) do { \">ENC_FREE_AND_NULL</a></span><span class="p">(</span><a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L136" data-pop="field enc_daemon_cache (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:136&#10;enc_cache_t&#10;Offset: +0x0080 (128 B)&#10;Canonical: struct enc_cache" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:136:enc_daemon_cache" data-bind-kind="use">enc_daemon_cache</a><span class="p">.</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L117" data-pop="field private (struct enc_cache)&#10;sys/cam/scsi/scsi_enc_internal.h:117&#10;void *&#10;Offset: +0x0010 (16 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:117:private" data-bind-kind="use">private</a><span class="p">);</span></span><span class="sl" id="L3029"><a class="line-link" href="#L3029" aria-label="Link to line 3029" title="Link to line 3029">3029</a>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/errno.h.html#L60" data-pop="macro ENOMEM&#10;sys/sys/errno.h:60&#10;#define ENOMEM 12 /* Cannot allocate memory */">ENOMEM</a><span class="p">);</span></span><span class="sl" id="L3030"><a class="line-link" href="#L3030" aria-label="Link to line 3030" title="Link to line 3030">3030</a>	<span class="p">}</span></span><span class="sl" id="L3031"><a class="line-link" href="#L3031" aria-label="Link to line 3031" title="Link to line 3031">3031</a></span><span class="sl" id="L3032"><a class="line-link" href="#L3032" aria-label="Link to line 3032" title="Link to line 3032">3032</a>	<a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3007" data-pop="variable ses_softc&#10;sys/cam/scsi/scsi_enc_ses.c:3007&#10;ses_softc_t *ses_softc;" data-bind="v3007:15:ses_softc" data-bind-kind="use">ses_softc</a> <span class="o">=</span> <a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L124" data-pop="field enc_private (struct enc_softc)&#10;sys/cam/scsi/scsi_enc_internal.h:124&#10;void *&#10;Offset: +0x0060 (96 B)" data-bind="field:sys/cam/scsi/scsi_enc_internal.h:124:enc_private" data-bind-kind="use">enc_private</a><span class="p">;</span></span><span class="sl" id="L3033"><a class="line-link" href="#L3033" aria-label="Link to line 3033" title="Link to line 3033">3033</a>	<span class="nf"><a class="ref sym-ref" href="../../sys/queue.h.html#L946" data-pop="macro TAILQ_INIT&#10;sys/sys/queue.h:946&#10;#define TAILQ_INIT(head) do { \">TAILQ_INIT</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3007" data-pop="variable ses_softc&#10;sys/cam/scsi/scsi_enc_ses.c:3007&#10;ses_softc_t *ses_softc;" data-bind="v3007:15:ses_softc" data-bind-kind="use">ses_softc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_ses.c.html#L370" data-pop="field ses_requests (struct ses_softc)&#10;sys/cam/scsi/scsi_enc_ses.c:370&#10;ses_control_reqlist_t&#10;Offset: +0x0008 (8 B)&#10;Canonical: struct ses_control_reqlist" data-bind="field:sys/cam/scsi/scsi_enc_ses.c:370:ses_requests" data-bind-kind="use">ses_requests</a><span class="p">);</span></span><span class="sl" id="L3034"><a class="line-link" href="#L3034" aria-label="Link to line 3034" title="Link to line 3034">3034</a>	<span class="nf"><a class="ref sym-ref" href="../../sys/queue.h.html#L946" data-pop="macro TAILQ_INIT&#10;sys/sys/queue.h:946&#10;#define TAILQ_INIT(head) do { \">TAILQ_INIT</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3007" data-pop="variable ses_softc&#10;sys/cam/scsi/scsi_enc_ses.c:3007&#10;ses_softc_t *ses_softc;" data-bind="v3007:15:ses_softc" data-bind-kind="use">ses_softc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_ses.c.html#L371" data-pop="field ses_pending_requests (struct ses_softc)&#10;sys/cam/scsi/scsi_enc_ses.c:371&#10;ses_control_reqlist_t&#10;Offset: +0x0018 (24 B)&#10;Canonical: struct ses_control_reqlist" data-bind="field:sys/cam/scsi/scsi_enc_ses.c:371:ses_pending_requests" data-bind-kind="use">ses_pending_requests</a><span class="p">);</span></span><span class="sl" id="L3035"><a class="line-link" href="#L3035" aria-label="Link to line 3035" title="Link to line 3035">3035</a></span><span class="sl" id="L3036"><a class="line-link" href="#L3036" aria-label="Link to line 3036" title="Link to line 3036">3036</a>	<span class="nf"><a class="ref sym-ref" href="scsi_enc.c.html#fn-731" data-pop="function enc_update_request&#10;sys/cam/scsi/scsi_enc.c:731&#10;void enc_update_request(enc_softc_t *enc, uint32_t action)">enc_update_request</a></span><span class="p">(</span><a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="p">,</span> <a class="ref sym-ref" href="scsi_enc_ses.c.html#L240" data-pop="enum constant SES_UPDATE_PAGES&#10;sys/cam/scsi/scsi_enc_ses.c:240&#10;int = 1 (0x1)" data-bind="const:sys/cam/scsi/scsi_enc_ses.c:240:SES_UPDATE_PAGES" data-bind-kind="use">SES_UPDATE_PAGES</a><span class="p">);</span></span><span class="sl" id="L3037"><a class="line-link" href="#L3037" aria-label="Link to line 3037" title="Link to line 3037">3037</a></span><span class="sl" id="L3038"><a class="line-link" href="#L3038" aria-label="Link to line 3038" title="Link to line 3038">3038</a>	<span class="c1">// XXX: Move this to the FSM so it doesn't hang init</span></span><span class="sl" id="L3039"><a class="line-link" href="#L3039" aria-label="Link to line 3039" title="Link to line 3039">3039</a>	<span class="k">if</span> <span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="p">(</span><span class="kt">void</span><span class="p">)</span> <span class="nf"><a class="ref sym-ref" href="scsi_enc_ses.c.p2.html#fn-1198" data-pop="function ses_set_timed_completion&#10;sys/cam/scsi/scsi_enc_ses.c:1198&#10;static int ses_set_timed_completion(enc_softc_t *enc, uint8_t tc_en)">ses_set_timed_completion</a></span><span class="p">(</span><a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#L3005" data-pop="variable enc&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;enc_softc_t *enc" data-bind="v3005:29:enc" data-bind-kind="use">enc</a><span class="p">,</span> <span class="mi">1</span><span class="p">);</span></span><span class="sl" id="L3040"><a class="line-link" href="#L3040" aria-label="Link to line 3040" title="Link to line 3040">3040</a></span><span class="sl" id="L3041"><a class="line-link" href="#L3041" aria-label="Link to line 3041" title="Link to line 3041">3041</a>	<span class="k">return</span> <span class="p">(</span><span class="mi">0</span><span class="p">);</span></span><span class="sl" id="L3042"><a class="line-link" href="#L3042" aria-label="Link to line 3042" title="Link to line 3042">3042</a><span class="p">}</span></span></code></pre>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 3,001–3,042 of 3,042</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="scsi_enc_ses.c.p5.html?view=source" rel="prev">← Prev</a>
+    <a class="pager-num" href="scsi_enc_ses.c.html?view=source">1</a><a class="pager-num" href="scsi_enc_ses.c.p2.html?view=source">2</a><a class="pager-num" href="scsi_enc_ses.c.p3.html?view=source">3</a><a class="pager-num" href="scsi_enc_ses.c.p4.html?view=source">4</a><a class="pager-num" href="scsi_enc_ses.c.p5.html?view=source">5</a><span class="pager-num current" aria-current="page">6</span>
+    
+  </div>
+</nav>
+
+</div>
+<div class="code-panel" id="view-commented" data-view="commented" role="tabpanel" hidden>
+  <div class="annotation-note">
+    <span><strong>Commented code</strong> — the full <code>.annotated</code> copy with comments inserted. Original code is preserved; comments are linkified.</span>
+    <button class="btn btn-small js-show-source" type="button">Plain source view</button>
+  </div>
+  
+  <div class="annotation-version" data-version="Qwen4-35B-A3B">
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 3,001–3,042 of 3,042</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="scsi_enc_ses.c.p5.html?view=commented" rel="prev">← Prev</a>
+    <a class="pager-num" href="scsi_enc_ses.c.html?view=commented">1</a><a class="pager-num" href="scsi_enc_ses.c.p2.html?view=commented">2</a><a class="pager-num" href="scsi_enc_ses.c.p3.html?view=commented">3</a><a class="pager-num" href="scsi_enc_ses.c.p4.html?view=commented">4</a><a class="pager-num" href="scsi_enc_ses.c.p5.html?view=commented">5</a><span class="pager-num current" aria-current="page">6</span>
+    
+  </div>
+</nav>
+
+    <pre class="chroma code-block"><code><span class="sl" id="A3843"><a class="line-link" href="#A3843" aria-label="Link to line 3843" title="Link to line 3843">3843</a><span class="cm"> *</span></span><span class="sl" id="A3844"><a class="line-link" href="#A3844" aria-label="Link to line 3844" title="Link to line 3844">3844</a><span class="cm"> * \return		0 on success, errno otherwise.</span></span><span class="sl" id="A3845"><a class="line-link" href="#A3845" aria-label="Link to line 3845" title="Link to line 3845">3845</a><span class="cm"> */</span></span><span class="sl" id="A3846"><a class="line-link" href="#A3846" aria-label="Link to line 3846" title="Link to line 3846">3846</a><span class="cm">/*</span></span><span class="sl" id="A3847"><a class="line-link" href="#A3847" aria-label="Link to line 3847" title="Link to line 3847">3847</a><span class="cm"> * Entry point called by the generic enclosure driver when a new SES instance is created.</span></span><span class="sl" id="A3848"><a class="line-link" href="#A3848" aria-label="Link to line 3848" title="Link to line 3848">3848</a><span class="cm"> * It installs the operation vector and the FSM table, allocates the SES softc and the</span></span><span class="sl" id="A3849"><a class="line-link" href="#A3849" aria-label="Link to line 3849" title="Link to line 3849">3849</a><span class="cm"> * two <a class="ref sym-ref" href="scsi_enc_ses.c.html#L362" title="ses_cache_t" data-pop="typedef ses_cache_t&#10;sys/cam/scsi/scsi_enc_ses.c:362&#10;typedef struct ses_cache { /* Source for all the configuration data pointers */ const struct ses_cfg_page *cfg_page; /* References into the config page. */ int ses_nsubencs; const struct ses_enc_desc * const *subencs; int ses_ntypes; con...&#10;Canonical: struct ses_cache (sizeof 64 B, align 8 B)">ses_cache_t</a> structures, initialises the control request queues and kicks the FSM</span></span><span class="sl" id="A3850"><a class="line-link" href="#A3850" aria-label="Link to line 3850" title="Link to line 3850">3850</a><span class="cm"> * with SES_UPDATE_PAGES so capability discovery happens asynchronously. If any</span></span><span class="sl" id="A3851"><a class="line-link" href="#A3851" aria-label="Link to line 3851" title="Link to line 3851">3851</a><span class="cm"> * allocation fails, everything already allocated is freed and ENOMEM is returned.</span></span><span class="sl" id="A3852"><a class="line-link" href="#A3852" aria-label="Link to line 3852" title="Link to line 3852">3852</a><span class="cm"> */</span></span><span class="sl" id="A3853"><a class="line-link" href="#A3853" aria-label="Link to line 3853" title="Link to line 3853">3853</a><span class="kt">int</span></span><span class="sl" id="A3854"><a class="line-link" href="#A3854" aria-label="Link to line 3854" title="Link to line 3854">3854</a><span class="nf"><a class="ref sym-ref" href="scsi_enc_ses.c.p6.html#fn-3005" data-pop="function ses_softc_init&#10;sys/cam/scsi/scsi_enc_ses.c:3005&#10;int ses_softc_init(enc_softc_t *enc)">ses_softc_init</a></span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="scsi_enc_internal.h.html#L62" data-pop="typedef enc_softc_t&#10;sys/cam/scsi/scsi_enc_internal.h:62&#10;typedef struct enc_softc enc_softc_t;&#10;Alias: enc_softc_t → struct enc_softc&#10;Canonical: struct enc_softc (sizeof 1 B, align 1 B)">enc_softc_t</a></span> <span class="o">*</span>enc<span class="p">)</span></span><span class="sl" id="A3855"><a class="line-link" href="#A3855" aria-label="Link to line 3855" title="Link to line 3855">3855</a><span class="p">{</span></span><span class="sl" id="A3856"><a class="line-link" href="#A3856" aria-label="Link to line 3856" title="Link to line 3856">3856</a>	<span class="kt"><a class="ref sym-ref" href="scsi_enc_ses.c.html#L372" data-pop="typedef ses_softc_t&#10;sys/cam/scsi/scsi_enc_ses.c:372&#10;typedef struct ses_softc { uint32_t ses_flags; #define SES_FLAG_TIMEDCOMP 0x01 #define SES_FLAG_ADDLSTATUS 0x02 #define SES_FLAG_DESC 0x04 ses_control_reqlist_t ses_requests; ses_control_reqlist_t ses_pending_requests; } ses_softc_t;&#10;Canonical: struct ses_softc (sizeof 40 B, align 8 B)">ses_softc_t</a></span> <span class="o">*</span><a class="ref sym-ref" href="scsi_enc_ses.c.html#L364" data-pop="struct ses_softc&#10;sys/cam/scsi/scsi_enc_ses.c:364&#10;struct ses_softc { ... }&#10;Layout: sizeof 40 B, align 8, 3 fields">ses_softc</a><span class="p">;</span></span><span class="sl" id="A3857"><a class="line-link" href="#A3857" aria-label="Link to line 3857" title="Link to line 3857">3857</a></span><span class="sl" id="A3858"><a class="line-link" href="#A3858" aria-label="Link to line 3858" title="Link to line 3858">3858</a>	<span class="nf"><a class="ref sym-ref" href="../cam_debug.h.html#L100" data-pop="macro CAM_DEBUG&#10;sys/cam/cam_debug.h:100&#10;#define CAM_DEBUG(path, flag, printfargs) \">CAM_DEBUG</a></span><span class="p">(</span>enc<span class="o">-&gt;</span>periph<span class="o">-&gt;</span>path<span class="p">,</span> CAM_DEBUG_SUBTRACE<span class="p">,</span></span><span class="sl" id="A3859"><a class="line-link" href="#A3859" aria-label="Link to line 3859" title="Link to line 3859">3859</a>	    <span class="p">(</span><span class="s">"entering enc_softc_init(%p)</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span> enc<span class="p">));</span></span><span class="sl" id="A3860"><a class="line-link" href="#A3860" aria-label="Link to line 3860" title="Link to line 3860">3860</a></span><span class="sl" id="A3861"><a class="line-link" href="#A3861" aria-label="Link to line 3861" title="Link to line 3861">3861</a>	enc<span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L99" data-pop="struct enc_vec&#10;sys/cam/scsi/scsi_enc_internal.h:99&#10;struct enc_vec { ... }&#10;Layout: sizeof 88 B, align 8, 11 fields">enc_vec</a> <span class="o">=</span> <a class="ref sym-ref" href="scsi_enc_ses.c.p5.html#L2981" data-pop="variable ses_enc_vec&#10;sys/cam/scsi/scsi_enc_ses.c:2981&#10;static struct enc_vec ses_enc_vec = { .softc_invalidate = ses_softc_invalidate, .softc_cleanup = ses_softc_cleanup, .init_enc = ses_init_enc, .set_enc_status = ses_set_enc_status, .get_elm_status = ses_get_elm_status, .set_elm_status = s...">ses_enc_vec</a><span class="p">;</span></span><span class="sl" id="A3862"><a class="line-link" href="#A3862" aria-label="Link to line 3862" title="Link to line 3862">3862</a>	enc<span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_ses.c.html#L266" data-pop="variable enc_fsm_states&#10;sys/cam/scsi/scsi_enc_ses.c:266&#10;static struct enc_fsm_state enc_fsm_states[SES_NUM_UPDATE_STATES] = { { &#34;SES_UPDATE_NONE&#34;, 0, 0, 0, NULL, NULL, NULL }, { &#34;SES_UPDATE_PAGES&#34;, SesSupportedPages, SCSZ, 60 * 1000, ses_fill_rcv_diag_io, ses_process_pages, enc_error }, { &#34;SE...">enc_fsm_states</a> <span class="o">=</span> <a class="ref sym-ref" href="scsi_enc_ses.c.html#L266" data-pop="variable enc_fsm_states&#10;sys/cam/scsi/scsi_enc_ses.c:266&#10;static struct enc_fsm_state enc_fsm_states[SES_NUM_UPDATE_STATES] = { { &#34;SES_UPDATE_NONE&#34;, 0, 0, 0, NULL, NULL, NULL }, { &#34;SES_UPDATE_PAGES&#34;, SesSupportedPages, SCSZ, 60 * 1000, ses_fill_rcv_diag_io, ses_process_pages, enc_error }, { &#34;SE...">enc_fsm_states</a><span class="p">;</span></span><span class="sl" id="A3863"><a class="line-link" href="#A3863" aria-label="Link to line 3863" title="Link to line 3863">3863</a></span><span class="sl" id="A3864"><a class="line-link" href="#A3864" aria-label="Link to line 3864" title="Link to line 3864">3864</a>	<span class="k">if</span> <span class="p">(</span>enc<span class="o">-&gt;</span>enc_private <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></span><span class="sl" id="A3865"><a class="line-link" href="#A3865" aria-label="Link to line 3865" title="Link to line 3865">3865</a>		enc<span class="o">-&gt;</span>enc_private <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="scsi_enc_internal.h.html#L216" data-pop="macro ENC_MALLOCZ&#10;sys/cam/scsi/scsi_enc_internal.h:216&#10;#define ENC_MALLOCZ(amt) malloc(amt, M_SCSIENC, M_ZERO|M_NOWAIT)">ENC_MALLOCZ</a></span><span class="p">(</span><span class="k">sizeof</span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="scsi_enc_ses.c.html#L372" data-pop="typedef ses_softc_t&#10;sys/cam/scsi/scsi_enc_ses.c:372&#10;typedef struct ses_softc { uint32_t ses_flags; #define SES_FLAG_TIMEDCOMP 0x01 #define SES_FLAG_ADDLSTATUS 0x02 #define SES_FLAG_DESC 0x04 ses_control_reqlist_t ses_requests; ses_control_reqlist_t ses_pending_requests; } ses_softc_t;&#10;Canonical: struct ses_softc (sizeof 40 B, align 8 B)">ses_softc_t</a></span><span class="p">));</span></span><span class="sl" id="A3866"><a class="line-link" href="#A3866" aria-label="Link to line 3866" title="Link to line 3866">3866</a>	<span class="k">if</span> <span class="p">(</span>enc<span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L113" data-pop="struct enc_cache&#10;sys/cam/scsi/scsi_enc_internal.h:113&#10;struct enc_cache { ... }">enc_cache</a><span class="p">.</span><a class="ref sym-ref" href="../../netgraph/ng_ether.c.html#L79" data-pop="struct private&#10;sys/netgraph/ng_ether.c:79&#10;struct private { ... }&#10;Layout: sizeof 56 B, align 8, 8 fields">private</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></span><span class="sl" id="A3867"><a class="line-link" href="#A3867" aria-label="Link to line 3867" title="Link to line 3867">3867</a>		enc<span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L113" data-pop="struct enc_cache&#10;sys/cam/scsi/scsi_enc_internal.h:113&#10;struct enc_cache { ... }">enc_cache</a><span class="p">.</span><a class="ref sym-ref" href="../../netgraph/ng_ether.c.html#L79" data-pop="struct private&#10;sys/netgraph/ng_ether.c:79&#10;struct private { ... }&#10;Layout: sizeof 56 B, align 8, 8 fields">private</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="scsi_enc_internal.h.html#L216" data-pop="macro ENC_MALLOCZ&#10;sys/cam/scsi/scsi_enc_internal.h:216&#10;#define ENC_MALLOCZ(amt) malloc(amt, M_SCSIENC, M_ZERO|M_NOWAIT)">ENC_MALLOCZ</a></span><span class="p">(</span><span class="k">sizeof</span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="scsi_enc_ses.c.html#L362" data-pop="typedef ses_cache_t&#10;sys/cam/scsi/scsi_enc_ses.c:362&#10;typedef struct ses_cache { /* Source for all the configuration data pointers */ const struct ses_cfg_page *cfg_page; /* References into the config page. */ int ses_nsubencs; const struct ses_enc_desc * const *subencs; int ses_ntypes; con...&#10;Canonical: struct ses_cache (sizeof 64 B, align 8 B)">ses_cache_t</a></span><span class="p">));</span></span><span class="sl" id="A3868"><a class="line-link" href="#A3868" aria-label="Link to line 3868" title="Link to line 3868">3868</a>	<span class="k">if</span> <span class="p">(</span>enc<span class="o">-&gt;</span>enc_daemon_cache<span class="p">.</span><a class="ref sym-ref" href="../../netgraph/ng_ether.c.html#L79" data-pop="struct private&#10;sys/netgraph/ng_ether.c:79&#10;struct private { ... }&#10;Layout: sizeof 56 B, align 8, 8 fields">private</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></span><span class="sl" id="A3869"><a class="line-link" href="#A3869" aria-label="Link to line 3869" title="Link to line 3869">3869</a>		enc<span class="o">-&gt;</span>enc_daemon_cache<span class="p">.</span><a class="ref sym-ref" href="../../netgraph/ng_ether.c.html#L79" data-pop="struct private&#10;sys/netgraph/ng_ether.c:79&#10;struct private { ... }&#10;Layout: sizeof 56 B, align 8, 8 fields">private</a> <span class="o">=</span></span><span class="sl" id="A3870"><a class="line-link" href="#A3870" aria-label="Link to line 3870" title="Link to line 3870">3870</a>		     <span class="nf"><a class="ref sym-ref" href="scsi_enc_internal.h.html#L216" data-pop="macro ENC_MALLOCZ&#10;sys/cam/scsi/scsi_enc_internal.h:216&#10;#define ENC_MALLOCZ(amt) malloc(amt, M_SCSIENC, M_ZERO|M_NOWAIT)">ENC_MALLOCZ</a></span><span class="p">(</span><span class="k">sizeof</span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="scsi_enc_ses.c.html#L362" data-pop="typedef ses_cache_t&#10;sys/cam/scsi/scsi_enc_ses.c:362&#10;typedef struct ses_cache { /* Source for all the configuration data pointers */ const struct ses_cfg_page *cfg_page; /* References into the config page. */ int ses_nsubencs; const struct ses_enc_desc * const *subencs; int ses_ntypes; con...&#10;Canonical: struct ses_cache (sizeof 64 B, align 8 B)">ses_cache_t</a></span><span class="p">));</span></span><span class="sl" id="A3871"><a class="line-link" href="#A3871" aria-label="Link to line 3871" title="Link to line 3871">3871</a></span><span class="sl" id="A3872"><a class="line-link" href="#A3872" aria-label="Link to line 3872" title="Link to line 3872">3872</a>	<span class="k">if</span> <span class="p">(</span>enc<span class="o">-&gt;</span>enc_private <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span></span><span class="sl" id="A3873"><a class="line-link" href="#A3873" aria-label="Link to line 3873" title="Link to line 3873">3873</a>	 <span class="o">||</span> enc<span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L113" data-pop="struct enc_cache&#10;sys/cam/scsi/scsi_enc_internal.h:113&#10;struct enc_cache { ... }">enc_cache</a><span class="p">.</span><a class="ref sym-ref" href="../../netgraph/ng_ether.c.html#L79" data-pop="struct private&#10;sys/netgraph/ng_ether.c:79&#10;struct private { ... }&#10;Layout: sizeof 56 B, align 8, 8 fields">private</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span></span><span class="sl" id="A3874"><a class="line-link" href="#A3874" aria-label="Link to line 3874" title="Link to line 3874">3874</a>	 <span class="o">||</span> enc<span class="o">-&gt;</span>enc_daemon_cache<span class="p">.</span><a class="ref sym-ref" href="../../netgraph/ng_ether.c.html#L79" data-pop="struct private&#10;sys/netgraph/ng_ether.c:79&#10;struct private { ... }&#10;Layout: sizeof 56 B, align 8, 8 fields">private</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span> <span class="p">{</span></span><span class="sl" id="A3875"><a class="line-link" href="#A3875" aria-label="Link to line 3875" title="Link to line 3875">3875</a>		<span class="nf"><a class="ref sym-ref" href="scsi_enc_internal.h.html#L219" data-pop="macro ENC_FREE_AND_NULL&#10;sys/cam/scsi/scsi_enc_internal.h:219&#10;#define ENC_FREE_AND_NULL(ptr) do { \">ENC_FREE_AND_NULL</a></span><span class="p">(</span>enc<span class="o">-&gt;</span>enc_private<span class="p">);</span></span><span class="sl" id="A3876"><a class="line-link" href="#A3876" aria-label="Link to line 3876" title="Link to line 3876">3876</a>		<span class="nf"><a class="ref sym-ref" href="scsi_enc_internal.h.html#L219" data-pop="macro ENC_FREE_AND_NULL&#10;sys/cam/scsi/scsi_enc_internal.h:219&#10;#define ENC_FREE_AND_NULL(ptr) do { \">ENC_FREE_AND_NULL</a></span><span class="p">(</span>enc<span class="o">-&gt;</span><a class="ref sym-ref" href="scsi_enc_internal.h.html#L113" data-pop="struct enc_cache&#10;sys/cam/scsi/scsi_enc_internal.h:113&#10;struct enc_cache { ... }">enc_cache</a><span class="p">.</span><a class="ref sym-ref" href="../../netgraph/ng_ether.c.html#L79" data-pop="struct private&#10;sys/netgraph/ng_ether.c:79&#10;struct private { ... }&#10;Layout: sizeof 56 B, align 8, 8 fields">private</a><span class="p">);</span></span><span class="sl" id="A3877"><a class="line-link" href="#A3877" aria-label="Link to line 3877" title="Link to line 3877">3877</a>		<span class="nf"><a class="ref sym-ref" href="scsi_enc_internal.h.html#L219" data-pop="macro ENC_FREE_AND_NULL&#10;sys/cam/scsi/scsi_enc_internal.h:219&#10;#define ENC_FREE_AND_NULL(ptr) do { \">ENC_FREE_AND_NULL</a></span><span class="p">(</span>enc<span class="o">-&gt;</span>enc_daemon_cache<span class="p">.</span><a class="ref sym-ref" href="../../netgraph/ng_ether.c.html#L79" data-pop="struct private&#10;sys/netgraph/ng_ether.c:79&#10;struct private { ... }&#10;Layout: sizeof 56 B, align 8, 8 fields">private</a><span class="p">);</span></span><span class="sl" id="A3878"><a class="line-link" href="#A3878" aria-label="Link to line 3878" title="Link to line 3878">3878</a>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/errno.h.html#L60" data-pop="macro ENOMEM&#10;sys/sys/errno.h:60&#10;#define ENOMEM 12 /* Cannot allocate memory */">ENOMEM</a><span class="p">);</span></span><span class="sl" id="A3879"><a class="line-link" href="#A3879" aria-label="Link to line 3879" title="Link to line 3879">3879</a>	<span class="p">}</span></span><span class="sl" id="A3880"><a class="line-link" href="#A3880" aria-label="Link to line 3880" title="Link to line 3880">3880</a></span><span class="sl" id="A3881"><a class="line-link" href="#A3881" aria-label="Link to line 3881" title="Link to line 3881">3881</a>	<a class="ref sym-ref" href="scsi_enc_ses.c.html#L364" data-pop="struct ses_softc&#10;sys/cam/scsi/scsi_enc_ses.c:364&#10;struct ses_softc { ... }&#10;Layout: sizeof 40 B, align 8, 3 fields">ses_softc</a> <span class="o">=</span> enc<span class="o">-&gt;</span>enc_private<span class="p">;</span></span><span class="sl" id="A3882"><a class="line-link" href="#A3882" aria-label="Link to line 3882" title="Link to line 3882">3882</a>	<span class="nf"><a class="ref sym-ref" href="../../sys/queue.h.html#L946" data-pop="macro TAILQ_INIT&#10;sys/sys/queue.h:946&#10;#define TAILQ_INIT(head) do { \">TAILQ_INIT</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="scsi_enc_ses.c.html#L364" data-pop="struct ses_softc&#10;sys/cam/scsi/scsi_enc_ses.c:364&#10;struct ses_softc { ... }&#10;Layout: sizeof 40 B, align 8, 3 fields">ses_softc</a><span class="o">-&gt;</span>ses_requests<span class="p">);</span></span><span class="sl" id="A3883"><a class="line-link" href="#A3883" aria-label="Link to line 3883" title="Link to line 3883">3883</a>	<span class="nf"><a class="ref sym-ref" href="../../sys/queue.h.html#L946" data-pop="macro TAILQ_INIT&#10;sys/sys/queue.h:946&#10;#define TAILQ_INIT(head) do { \">TAILQ_INIT</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="scsi_enc_ses.c.html#L364" data-pop="struct ses_softc&#10;sys/cam/scsi/scsi_enc_ses.c:364&#10;struct ses_softc { ... }&#10;Layout: sizeof 40 B, align 8, 3 fields">ses_softc</a><span class="o">-&gt;</span>ses_pending_requests<span class="p">);</span></span><span class="sl" id="A3884"><a class="line-link" href="#A3884" aria-label="Link to line 3884" title="Link to line 3884">3884</a></span><span class="sl" id="A3885"><a class="line-link" href="#A3885" aria-label="Link to line 3885" title="Link to line 3885">3885</a>	<span class="nf"><a class="ref sym-ref" href="scsi_enc.c.html#fn-731" data-pop="function enc_update_request&#10;sys/cam/scsi/scsi_enc.c:731&#10;void enc_update_request(enc_softc_t *enc, uint32_t action)">enc_update_request</a></span><span class="p">(</span>enc<span class="p">,</span> SES_UPDATE_PAGES<span class="p">);</span></span><span class="sl" id="A3886"><a class="line-link" href="#A3886" aria-label="Link to line 3886" title="Link to line 3886">3886</a></span><span class="sl" id="A3887"><a class="line-link" href="#A3887" aria-label="Link to line 3887" title="Link to line 3887">3887</a>	<span class="cm">/*</span></span><span class="sl" id="A3888"><a class="line-link" href="#A3888" aria-label="Link to line 3888" title="Link to line 3888">3888</a><span class="cm">	 * The timed completion negotiation is deliberately disabled here; the XXX comment</span></span><span class="sl" id="A3889"><a class="line-link" href="#A3889" aria-label="Link to line 3889" title="Link to line 3889">3889</a><span class="cm">	 * notes that it should move into the FSM so that enclosure initialisation does not</span></span><span class="sl" id="A3890"><a class="line-link" href="#A3890" aria-label="Link to line 3890" title="Link to line 3890">3890</a><span class="cm">	 * block on a MODE SELECT that may time out.</span></span><span class="sl" id="A3891"><a class="line-link" href="#A3891" aria-label="Link to line 3891" title="Link to line 3891">3891</a><span class="cm">	 */</span></span><span class="sl" id="A3892"><a class="line-link" href="#A3892" aria-label="Link to line 3892" title="Link to line 3892">3892</a>	<span class="c1">// XXX: Move this to the FSM so it doesn't hang init</span></span><span class="sl" id="A3893"><a class="line-link" href="#A3893" aria-label="Link to line 3893" title="Link to line 3893">3893</a>	<span class="k">if</span> <span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="p">(</span><span class="kt">void</span><span class="p">)</span> <span class="nf"><a class="ref sym-ref" href="scsi_enc_ses.c.p2.html#fn-1198" data-pop="function ses_set_timed_completion&#10;sys/cam/scsi/scsi_enc_ses.c:1198&#10;static int ses_set_timed_completion(enc_softc_t *enc, uint8_t tc_en)">ses_set_timed_completion</a></span><span class="p">(</span>enc<span class="p">,</span> <span class="mi">1</span><span class="p">);</span></span><span class="sl" id="A3894"><a class="line-link" href="#A3894" aria-label="Link to line 3894" title="Link to line 3894">3894</a></span><span class="sl" id="A3895"><a class="line-link" href="#A3895" aria-label="Link to line 3895" title="Link to line 3895">3895</a>	<span class="k">return</span> <span class="p">(</span><span class="mi">0</span><span class="p">);</span></span><span class="sl" id="A3896"><a class="line-link" href="#A3896" aria-label="Link to line 3896" title="Link to line 3896">3896</a><span class="p">}</span></span></code></pre>
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 3,001–3,042 of 3,042</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="scsi_enc_ses.c.p5.html?view=commented" rel="prev">← Prev</a>
+    <a class="pager-num" href="scsi_enc_ses.c.html?view=commented">1</a><a class="pager-num" href="scsi_enc_ses.c.p2.html?view=commented">2</a><a class="pager-num" href="scsi_enc_ses.c.p3.html?view=commented">3</a><a class="pager-num" href="scsi_enc_ses.c.p4.html?view=commented">4</a><a class="pager-num" href="scsi_enc_ses.c.p5.html?view=commented">5</a><span class="pager-num current" aria-current="page">6</span>
+    
+  </div>
+</nav>
+
+  </div>
+  
+</div>
+
+<script type="application/json" id="inactive-variants">{"amd64":[[376,376],[453,454],[543,544],[548,548],[717,717],[723,723],[725,725],[893,893],[1287,1287],[1357,1357],[1405,1405],[1443,1443],[1481,1481],[1497,1497],[1805,1805],[1850,1850],[3010,3010]],"arm64":[[376,376],[453,454],[543,544],[548,548],[717,717],[723,723],[725,725],[893,893],[1287,1287],[1357,1357],[1405,1405],[1443,1443],[1481,1481],[1497,1497],[1805,1805],[1850,1850],[3010,3010]],"riscv":[[376,376],[453,454],[543,544],[548,548],[717,717],[723,723],[725,725],[893,893],[1287,1287],[1357,1357],[1405,1405],[1443,1443],[1481,1481],[1497,1497],[1805,1805],[1850,1850],[3010,3010]]}</script>
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../../../../assets/app.js" defer></script>
+</body>
+</html>

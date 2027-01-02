@@ -1,0 +1,204 @@
+
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">5 of 27 functions on lines 1,201–1,800</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="tcp_input.c.p2.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="tcp_input.c.html?view=functions">1</a><a class="pager-num" href="tcp_input.c.p2.html?view=functions">2</a><span class="pager-num current" aria-current="page">3</span><a class="pager-num" href="tcp_input.c.p4.html?view=functions">4</a><a class="pager-num" href="tcp_input.c.p5.html?view=functions">5</a><a class="pager-num" href="tcp_input.c.p6.html?view=functions">6</a><a class="pager-num" href="tcp_input.c.p7.html?view=functions">7</a>
+    <a class="pager-btn" href="tcp_input.c.p4.html?view=functions" rel="next">Next →</a>
+  </div>
+</nav>
+
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-1431">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">tcp_autorcvbuf</h3>
+          <div class="function-sig"><code>int tcp_autorcvbuf(struct <a class="ref sym-ref" href="../sys/mbuf.h.html#L329" title="mbuf" data-pop="struct mbuf&#10;sys/sys/mbuf.h:329&#10;struct mbuf { ... }&#10;Layout: sizeof 256 B, align 8, 28 fields">mbuf</a> *m, struct <a class="ref sym-ref" href="tcp.h.html#L48" title="tcphdr" data-pop="struct tcphdr&#10;sys/netinet/tcp.h:48&#10;struct tcphdr { ... }&#10;Attributes: packed&#10;Layout: sizeof 20 B, align 4, 10 fields">tcphdr</a> *th, struct <a class="ref sym-ref" href="../sys/socketvar.h.html#L109" title="socket" data-pop="struct socket&#10;sys/sys/socketvar.h:109&#10;struct socket { ... }&#10;Layout: sizeof 1024 B, align 64, 60 fields">socket</a> *so, struct <a class="ref sym-ref" href="tcp_var.h.html#L309" title="tcpcb" data-pop="struct tcpcb&#10;sys/netinet/tcp_var.h:309&#10;struct tcpcb { ... }">tcpcb</a> *tp, int tlen)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L1431">line 1431</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Automatic sizing of receive socket buffer.  Often the send buffer size is not optimally adjusted to the actual network conditions at hand (delay bandwidth product).  Setting the buffer size too small limits throughput on links with high bandwidth and high delay (eg. trans-continental/oceanic links). On the receive side the socket buffer memory is only rarely used to any significant extent.  This allows us to be much more aggressive in scaling the receive socket buffer.  For the case that the buffer space is actually used to a large extent and we run out of kernel memory we can simply drop the new segments; TCP on the sender will just retransmit it later.  Setting the buffer size too big may only consume too much kernel memory if the application doesn't read() from the socket or packet loss or reordering makes use of the reassembly queue. The criteria to step up the receive buffer one notch are: 1. Application has not set receive buffer size with <a class="ref sym-ref" href="../sys/socket.h.html#L155" title="SO_RCVBUF" data-pop="macro SO_RCVBUF&#10;sys/sys/socket.h:155&#10;#define SO_RCVBUF 0x1002 /* receive buffer size */">SO_RCVBUF</a>. Setting <a class="ref sym-ref" href="../sys/socket.h.html#L155" title="SO_RCVBUF" data-pop="macro SO_RCVBUF&#10;sys/sys/socket.h:155&#10;#define SO_RCVBUF 0x1002 /* receive buffer size */">SO_RCVBUF</a> clears <a class="ref sym-ref" href="../sys/sockbuf.h.html#L48" title="SB_AUTOSIZE" data-pop="macro SB_AUTOSIZE&#10;sys/sys/sockbuf.h:48&#10;#define SB_AUTOSIZE 0x800 /* automatically size socket buffer */">SB_AUTOSIZE</a>. 2. the number of bytes received during 1/2 of an sRTT is at least 3/8 of the current socket buffer size. 3. receive buffer size has not hit maximal automatic size; If all of the criteria are met, we increase the socket buffer by a 1/2 (bounded by the max). This allows us to keep ahead of slow-start but also makes it so our peer never gets limited by our rwnd which we then open up causing a burst. This algorithm does two steps per RTT at most and only if we receive a bulk stream w/o packet losses or reorderings. Shrinking the buffer during idle times is not necessary as it doesn't consume any memory when idle. TODO: Only step up if the application is actually serving the buffer to better manage the socket buffer resources.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="tcp_var.h.p3.html#L1432"><code>sys/netinet/tcp_var.h:1432</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">4</span></div>
+          <ul><li><a href="tcp_stacks/bbr.c.p15.html#fn-8415" data-pop="static int bbr_do_fastnewdata(struct mbuf *m, struct tcphdr *th, struct socket *so, struct tcpcb *tp, struct tcpopt *to, int32_t drop_hdrlen, int32_t tlen, uint32_t tiwin, int32_t nxt_pkt)">bbr_do_fastnewdata</a> <code>sys/netinet/tcp_stacks/bbr.c</code></li><li><a href="tcp_stacks/rack.c.p21.html#fn-12332" data-pop="static int rack_do_fastnewdata(struct mbuf *m, struct tcphdr *th, struct socket *so, struct tcpcb *tp, struct tcpopt *to, int32_t drop_hdrlen, int32_t tlen, uint32_t tiwin, int32_t nxt_pkt, uint8_t iptos)">rack_do_fastnewdata</a> <code>sys/netinet/tcp_stacks/rack.c</code></li><li><a href="tcp_stacks/rack.c.p21.html#fn-12035" data-pop="static int rack_process_data(struct mbuf *m, struct tcphdr *th, struct socket *so, struct tcpcb *tp, int32_t drop_hdrlen, int32_t tlen, uint32_t tiwin, int32_t thflags, int32_t nxt_pkt)">rack_process_data</a> <code>sys/netinet/tcp_stacks/rack.c</code></li><li><a href="tcp_input.c.p3.html#fn-1533" data-pop="void tcp_do_segment(struct tcpcb *tp, struct mbuf *m, struct tcphdr *th, int drop_hdrlen, int tlen, uint8_t iptos)">tcp_do_segment</a> <code>sys/netinet/tcp_input.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../sys/libkern.h.html#fn-93" data-pop="static __inline u_int min(u_int a, u_int b)">min</a> <code>sys/sys/libkern.h</code></li><li><a href="tcp_seq.h.html#fn-87" data-pop="static __inline uint32_t tcp_ts_getticks(void)">tcp_ts_getticks</a> <code>sys/netinet/tcp_seq.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1462">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">tcp_pulloutofband</h3>
+          <div class="function-sig"><code>static int tcp_pulloutofband(struct <a class="ref sym-ref" href="../sys/socketvar.h.html#L109" title="socket" data-pop="struct socket&#10;sys/sys/socketvar.h:109&#10;struct socket { ... }&#10;Layout: sizeof 1024 B, align 64, 60 fields">socket</a> *so, struct <a class="ref sym-ref" href="tcp.h.html#L48" title="tcphdr" data-pop="struct tcphdr&#10;sys/netinet/tcp.h:48&#10;struct tcphdr { ... }&#10;Attributes: packed&#10;Layout: sizeof 20 B, align 4, 10 fields">tcphdr</a> *th, struct <a class="ref sym-ref" href="../sys/mbuf.h.html#L329" title="mbuf" data-pop="struct mbuf&#10;sys/sys/mbuf.h:329&#10;struct mbuf { ... }&#10;Layout: sizeof 256 B, align 8, 28 fields">mbuf</a> *m, int off)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1462">line 1462</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Pull out of band byte out of a segment so it doesn't appear in the user's data queue. It is still reflected in the segment length for sequencing purposes.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="tcp_input.c.p3.html#fn-1533" data-pop="void tcp_do_segment(struct tcpcb *tp, struct mbuf *m, struct tcphdr *th, int drop_hdrlen, int tlen, uint8_t iptos)">tcp_do_segment</a> <code>sys/netinet/tcp_input.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../kern/uipc_mbuf.c.p2.html#fn-679" data-pop="void m_copydata(const struct mbuf *m, int off, int len, caddr_t cp)">m_copydata</a> <code>sys/kern/uipc_mbuf.c</code></li><li><a href="../kern/uipc_mbuf.c.html#fn-531" data-pop="struct mbuf * m_copym(struct mbuf *m, int off0, int len, int wait)">m_copym</a> <code>sys/kern/uipc_mbuf.c</code></li><li><a href="../sys/mbuf.h.p2.html#fn-1132" data-pop="static inline u_int m_extrefcnt(struct mbuf *m)">m_extrefcnt</a> <code>sys/sys/mbuf.h</code></li><li><a href="../amd64/amd64/machdep.c.p4.html#fn-2070" data-pop="void * memmove(void * _Nonnull dst, const void * _Nonnull src, size_t len)">memmove</a> <code>sys/amd64/amd64/machdep.c</code></li><li><a href="../contrib/openzfs/lib/libzpool/kernel.c.p2.html#fn-716" data-pop="__attribute__((noreturn)) void panic(const char *fmt, ...)">panic</a> <code>sys/contrib/openzfs/lib/libzpool/kernel.c</code></li><li><a href="../kern/kern_shutdown.c.p2.html#fn-882" data-pop="void panic(const char *fmt, ...)">panic</a> <code>sys/kern/kern_shutdown.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1512">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">tcp_input</h3>
+          <div class="function-sig"><code>int tcp_input(struct <a class="ref sym-ref" href="../sys/mbuf.h.html#L329" title="mbuf" data-pop="struct mbuf&#10;sys/sys/mbuf.h:329&#10;struct mbuf { ... }&#10;Layout: sizeof 256 B, align 8, 28 fields">mbuf</a> **mp, int *offp, int proto)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L1512">line 1512</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>IPv4 TCP entry point registered for <a class="ref sym-ref" href="in.h.html#L42" title="IPPROTO_TCP" data-pop="macro IPPROTO_TCP&#10;sys/netinet/in.h:42&#10;#define IPPROTO_TCP 6 /* tcp */">IPPROTO_TCP</a>; a thin wrapper that passes port 0 through to <a class="ref sym-ref" href="tcp_input.c.html#fn-594" title="tcp_input_with_port" data-pop="function tcp_input_with_port&#10;sys/netinet/tcp_input.c:594&#10;int tcp_input_with_port(struct mbuf **mp, int *offp, int proto, uint16_t port)">tcp_input_with_port</a>().</p></div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Developer's Handbook</span>
+        <a class="man-link handbook-link" href="https://docs.freebsd.org/en/books/developers-handbook/ipv6/#ipv6details" target="_blank" rel="noopener" title="Chapter 8. IPv6 Internals — …except TCP never convert network byte order into host byte order, to save the original packet. tcp_input(), udp6_input() and icmp6_input() can not assume that IP6 header is preceding the transport…">8.1.1. IPv6 ↗</a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="tcp_var.h.p3.html#L1431"><code>sys/netinet/tcp_var.h:1431</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="tcp_input.c.html#fn-594" data-pop="int tcp_input_with_port(struct mbuf **mp, int *offp, int proto, uint16_t port)">tcp_input_with_port</a> <code>sys/netinet/tcp_input.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1518">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">tcp_handle_wakeup</h3>
+          <div class="function-sig"><code>static void tcp_handle_wakeup(struct <a class="ref sym-ref" href="tcp_var.h.html#L309" title="tcpcb" data-pop="struct tcpcb&#10;sys/netinet/tcp_var.h:309&#10;struct tcpcb { ... }">tcpcb</a> *tp)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1518">line 1518</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Deferred reader wakeup helper. Data appended to the receive socket buffer sets <a class="ref sym-ref" href="tcp_var.h.p2.html#L780" title="TF_WAKESOR" data-pop="macro TF_WAKESOR&#10;sys/netinet/tcp_var.h:780&#10;#define TF_WAKESOR 0x00004000 /* wake up receive socket */">TF_WAKESOR</a> instead of calling <a class="ref sym-ref" href="../kern/uipc_sockbuf.c.html#fn-541" title="sorwakeup_locked" data-pop="function sorwakeup_locked&#10;sys/kern/uipc_sockbuf.c:541&#10;void sorwakeup_locked(struct socket *so)">sorwakeup_locked</a>() immediately, because the caller may still hold the receive buffer lock or be about to modify more state; this function performs the wakeup once the receive buffer lock is held. Requires the inpcb write lock.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="tcp_input.c.p3.html#fn-1533" data-pop="void tcp_do_segment(struct tcpcb *tp, struct mbuf *m, struct tcphdr *th, int drop_hdrlen, int tlen, uint8_t iptos)">tcp_do_segment</a> <code>sys/netinet/tcp_input.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../kern/uipc_sockbuf.c.html#fn-541" data-pop="void sorwakeup_locked(struct socket *so)">sorwakeup_locked</a> <code>sys/kern/uipc_sockbuf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1533">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">tcp_do_segment</h3>
+          <div class="function-sig"><code>void tcp_do_segment(struct <a class="ref sym-ref" href="tcp_var.h.html#L309" title="tcpcb" data-pop="struct tcpcb&#10;sys/netinet/tcp_var.h:309&#10;struct tcpcb { ... }">tcpcb</a> *tp, struct <a class="ref sym-ref" href="../sys/mbuf.h.html#L329" title="mbuf" data-pop="struct mbuf&#10;sys/sys/mbuf.h:329&#10;struct mbuf { ... }&#10;Layout: sizeof 256 B, align 8, 28 fields">mbuf</a> *m, struct <a class="ref sym-ref" href="tcp.h.html#L48" title="tcphdr" data-pop="struct tcphdr&#10;sys/netinet/tcp.h:48&#10;struct tcphdr { ... }&#10;Attributes: packed&#10;Layout: sizeof 20 B, align 4, 10 fields">tcphdr</a> *th, int drop_hdrlen, int tlen, uint8_t iptos)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L1533">line 1533</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Reference implementation of the TCP segment state machine, reached through tp-&gt;t_fb-&gt;tfb_tcp_do_segment(). It performs option parsing, ECN processing, header prediction, duplicate ACK and loss recovery handling, ACK processing with congestion control, urgent data handling, data delivery to the socket buffer, and FIN processing. Contract: the mbuf chain is always consumed, the inpcb write lock is always released, and the function returns void. Alternate stacks such as RACK and BBR provide their own versions with the same contract.</p></div>
+      
+      <div class="function-man">
+        <span class="call-title">Man page</span>
+        <a class="man-link" href="../../../man9/tcp_functions.html" title="Alternate TCP Stack Framework">tcp_functions(9)</a>
+      </div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="tcp_var.h.p3.html#L1435"><code>sys/netinet/tcp_var.h:1435</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="tcp_subr.c.html#L354"><code>sys/netinet/tcp_subr.c:354</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">78</span></div>
+          <ul><li><a href="../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../kern/kern_rwlock.c.p3.html#fn-1218" data-pop="void __rw_wunlock_hard(volatile uintptr_t *c, uintptr_t v LOCK_FILE_LINE_ARG_DEF)">__rw_wunlock_hard</a> <code>sys/kern/kern_rwlock.c</code></li><li><a href="tcp.h.html#fn-83" data-pop="static __inline uint16_t __tcp_get_flags(const struct tcphdr *th)">__tcp_get_flags</a> <code>sys/netinet/tcp.h</code></li><li><a href="../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="tcp_input.c.html#fn-290" data-pop="void cc_ack_received(struct tcpcb *tp, struct tcphdr *th, uint16_t nsegs, uint16_t type)">cc_ack_received</a> <code>sys/netinet/tcp_input.c</code></li><li><a href="tcp_output.c.html#fn-174" data-pop="void cc_after_idle(struct tcpcb *tp)">cc_after_idle</a> <code>sys/netinet/tcp_output.c</code></li><li><a href="tcp_input.c.html#fn-416" data-pop="void inline cc_cong_signal(struct tcpcb *tp, struct tcphdr *th, uint32_t type)">cc_cong_signal</a> <code>sys/netinet/tcp_input.c</code></li><li><a href="tcp_input.c.html#fn-361" data-pop="void cc_conn_init(struct tcpcb *tp)">cc_conn_init</a> <code>sys/netinet/tcp_input.c</code></li><li><a href="tcp_input.c.html#fn-482" data-pop="void inline cc_post_recovery(struct tcpcb *tp, struct tcphdr *th)">cc_post_recovery</a> <code>sys/netinet/tcp_input.c</code></li><li><a href="../riscv/include/counter.h.html#fn-78" data-pop="static inline void counter_u64_add(counter_u64_t c, int64_t inc)">counter_u64_add</a> <code>sys/riscv/include/counter.h</code></li><li><a href="../kern/kern_malloc.c.p2.html#fn-958" data-pop="void free(void *addr, struct malloc_type *mtp)">free</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="tcp_input.c.html#fn-271" data-pop="void hhook_run_tcp_est_in(struct tcpcb *tp, struct tcphdr *th, struct tcpopt *to)">hhook_run_tcp_est_in</a> <code>sys/netinet/tcp_input.c</code></li><li><a href="../sys/libkern.h.html#fn-88" data-pop="static __inline int imax(int a, int b)">imax</a> <code>sys/sys/libkern.h</code></li><li><a href="../sys/libkern.h.html#fn-89" data-pop="static __inline int imin(int a, int b)">imin</a> <code>sys/sys/libkern.h</code></li><li><a href="../kern/subr_prf.c.html#fn-308" data-pop="void log(int level, const char *fmt, ...)">log</a> <code>sys/kern/subr_prf.c</code></li><li><a href="../kern/uipc_mbuf.c.p2.html#fn-824" data-pop="void m_adj(struct mbuf *mp, int req_len)">m_adj</a> <code>sys/kern/uipc_mbuf.c</code></li><li><a href="../kern/kern_mbuf.c.p3.html#fn-1603" data-pop="void m_freem(struct mbuf *mb)">m_freem</a> <code>sys/kern/kern_mbuf.c</code></li><li><a href="../netpfil/ipfw/test/test_dn_sched.c.html#fn-9" data-pop="void m_freem(struct mbuf *m)">m_freem</a> <code>sys/netpfil/ipfw/test/test_dn_sched.c</code></li><li><a href="../security/mac/mac_socket.c.html#fn-262" data-pop="void mac_socketpeer_set_from_mbuf(struct mbuf *m, struct socket *so)">mac_socketpeer_set_from_mbuf</a> <code>sys/security/mac/mac_socket.c</code></li><li><a href="../sys/libkern.h.html#fn-92" data-pop="static __inline u_int max(u_int a, u_int b)">max</a> <code>sys/sys/libkern.h</code></li><li><a href="../sys/libkern.h.html#fn-93" data-pop="static __inline u_int min(u_int a, u_int b)">min</a> <code>sys/sys/libkern.h</code></li><li><a href="../kern/uipc_sockbuf.c.p2.html#fn-1044" data-pop="void sbappendstream_locked(struct sockbuf *sb, struct mbuf *m, int flags)">sbappendstream_locked</a> <code>sys/kern/uipc_sockbuf.c</code></li><li><a href="../sys/sockbuf.h.html#fn-267" data-pop="static inline u_int sbavail(struct sockbuf *sb)">sbavail</a> <code>sys/sys/sockbuf.h</code></li><li><a href="../kern/uipc_sockbuf.c.p3.html#fn-1686" data-pop="struct mbuf * sbcut_locked(struct sockbuf *sb, int len)">sbcut_locked</a> <code>sys/kern/uipc_sockbuf.c</code></li><li><a href="../kern/uipc_sockbuf.c.p3.html#fn-1694" data-pop="void sbdrop(struct sockbuf *sb, int len)">sbdrop</a> <code>sys/kern/uipc_sockbuf.c</code></li><li><a href="../kern/uipc_sockbuf.c.p2.html#fn-675" data-pop="bool sbreserve_locked(struct socket *so, sb_which which, u_long cc, struct thread *td)">sbreserve_locked</a> <code>sys/kern/uipc_sockbuf.c</code></li><li><a href="../sys/sockbuf.h.html#fn-296" data-pop="static inline long sbspace(struct sockbuf *sb)">sbspace</a> <code>sys/sys/sockbuf.h</code></li><li><a href="../kern/uipc_sockbuf.c.html#fn-408" data-pop="void socantrcvmore(struct socket *so)">socantrcvmore</a> <code>sys/kern/uipc_sockbuf.c</code></li><li><a href="../kern/uipc_socket.c.p8.html#fn-4460" data-pop="void sohasoutofband(struct socket *so)">sohasoutofband</a> <code>sys/kern/uipc_socket.c</code></li><li><a href="../kern/uipc_socket.c.p8.html#fn-4748" data-pop="void soisconnected(struct socket *so)">soisconnected</a> <code>sys/kern/uipc_socket.c</code></li><li><a href="../kern/uipc_socket.c.p9.html#fn-4840" data-pop="void soisdisconnected(struct socket *so)">soisdisconnected</a> <code>sys/kern/uipc_socket.c</code></li><li><a href="../kern/uipc_sockbuf.c.html#fn-541" data-pop="void sorwakeup_locked(struct socket *so)">sorwakeup_locked</a> <code>sys/kern/uipc_sockbuf.c</code></li><li><a href="../kern/uipc_sockbuf.c.html#fn-553" data-pop="void sowwakeup_locked(struct socket *so)">sowwakeup_locked</a> <code>sys/kern/uipc_sockbuf.c</code></li><li><a href="tcp_var.h.p3.html#fn-1625" data-pop="static inline void tcp_adapt_iss_check(struct tcpcb *tp)">tcp_adapt_iss_check</a> <code>sys/netinet/tcp_var.h</code></li><li><a href="tcp_input.c.p3.html#fn-1431" data-pop="int tcp_autorcvbuf(struct mbuf *m, struct tcphdr *th, struct socket *so, struct tcpcb *tp, int tlen)">tcp_autorcvbuf</a> <code>sys/netinet/tcp_input.c</code></li><li><a href="tcp_log_buf.h.html#fn-383" data-pop="static inline int tcp_bblogging_on(struct tcpcb *tp)">tcp_bblogging_on</a> <code>sys/netinet/tcp_log_buf.h</code></li><li><a href="tcp_sack.c.html#fn-467" data-pop="void tcp_clean_sackreport(struct tcpcb *tp)">tcp_clean_sackreport</a> <code>sys/netinet/tcp_sack.c</code></li><li><a href="tcp_subr.c.p5.html#fn-2524" data-pop="struct tcpcb * tcp_close(struct tcpcb *tp)">tcp_close</a> <code>sys/netinet/tcp_subr.c</code></li><li><a href="tcp_input.c.p7.html#fn-4139" data-pop="int tcp_compute_pipe(struct tcpcb *tp)">tcp_compute_pipe</a> <code>sys/netinet/tcp_input.c</code></li><li><a href="tcp_input.c.p7.html#fn-4016" data-pop="void tcp_do_prr_ack(struct tcpcb *tp, struct tcphdr *th, struct tcpopt *to, sackstatus_t sack_changed, u_int *maxsegp)">tcp_do_prr_ack</a> <code>sys/netinet/tcp_input.c</code></li><li><a href="tcp_input.c.p6.html#fn-3526" data-pop="void tcp_dooptions(struct tcpopt *to, u_char *cp, int cnt, int flags)">tcp_dooptions</a> <code>sys/netinet/tcp_input.c</code></li><li><a href="tcp_subr.c.p4.html#fn-2386" data-pop="struct tcpcb * tcp_drop(struct tcpcb *tp, int errno)">tcp_drop</a> <code>sys/netinet/tcp_subr.c</code></li><li><a href="tcp_input.c.p6.html#fn-3462" data-pop="void tcp_dropwithreset(struct mbuf *m, struct tcphdr *th, struct tcpcb *tp, int tlen)">tcp_dropwithreset</a> <code>sys/netinet/tcp_input.c</code></li><li><a href="tcp_ecn.c.html#fn-226" data-pop="void tcp_ecn_input_parallel_syn(struct tcpcb *tp, uint16_t thflags, int iptos)">tcp_ecn_input_parallel_syn</a> <code>sys/netinet/tcp_ecn.c</code></li><li><a href="tcp_ecn.c.html#fn-294" data-pop="int tcp_ecn_input_segment(struct tcpcb *tp, uint16_t thflags, int tlen, int pkts, int iptos)">tcp_ecn_input_segment</a> <code>sys/netinet/tcp_ecn.c</code></li><li><a href="tcp_ecn.c.html#fn-120" data-pop="void tcp_ecn_input_syn_sent(struct tcpcb *tp, uint16_t thflags, int iptos)">tcp_ecn_input_syn_sent</a> <code>sys/netinet/tcp_ecn.c</code></li><li><a href="tcp_fastopen.c.html#fn-504" data-pop="void tcp_fastopen_decrement_counter(unsigned int *counter)">tcp_fastopen_decrement_counter</a> <code>sys/netinet/tcp_fastopen.c</code></li><li><a href="tcp_fastopen.c.html#fn-980" data-pop="void tcp_fastopen_disable_path(struct tcpcb *tp)">tcp_fastopen_disable_path</a> <code>sys/netinet/tcp_fastopen.c</code></li><li><a href="tcp_fastopen.c.html#fn-1005" data-pop="void tcp_fastopen_update_cache(struct tcpcb *tp, uint16_t mss, uint8_t cookie_len, uint8_t *cookie)">tcp_fastopen_update_cache</a> <code>sys/netinet/tcp_fastopen.c</code></li><li><a href="tcp_sack.c.html#fn-924" data-pop="void tcp_free_sackholes(struct tcpcb *tp)">tcp_free_sackholes</a> <code>sys/netinet/tcp_sack.c</code></li><li><a href="tcp_input.c.p3.html#fn-1518" data-pop="static void tcp_handle_wakeup(struct tcpcb *tp)">tcp_handle_wakeup</a> <code>sys/netinet/tcp_input.c</code></li><li><a href="tcp_input.c.html#fn-259" data-pop="static bool inline tcp_is_sack_recovery(struct tcpcb *tp, struct tcpopt *to)">tcp_is_sack_recovery</a> <code>sys/netinet/tcp_input.c</code></li><li><a href="tcp_subr.c.p7.html#fn-4117" data-pop="char * tcp_log_addrs(struct in_conninfo *inc, struct tcphdr *th, const void *ip4hdr, const void *ip6hdr)">tcp_log_addrs</a> <code>sys/netinet/tcp_subr.c</code></li><li><a href="tcp_subr.c.p8.html#fn-4289" data-pop="void tcp_log_end_status(struct tcpcb *tp, uint8_t status)">tcp_log_end_status</a> <code>sys/netinet/tcp_subr.c</code></li><li><a href="tcp_log_buf.h.html#fn-580" data-pop="static inline struct tcp_log_buffer * tcp_log_event(struct tcpcb *tp, struct tcphdr *th, struct sockbuf *rxbuf, struct sockbuf *txbuf, uint8_t eventid, int errornum, uint32_t len, union tcp_log_stackspecific *stackinfo, int th_hostorder, const char *output_caller, const char *func, int line, const s...">tcp_log_event</a> <code>sys/netinet/tcp_log_buf.h</code></li><li><a href="tcp_subr.c.p7.html#fn-3768" data-pop="u_int tcp_maxseg(const struct tcpcb *tp)">tcp_maxseg</a> <code>sys/netinet/tcp_subr.c</code></li><li><a href="tcp_input.c.p7.html#fn-3889" data-pop="void tcp_mss(struct tcpcb *tp, int offer)">tcp_mss</a> <code>sys/netinet/tcp_input.c</code></li><li><a href="tcp_input.c.p7.html#fn-4104" data-pop="void tcp_newreno_partial_ack(struct tcpcb *tp, struct tcphdr *th)">tcp_newreno_partial_ack</a> <code>sys/netinet/tcp_input.c</code></li><li><a href="tcp_var.h.p2.html#fn-656" data-pop="static inline int tcp_output(struct tcpcb *tp)">tcp_output</a> <code>sys/netinet/tcp_var.h</code></li><li><a href="tcp_var.h.p2.html#fn-752" data-pop="static int inline tcp_packets_this_ack(struct tcpcb *tp, tcp_seq ack)">tcp_packets_this_ack</a> <code>sys/netinet/tcp_var.h</code></li><li><a href="tcp_input.c.p3.html#fn-1462" data-pop="static int tcp_pulloutofband(struct socket *so, struct tcphdr *th, struct mbuf *m, int off)">tcp_pulloutofband</a> <code>sys/netinet/tcp_input.c</code></li><li><a href="tcp_reass.c.html#fn-516" data-pop="int tcp_reass(struct tcpcb *tp, struct tcphdr *th, tcp_seq *seq_start, int *tlenp, struct mbuf *m)">tcp_reass</a> <code>sys/netinet/tcp_reass.c</code></li><li><a href="tcp_sack.c.html#fn-949" data-pop="void tcp_resend_sackholes(struct tcpcb *tp)">tcp_resend_sackholes</a> <code>sys/netinet/tcp_sack.c</code></li><li><a href="tcp_sack.c.html#fn-1110" data-pop="int tcp_sack_adjust(struct tcpcb *tp)">tcp_sack_adjust</a> <code>sys/netinet/tcp_sack.c</code></li><li><a href="tcp_sack.c.html#fn-575" data-pop="sackstatus_t tcp_sack_doack(struct tcpcb *tp, struct tcpopt *to, tcp_seq th_ack)">tcp_sack_doack</a> <code>sys/netinet/tcp_sack.c</code></li><li><a href="tcp_sack.c.html#fn-1155" data-pop="void tcp_sack_lost_retransmission(struct tcpcb *tp, struct tcphdr *th)">tcp_sack_lost_retransmission</a> <code>sys/netinet/tcp_sack.c</code></li><li><a href="tcp_sack.c.html#fn-970" data-pop="void tcp_sack_partialack(struct tcpcb *tp, struct tcphdr *th, u_int *maxsegp)">tcp_sack_partialack</a> <code>sys/netinet/tcp_sack.c</code></li><li><a href="tcp_subr.c.p4.html#fn-2206" data-pop="void tcp_send_challenge_ack(struct tcpcb *tp, struct tcphdr *th, struct mbuf *m)">tcp_send_challenge_ack</a> <code>sys/netinet/tcp_subr.c</code></li><li><a href="tcp_subr.c.p8.html#fn-4214" data-pop="void tcp_state_change(struct tcpcb *tp, int newstate)">tcp_state_change</a> <code>sys/netinet/tcp_subr.c</code></li><li><a href="tcp_timer.c.html#fn-908" data-pop="void tcp_timer_activate(struct tcpcb *tp, tt_which which, u_int delta)">tcp_timer_activate</a> <code>sys/netinet/tcp_timer.c</code></li><li><a href="tcp_timer.c.html#fn-941" data-pop="bool tcp_timer_active(struct tcpcb *tp, tt_which which)">tcp_timer_active</a> <code>sys/netinet/tcp_timer.c</code></li><li><a href="tcp_seq.h.html#fn-87" data-pop="static __inline uint32_t tcp_ts_getticks(void)">tcp_ts_getticks</a> <code>sys/netinet/tcp_seq.h</code></li><li><a href="tcp_timewait.c.html#fn-153" data-pop="void tcp_twstart(struct tcpcb *tp)">tcp_twstart</a> <code>sys/netinet/tcp_timewait.c</code></li><li><a href="tcp_sack.c.html#fn-192" data-pop="void tcp_update_dsack_list(struct tcpcb *tp, tcp_seq rcv_start, tcp_seq rcv_end)">tcp_update_dsack_list</a> <code>sys/netinet/tcp_sack.c</code></li><li><a href="tcp_sack.c.html#fn-288" data-pop="void tcp_update_sack_list(struct tcpcb *tp, tcp_seq rcv_start, tcp_seq rcv_end)">tcp_update_sack_list</a> <code>sys/netinet/tcp_sack.c</code></li><li><a href="tcp_input.c.p7.html#fn-3632" data-pop="void tcp_xmit_timer(struct tcpcb *tp, int rtt)">tcp_xmit_timer</a> <code>sys/netinet/tcp_input.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">5 of 27 functions on lines 1,201–1,800</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="tcp_input.c.p2.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="tcp_input.c.html?view=functions">1</a><a class="pager-num" href="tcp_input.c.p2.html?view=functions">2</a><span class="pager-num current" aria-current="page">3</span><a class="pager-num" href="tcp_input.c.p4.html?view=functions">4</a><a class="pager-num" href="tcp_input.c.p5.html?view=functions">5</a><a class="pager-num" href="tcp_input.c.p6.html?view=functions">6</a><a class="pager-num" href="tcp_input.c.p7.html?view=functions">7</a>
+    <a class="pager-btn" href="tcp_input.c.p4.html?view=functions" rel="next">Next →</a>
+  </div>
+</nav>
+

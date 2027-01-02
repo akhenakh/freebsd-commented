@@ -1,0 +1,190 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-206">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dcu_probe</h3>
+          <div class="function-sig"><code>static int dcu_probe(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L206">line 206</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>DEVICE_PROBE implementation. It rejects nodes marked "disabled" in the device tree via <a class="ref sym-ref" href="../../../dev/ofw/ofw_bus_subr.c.html#fn-189" title="ofw_bus_status_okay" data-pop="function ofw_bus_status_okay&#10;sys/dev/ofw/ofw_bus_subr.c:189&#10;int ofw_bus_status_okay(device_t dev)">ofw_bus_status_okay</a>(), then requires the compatible string "fsl,mvf600-dcu4" via <a class="ref sym-ref" href="../../../dev/ofw/ofw_bus_subr.c.html#fn-265" title="ofw_bus_is_compatible" data-pop="function ofw_bus_is_compatible&#10;sys/dev/ofw/ofw_bus_subr.c:265&#10;int ofw_bus_is_compatible(device_t dev, const char *onecompat)">ofw_bus_is_compatible</a>(); either failure returns ENXIO so that newbus offers the device to another driver. On success it records a human-readable description with <a class="ref sym-ref" href="../../../kern/subr_bus.c.p4.html#fn-2104" title="device_set_desc" data-pop="function device_set_desc&#10;sys/kern/subr_bus.c:2104&#10;void device_set_desc(device_t dev, const char *desc)">device_set_desc</a>() and returns <a class="ref sym-ref" href="../../../sys/bus.h.html#L837" title="BUS_PROBE_DEFAULT" data-pop="macro BUS_PROBE_DEFAULT&#10;sys/sys/bus.h:837&#10;#define BUS_PROBE_DEFAULT (-20) /* Base OS default driver */">BUS_PROBE_DEFAULT</a>, the lowest positive priority, so a more specific driver could still win the auction in <a class="ref sym-ref" href="../../../kern/subr_bus.c.p3.html#fn-1676" title="device_probe_child" data-pop="function device_probe_child&#10;sys/kern/subr_bus.c:1676&#10;int device_probe_child(device_t dev, device_t child)">device_probe_child</a>().</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../../kern/subr_bus.c.p4.html#fn-2104" data-pop="void device_set_desc(device_t dev, const char *desc)">device_set_desc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../dev/ofw/ofw_bus_subr.c.html#fn-265" data-pop="int ofw_bus_is_compatible(device_t dev, const char *onecompat)">ofw_bus_is_compatible</a> <code>sys/dev/ofw/ofw_bus_subr.c</code></li><li><a href="../../../dev/ofw/ofw_bus_subr.c.html#fn-189" data-pop="int ofw_bus_status_okay(device_t dev)">ofw_bus_status_okay</a> <code>sys/dev/ofw/ofw_bus_subr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-220">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dcu_intr</h3>
+          <div class="function-sig"><code>static void dcu_intr(void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L220">line 220</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Interrupt handler registered with <a class="ref sym-ref" href="../../../kern/subr_bus.c.p9.html#fn-4816" title="bus_setup_intr" data-pop="function bus_setup_intr&#10;sys/kern/subr_bus.c:4816&#10;int bus_setup_intr(device_t dev, struct resource *r, int flags, driver_filter_t filter, driver_intr_t handler, void *arg, void **cookiep)">bus_setup_intr</a>(). It performs the only thing the DCU currently needs at interrupt time: read <a class="ref sym-ref" href="vf_dcu4.c.html#L107" title="DCU_INT_STATUS" data-pop="macro DCU_INT_STATUS&#10;sys/arm/freescale/vybrid/vf_dcu4.c:107&#10;#define DCU_INT_STATUS 0x02C /* Interrupt Status */">DCU_INT_STATUS</a> and write the same value back, which clears the pending bits because that register is write-1-to-clear. No filter routine is supplied, so this runs as a full interrupt thread; since <a class="ref sym-ref" href="vf_dcu4.c.html#fn-283" title="dcu_init" data-pop="function dcu_init&#10;sys/arm/freescale/vybrid/vf_dcu4.c:283&#10;static int dcu_init(struct dcu_softc *sc)">dcu_init</a>() masks every source in <a class="ref sym-ref" href="vf_dcu4.c.html#L108" title="DCU_INT_MASK" data-pop="macro DCU_INT_MASK&#10;sys/arm/freescale/vybrid/vf_dcu4.c:108&#10;#define DCU_INT_MASK 0x030 /* Interrupt Mask */">DCU_INT_MASK</a>, it is not expected to fire in practice.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="vf_dcu4.c.html#L382"><code>sys/arm/freescale/vybrid/vf_dcu4.c:382</code> · dcu_attach()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-235">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">get_panel_info</h3>
+          <div class="function-sig"><code>static int get_panel_info(struct <a class="ref sym-ref" href="vf_dcu4.c.html#L188" title="dcu_softc" data-pop="struct dcu_softc&#10;sys/arm/freescale/vybrid/vf_dcu4.c:188&#10;struct dcu_softc { ... }&#10;Layout: sizeof 264 B, align 8, 8 fields">dcu_softc</a> *sc, struct <a class="ref sym-ref" href="vf_dcu4.c.html#L175" title="panel_info" data-pop="struct panel_info&#10;sys/arm/freescale/vybrid/vf_dcu4.c:175&#10;struct panel_info { ... }&#10;Layout: sizeof 40 B, align 4, 10 fields">panel_info</a> *panel)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L235">line 235</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Reads the LCD panel description from the device tree node of this device. Each property is fetched in two steps: <a class="ref sym-ref" href="../../../dev/ofw/openfirm.c.html#fn-374" title="OF_getproplen" data-pop="function OF_getproplen&#10;sys/dev/ofw/openfirm.c:374&#10;ssize_t OF_getproplen(phandle_t package, const char *propname)">OF_getproplen</a>() establishes the encoded length (and detects absence, returning ENXIO), then <a class="ref sym-ref" href="../../../dev/ofw/openfirm.c.html#fn-403" title="OF_getencprop" data-pop="function OF_getencprop&#10;sys/dev/ofw/openfirm.c:403&#10;ssize_t OF_getencprop(phandle_t node, const char *propname, pcell_t *buf, size_t len)">OF_getencprop</a>() copies the big-endian cells into dts_value with the byte order already converted. The caller supplies the destination struct; on any missing property the function returns ENXIO and leaves the remaining fields untouched, so <a class="ref sym-ref" href="vf_dcu4.c.html#fn-361" title="dcu_attach" data-pop="function dcu_attach&#10;sys/arm/freescale/vybrid/vf_dcu4.c:361&#10;static int dcu_attach(device_t dev)">dcu_attach</a>() treats the whole panel description as mandatory. Note that the return value of <a class="ref sym-ref" href="../../../dev/ofw/openfirm.c.html#fn-403" title="OF_getencprop" data-pop="function OF_getencprop&#10;sys/dev/ofw/openfirm.c:403&#10;ssize_t OF_getencprop(phandle_t node, const char *propname, pcell_t *buf, size_t len)">OF_getencprop</a>() is not checked, relying on the preceding length check.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="vf_dcu4.c.html#fn-361" data-pop="static int dcu_attach(device_t dev)">dcu_attach</a> <code>sys/arm/freescale/vybrid/vf_dcu4.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../../dev/ofw/openfirm.c.html#fn-403" data-pop="ssize_t OF_getencprop(phandle_t node, const char *propname, pcell_t *buf, size_t len)">OF_getencprop</a> <code>sys/dev/ofw/openfirm.c</code></li><li><a href="../../../dev/ofw/openfirm.c.html#fn-374" data-pop="ssize_t OF_getproplen(phandle_t package, const char *propname)">OF_getproplen</a> <code>sys/dev/ofw/openfirm.c</code></li><li><a href="../../../dev/ofw/ofw_bus.h.html#fn-60" data-pop="static __inline phandle_t ofw_bus_get_node(device_t dev)">ofw_bus_get_node</a> <code>sys/dev/ofw/ofw_bus.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-283">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dcu_init</h3>
+          <div class="function-sig"><code>static int dcu_init(struct <a class="ref sym-ref" href="vf_dcu4.c.html#L188" title="dcu_softc" data-pop="struct dcu_softc&#10;sys/arm/freescale/vybrid/vf_dcu4.c:188&#10;struct dcu_softc { ... }&#10;Layout: sizeof 264 B, align 8, 8 fields">dcu_softc</a> *sc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L283">line 283</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Programs the DCU4 from the panel timing and the framebuffer geometry already recorded in sc-&gt;<a class="ref sym-ref" href="vf_sai.c.html#L136" title="sc_info" data-pop="struct sc_info&#10;sys/arm/freescale/vybrid/vf_sai.c:136&#10;struct sc_info { ... }&#10;Layout: sizeof 160 B, align 8, 18 fields">sc_info</a> by <a class="ref sym-ref" href="vf_dcu4.c.html#fn-361" title="dcu_attach" data-pop="function dcu_attach&#10;sys/arm/freescale/vybrid/vf_dcu4.c:361&#10;static int dcu_attach(device_t dev)">dcu_attach</a>(). It writes the display size, the horizontal and vertical sync parameters, the background colour, the pixel clock divider and the sync polarity, then a fixed threshold, masks all interrupts, clears every layer descriptor, configures layer 0 as the single opaque 24bpp framebuffer layer, and finally switches the controller into normal raster mode. It always returns 0; there is no failure path because every step is an unconditional register write.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="vf_dcu4.c.html#fn-361" data-pop="static int dcu_attach(device_t dev)">dcu_attach</a> <code>sys/arm/freescale/vybrid/vf_dcu4.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-361">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dcu_attach</h3>
+          <div class="function-sig"><code>static int dcu_attach(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L361">line 361</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>DEVICE_ATTACH implementation. It allocates the memory and interrupt resources described by <a class="ref sym-ref" href="vf_dcu4.c.html#L199" title="dcu_spec" data-pop="variable dcu_spec&#10;sys/arm/freescale/vybrid/vf_dcu4.c:199&#10;static struct resource_spec dcu_spec[] = { { SYS_RES_MEMORY, 0, RF_ACTIVE }, { SYS_RES_IRQ, 0, RF_ACTIVE }, { -1, 0 } };">dcu_spec</a>[], maps the registers, installs <a class="ref sym-ref" href="vf_dcu4.c.html#fn-220" title="dcu_intr" data-pop="function dcu_intr&#10;sys/arm/freescale/vybrid/vf_dcu4.c:220&#10;static void dcu_intr(void *arg)">dcu_intr</a>(), reads the panel description, turns the backlight on through the GPIO driver, allocates a physically contiguous 24bpp framebuffer, programs the hardware with <a class="ref sym-ref" href="vf_dcu4.c.html#fn-283" title="dcu_init" data-pop="function dcu_init&#10;sys/arm/freescale/vybrid/vf_dcu4.c:283&#10;static int dcu_init(struct dcu_softc *sc)">dcu_init</a>(), and finally creates and attaches an fbd(4) child that consumes <a class="ref sym-ref" href="vf_sai.c.html#L136" title="sc_info" data-pop="struct sc_info&#10;sys/arm/freescale/vybrid/vf_sai.c:136&#10;struct sc_info { ... }&#10;Layout: sizeof 160 B, align 8, 18 fields">sc_info</a>. Failure paths return ENXIO but do not release the resources or tear down the interrupt handler already acquired, and the return value of <a class="ref sym-ref" href="vf_dcu4.c.html#fn-283" title="dcu_init" data-pop="function dcu_init&#10;sys/arm/freescale/vybrid/vf_dcu4.c:283&#10;static int dcu_init(struct dcu_softc *sc)">dcu_init</a>() is ignored.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">19</span></div>
+          <ul><li><a href="../../../kern/subr_bus.c.p8.html#fn-4615" data-pop="int bus_alloc_resources(device_t dev, struct resource_spec *rs, struct resource **res)">bus_alloc_resources</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p9.html#fn-4816" data-pop="int bus_setup_intr(device_t dev, struct resource *r, int flags, driver_filter_t filter, driver_intr_t handler, void *arg, void **cookiep)">bus_setup_intr</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/kern_malloc.c.html#fn-472" data-pop="void * contigmalloc(unsigned long osize, struct malloc_type *type, int flags, vm_paddr_t low, vm_paddr_t high, unsigned long alignment, vm_paddr_t boundary)">contigmalloc</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="vf_dcu4.c.html#fn-283" data-pop="static int dcu_init(struct dcu_softc *sc)">dcu_init</a> <code>sys/arm/freescale/vybrid/vf_dcu4.c</code></li><li><a href="../../../kern/subr_bus.c.p2.html#fn-637" data-pop="devclass_t devclass_find(const char *classname)">devclass_find</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p2.html#fn-997" data-pop="device_t devclass_get_device(devclass_t dc, int unit)">devclass_get_device</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p3.html#fn-1461" data-pop="device_t device_add_child(device_t dev, const char *name, int unit)">device_add_child</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-1939" data-pop="const char * device_get_nameunit(device_t dev)">device_get_nameunit</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-1948" data-pop="int device_get_unit(device_t dev)">device_get_unit</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p5.html#fn-2567" data-pop="int device_probe_and_attach(device_t dev)">device_probe_and_attach</a> <code>sys/kern/subr_bus.c</code></li><li><a href="vf_dcu4.c.html#fn-235" data-pop="static int get_panel_info(struct dcu_softc *sc, struct panel_info *panel)">get_panel_info</a> <code>sys/arm/freescale/vybrid/vf_dcu4.c</code></li><li><a href="../../../amd64/amd64/machdep.c.p4.html#fn-2063" data-pop="void * memset(void *buf, int c, size_t len)">memset</a> <code>sys/amd64/amd64/machdep.c</code></li><li><a href="../../../i386/i386/pmap_base.c.html#fn-483" data-pop="vm_paddr_t pmap_kextract(vm_offset_t va)">pmap_kextract</a> <code>sys/i386/i386/pmap_base.c</code></li><li><a href="../../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li><li><a href="../../../kern/subr_rman.c.html#fn-861" data-pop="bus_space_handle_t rman_get_bushandle(const struct resource *r)">rman_get_bushandle</a> <code>sys/kern/subr_rman.c</code></li><li><a href="../../../kern/subr_rman.c.html#fn-847" data-pop="bus_space_tag_t rman_get_bustag(const struct resource *r)">rman_get_bustag</a> <code>sys/kern/subr_rman.c</code></li><li><a href="vf_tcon.c.html#fn-72" data-pop="uint32_t tcon_bypass(void)">tcon_bypass</a> <code>sys/arm/freescale/vybrid/vf_tcon.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-444">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dcu4_fb_getinfo</h3>
+          <div class="function-sig"><code>static struct <a class="ref sym-ref" href="../../../sys/fbio.h.html#L128" title="fb_info" data-pop="struct fb_info&#10;sys/sys/fbio.h:128&#10;struct fb_info { ... }&#10;Layout: sizeof 200 B, align 8, 22 fields">fb_info</a> * dcu4_fb_getinfo(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L444">line 444</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Implementation of the fb_getinfo() device method. It simply returns a pointer to the softc's struct <a class="ref sym-ref" href="../../../sys/fbio.h.html#L128" title="fb_info" data-pop="struct fb_info&#10;sys/sys/fbio.h:128&#10;struct fb_info { ... }&#10;Layout: sizeof 200 B, align 8, 22 fields">fb_info</a>, which the fbd(4) child uses to learn the framebuffer geometry and addresses. The pointer must remain valid for the lifetime of the device, which is why <a class="ref sym-ref" href="vf_sai.c.html#L136" title="sc_info" data-pop="struct sc_info&#10;sys/arm/freescale/vybrid/vf_sai.c:136&#10;struct sc_info { ... }&#10;Layout: sizeof 160 B, align 8, 18 fields">sc_info</a> lives inside the softc rather than on the stack.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

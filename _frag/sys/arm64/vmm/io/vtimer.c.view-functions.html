@@ -1,0 +1,763 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-75">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vtimer_virtual_timer_intr</h3>
+          <div class="function-sig"><code>static int vtimer_virtual_timer_intr(void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L75">line 75</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Interrupt handler for the timer IRQ allocated by <a class="ref sym-ref" href="vtimer.c.html#fn-547" title="vtimer_attach" data-pop="function vtimer_attach&#10;sys/arm64/vmm/io/vtimer.c:547&#10;static int vtimer_attach(device_t dev)">vtimer_attach</a>(). It runs on the host CPU that took the interrupt and decides whether the guest's virtual timer has expired. <a class="ref sym-ref" href="../vmm_arm64.c.html#fn-116" title="arm64_get_active_vcpu" data-pop="function arm64_get_active_vcpu&#10;sys/arm64/vmm/vmm_arm64.c:116&#10;struct hypctx * arm64_get_active_vcpu(void)">arm64_get_active_vcpu</a>() returns the hypctx that <a class="ref sym-ref" href="../vmm_arm64.c.html#fn-1079" title="vmmops_run" data-pop="function vmmops_run&#10;sys/arm64/vmm/vmm_arm64.c:1079&#10;int vmmops_run(void *vcpui, register_t pc, pmap_t pmap, struct vm_eventinfo *evinfo)">vmmops_run</a>() last entered on this CPU (see <a class="ref sym-ref" href="../vmm_arm64.c.html#fn-110" title="arm64_set_active_vcpu" data-pop="function arm64_set_active_vcpu&#10;sys/arm64/vmm/vmm_arm64.c:110&#10;static inline void arm64_set_active_vcpu(struct hypctx *hypctx)">arm64_set_active_vcpu</a>() in <a class="ref file-ref" href="../vmm_arm64.c.html">sys/arm64/vmm/vmm_arm64.c</a>); a NULL result means no vcpu is running here, which the code treats as the VM having been destroyed. The counter is read as cntpct_el0 minus hyp-&gt;vtimer.cntvoff_el2 so it is in the same domain as the guest's compare value, and only a level-triggered <a class="ref sym-ref" href="vtimer.h.html#L35" title="GT_VIRT_IRQ" data-pop="macro GT_VIRT_IRQ&#10;sys/arm64/vmm/io/vtimer.h:35&#10;#define GT_VIRT_IRQ 27">GT_VIRT_IRQ</a> is injected when the compare value has passed. Every unexpected state is reported with <a class="ref sym-ref" href="../arm64.h.html#L160" title="eprintf" data-pop="macro eprintf&#10;sys/arm64/vmm/arm64.h:160&#10;#define eprintf(fmt, ...) printf(&quot;%s:%d &quot; fmt, __func__, __LINE__, ##__VA_ARGS__)">eprintf</a>() and falls through to the common exit path.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="vtimer.c.html#L558"><code>sys/arm64/vmm/io/vtimer.c:558</code> · vtimer_attach()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../vmm_arm64.c.html#fn-116" data-pop="struct hypctx * arm64_get_active_vcpu(void)">arm64_get_active_vcpu</a> <code>sys/arm64/vmm/vmm_arm64.c</code></li><li><a href="../../../../lib/libpmc/pmu-events/jevents.c.html#fn-111" data-pop="int eprintf(int level, int var, const char *fmt, ...)">eprintf</a> <code>lib/libpmc/pmu-events/jevents.c</code></li><li><a href="../../../dev/vmm/vmm_vm.h.html#fn-78" data-pop="static inline int vcpu_vcpuid(struct vcpu *vcpu)">vcpu_vcpuid</a> <code>sys/dev/vmm/vmm_vm.h</code></li><li><a href="vgic.c.html#fn-101" data-pop="int vgic_inject_irq(struct hyp *hyp, int vcpuid, uint32_t irqid, bool level)">vgic_inject_irq</a> <code>sys/arm64/vmm/io/vgic.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-123">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vtimer_init</h3>
+          <div class="function-sig"><code>int vtimer_init(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L123">line 123</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Called from <a class="ref sym-ref" href="../vmm_arm64.c.html#fn-234" title="vmmops_modinit" data-pop="function vmmops_modinit&#10;sys/arm64/vmm/vmm_arm64.c:234&#10;int vmmops_modinit(int ipinum)">vmmops_modinit</a>() in <a class="ref file-ref" href="../vmm_arm64.c.html">sys/arm64/vmm/vmm_arm64.c</a> when the vmm module loads. It caches the counter frequency because the guest must observe exactly the same frequency as the host: CNTFRQ_EL0 is readable by the guest, and a mismatch with the guest's device tree would break every time calculation the guest makes.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vtimer.h.html#L69"><code>sys/arm64/vmm/io/vtimer.h:69</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../vmm_arm64.c.html#fn-234" data-pop="int vmmops_modinit(int ipinum)">vmmops_modinit</a> <code>sys/arm64/vmm/vmm_arm64.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-136">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vtimer_vminit</h3>
+          <div class="function-sig"><code>void vtimer_vminit(struct <a class="ref sym-ref" href="../arm64.h.html#L141" title="hyp" data-pop="struct hyp&#10;sys/arm64/vmm/arm64.h:141&#10;struct hyp { ... }&#10;Layout: sizeof 72 B, align 8, 9 fields">hyp</a> *<a class="ref sym-ref" href="../arm64.h.html#L141" title="hyp" data-pop="struct hyp&#10;sys/arm64/vmm/arm64.h:141&#10;struct hyp { ... }&#10;Layout: sizeof 72 B, align 8, 9 fields">hyp</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L136">line 136</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Called from <a class="ref sym-ref" href="../vmm_arm64.c.html#fn-512" title="vmmops_init" data-pop="function vmmops_init&#10;sys/arm64/vmm/vmm_arm64.c:512&#10;void * vmmops_init(struct vm *vm, pmap_t pmap)">vmmops_init</a>() for each new VM. It fills in hyp-&gt;vtimer.cnthctl_el2, the CNTHCTL_EL2 value that is in effect while the guest runs, deciding which counter accesses trap to EL2, and initialises the per-VM counter offset. The ecv_poff decision combines the <a class="ref sym-ref" href="vtimer.c.html#L67" title="allow_ecv_phys" data-pop="variable allow_ecv_phys&#10;sys/arm64/vmm/io/vtimer.c:67&#10;static bool allow_ecv_phys = false;">allow_ecv_phys</a> sysctl with the <a class="ref sym-ref" href="../arm64.h.html#L149" title="HYP_FEAT_ECV_POFF" data-pop="macro HYP_FEAT_ECV_POFF&#10;sys/arm64/vmm/arm64.h:149&#10;#define HYP_FEAT_ECV_POFF (0x1ul &lt;&lt; 1)">HYP_FEAT_ECV_POFF</a> capability bit that <a class="ref sym-ref" href="../vmm_arm64.c.html#fn-512" title="vmmops_init" data-pop="function vmmops_init&#10;sys/arm64/vmm/vmm_arm64.c:512&#10;void * vmmops_init(struct vm *vm, pmap_t pmap)">vmmops_init</a>() derived from ID_AA64MMFR0_EL1; when it is set the guest may use the physical counter registers directly, otherwise those accesses trap and are handled by the vtimer_phys_* emulation functions.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vtimer.h.html#L70"><code>sys/arm64/vmm/io/vtimer.h:70</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../vmm_arm64.c.html#fn-512" data-pop="void * vmmops_init(struct vm *vm, pmap_t pmap)">vmmops_init</a> <code>sys/arm64/vmm/vmm_arm64.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../arm64/machdep.c.html#fn-256" data-pop="bool in_vhe(void)">in_vhe</a> <code>sys/arm64/arm64/machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-211">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vtimer_cpuinit</h3>
+          <div class="function-sig"><code>void vtimer_cpuinit(struct <a class="ref sym-ref" href="../arm64.h.html#L45" title="hypctx" data-pop="struct hypctx&#10;sys/arm64/vmm/arm64.h:45&#10;struct hypctx { ... }">hypctx</a> *<a class="ref sym-ref" href="../arm64.h.html#L45" title="hypctx" data-pop="struct hypctx&#10;sys/arm64/vmm/arm64.h:45&#10;struct hypctx { ... }">hypctx</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L211">line 211</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Called from <a class="ref sym-ref" href="../vmm_arm64.c.html#fn-555" title="vmmops_vcpu_init" data-pop="function vmmops_vcpu_init&#10;sys/arm64/vmm/vmm_arm64.c:555&#10;void * vmmops_vcpu_init(void *vmi, struct vcpu *vcpu1, int vcpuid)">vmmops_vcpu_init</a>() for each vcpu of a VM. It prepares the per-vcpu timer state: the emulated physical timer starts masked and disabled, each timer gets its own sleepable mutex and callout used to deliver a future expiry, and the GIC interrupt id is recorded (<a class="ref sym-ref" href="vtimer.h.html#L34" title="GT_PHYS_NS_IRQ" data-pop="macro GT_PHYS_NS_IRQ&#10;sys/arm64/vmm/io/vtimer.h:34&#10;#define GT_PHYS_NS_IRQ 30">GT_PHYS_NS_IRQ</a> for the emulated physical timer, <a class="ref sym-ref" href="vtimer.h.html#L35" title="GT_VIRT_IRQ" data-pop="macro GT_VIRT_IRQ&#10;sys/arm64/vmm/io/vtimer.h:35&#10;#define GT_VIRT_IRQ 27">GT_VIRT_IRQ</a> for the virtual timer). The mutexes are <a class="ref sym-ref" href="../../../sys/mutex.h.html#L51" title="MTX_DEF" data-pop="macro MTX_DEF&#10;sys/sys/mutex.h:51&#10;#define MTX_DEF 0x00000000 /* DEFAULT (sleep) lock */">MTX_DEF</a> rather than spin mutexes because the callouts run in softclock thread context.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vtimer.h.html#L71"><code>sys/arm64/vmm/io/vtimer.h:71</code></a><a class="man-link" href="../../../riscv/vmm/vmm_vtimer.h.html#L44"><code>sys/riscv/vmm/vmm_vtimer.h:44</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="../vmm_arm64.c.html#fn-555" data-pop="void * vmmops_vcpu_init(void *vmi, struct vcpu *vcpu1, int vcpuid)">vmmops_vcpu_init</a> <code>sys/arm64/vmm/vmm_arm64.c</code></li><li><a href="../../../riscv/vmm/vmm_riscv.c.html#fn-198" data-pop="void * vmmops_vcpu_init(void *vmi, struct vcpu *vcpu1, int vcpuid)">vmmops_vcpu_init</a> <code>sys/riscv/vmm/vmm_riscv.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../../kern/kern_timeout.c.p3.html#fn-1364" data-pop="void _callout_init_lock(struct callout *c, struct lock_object *lock, int flags)">_callout_init_lock</a> <code>sys/kern/kern_timeout.c</code></li><li><a href="../../../kern/kern_mutex.c.html#fn-1154" data-pop="void _mtx_init(volatile uintptr_t *c, const char *name, const char *type, int opts)">_mtx_init</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../../stand/kshim/bsd_kernel.c.html#fn-485" data-pop="void callout_init_mtx(struct callout *c, struct mtx *mtx, int flags)">callout_init_mtx</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../../../../lib/libstdthreads/mtx.c.html#fn-43" data-pop="int mtx_init(mtx_t *mtx, int type)">mtx_init</a> <code>lib/libstdthreads/mtx.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-238">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vtimer_cpucleanup</h3>
+          <div class="function-sig"><code>void vtimer_cpucleanup(struct <a class="ref sym-ref" href="../arm64.h.html#L45" title="hypctx" data-pop="struct hypctx&#10;sys/arm64/vmm/arm64.h:45&#10;struct hypctx { ... }">hypctx</a> *<a class="ref sym-ref" href="../arm64.h.html#L45" title="hypctx" data-pop="struct hypctx&#10;sys/arm64/vmm/arm64.h:45&#10;struct hypctx { ... }">hypctx</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L238">line 238</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Called from <a class="ref sym-ref" href="../vmm_arm64.c.html#fn-1214" title="vmmops_vcpu_cleanup" data-pop="function vmmops_vcpu_cleanup&#10;sys/arm64/vmm/vmm_arm64.c:1214&#10;void vmmops_vcpu_cleanup(void *vcpui)">vmmops_vcpu_cleanup</a>() in <a class="ref file-ref" href="../vmm_arm64.c.html">sys/arm64/vmm/vmm_arm64.c</a>. Both callouts are drained before their mutexes are destroyed, which guarantees that no callout function can still be running with a reference to this hypctx once <a class="ref sym-ref" href="../vmm_arm64.c.html#fn-1214" title="vmmops_vcpu_cleanup" data-pop="function vmmops_vcpu_cleanup&#10;sys/arm64/vmm/vmm_arm64.c:1214&#10;void vmmops_vcpu_cleanup(void *vcpui)">vmmops_vcpu_cleanup</a>() frees it.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vtimer.h.html#L72"><code>sys/arm64/vmm/io/vtimer.h:72</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../vmm_arm64.c.html#fn-1214" data-pop="void vmmops_vcpu_cleanup(void *vcpui)">vmmops_vcpu_cleanup</a> <code>sys/arm64/vmm/vmm_arm64.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../../kern/kern_timeout.c.p2.html#fn-1105" data-pop="int _callout_stop_safe(struct callout *c, int flags)">_callout_stop_safe</a> <code>sys/kern/kern_timeout.c</code></li><li><a href="../../../kern/kern_mutex.c.html#fn-1201" data-pop="void _mtx_destroy(volatile uintptr_t *c)">_mtx_destroy</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../../stand/kshim/bsd_kernel.c.html#fn-527" data-pop="void callout_drain(struct callout *c)">callout_drain</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../../../../lib/libstdthreads/mtx.c.html#fn-36" data-pop="void mtx_destroy(mtx_t *mtx)">mtx_destroy</a> <code>lib/libstdthreads/mtx.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-250">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vtimer_vmcleanup</h3>
+          <div class="function-sig"><code>void vtimer_vmcleanup(struct <a class="ref sym-ref" href="../arm64.h.html#L141" title="hyp" data-pop="struct hyp&#10;sys/arm64/vmm/arm64.h:141&#10;struct hyp { ... }&#10;Layout: sizeof 72 B, align 8, 9 fields">hyp</a> *<a class="ref sym-ref" href="../arm64.h.html#L141" title="hyp" data-pop="struct hyp&#10;sys/arm64/vmm/arm64.h:141&#10;struct hyp { ... }&#10;Layout: sizeof 72 B, align 8, 9 fields">hyp</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L250">line 250</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Called from <a class="ref sym-ref" href="../vmm_arm64.c.html#fn-1228" title="vmmops_cleanup" data-pop="function vmmops_cleanup&#10;sys/arm64/vmm/vmm_arm64.c:1228&#10;void vmmops_cleanup(void *vmi)">vmmops_cleanup</a>() on the CPU that is destroying the VM. If <a class="ref sym-ref" href="../vmm_arm64.c.html#fn-116" title="arm64_get_active_vcpu" data-pop="function arm64_get_active_vcpu&#10;sys/arm64/vmm/vmm_arm64.c:116&#10;struct hypctx * arm64_get_active_vcpu(void)">arm64_get_active_vcpu</a>() returns NULL on this CPU no vcpu is running here, so it is safe to clear ENABLE in the hardware virtual timer control register and stop any pending timer interrupt from firing later.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vtimer.h.html#L73"><code>sys/arm64/vmm/io/vtimer.h:73</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../vmm_arm64.c.html#fn-1228" data-pop="void vmmops_cleanup(void *vmi)">vmmops_cleanup</a> <code>sys/arm64/vmm/vmm_arm64.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../vmm_arm64.c.html#fn-116" data-pop="struct hypctx * arm64_get_active_vcpu(void)">arm64_get_active_vcpu</a> <code>sys/arm64/vmm/vmm_arm64.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-265">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vtimer_cleanup</h3>
+          <div class="function-sig"><code>void vtimer_cleanup(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L265">line 265</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Called from <a class="ref sym-ref" href="../vmm_arm64.c.html#fn-452" title="vmmops_modcleanup" data-pop="function vmmops_modcleanup&#10;sys/arm64/vmm/vmm_arm64.c:452&#10;int vmmops_modcleanup(void)">vmmops_modcleanup</a>(). There is nothing global to undo: <a class="ref sym-ref" href="vtimer.c.html#L60" title="tmr_frq" data-pop="variable tmr_frq&#10;sys/arm64/vmm/io/vtimer.c:60&#10;static uint32_t tmr_frq;">tmr_frq</a> is only a cached register value and the per-VM and per-vcpu state is torn down by <a class="ref sym-ref" href="vtimer.c.html#fn-250" title="vtimer_vmcleanup" data-pop="function vtimer_vmcleanup&#10;sys/arm64/vmm/io/vtimer.c:250&#10;void vtimer_vmcleanup(struct hyp *hyp)">vtimer_vmcleanup</a>() and <a class="ref sym-ref" href="vtimer.c.html#fn-238" title="vtimer_cpucleanup" data-pop="function vtimer_cpucleanup&#10;sys/arm64/vmm/io/vtimer.c:238&#10;void vtimer_cpucleanup(struct hypctx *hypctx)">vtimer_cpucleanup</a>().</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vtimer.h.html#L74"><code>sys/arm64/vmm/io/vtimer.h:74</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../vmm_arm64.c.html#fn-452" data-pop="int vmmops_modcleanup(void)">vmmops_modcleanup</a> <code>sys/arm64/vmm/vmm_arm64.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-270">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vtime_sync_timer</h3>
+          <div class="function-sig"><code>static void vtime_sync_timer(struct <a class="ref sym-ref" href="../arm64.h.html#L45" title="hypctx" data-pop="struct hypctx&#10;sys/arm64/vmm/arm64.h:45&#10;struct hypctx { ... }">hypctx</a> *<a class="ref sym-ref" href="../arm64.h.html#L45" title="hypctx" data-pop="struct hypctx&#10;sys/arm64/vmm/arm64.h:45&#10;struct hypctx { ... }">hypctx</a>, struct <a class="ref sym-ref" href="vtimer.h.html#L45" title="vtimer_timer" data-pop="struct vtimer_timer&#10;sys/arm64/vmm/io/vtimer.h:45&#10;struct vtimer_timer { ... }">vtimer_timer</a> *timer, uint64_t cntpct_el0)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L270">line 270</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Brings the emulated GIC's view of one timer interrupt in line with the timer's state after the guest has left. Three cases: a disabled timer deasserts the interrupt, a compare value already in the past asserts it, and a future expiry deasserts it and arms a callout. Note that the third branch always passes phys = false to <a class="ref sym-ref" href="vtimer.c.html#fn-322" title="vtimer_schedule_irq" data-pop="function vtimer_schedule_irq&#10;sys/arm64/vmm/io/vtimer.c:322&#10;static void vtimer_schedule_irq(struct hypctx *hypctx, bool phys)">vtimer_schedule_irq</a>(), so the callout it arms is the virtual timer's regardless of which timer was passed in.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="vtimer.c.html#fn-287" data-pop="void vtimer_sync_hwstate(struct hypctx *hypctx)">vtimer_sync_hwstate</a> <code>sys/arm64/vmm/io/vtimer.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../../dev/vmm/vmm_vm.h.html#fn-78" data-pop="static inline int vcpu_vcpuid(struct vcpu *vcpu)">vcpu_vcpuid</a> <code>sys/dev/vmm/vmm_vm.h</code></li><li><a href="vgic.c.html#fn-101" data-pop="int vgic_inject_irq(struct hyp *hyp, int vcpuid, uint32_t irqid, bool level)">vgic_inject_irq</a> <code>sys/arm64/vmm/io/vgic.c</code></li><li><a href="vtimer.c.html#fn-322" data-pop="static void vtimer_schedule_irq(struct hypctx *hypctx, bool phys)">vtimer_schedule_irq</a> <code>sys/arm64/vmm/io/vtimer.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-287">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vtimer_sync_hwstate</h3>
+          <div class="function-sig"><code>void vtimer_sync_hwstate(struct <a class="ref sym-ref" href="../arm64.h.html#L45" title="hypctx" data-pop="struct hypctx&#10;sys/arm64/vmm/arm64.h:45&#10;struct hypctx { ... }">hypctx</a> *<a class="ref sym-ref" href="../arm64.h.html#L45" title="hypctx" data-pop="struct hypctx&#10;sys/arm64/vmm/arm64.h:45&#10;struct hypctx { ... }">hypctx</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L287">line 287</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Called from <a class="ref sym-ref" href="../vmm_arm64.c.html#fn-1079" title="vmmops_run" data-pop="function vmmops_run&#10;sys/arm64/vmm/vmm_arm64.c:1079&#10;int vmmops_run(void *vcpui, register_t pc, pmap_t pmap, struct vm_eventinfo *evinfo)">vmmops_run</a>() in <a class="ref file-ref" href="../vmm_arm64.c.html">sys/arm64/vmm/vmm_arm64.c</a> immediately after the guest exits and before the exit is classified. It converts the raw counter into the guest's domain once and then synchronises the virtual timer, and additionally the emulated physical timer when the VM was configured with FEAT_ECV_POFF (detected through <a class="ref sym-ref" href="../../include/hypervisor.h.html#L89" title="CNTHCTL_ECV_EN" data-pop="macro CNTHCTL_ECV_EN&#10;sys/arm64/include/hypervisor.h:89&#10;#define CNTHCTL_ECV_EN (0x1ul &lt;&lt; CNTHCTL_ECV_SHIFT)">CNTHCTL_ECV_EN</a> in the per-VM control value).</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vtimer.h.html#L75"><code>sys/arm64/vmm/io/vtimer.h:75</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../vmm_arm64.c.html#fn-1079" data-pop="int vmmops_run(void *vcpui, register_t pc, pmap_t pmap, struct vm_eventinfo *evinfo)">vmmops_run</a> <code>sys/arm64/vmm/vmm_arm64.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="vtimer.c.html#fn-270" data-pop="static void vtime_sync_timer(struct hypctx *hypctx, struct vtimer_timer *timer, uint64_t cntpct_el0)">vtime_sync_timer</a> <code>sys/arm64/vmm/io/vtimer.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-302">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vtimer_inject_irq_callout_phys</h3>
+          <div class="function-sig"><code>static void vtimer_inject_irq_callout_phys(void *<a class="ref sym-ref" href="../../../contrib/libsodium/src/libsodium/crypto_aead/aes256gcm/aesni/aead_aes256gcm_aesni.c.html#L54" title="context" data-pop="struct context&#10;sys/contrib/libsodium/src/libsodium/crypto_aead/aes256gcm/aesni/aead_aes256gcm_aesni.c:54&#10;struct context { ... }">context</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L302">line 302</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Callout function for the emulated physical timer. It runs in softclock thread context with the timer's mutex held (see <a class="ref sym-ref" href="../../../sys/callout.h.html#L87" title="callout_init_mtx" data-pop="macro callout_init_mtx&#10;sys/sys/callout.h:87&#10;#define callout_init_mtx(c, mtx, flags) \">callout_init_mtx</a>() in <a class="ref sym-ref" href="vtimer.c.html#fn-211" title="vtimer_cpuinit" data-pop="function vtimer_cpuinit&#10;sys/arm64/vmm/io/vtimer.c:211&#10;void vtimer_cpuinit(struct hypctx *hypctx)">vtimer_cpuinit</a>()) and simply raises a level-triggered <a class="ref sym-ref" href="vtimer.h.html#L34" title="GT_PHYS_NS_IRQ" data-pop="macro GT_PHYS_NS_IRQ&#10;sys/arm64/vmm/io/vtimer.h:34&#10;#define GT_PHYS_NS_IRQ 30">GT_PHYS_NS_IRQ</a> on the guest's vgic. The hypctx pointer passed as the callout argument stays valid because <a class="ref sym-ref" href="vtimer.c.html#fn-238" title="vtimer_cpucleanup" data-pop="function vtimer_cpucleanup&#10;sys/arm64/vmm/io/vtimer.c:238&#10;void vtimer_cpucleanup(struct hypctx *hypctx)">vtimer_cpucleanup</a>() drains the callout before the hypctx is freed.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../dev/vmm/vmm_vm.h.html#fn-78" data-pop="static inline int vcpu_vcpuid(struct vcpu *vcpu)">vcpu_vcpuid</a> <code>sys/dev/vmm/vmm_vm.h</code></li><li><a href="vgic.c.html#fn-101" data-pop="int vgic_inject_irq(struct hyp *hyp, int vcpuid, uint32_t irqid, bool level)">vgic_inject_irq</a> <code>sys/arm64/vmm/io/vgic.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-312">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vtimer_inject_irq_callout_virt</h3>
+          <div class="function-sig"><code>static void vtimer_inject_irq_callout_virt(void *<a class="ref sym-ref" href="../../../contrib/libsodium/src/libsodium/crypto_aead/aes256gcm/aesni/aead_aes256gcm_aesni.c.html#L54" title="context" data-pop="struct context&#10;sys/contrib/libsodium/src/libsodium/crypto_aead/aes256gcm/aesni/aead_aes256gcm_aesni.c:54&#10;struct context { ... }">context</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L312">line 312</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Callout function for the virtual timer, the counterpart of <a class="ref sym-ref" href="vtimer.c.html#fn-302" title="vtimer_inject_irq_callout_phys" data-pop="function vtimer_inject_irq_callout_phys&#10;sys/arm64/vmm/io/vtimer.c:302&#10;static void vtimer_inject_irq_callout_phys(void *context)">vtimer_inject_irq_callout_phys</a>() but raising <a class="ref sym-ref" href="vtimer.h.html#L35" title="GT_VIRT_IRQ" data-pop="macro GT_VIRT_IRQ&#10;sys/arm64/vmm/io/vtimer.h:35&#10;#define GT_VIRT_IRQ 27">GT_VIRT_IRQ</a> instead.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../dev/vmm/vmm_vm.h.html#fn-78" data-pop="static inline int vcpu_vcpuid(struct vcpu *vcpu)">vcpu_vcpuid</a> <code>sys/dev/vmm/vmm_vm.h</code></li><li><a href="vgic.c.html#fn-101" data-pop="int vgic_inject_irq(struct hyp *hyp, int vcpuid, uint32_t irqid, bool level)">vgic_inject_irq</a> <code>sys/arm64/vmm/io/vgic.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-322">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vtimer_schedule_irq</h3>
+          <div class="function-sig"><code>static void vtimer_schedule_irq(struct <a class="ref sym-ref" href="../arm64.h.html#L45" title="hypctx" data-pop="struct hypctx&#10;sys/arm64/vmm/arm64.h:45&#10;struct hypctx { ... }">hypctx</a> *<a class="ref sym-ref" href="../arm64.h.html#L45" title="hypctx" data-pop="struct hypctx&#10;sys/arm64/vmm/arm64.h:45&#10;struct hypctx { ... }">hypctx</a>, bool phys)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L322">line 322</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Arms the callout that will inject the timer interrupt for the selected timer, or injects it immediately if the compare value has already passed. The remaining ticks are converted to sbintime_t with diff * <a class="ref sym-ref" href="../../../sys/time.h.html#L127" title="SBT_1S" data-pop="macro SBT_1S&#10;sys/sys/time.h:127&#10;#define SBT_1S ((sbintime_t)1 &lt;&lt; 32)">SBT_1S</a> / <a class="ref sym-ref" href="vtimer.c.html#L60" title="tmr_frq" data-pop="variable tmr_frq&#10;sys/arm64/vmm/io/vtimer.c:60&#10;static uint32_t tmr_frq;">tmr_frq</a>, which truncates towards zero and therefore rounds the expiry slightly early; <a class="ref sym-ref" href="../../../sys/time.h.html#L127" title="SBT_1S" data-pop="macro SBT_1S&#10;sys/sys/time.h:127&#10;#define SBT_1S ((sbintime_t)1 &lt;&lt; 32)">SBT_1S</a> is 2^32 ticks per second, so the multiplication is only safe for differences well below a second's worth of ticks. <a class="ref sym-ref" href="../../../sys/callout.h.html#L96" title="callout_reset_sbt" data-pop="macro callout_reset_sbt&#10;sys/sys/callout.h:96&#10;#define callout_reset_sbt(c, sbt, pr, fn, arg, flags) \">callout_reset_sbt</a>() replaces any previously armed callout for the same timer, so callers do not have to cancel first.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vtimer.c.html#L72"><code>sys/arm64/vmm/io/vtimer.c:72</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">4</span></div>
+          <ul><li><a href="vtimer.c.html#fn-270" data-pop="static void vtime_sync_timer(struct hypctx *hypctx, struct vtimer_timer *timer, uint64_t cntpct_el0)">vtime_sync_timer</a> <code>sys/arm64/vmm/io/vtimer.c</code></li><li><a href="vtimer.c.html#fn-404" data-pop="int vtimer_phys_ctl_write(struct vcpu *vcpu, uint64_t wval, void *arg)">vtimer_phys_ctl_write</a> <code>sys/arm64/vmm/io/vtimer.c</code></li><li><a href="vtimer.c.html#fn-463" data-pop="int vtimer_phys_cval_write(struct vcpu *vcpu, uint64_t wval, void *arg)">vtimer_phys_cval_write</a> <code>sys/arm64/vmm/io/vtimer.c</code></li><li><a href="vtimer.c.html#fn-511" data-pop="int vtimer_phys_tval_write(struct vcpu *vcpu, uint64_t wval, void *arg)">vtimer_phys_tval_write</a> <code>sys/arm64/vmm/io/vtimer.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../../kern/kern_timeout.c.p2.html#fn-956" data-pop="int callout_reset_sbt_on(struct callout *c, sbintime_t sbt, sbintime_t prec, callout_func_t *ftn, void *arg, int cpu, int flags)">callout_reset_sbt_on</a> <code>sys/kern/kern_timeout.c</code></li><li><a href="../../../dev/vmm/vmm_vm.h.html#fn-78" data-pop="static inline int vcpu_vcpuid(struct vcpu *vcpu)">vcpu_vcpuid</a> <code>sys/dev/vmm/vmm_vm.h</code></li><li><a href="vgic.c.html#fn-101" data-pop="int vgic_inject_irq(struct hyp *hyp, int vcpuid, uint32_t irqid, bool level)">vgic_inject_irq</a> <code>sys/arm64/vmm/io/vgic.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-352">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vtimer_remove_irq</h3>
+          <div class="function-sig"><code>static void vtimer_remove_irq(struct <a class="ref sym-ref" href="../arm64.h.html#L45" title="hypctx" data-pop="struct hypctx&#10;sys/arm64/vmm/arm64.h:45&#10;struct hypctx { ... }">hypctx</a> *<a class="ref sym-ref" href="../arm64.h.html#L45" title="hypctx" data-pop="struct hypctx&#10;sys/arm64/vmm/arm64.h:45&#10;struct hypctx { ... }">hypctx</a>, struct <a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L35" title="vcpu" data-pop="struct vcpu&#10;sys/dev/vmm/vmm_vm.h:35&#10;struct vcpu { ... }">vcpu</a> *<a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L35" title="vcpu" data-pop="struct vcpu&#10;sys/dev/vmm/vmm_vm.h:35&#10;struct vcpu { ... }">vcpu</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L352">line 352</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Cancels a pending emulated timer interrupt. It drains the physical timer's callout and then deasserts the physical timer's GIC interrupt unconditionally, because masking the timer with CNTP_CTL_EL0.IMASK does not remove an already-latched interrupt from the GIC's list registers. Despite taking a struct vcpu argument, this function only ever touches the physical timer.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">3</span></div>
+          <ul><li><a href="vtimer.c.html#fn-404" data-pop="int vtimer_phys_ctl_write(struct vcpu *vcpu, uint64_t wval, void *arg)">vtimer_phys_ctl_write</a> <code>sys/arm64/vmm/io/vtimer.c</code></li><li><a href="vtimer.c.html#fn-463" data-pop="int vtimer_phys_cval_write(struct vcpu *vcpu, uint64_t wval, void *arg)">vtimer_phys_cval_write</a> <code>sys/arm64/vmm/io/vtimer.c</code></li><li><a href="vtimer.c.html#fn-511" data-pop="int vtimer_phys_tval_write(struct vcpu *vcpu, uint64_t wval, void *arg)">vtimer_phys_tval_write</a> <code>sys/arm64/vmm/io/vtimer.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../../kern/kern_timeout.c.p2.html#fn-1105" data-pop="int _callout_stop_safe(struct callout *c, int flags)">_callout_stop_safe</a> <code>sys/kern/kern_timeout.c</code></li><li><a href="../../../../stand/kshim/bsd_kernel.c.html#fn-527" data-pop="void callout_drain(struct callout *c)">callout_drain</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../../../dev/vmm/vmm_vm.h.html#fn-78" data-pop="static inline int vcpu_vcpuid(struct vcpu *vcpu)">vcpu_vcpuid</a> <code>sys/dev/vmm/vmm_vm.h</code></li><li><a href="vgic.c.html#fn-101" data-pop="int vgic_inject_irq(struct hyp *hyp, int vcpuid, uint32_t irqid, bool level)">vgic_inject_irq</a> <code>sys/arm64/vmm/io/vgic.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-382">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vtimer_phys_ctl_read</h3>
+          <div class="function-sig"><code>int vtimer_phys_ctl_read(struct <a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L35" title="vcpu" data-pop="struct vcpu&#10;sys/dev/vmm/vmm_vm.h:35&#10;struct vcpu { ... }">vcpu</a> *<a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L35" title="vcpu" data-pop="struct vcpu&#10;sys/dev/vmm/vmm_vm.h:35&#10;struct vcpu { ... }">vcpu</a>, uint64_t *rval, void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L382">line 382</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>The functions below implement the guest's physical timer in software. The guest is expected to use the virtual timer, but software such as u-boot programs the physical timer, so those accesses are trapped to EL2 and emulated here. Every value is adjusted by cntvoff_el2 so the physical and virtual timers expire at comparable times and the shared interrupt handling code does not have to compensate for the offset.</p><p>Emulated read of CNTP_CTL_EL0. <a class="ref sym-ref" href="../vmm.c.html#fn-789" title="vcpu_get_cookie" data-pop="function vcpu_get_cookie&#10;sys/arm64/vmm/vmm.c:789&#10;void * vcpu_get_cookie(struct vcpu *vcpu)">vcpu_get_cookie</a>(vcpu) returns the per-vcpu cookie installed by the VMM, which on arm64 is the hypctx. ISTATUS is recomputed in software by comparing the guest-domain counter against the emulated compare value, and the result is ORed into (or cleared from) the stored control value so the guest sees the same semantics as hardware.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vtimer.h.html#L77"><code>sys/arm64/vmm/io/vtimer.h:77</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../vmm.c.html#fn-789" data-pop="void * vcpu_get_cookie(struct vcpu *vcpu)">vcpu_get_cookie</a> <code>sys/arm64/vmm/vmm.c</code></li><li><a href="../../../riscv/vmm/vmm.c.html#fn-463" data-pop="void * vcpu_get_cookie(struct vcpu *vcpu)">vcpu_get_cookie</a> <code>sys/riscv/vmm/vmm.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-404">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vtimer_phys_ctl_write</h3>
+          <div class="function-sig"><code>int vtimer_phys_ctl_write(struct <a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L35" title="vcpu" data-pop="struct vcpu&#10;sys/dev/vmm/vmm_vm.h:35&#10;struct vcpu { ... }">vcpu</a> *<a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L35" title="vcpu" data-pop="struct vcpu&#10;sys/dev/vmm/vmm_vm.h:35&#10;struct vcpu { ... }">vcpu</a>, uint64_t wval, void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L404">line 404</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Emulated write of CNTP_CTL_EL0. The old and new values are compared through <a class="ref sym-ref" href="vtimer.c.html#L57" title="timer_enabled" data-pop="macro timer_enabled&#10;sys/arm64/vmm/io/vtimer.c:57&#10;#define timer_enabled(ctl) \">timer_enabled</a>() to detect the two transitions that matter: disabled to enabled, which arms the callout via <a class="ref sym-ref" href="vtimer.c.html#fn-322" title="vtimer_schedule_irq" data-pop="function vtimer_schedule_irq&#10;sys/arm64/vmm/io/vtimer.c:322&#10;static void vtimer_schedule_irq(struct hypctx *hypctx, bool phys)">vtimer_schedule_irq</a>(), and enabled to disabled, which cancels it via <a class="ref sym-ref" href="vtimer.c.html#fn-352" title="vtimer_remove_irq" data-pop="function vtimer_remove_irq&#10;sys/arm64/vmm/io/vtimer.c:352&#10;static void vtimer_remove_irq(struct hypctx *hypctx, struct vcpu *vcpu)">vtimer_remove_irq</a>(). The raw written value, including the IMASK and ISTATUS bits, is stored as-is; ISTATUS is only ever synthesised on read.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vtimer.h.html#L78"><code>sys/arm64/vmm/io/vtimer.h:78</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../vmm.c.html#fn-789" data-pop="void * vcpu_get_cookie(struct vcpu *vcpu)">vcpu_get_cookie</a> <code>sys/arm64/vmm/vmm.c</code></li><li><a href="../../../riscv/vmm/vmm.c.html#fn-463" data-pop="void * vcpu_get_cookie(struct vcpu *vcpu)">vcpu_get_cookie</a> <code>sys/riscv/vmm/vmm.c</code></li><li><a href="vtimer.c.html#fn-352" data-pop="static void vtimer_remove_irq(struct hypctx *hypctx, struct vcpu *vcpu)">vtimer_remove_irq</a> <code>sys/arm64/vmm/io/vtimer.c</code></li><li><a href="vtimer.c.html#fn-322" data-pop="static void vtimer_schedule_irq(struct hypctx *hypctx, bool phys)">vtimer_schedule_irq</a> <code>sys/arm64/vmm/io/vtimer.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-431">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vtimer_phys_cnt_read</h3>
+          <div class="function-sig"><code>int vtimer_phys_cnt_read(struct <a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L35" title="vcpu" data-pop="struct vcpu&#10;sys/dev/vmm/vmm_vm.h:35&#10;struct vcpu { ... }">vcpu</a> *<a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L35" title="vcpu" data-pop="struct vcpu&#10;sys/dev/vmm/vmm_vm.h:35&#10;struct vcpu { ... }">vcpu</a>, uint64_t *rval, void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L431">line 431</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Emulated read of CNTPCT_EL0. The hyp is found through <a class="ref sym-ref" href="../vmm.c.html#fn-820" title="vm_get_cookie" data-pop="function vm_get_cookie&#10;sys/arm64/vmm/vmm.c:820&#10;void * vm_get_cookie(struct vm *vm)">vm_get_cookie</a>(vm) rather than the vcpu cookie because the counter offset is per-VM state. Subtracting cntvoff_el2 makes the guest see a counter that started near zero when the VM was created.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vtimer.h.html#L79"><code>sys/arm64/vmm/io/vtimer.h:79</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../../dev/vmm/vmm_vm.h.html#fn-72" data-pop="static inline struct vm * vcpu_vm(struct vcpu *vcpu)">vcpu_vm</a> <code>sys/dev/vmm/vmm_vm.h</code></li><li><a href="../vmm.c.html#fn-820" data-pop="void * vm_get_cookie(struct vm *vm)">vm_get_cookie</a> <code>sys/arm64/vmm/vmm.c</code></li><li><a href="../../../riscv/vmm/vmm.c.html#fn-495" data-pop="void * vm_get_cookie(struct vm *vm)">vm_get_cookie</a> <code>sys/riscv/vmm/vmm.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-443">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vtimer_phys_cnt_write</h3>
+          <div class="function-sig"><code>int vtimer_phys_cnt_write(struct <a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L35" title="vcpu" data-pop="struct vcpu&#10;sys/dev/vmm/vmm_vm.h:35&#10;struct vcpu { ... }">vcpu</a> *<a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L35" title="vcpu" data-pop="struct vcpu&#10;sys/dev/vmm/vmm_vm.h:35&#10;struct vcpu { ... }">vcpu</a>, uint64_t wval, void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L443">line 443</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Emulated write of CNTPCT_EL0. The physical counter is read-only in hardware, so writes are accepted and ignored; returning 0 tells the caller the access succeeded.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vtimer.h.html#L80"><code>sys/arm64/vmm/io/vtimer.h:80</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-449">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vtimer_phys_cval_read</h3>
+          <div class="function-sig"><code>int vtimer_phys_cval_read(struct <a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L35" title="vcpu" data-pop="struct vcpu&#10;sys/dev/vmm/vmm_vm.h:35&#10;struct vcpu { ... }">vcpu</a> *<a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L35" title="vcpu" data-pop="struct vcpu&#10;sys/dev/vmm/vmm_vm.h:35&#10;struct vcpu { ... }">vcpu</a>, uint64_t *rval, void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L449">line 449</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Emulated read of CNTP_CVAL_EL0, returning the stored absolute compare value in the guest's counter domain.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vtimer.h.html#L81"><code>sys/arm64/vmm/io/vtimer.h:81</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../vmm.c.html#fn-789" data-pop="void * vcpu_get_cookie(struct vcpu *vcpu)">vcpu_get_cookie</a> <code>sys/arm64/vmm/vmm.c</code></li><li><a href="../../../riscv/vmm/vmm.c.html#fn-463" data-pop="void * vcpu_get_cookie(struct vcpu *vcpu)">vcpu_get_cookie</a> <code>sys/riscv/vmm/vmm.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-463">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vtimer_phys_cval_write</h3>
+          <div class="function-sig"><code>int vtimer_phys_cval_write(struct <a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L35" title="vcpu" data-pop="struct vcpu&#10;sys/dev/vmm/vmm_vm.h:35&#10;struct vcpu { ... }">vcpu</a> *<a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L35" title="vcpu" data-pop="struct vcpu&#10;sys/dev/vmm/vmm_vm.h:35&#10;struct vcpu { ... }">vcpu</a>, uint64_t wval, void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L463">line 463</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Emulated write of CNTP_CVAL_EL0. Changing the compare value invalidates any pending expiry, so the interrupt is removed first and then rescheduled only if the timer is currently enabled. This ordering avoids a stale callout firing for the old compare value.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vtimer.h.html#L82"><code>sys/arm64/vmm/io/vtimer.h:82</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../vmm.c.html#fn-789" data-pop="void * vcpu_get_cookie(struct vcpu *vcpu)">vcpu_get_cookie</a> <code>sys/arm64/vmm/vmm.c</code></li><li><a href="../../../riscv/vmm/vmm.c.html#fn-463" data-pop="void * vcpu_get_cookie(struct vcpu *vcpu)">vcpu_get_cookie</a> <code>sys/riscv/vmm/vmm.c</code></li><li><a href="vtimer.c.html#fn-352" data-pop="static void vtimer_remove_irq(struct hypctx *hypctx, struct vcpu *vcpu)">vtimer_remove_irq</a> <code>sys/arm64/vmm/io/vtimer.c</code></li><li><a href="vtimer.c.html#fn-322" data-pop="static void vtimer_schedule_irq(struct hypctx *hypctx, bool phys)">vtimer_schedule_irq</a> <code>sys/arm64/vmm/io/vtimer.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-482">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vtimer_phys_tval_read</h3>
+          <div class="function-sig"><code>int vtimer_phys_tval_read(struct <a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L35" title="vcpu" data-pop="struct vcpu&#10;sys/dev/vmm/vmm_vm.h:35&#10;struct vcpu { ... }">vcpu</a> *<a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L35" title="vcpu" data-pop="struct vcpu&#10;sys/dev/vmm/vmm_vm.h:35&#10;struct vcpu { ... }">vcpu</a>, uint64_t *rval, void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L482">line 482</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Emulated read of CNTP_TVAL_EL0, which is the relative form of the compare value. When the timer is disabled the architecture leaves the result UNKNOWN, and this code returns the largest 32-bit value so the guest sees an expiry far in the future. Note that the local cntpct_el0 here is declared uint32_t, unlike the uint64_t locals used elsewhere in this file, so the computed difference is truncated to 32 bits before being returned.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vtimer.h.html#L83"><code>sys/arm64/vmm/io/vtimer.h:83</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../vmm.c.html#fn-789" data-pop="void * vcpu_get_cookie(struct vcpu *vcpu)">vcpu_get_cookie</a> <code>sys/arm64/vmm/vmm.c</code></li><li><a href="../../../riscv/vmm/vmm.c.html#fn-463" data-pop="void * vcpu_get_cookie(struct vcpu *vcpu)">vcpu_get_cookie</a> <code>sys/riscv/vmm/vmm.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-511">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vtimer_phys_tval_write</h3>
+          <div class="function-sig"><code>int vtimer_phys_tval_write(struct <a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L35" title="vcpu" data-pop="struct vcpu&#10;sys/dev/vmm/vmm_vm.h:35&#10;struct vcpu { ... }">vcpu</a> *<a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L35" title="vcpu" data-pop="struct vcpu&#10;sys/dev/vmm/vmm_vm.h:35&#10;struct vcpu { ... }">vcpu</a>, uint64_t wval, void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L511">line 511</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Emulated write of CNTP_TVAL_EL0. The written value is cast to int32_t so a negative TVAL is interpreted as a signed offset, then added to the current guest-domain counter to produce an absolute compare value; a negative offset therefore yields a compare value in the past and the interrupt is injected on the next schedule. As with the CVAL write, any pending interrupt is removed before rescheduling.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vtimer.h.html#L84"><code>sys/arm64/vmm/io/vtimer.h:84</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../vmm.c.html#fn-789" data-pop="void * vcpu_get_cookie(struct vcpu *vcpu)">vcpu_get_cookie</a> <code>sys/arm64/vmm/vmm.c</code></li><li><a href="../../../riscv/vmm/vmm.c.html#fn-463" data-pop="void * vcpu_get_cookie(struct vcpu *vcpu)">vcpu_get_cookie</a> <code>sys/riscv/vmm/vmm.c</code></li><li><a href="vtimer.c.html#fn-352" data-pop="static void vtimer_remove_irq(struct hypctx *hypctx, struct vcpu *vcpu)">vtimer_remove_irq</a> <code>sys/arm64/vmm/io/vtimer.c</code></li><li><a href="vtimer.c.html#fn-322" data-pop="static void vtimer_schedule_irq(struct hypctx *hypctx, bool phys)">vtimer_schedule_irq</a> <code>sys/arm64/vmm/io/vtimer.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-540">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vtimer_probe</h3>
+          <div class="function-sig"><code>static int vtimer_probe(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L540">line 540</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Probe method that unconditionally claims the device with <a class="ref sym-ref" href="../../../sys/bus.h.html#L837" title="BUS_PROBE_DEFAULT" data-pop="macro BUS_PROBE_DEFAULT&#10;sys/sys/bus.h:837&#10;#define BUS_PROBE_DEFAULT (-20) /* Base OS default driver */">BUS_PROBE_DEFAULT</a>. There is nothing to identify: the driver binds to the generic_timer nexus and the actual interrupt is described by that device's resource.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../kern/subr_bus.c.p4.html#fn-2104" data-pop="void device_set_desc(device_t dev, const char *desc)">device_set_desc</a> <code>sys/kern/subr_bus.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-547">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vtimer_attach</h3>
+          <div class="function-sig"><code>static int vtimer_attach(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L547">line 547</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Attach method that allocates the timer's IRQ resource with <a class="ref sym-ref" href="../../../sys/rman.h.html#L43" title="RF_ACTIVE" data-pop="macro RF_ACTIVE&#10;sys/sys/rman.h:43&#10;#define RF_ACTIVE 0x0002 /* resource allocation has been activated */">RF_ACTIVE</a> and registers <a class="ref sym-ref" href="vtimer.c.html#fn-75" title="vtimer_virtual_timer_intr" data-pop="function vtimer_virtual_timer_intr&#10;sys/arm64/vmm/io/vtimer.c:75&#10;static int vtimer_virtual_timer_intr(void *arg)">vtimer_virtual_timer_intr</a>() as an INTR_TYPE_CLK handler. The return value of <a class="ref sym-ref" href="../../../kern/subr_bus.c.p9.html#fn-4816" title="bus_setup_intr" data-pop="function bus_setup_intr&#10;sys/kern/subr_bus.c:4816&#10;int bus_setup_intr(device_t dev, struct resource *r, int flags, driver_filter_t filter, driver_intr_t handler, void *arg, void **cookiep)">bus_setup_intr</a>() is not checked, so a failure to register the handler is not reported here.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../../../stand/kshim/bsd_kernel.c.html#fn-120" data-pop="struct resource * bus_alloc_resource_any(device_t dev, int type, int *rid, unsigned int flags)">bus_alloc_resource_any</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../../../kern/subr_bus.c.p9.html#fn-4816" data-pop="int bus_setup_intr(device_t dev, struct resource *r, int flags, driver_filter_t filter, driver_intr_t handler, void *arg, void **cookiep)">bus_setup_intr</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

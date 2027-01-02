@@ -1,0 +1,380 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-67">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_invop</h3>
+          <div class="function-sig"><code>int dtrace_invop(uintptr_t addr, struct <a class="ref sym-ref" href="../../../../x86/include/frame.h.html#L49" title="trapframe" data-pop="struct trapframe&#10;sys/x86/include/frame.h:49&#10;struct trapframe { ... }&#10;Layout: sizeof 192 B, align 8, 32 fields">trapframe</a> *<a class="ref sym-ref" href="../../../../arm/include/frame.h.html#L126" title="frame" data-pop="struct frame&#10;sys/arm/include/frame.h:126&#10;struct frame { ... }&#10;Layout: sizeof 16 B, align 4, 4 fields">frame</a>, uintptr_t eax)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L67">line 67</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Dispatch an undefined-instruction trap to the registered handlers. addr is the faulting instruction address, frame is the trapframe, and eax is the first argument register (tf_r0) - the name is a legacy of the x86 port. The chain is walked in order and the first handler returning non-zero stops the walk and its value is returned; a zero return means no handler claimed the instruction. Publishing the trapframe in curthread-&gt;<a class="ref sym-ref" href="../dtrace_cddl.h.html#L117" title="t_dtrace_trapframe" data-pop="macro t_dtrace_trapframe&#10;sys/cddl/dev/dtrace/dtrace_cddl.h:117&#10;#define t_dtrace_trapframe td_dtrace-&gt;td_dtrace_trapframe">t_dtrace_trapframe</a> lets handlers and the portable DTrace code reach the trapped registers, and clearing it on the way out prevents a later or nested trap from observing a stale frame.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../aarch64/dtrace_subr.c.html#L50"><code>sys/cddl/dev/dtrace/aarch64/dtrace_subr.c:50</code></a><a class="man-link" href="dtrace_subr.c.html#L55"><code>sys/cddl/dev/dtrace/arm/dtrace_subr.c:55</code></a><a class="man-link" href="../amd64/dtrace_subr.c.html#L53"><code>sys/cddl/dev/dtrace/amd64/dtrace_subr.c:53</code></a><a class="man-link" href="../powerpc/dtrace_subr.c.html#L50"><code>sys/cddl/dev/dtrace/powerpc/dtrace_subr.c:50</code></a><a class="man-link" href="../i386/dtrace_subr.c.html#L55"><code>sys/cddl/dev/dtrace/i386/dtrace_subr.c:55</code></a><a class="man-link" href="../riscv/dtrace_subr.c.html#L53"><code>sys/cddl/dev/dtrace/riscv/dtrace_subr.c:53</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="dtrace_subr.c.html#fn-226" data-pop="static int dtrace_invop_start(struct trapframe *frame)">dtrace_invop_start</a> <code>sys/cddl/dev/dtrace/arm/dtrace_subr.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-85">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_invop_add</h3>
+          <div class="function-sig"><code>void dtrace_invop_add(int (*func)(uintptr_t, struct <a class="ref sym-ref" href="../../../../x86/include/frame.h.html#L49" title="trapframe" data-pop="struct trapframe&#10;sys/x86/include/frame.h:49&#10;struct trapframe { ... }&#10;Layout: sizeof 192 B, align 8, 32 fields">trapframe</a> *, uintptr_t))</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L85">line 85</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Register func as the newest invop handler by pushing a node onto the head of <a class="ref sym-ref" href="dtrace_subr.c.html#L59" title="dtrace_invop_hdlr" data-pop="struct dtrace_invop_hdlr&#10;sys/cddl/dev/dtrace/arm/dtrace_subr.c:59&#10;struct dtrace_invop_hdlr { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">dtrace_invop_hdlr</a>, so the most recently added handler is consulted first. The <a class="ref sym-ref" href="../../../compat/opensolaris/sys/kmem.h.html#L84" title="kmem_alloc" data-pop="macro kmem_alloc&#10;sys/cddl/compat/opensolaris/sys/kmem.h:84&#10;#define kmem_alloc(size, kmflags) zfs_kmem_alloc((size), (kmflags))">kmem_alloc</a>() uses <a class="ref sym-ref" href="../../../../sys/malloc.h.html#L325" title="KM_SLEEP" data-pop="macro KM_SLEEP&#10;sys/sys/malloc.h:325&#10;#define KM_SLEEP M_WAITOK">KM_SLEEP</a> and therefore must not be called from a context that cannot block. The node has no other owner and is released only by the matching <a class="ref sym-ref" href="dtrace_subr.c.html#fn-96" title="dtrace_invop_remove" data-pop="function dtrace_invop_remove&#10;sys/cddl/dev/dtrace/arm/dtrace_subr.c:96&#10;void dtrace_invop_remove(int (*func)(uintptr_t, struct trapframe *, uintptr_t))">dtrace_invop_remove</a>().</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../contrib/opensolaris/uts/common/sys/dtrace.h.p5.html#L2407"><code>sys/cddl/contrib/opensolaris/uts/common/sys/dtrace.h:2407</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../../contrib/openzfs/module/os/freebsd/spl/spl_kmem.c.html#fn-71" data-pop="void * zfs_kmem_alloc(size_t size, int kmflags)">zfs_kmem_alloc</a> <code>sys/contrib/openzfs/module/os/freebsd/spl/spl_kmem.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-96">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_invop_remove</h3>
+          <div class="function-sig"><code>void dtrace_invop_remove(int (*func)(uintptr_t, struct <a class="ref sym-ref" href="../../../../x86/include/frame.h.html#L49" title="trapframe" data-pop="struct trapframe&#10;sys/x86/include/frame.h:49&#10;struct trapframe { ... }&#10;Layout: sizeof 192 B, align 8, 32 fields">trapframe</a> *, uintptr_t))</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L96">line 96</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Unlink func from the invop chain. Walking to the end of the list and panicking turns a driver bug (removing a handler that was never added, or removing it twice) into an immediate diagnosable failure instead of a silent leak or a corrupted list.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../contrib/opensolaris/uts/common/sys/dtrace.h.p5.html#L2408"><code>sys/cddl/contrib/opensolaris/uts/common/sys/dtrace.h:2408</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../../../vm/vm_kern.c.html#fn-699" data-pop="void kmem_free(void *addr, vm_size_t size)">kmem_free</a> <code>sys/vm/vm_kern.c</code></li><li><a href="../../../../contrib/openzfs/lib/libzpool/kernel.c.p2.html#fn-716" data-pop="__attribute__((noreturn)) void panic(const char *fmt, ...)">panic</a> <code>sys/contrib/openzfs/lib/libzpool/kernel.c</code></li><li><a href="../../../../kern/kern_shutdown.c.p2.html#fn-882" data-pop="void panic(const char *fmt, ...)">panic</a> <code>sys/kern/kern_shutdown.c</code></li><li><a href="../../../../contrib/openzfs/module/os/freebsd/spl/spl_kmem.c.html#fn-98" data-pop="void zfs_kmem_free(void *buf, size_t size __unused)">zfs_kmem_free</a> <code>sys/contrib/openzfs/module/os/freebsd/spl/spl_kmem.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-125">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_toxic_ranges</h3>
+          <div class="function-sig"><code>void dtrace_toxic_ranges(void (*func)(uintptr_t base, uintptr_t limit))</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L125">line 125</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>ARGSUSED</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../contrib/opensolaris/uts/common/sys/dtrace.h.p4.html#L2391"><code>sys/cddl/contrib/opensolaris/uts/common/sys/dtrace.h:2391</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-149">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_gethrtime</h3>
+          <div class="function-sig"><code>uint64_t dtrace_gethrtime(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L149">line 149</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>DTrace needs a high resolution time function which can be called from a probe context and guaranteed not to have instrumented with probes itself. Returns nanoseconds since boot.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../../sys/dtrace_bsd.h.html#L175"><code>sys/sys/dtrace_bsd.h:175</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../../kern/kern_tc.c.p2.html#fn-1025" data-pop="void dtrace_getnanouptime(struct timespec *tsp)">dtrace_getnanouptime</a> <code>sys/kern/kern_tc.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-160">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_gethrestime</h3>
+          <div class="function-sig"><code>uint64_t dtrace_gethrestime(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L160">line 160</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Same as <a class="ref sym-ref" href="dtrace_subr.c.html#fn-149" title="dtrace_gethrtime" data-pop="function dtrace_gethrtime&#10;sys/cddl/dev/dtrace/arm/dtrace_subr.c:149&#10;uint64_t dtrace_gethrtime(void)">dtrace_gethrtime</a>() but derived from the wall clock via <a class="ref sym-ref" href="../../../../kern/kern_tc.c.p2.html#fn-1013" title="dtrace_getnanotime" data-pop="function dtrace_getnanotime&#10;sys/kern/kern_tc.c:1013&#10;void dtrace_getnanotime(struct timespec *tsp)">dtrace_getnanotime</a>() rather than from uptime. Because it tracks the system time it can jump or move backwards when the clock is stepped by ntpd or set by settime(2), so it is suitable for reporting absolute instants but not for measuring intervals.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../../sys/dtrace_bsd.h.html#L176"><code>sys/sys/dtrace_bsd.h:176</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../../kern/kern_tc.c.p2.html#fn-1013" data-pop="void dtrace_getnanotime(struct timespec *tsp)">dtrace_getnanotime</a> <code>sys/kern/kern_tc.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-171">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_trap</h3>
+          <div class="function-sig"><code>int dtrace_trap(struct <a class="ref sym-ref" href="../../../../x86/include/frame.h.html#L49" title="trapframe" data-pop="struct trapframe&#10;sys/x86/include/frame.h:49&#10;struct trapframe { ... }&#10;Layout: sizeof 192 B, align 8, 32 fields">trapframe</a> *<a class="ref sym-ref" href="../../../../arm/include/frame.h.html#L126" title="frame" data-pop="struct frame&#10;sys/arm/include/frame.h:126&#10;struct frame { ... }&#10;Layout: sizeof 16 B, align 4, 4 fields">frame</a>, u_int type)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L171">line 171</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Function to handle DTrace traps during probes. See <a class="ref file-ref" href="../../../../arm/arm/trap-v6.c.html">arm/arm/trap-v6.c</a></p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../../sys/dtrace_bsd.h.html#L41"><code>sys/sys/dtrace_bsd.h:41</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-216">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_probe_error</h3>
+          <div class="function-sig"><code>void dtrace_probe_error(<a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/dtrace_impl.h.html#L81" title="dtrace_state_t" data-pop="typedef dtrace_state_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/dtrace_impl.h:81&#10;typedef struct dtrace_state dtrace_state_t;&#10;Alias: dtrace_state_t → struct dtrace_state&#10;Canonical: struct dtrace_state (sizeof 1 B, align 1 B)">dtrace_state_t</a> *<a class="ref sym-ref" href="../../../../netgraph/ng_pppoe.c.html#L229" title="state" data-pop="enum state&#10;sys/netgraph/ng_pppoe.c:229&#10;enum state { ... }">state</a>, <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/dtrace.h.html#L102" title="dtrace_epid_t" data-pop="typedef dtrace_epid_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/dtrace.h:102&#10;typedef uint32_t dtrace_epid_t;&#10;Alias: dtrace_epid_t → uint32_t&#10;Canonical: unsigned int (sizeof 4 B, align 4 B)">dtrace_epid_t</a> epid, int which, int fault, int fltoffs, uintptr_t illval)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L216">line 216</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Fires DTrace's built-in error probe (dtrace_probeid_error) with the state, the enabled probe id, and the which/fault/fltoffs classification of the failure. The illval argument is not forwarded on this platform, so consumers of the error probe see only the first five arguments here.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../contrib/opensolaris/uts/common/sys/dtrace_impl.h.html#L1297"><code>sys/cddl/contrib/opensolaris/uts/common/sys/dtrace_impl.h:1297</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-226">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_invop_start</h3>
+          <div class="function-sig"><code>static int dtrace_invop_start(struct <a class="ref sym-ref" href="../../../../x86/include/frame.h.html#L49" title="trapframe" data-pop="struct trapframe&#10;sys/x86/include/frame.h:49&#10;struct trapframe { ... }&#10;Layout: sizeof 192 B, align 8, 32 fields">trapframe</a> *<a class="ref sym-ref" href="../../../../arm/include/frame.h.html#L126" title="frame" data-pop="struct frame&#10;sys/arm/include/frame.h:126&#10;struct frame { ... }&#10;Layout: sizeof 16 B, align 4, 4 fields">frame</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L226">line 226</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>The undefined-instruction handler installed by <a class="ref sym-ref" href="dtrace_subr.c.html#fn-328" title="dtrace_invop_init" data-pop="function dtrace_invop_init&#10;sys/cddl/dev/dtrace/arm/dtrace_subr.c:328&#10;void dtrace_invop_init(void)">dtrace_invop_init</a>(). It first asks the handler chain through <a class="ref sym-ref" href="dtrace_subr.c.html#fn-67" title="dtrace_invop" data-pop="function dtrace_invop&#10;sys/cddl/dev/dtrace/arm/dtrace_subr.c:67&#10;int dtrace_invop(uintptr_t addr, struct trapframe *frame, uintptr_t eax)">dtrace_invop</a>() what to do with the trapped instruction, then emulates the invop operations the D compiler emits for register push/pop and branching. All offsets are in 4-byte ARM (A32) instruction units. Returning 0 means the trap was fully emulated and the thread can resume; returning -1 means the invop value was not recognised.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../aarch64/dtrace_subr.c.html#fn-62" data-pop="int dtrace_invop(uintptr_t addr, struct trapframe *frame, uintptr_t eax)">dtrace_invop</a> <code>sys/cddl/dev/dtrace/aarch64/dtrace_subr.c</code></li><li><a href="dtrace_subr.c.html#fn-67" data-pop="int dtrace_invop(uintptr_t addr, struct trapframe *frame, uintptr_t eax)">dtrace_invop</a> <code>sys/cddl/dev/dtrace/arm/dtrace_subr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-328">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_invop_init</h3>
+          <div class="function-sig"><code>void dtrace_invop_init(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L328">line 328</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Install <a class="ref sym-ref" href="dtrace_subr.c.html#fn-226" title="dtrace_invop_start" data-pop="function dtrace_invop_start&#10;sys/cddl/dev/dtrace/arm/dtrace_subr.c:226&#10;static int dtrace_invop_start(struct trapframe *frame)">dtrace_invop_start</a>() as the machine's invop entry point. The DTrace framework calls this when DTrace is loaded, which is what routes subsequent undefined instructions into the handler chain; see <a class="ref file-ref" href="../../../contrib/opensolaris/uts/common/dtrace/dtrace.c.html">sys/cddl/contrib/opensolaris/uts/common/dtrace/dtrace.c</a>.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../aarch64/dtrace_subr.c.html#L51"><code>sys/cddl/dev/dtrace/aarch64/dtrace_subr.c:51</code></a><a class="man-link" href="dtrace_subr.c.html#L56"><code>sys/cddl/dev/dtrace/arm/dtrace_subr.c:56</code></a><a class="man-link" href="../amd64/dtrace_subr.c.html#L55"><code>sys/cddl/dev/dtrace/amd64/dtrace_subr.c:55</code></a><a class="man-link" href="../powerpc/dtrace_subr.c.html#L51"><code>sys/cddl/dev/dtrace/powerpc/dtrace_subr.c:51</code></a><a class="man-link" href="../i386/dtrace_subr.c.html#L57"><code>sys/cddl/dev/dtrace/i386/dtrace_subr.c:57</code></a><a class="man-link" href="../riscv/dtrace_subr.c.html#L54"><code>sys/cddl/dev/dtrace/riscv/dtrace_subr.c:54</code></a><a class="man-link" href="../../../contrib/opensolaris/uts/common/dtrace/dtrace.c.p31.html#L18482"><code>sys/cddl/contrib/opensolaris/uts/common/dtrace/dtrace.c:18482</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-333">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_invop_uninit</h3>
+          <div class="function-sig"><code>void dtrace_invop_uninit(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L333">line 333</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Clear dtrace_invop_jump_addr on unload so that a later undefined instruction is not routed into code that is about to disappear; the exception path then falls back to its normal undefined-instruction handling.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../aarch64/dtrace_subr.c.html#L52"><code>sys/cddl/dev/dtrace/aarch64/dtrace_subr.c:52</code></a><a class="man-link" href="dtrace_subr.c.html#L57"><code>sys/cddl/dev/dtrace/arm/dtrace_subr.c:57</code></a><a class="man-link" href="../amd64/dtrace_subr.c.html#L56"><code>sys/cddl/dev/dtrace/amd64/dtrace_subr.c:56</code></a><a class="man-link" href="../powerpc/dtrace_subr.c.html#L52"><code>sys/cddl/dev/dtrace/powerpc/dtrace_subr.c:52</code></a><a class="man-link" href="../i386/dtrace_subr.c.html#L58"><code>sys/cddl/dev/dtrace/i386/dtrace_subr.c:58</code></a><a class="man-link" href="../riscv/dtrace_subr.c.html#L55"><code>sys/cddl/dev/dtrace/riscv/dtrace_subr.c:55</code></a><a class="man-link" href="../../../contrib/opensolaris/uts/common/dtrace/dtrace.c.p31.html#L18483"><code>sys/cddl/contrib/opensolaris/uts/common/dtrace/dtrace.c:18483</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

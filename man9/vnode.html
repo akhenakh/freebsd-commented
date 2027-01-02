@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vnode(9) · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../assets/chroma.css">
+<link rel="stylesheet" href="../assets/chroma-light.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-search-src="../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../index.html">Home</a>
+      <a class="" href="../boot.html">Boot Guide</a>
+      <a class="" href="../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="" href="../files.html">Source Files</a>
+      <a class="active" href="../manpages.html">Man Pages</a>
+      <a class="" href="../handbook.html">Developer Handbook</a>
+      <a class="" href="../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../index.html">Home</a><span class="sep">/</span><a href="../manpages.html">Man Pages</a><span class="sep">/</span><span>vnode(9)</span>
+</nav>
+<header class="page-head man-head">
+  <div class="eyebrow">FreeBSD kernel developer manual · section 9</div>
+  <h1>VNODE(9)</h1>
+  <p class="page-lede">internal representation of a file or directory</p>
+  <div class="page-meta">
+    <span class="pill">July 15, 2025</span>
+    <span class="pill">2 documented names</span>
+    <a class="pill pill-link" href="../manpages.html">All man pages</a>
+  </div>
+</header>
+
+<article class="man-page">
+<h2 id="name">NAME</h2><p><strong>vnode</strong> — internal representation of a file or directory</p><h2 id="synopsis">SYNOPSIS</h2><div class="man-synopsis-line"><code>#include &lt;<a class="ref file-ref" href="../file/sys/sys/param.h.html">sys/param.h</a>&gt;</code></div><div class="man-synopsis-line"><code>#include &lt;<a class="ref file-ref" href="../file/sys/sys/vnode.h.html">sys/vnode.h</a>&gt;</code></div><h2 id="description">DESCRIPTION</h2><p>The vnode is the focus of all file activity in UNIX A vnode is described by <span class="man-type">struct vnode.</span> There is a unique vnode allocated for each active file, each current directory, each mounted-on file, text file, and the root.</p><p>Each vnode has three reference counts, <var>v_usecount ,</var> <var>v_holdcnt</var> and <var>v_writecount .</var> The first is the number of clients within the kernel which are using this vnode. This count is maintained by <a class="man-xref" href="vref.html">vref(9)</a> <a class="man-xref" href="vrele.html">vrele(9)</a> and <span class="man-xref">vput(9)</span> The second is the number of clients within the kernel who veto the recycling of this vnode. This count is maintained by <a class="man-xref" href="vhold.html">vhold(9)</a> and <span class="man-xref">vdrop(9)</span> When both the <var>v_usecount</var> and the <var>v_holdcnt</var> of a vnode reaches zero then the vnode will be put on the freelist and may be reused for another file, possibly in another file system. The transition from the freelist is handled by <a class="man-xref" href="getnewvnode.html">getnewvnode(9)</a> The third is a count of the number of clients which are writing into the file. It is maintained by the <span class="man-xref">open(2)</span> and <span class="man-xref">close(2)</span> system calls.</p><p>Any call which returns a vnode (e.g., <a class="man-xref" href="vget.html">vget(9)</a> <a class="man-xref" href="VOP_LOOKUP.html">VOP_LOOKUP(9)</a> etc.) will increase the <var>v_usecount</var> of the vnode by one. When the caller is finished with the vnode, it should release this reference by calling <a class="man-xref" href="vrele.html">vrele(9)</a> (or <span class="man-xref">vput(9)</span> if the vnode is locked).</p><p>Other commonly used members of the vnode structure are <var>v_id</var> which is used to maintain consistency in the name cache, <var>v_mount</var> which points at the file system which owns the vnode, <var><a class="ref sym-ref" href="../file/sys/sys/vnode.h.html#L209" title="v_type" data-pop="macro v_type&#10;sys/sys/vnode.h:209&#10;#define v_type v_rl.resv1 /* u vnode type */">v_type</a></var> which contains the type of object the vnode represents and <var>v_data</var> which is used by file systems to store file system specific data with the vnode. The <var>v_op</var> field is used by the <code class="man-fn">VOP_*</code>() functions to call functions in the file system which implement the vnode's functionality.</p><p>The <code class="man-fn">VOP_*</code>() function declarations and definitions are generated from <code><a class="ref file-ref" href="../file/sys/kern/vnode_if.src.html">sys/kern/vnode_if.src</a></code> by the <code><a class="ref file-ref" href="../file/sys/tools/vnode_if.awk.html">sys/tools/vnode_if.awk</a></code> script. The interfaces are documented in their respective manual pages like <span class="man-xref">VOP_READ(9)</span> and <span class="man-xref">VOP_WRITE(9)</span></p><h2 id="vnode-types">VNODE TYPES</h2><dl><dt><code>VNON</code></dt><dd><p>No type.</p></dd><dt><code>VREG</code></dt><dd><p>A regular file; may be with or without VM object backing. If you want to make sure this get a backing object, call <a class="ref sym-ref" href="../file/sys/vm/vnode_pager.c.html#fn-186" data-pop="function vnode_create_vobject&#10;sys/vm/vnode_pager.c:186&#10;int vnode_create_vobject(struct vnode *vp, off_t isize, struct thread *td)">vnode_create_vobject</a>(<var>.</var>)</p></dd><dt><code>VDIR</code></dt><dd><p>A directory.</p></dd><dt><code>VBLK</code></dt><dd><p>A block device; may be with or without VM object backing. If you want to make sure this get a backing object, call <a class="ref sym-ref" href="../file/sys/vm/vnode_pager.c.html#fn-186" data-pop="function vnode_create_vobject&#10;sys/vm/vnode_pager.c:186&#10;int vnode_create_vobject(struct vnode *vp, off_t isize, struct thread *td)">vnode_create_vobject</a>(<var>.</var>)</p></dd><dt><code>VCHR</code></dt><dd><p>A character device.</p></dd><dt><code>VLNK</code></dt><dd><p>A symbolic link.</p></dd><dt><code>VSOCK</code></dt><dd><p>A socket. Advisory locking will not work on this.</p></dd><dt><code>VFIFO</code></dt><dd><p>A FIFO (named pipe). Advisory locking will not work on this.</p></dd><dt><code>VBAD</code></dt><dd><p>Indicates that the vnode has been reclaimed.</p></dd></dl><h2 id="implementation-notes">IMPLEMENTATION NOTES</h2><p>VFIFO uses the "struct fileops" from <code>/<a class="ref file-ref" href="../file/sys/kern/sys_pipe.c.html">sys/kern/sys_pipe.c</a> .</code> VSOCK uses the "struct fileops" from <code>/<a class="ref file-ref" href="../file/sys/kern/sys_socket.c.html">sys/kern/sys_socket.c</a> .</code> Everything else uses the one from <code>/<a class="ref file-ref" href="../file/sys/kern/vfs_vnops.c.html">sys/kern/vfs_vnops.c</a> .</code></p><p>The VFIFO/VSOCK code, which is why "struct fileops" is used at all, is an artifact of an incomplete integration of the VFS code into the kernel.</p><p>Calls to <a class="man-xref" href="malloc.html">malloc(9)</a> or <span class="man-xref">free(9)</span> when holding a <strong>vnode</strong> interlock, will cause a LOR (Lock Order Reversal) due to the intertwining of VM Objects and Vnodes.</p><h2 id="files">FILES</h2><dl><dt><code><a class="ref file-ref" href="../file/sys/kern/vnode_if.src.html">sys/kern/vnode_if.src</a></code></dt><dd><p>The input file for <code><a class="ref file-ref" href="../file/sys/tools/vnode_if.awk.html">sys/tools/vnode_if.awk</a> .</code></p></dd><dt><code><a class="ref file-ref" href="../file/sys/tools/vnode_if.awk.html">sys/tools/vnode_if.awk</a></code></dt><dd><p>The script generating the source code of the <code class="man-fn">VOP_*</code>() functions.</p></dd></dl><h2 id="see-also">SEE ALSO</h2><p><a class="man-xref" href="malloc.html">malloc(9)</a> <a class="man-xref" href="VFS.html">VFS(9)</a> <a class="man-xref" href="VOP_ACCESS.html">VOP_ACCESS(9)</a> <a class="man-xref" href="VOP_ACLCHECK.html">VOP_ACLCHECK(9)</a> <a class="man-xref" href="VOP_ADVISE.html">VOP_ADVISE(9)</a> <a class="man-xref" href="VOP_ADVLOCK.html">VOP_ADVLOCK(9)</a> <a class="man-xref" href="VOP_ALLOCATE.html">VOP_ALLOCATE(9)</a> <a class="man-xref" href="VOP_ATTRIB.html">VOP_ATTRIB(9)</a> <a class="man-xref" href="VOP_BWRITE.html">VOP_BWRITE(9)</a> <a class="man-xref" href="VOP_CREATE.html">VOP_CREATE(9)</a> <a class="man-xref" href="VOP_FSYNC.html">VOP_FSYNC(9)</a> <a class="man-xref" href="VOP_GETACL.html">VOP_GETACL(9)</a> <a class="man-xref" href="VOP_GETEXTATTR.html">VOP_GETEXTATTR(9)</a> <a class="man-xref" href="VOP_GETPAGES.html">VOP_GETPAGES(9)</a> <a class="man-xref" href="VOP_INACTIVE.html">VOP_INACTIVE(9)</a> <a class="man-xref" href="VOP_IOCTL.html">VOP_IOCTL(9)</a> <a class="man-xref" href="VOP_LINK.html">VOP_LINK(9)</a> <a class="man-xref" href="VOP_LISTEXTATTR.html">VOP_LISTEXTATTR(9)</a> <a class="man-xref" href="VOP_LOCK.html">VOP_LOCK(9)</a> <a class="man-xref" href="VOP_LOOKUP.html">VOP_LOOKUP(9)</a> <a class="man-xref" href="VOP_OPENCLOSE.html">VOP_OPENCLOSE(9)</a> <a class="man-xref" href="VOP_PATHCONF.html">VOP_PATHCONF(9)</a> <a class="man-xref" href="VOP_PRINT.html">VOP_PRINT(9)</a> <a class="man-xref" href="VOP_RDWR.html">VOP_RDWR(9)</a> <a class="man-xref" href="VOP_READ_PGCACHE.html">VOP_READ_PGCACHE(9)</a> <a class="man-xref" href="VOP_READDIR.html">VOP_READDIR(9)</a> <a class="man-xref" href="VOP_READLINK.html">VOP_READLINK(9)</a> <a class="man-xref" href="VOP_REALLOCBLKS.html">VOP_REALLOCBLKS(9)</a> <a class="man-xref" href="VOP_REMOVE.html">VOP_REMOVE(9)</a> <a class="man-xref" href="VOP_RENAME.html">VOP_RENAME(9)</a> <a class="man-xref" href="VOP_REVOKE.html">VOP_REVOKE(9)</a> <a class="man-xref" href="VOP_SETACL.html">VOP_SETACL(9)</a> <a class="man-xref" href="VOP_SETEXTATTR.html">VOP_SETEXTATTR(9)</a> <a class="man-xref" href="VOP_SETLABEL.html">VOP_SETLABEL(9)</a> <a class="man-xref" href="VOP_STRATEGY.html">VOP_STRATEGY(9)</a> <a class="man-xref" href="VOP_VPTOCNP.html">VOP_VPTOCNP(9)</a> <a class="man-xref" href="VOP_VPTOFH.html">VOP_VPTOFH(9)</a></p><h2 id="authors">AUTHORS</h2><p>This manual page was written by Doug Rabson .</p>
+</article>
+
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

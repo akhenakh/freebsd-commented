@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sys/netinet/tcp_usrreq.c · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../../../assets/chroma.css">
+<link rel="stylesheet" href="../../../assets/chroma-light.css">
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body data-root="../../../" data-search-src="../../../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../../../index.html">Home</a>
+      <a class="" href="../../../boot.html">Boot Guide</a>
+      <a class="" href="../../../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="active" href="../../../files.html">Source Files</a>
+      <a class="" href="../../../manpages.html">Man Pages</a>
+      <a class="" href="../../../handbook.html">Developer Handbook</a>
+      <a class="" href="../../../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../../files.html">Source Files</a><span class="sep">/</span><a href="../../../file/sys/">sys</a><span class="sep">/</span><a href="../../../file/sys/netinet/">netinet</a><span class="sep">/</span><span>tcp_usrreq.c</span>
+</nav>
+
+<header class="file-head">
+  <div>
+    <h1 class="file-title">tcp_usrreq.c</h1>
+    <div class="file-path"><code>sys/netinet/tcp_usrreq.c</code></div>
+    
+  </div>
+  <div class="file-stats">
+    <span class="badge annotated">Annotated</span>
+    <span class="pill">C</span>
+    <span class="pill">3,026 lines</span>
+    <span class="pill">72.6 KiB</span>
+    
+    <label class="arch-select file-arch-select" title="Kernel architecture used to compute inactive #if branches in this source viewer">
+      <span class="arch-select-label">inactive #if</span>
+      <select id="arch-select" aria-label="Preprocessor architecture for inactive #if branches">
+        <option value="amd64">amd64</option>
+        <option value="arm64">arm64</option>
+        <option value="riscv">riscv</option>
+      </select>
+    </label>
+    
+  </div>
+</header>
+
+
+
+
+
+
+<div class="tabs" role="tablist" aria-label="File views">
+  <button class="tab active" type="button" data-tab="annotated" role="tab" aria-selected="true">Side by side</button>
+  <button class="tab" type="button" data-tab="functions" role="tab" aria-selected="false">Functions <span class="tab-count">1</span></button>
+  
+  <button class="tab" type="button" data-tab="clang" role="tab" aria-selected="false">Clang facts</button>
+  <button class="tab" type="button" data-tab="source" role="tab" aria-selected="false">Source</button>
+  <button class="tab" type="button" data-tab="commented" role="tab" aria-selected="false">Commented code</button>
+</div>
+
+
+
+
+<div class="code-panel" id="view-annotated" data-view="annotated" role="tabpanel">
+  <div class="annotation-note">
+    <span><strong>AI-assisted annotations</strong>, aligned to the original source by line diff. Click any linked symbol, function or file reference to jump to its definition, call graph or man page; switch tabs for plain source or the full commented copy.</span>
+    <a class="btn btn-small" href="#source">Plain source view</a>
+  </div>
+  
+  <div class="annotation-version" data-version="Qwen4-35B-A3B">
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 3,001–3,026 of 3,026</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="tcp_usrreq.c.p5.html?view=annotated" rel="prev">← Prev</a>
+    <a class="pager-num" href="tcp_usrreq.c.html?view=annotated">1</a><a class="pager-num" href="tcp_usrreq.c.p2.html?view=annotated">2</a><a class="pager-num" href="tcp_usrreq.c.p3.html?view=annotated">3</a><a class="pager-num" href="tcp_usrreq.c.p4.html?view=annotated">4</a><a class="pager-num" href="tcp_usrreq.c.p5.html?view=annotated">5</a><span class="pager-num current" aria-current="page">6</span>
+    
+  </div>
+</nav>
+
+    <div class="diff-view" role="table" aria-label="Source with side-by-side annotations">
+      
+      <div class="diff-row inactive" id="S3001">
+        <a class="diff-ln" href="#S3001" aria-label="Link to line 3001" title="Link to line 3001">3001</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S3002">
+        <a class="diff-ln" href="#S3002" aria-label="Link to line 3002" title="Link to line 3002">3002</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../net/vnet.h.html#L269" data-pop="macro VNET_ITERATOR_DECL&#10;sys/net/vnet.h:269&#10;#define VNET_ITERATOR_DECL(arg) struct vnet *arg">VNET_ITERATOR_DECL</a></span><span class="p">(</span>vnet_iter<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S3003">
+        <a class="diff-ln" href="#S3003" aria-label="Link to line 3003" title="Link to line 3003">3003</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="in_pcb.h.html#L167" data-pop="struct inpcb&#10;sys/netinet/in_pcb.h:167&#10;struct inpcb { ... }">inpcb</a> <span class="o">*</span><span class="bind-def" data-bind="v3003:16:inp" data-bind-kind="def">inp</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S3004">
+        <a class="diff-ln" href="#S3004" aria-label="Link to line 3004" title="Link to line 3004">3004</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="tcp_var.h.html#L309" data-pop="struct tcpcb&#10;sys/netinet/tcp_var.h:309&#10;struct tcpcb { ... }">tcpcb</a> <span class="o">*</span><span class="bind-def" data-bind="v3004:16:tp" data-bind-kind="def">tp</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S3005">
+        <a class="diff-ln" href="#S3005" aria-label="Link to line 3005" title="Link to line 3005">3005</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">bool</span> <span class="bind-def" data-bind="v3005:7:only_locked" data-bind-kind="def">only_locked</span><span class="p">,</span> <span class="bind-def" data-bind="v3005:20:show_bblog" data-bind-kind="def">show_bblog</span><span class="p">,</span> <span class="bind-def" data-bind="v3005:32:show_inpcb" data-bind-kind="def">show_inpcb</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3006">
+        <a class="diff-ln" href="#S3006" aria-label="Link to line 3006" title="Link to line 3006">3006</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S3007">
+        <a class="diff-ln" href="#S3007" aria-label="Link to line 3007" title="Link to line 3007">3007</a>
+        <div class="diff-code"><pre class="line-code"><code>	only_locked <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../libkern/strchr.c.html#fn-36" data-pop="function strchr&#10;sys/libkern/strchr.c:36&#10;char * strchr(const char *cp, int ch)">strchr</a></span><span class="p">(</span>modif<span class="p">,</span> <span class="sc">'l'</span><span class="p">)</span> <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S3008">
+        <a class="diff-ln" href="#S3008" aria-label="Link to line 3008" title="Link to line 3008">3008</a>
+        <div class="diff-code"><pre class="line-code"><code>	show_bblog <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../libkern/strchr.c.html#fn-36" data-pop="function strchr&#10;sys/libkern/strchr.c:36&#10;char * strchr(const char *cp, int ch)">strchr</a></span><span class="p">(</span>modif<span class="p">,</span> <span class="sc">'b'</span><span class="p">)</span> <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation inactive" id="S3009">
+        <a class="diff-ln" href="#S3009" aria-label="Link to line 3009" title="Link to line 3009">3009</a>
+        <div class="diff-code"><pre class="line-code"><code>	show_inpcb <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../libkern/strchr.c.html#fn-36" data-pop="function strchr&#10;sys/libkern/strchr.c:36&#10;char * strchr(const char *cp, int ch)">strchr</a></span><span class="p">(</span>modif<span class="p">,</span> <span class="sc">'i'</span><span class="p">)</span> <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p>Walk every VNET and every struct inpcb in that VNET's <a class="ref sym-ref" href="tcp_var.h.p3.html#L1349" title="V_tcbinfo" data-pop="macro V_tcbinfo&#10;sys/netinet/tcp_var.h:1349&#10;#define V_tcbinfo VNET(tcbinfo)">V_tcbinfo</a>.ipi_listhead list, printing each associated tcpcb. The 'l' modifier restricts the output to PCBs whose <a class="ref sym-ref" href="in_pcb.c.p3.html#fn-1467" title="inp_lock" data-pop="function inp_lock&#10;sys/netinet/in_pcb.c:1467&#10;void inp_lock(struct inpcb *inp, const inp_lookup_t lock)">inp_lock</a> is currently held (rw_lock != <a class="ref sym-ref" href="../sys/rwlock.h.html#L72" title="RW_UNLOCKED" data-pop="macro RW_UNLOCKED&#10;sys/sys/rwlock.h:72&#10;#define RW_UNLOCKED RW_READERS_LOCK(0)">RW_UNLOCKED</a>), which is the usual way to find a PCB that is being touched by another thread. Because the list is traversed without the pcbinfo lock, this is a best-effort snapshot intended for debugging rather than a consistent enumeration; <a class="ref sym-ref" href="../ddb/db_output.c.html#L76" title="db_pager_quit" data-pop="variable db_pager_quit&#10;sys/ddb/db_output.c:76&#10;volatile int db_pager_quit;">db_pager_quit</a> lets the operator abort mid-walk at both the inner and outer loop level.</p></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S3010">
+        <a class="diff-ln" href="#S3010" aria-label="Link to line 3010" title="Link to line 3010">3010</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../net/vnet.h.html#L270" data-pop="macro VNET_FOREACH&#10;sys/net/vnet.h:270&#10;#define VNET_FOREACH(arg) LIST_FOREACH((arg), &amp;vnet_head, vnet_le)">VNET_FOREACH</a></span><span class="p">(</span>vnet_iter<span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S3011">
+        <a class="diff-ln" href="#S3011" aria-label="Link to line 3011" title="Link to line 3011">3011</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../net/vnet.h.html#L209" data-pop="macro CURVNET_SET&#10;sys/net/vnet.h:209&#10;#define CURVNET_SET(arg) CURVNET_SET_VERBOSE(arg)">CURVNET_SET</a></span><span class="p">(</span>vnet_iter<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S3012">
+        <a class="diff-ln" href="#S3012" aria-label="Link to line 3012" title="Link to line 3012">3012</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf">CK_LIST_FOREACH</span><span class="p">(</span><a class="ref sym-ref" href="tcp_usrreq.c.p6.html#L3003" data-pop="variable inp&#10;sys/netinet/tcp_usrreq.c:3003" data-bind="v3003:16:inp" data-bind-kind="use">inp</a><span class="p">,</span> <span class="o">&amp;</span>V_tcbinfo<span class="p">.</span>ipi_listhead<span class="p">,</span> inp_list<span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S3013">
+        <a class="diff-ln" href="#S3013" aria-label="Link to line 3013" title="Link to line 3013">3013</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="tcp_usrreq.c.p6.html#L3005" data-pop="variable only_locked&#10;sys/netinet/tcp_usrreq.c:3005" data-bind="v3005:7:only_locked" data-bind-kind="use">only_locked</a> <span class="o">&amp;&amp;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S3014">
+        <a class="diff-ln" href="#S3014" aria-label="Link to line 3014" title="Link to line 3014">3014</a>
+        <div class="diff-code"><pre class="line-code"><code>			    <a class="ref sym-ref" href="tcp_usrreq.c.p6.html#L3003" data-pop="variable inp&#10;sys/netinet/tcp_usrreq.c:3003" data-bind="v3003:16:inp" data-bind-kind="use">inp</a><span class="o">-&gt;</span>inp_lock<span class="p">.</span>rw_lock <span class="o">==</span> <a class="ref sym-ref" href="../sys/rwlock.h.html#L72" data-pop="macro RW_UNLOCKED&#10;sys/sys/rwlock.h:72&#10;#define RW_UNLOCKED RW_READERS_LOCK(0)">RW_UNLOCKED</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S3015">
+        <a class="diff-ln" href="#S3015" aria-label="Link to line 3015" title="Link to line 3015">3015</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="k">continue</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S3016">
+        <a class="diff-ln" href="#S3016" aria-label="Link to line 3016" title="Link to line 3016">3016</a>
+        <div class="diff-code"><pre class="line-code"><code>			<a class="ref sym-ref" href="tcp_usrreq.c.p6.html#L3004" data-pop="variable tp&#10;sys/netinet/tcp_usrreq.c:3004" data-bind="v3004:16:tp" data-bind-kind="use">tp</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="tcp_var.h.p2.html#L644" data-pop="macro intotcpcb&#10;sys/netinet/tcp_var.h:644&#10;#define intotcpcb(inp) __containerof((inp), struct tcpcb, t_inpcb)">intotcpcb</a></span><span class="p">(</span><a class="ref sym-ref" href="tcp_usrreq.c.p6.html#L3003" data-pop="variable inp&#10;sys/netinet/tcp_usrreq.c:3003" data-bind="v3003:16:inp" data-bind-kind="use">inp</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S3017">
+        <a class="diff-ln" href="#S3017" aria-label="Link to line 3017" title="Link to line 3017">3017</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="tcp_usrreq.c.p5.html#fn-2850" data-pop="function db_print_tcpcb&#10;sys/netinet/tcp_usrreq.c:2850&#10;static void db_print_tcpcb(struct tcpcb *tp, const char *name, int indent, bool show_bblog, bool show_inpcb)">db_print_tcpcb</a></span><span class="p">(</span><a class="ref sym-ref" href="tcp_usrreq.c.p6.html#L3004" data-pop="variable tp&#10;sys/netinet/tcp_usrreq.c:3004" data-bind="v3004:16:tp" data-bind-kind="use">tp</a><span class="p">,</span> <span class="s">"tcpcb"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <a class="ref sym-ref" href="tcp_usrreq.c.p6.html#L3005" data-pop="variable show_bblog&#10;sys/netinet/tcp_usrreq.c:3005" data-bind="v3005:20:show_bblog" data-bind-kind="use">show_bblog</a><span class="p">,</span> <a class="ref sym-ref" href="tcp_usrreq.c.p6.html#L3005" data-pop="variable show_inpcb&#10;sys/netinet/tcp_usrreq.c:3005" data-bind="v3005:32:show_inpcb" data-bind-kind="use">show_inpcb</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S3018">
+        <a class="diff-ln" href="#S3018" aria-label="Link to line 3018" title="Link to line 3018">3018</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="../ddb/db_output.c.html#L76" data-pop="variable db_pager_quit&#10;sys/ddb/db_output.c:76&#10;volatile int db_pager_quit;">db_pager_quit</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S3019">
+        <a class="diff-ln" href="#S3019" aria-label="Link to line 3019" title="Link to line 3019">3019</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="k">break</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S3020">
+        <a class="diff-ln" href="#S3020" aria-label="Link to line 3020" title="Link to line 3020">3020</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S3021">
+        <a class="diff-ln" href="#S3021" aria-label="Link to line 3021" title="Link to line 3021">3021</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../net/vnet.h.html#L211" data-pop="macro CURVNET_RESTORE&#10;sys/net/vnet.h:211&#10;#define CURVNET_RESTORE() \">CURVNET_RESTORE</a></span><span class="p">();</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S3022">
+        <a class="diff-ln" href="#S3022" aria-label="Link to line 3022" title="Link to line 3022">3022</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="../ddb/db_output.c.html#L76" data-pop="variable db_pager_quit&#10;sys/ddb/db_output.c:76&#10;volatile int db_pager_quit;">db_pager_quit</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S3023">
+        <a class="diff-ln" href="#S3023" aria-label="Link to line 3023" title="Link to line 3023">3023</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">break</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S3024">
+        <a class="diff-ln" href="#S3024" aria-label="Link to line 3024" title="Link to line 3024">3024</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S3025">
+        <a class="diff-ln" href="#S3025" aria-label="Link to line 3025" title="Link to line 3025">3025</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3026">
+        <a class="diff-ln" href="#S3026" aria-label="Link to line 3026" title="Link to line 3026">3026</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#endif</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+    </div>
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 3,001–3,026 of 3,026</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="tcp_usrreq.c.p5.html?view=annotated" rel="prev">← Prev</a>
+    <a class="pager-num" href="tcp_usrreq.c.html?view=annotated">1</a><a class="pager-num" href="tcp_usrreq.c.p2.html?view=annotated">2</a><a class="pager-num" href="tcp_usrreq.c.p3.html?view=annotated">3</a><a class="pager-num" href="tcp_usrreq.c.p4.html?view=annotated">4</a><a class="pager-num" href="tcp_usrreq.c.p5.html?view=annotated">5</a><span class="pager-num current" aria-current="page">6</span>
+    
+  </div>
+</nav>
+
+  </div>
+  
+</div>
+
+
+
+
+
+<div class="code-panel" id="view-clang" data-view="clang" role="tabpanel" hidden>
+  <div class="annotation-note">
+    <span><strong>Clang facts</strong> — compiler-derived facts from libclang for <code>amd64 · GENERIC</code>: active generated config options, resolved direct includes and reverse includers, evaluated enum/file constants, <code>_Static_assert</code> results, attributes/contracts, prototype ↔ implementation links, and canonical typedef types. Field offsets, constants and attributes also enrich source links and popovers. <span id="inactive-lines-note"><strong id="inactive-line-count">361</strong> lines in inactive <code>#if</code> branches are dimmed in the Source and Side-by-side views for the selected architecture <code id="inactive-arch-label">amd64</code>.</span></span>
+  </div>
+  <div class="clang-facts">
+    
+    <section class="clang-section">
+      <h4>Active generated config options</h4>
+      <div class="clang-options">
+        
+        <div class="clang-option"><code>opt_ddb.h</code> <span class="pill">DDB_CTF 1</span></div>
+        
+        <div class="clang-option"><code>opt_inet.h</code> <span class="pill">INET 1</span> <span class="pill">TCP_OFFLOAD 1</span> <span class="pill">TCP_RFC7413 1</span></div>
+        
+        <div class="clang-option"><code>opt_inet6.h</code> <span class="pill">INET6 1</span></div>
+        
+        <div class="clang-option"><code>opt_ipsec.h</code> <span class="pill">IPSEC_OFFLOAD 1</span> <span class="pill">IPSEC_SUPPORT 1</span></div>
+        
+        <div class="clang-option"><code>opt_kern_tls.h</code> <span class="pill">KERN_TLS 1</span></div>
+        
+      </div>
+    </section>
+    
+    
+    
+    
+    
+    
+    
+    
+  </div>
+</div>
+
+
+
+<div class="code-panel" id="view-functions" data-view="functions" role="tabpanel" hidden>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">1 of 35 functions on lines 3,001–3,026</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="tcp_usrreq.c.p5.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="tcp_usrreq.c.html?view=functions">1</a><a class="pager-num" href="tcp_usrreq.c.p2.html?view=functions">2</a><a class="pager-num" href="tcp_usrreq.c.p3.html?view=functions">3</a><a class="pager-num" href="tcp_usrreq.c.p4.html?view=functions">4</a><a class="pager-num" href="tcp_usrreq.c.p5.html?view=functions">5</a><span class="pager-num current" aria-current="page">6</span>
+    
+  </div>
+</nav>
+
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-3010">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vnet_iter</h3>
+          <div class="function-sig"><code>VNET_FOREACH(vnet_iter)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L3010">line 3010</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="tcp_usrreq.c.p5.html#fn-2850" data-pop="static void db_print_tcpcb(struct tcpcb *tp, const char *name, int indent, bool show_bblog, bool show_inpcb)">db_print_tcpcb</a> <code>sys/netinet/tcp_usrreq.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">1 of 35 functions on lines 3,001–3,026</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="tcp_usrreq.c.p5.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="tcp_usrreq.c.html?view=functions">1</a><a class="pager-num" href="tcp_usrreq.c.p2.html?view=functions">2</a><a class="pager-num" href="tcp_usrreq.c.p3.html?view=functions">3</a><a class="pager-num" href="tcp_usrreq.c.p4.html?view=functions">4</a><a class="pager-num" href="tcp_usrreq.c.p5.html?view=functions">5</a><span class="pager-num current" aria-current="page">6</span>
+    
+  </div>
+</nav>
+
+</div>
+
+
+
+<div class="code-panel" id="view-source" data-view="source" role="tabpanel" hidden>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 3,001–3,026 of 3,026</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="tcp_usrreq.c.p5.html?view=source" rel="prev">← Prev</a>
+    <a class="pager-num" href="tcp_usrreq.c.html?view=source">1</a><a class="pager-num" href="tcp_usrreq.c.p2.html?view=source">2</a><a class="pager-num" href="tcp_usrreq.c.p3.html?view=source">3</a><a class="pager-num" href="tcp_usrreq.c.p4.html?view=source">4</a><a class="pager-num" href="tcp_usrreq.c.p5.html?view=source">5</a><span class="pager-num current" aria-current="page">6</span>
+    
+  </div>
+</nav>
+
+  <pre class="chroma code-block"><code><span class="sl inactive" id="L3001"><a class="line-link" href="#L3001" aria-label="Link to line 3001" title="Link to line 3001">3001</a><span class="p">{</span></span><span class="sl inactive" id="L3002"><a class="line-link" href="#L3002" aria-label="Link to line 3002" title="Link to line 3002">3002</a>	<span class="nf"><a class="ref sym-ref" href="../net/vnet.h.html#L269" data-pop="macro VNET_ITERATOR_DECL&#10;sys/net/vnet.h:269&#10;#define VNET_ITERATOR_DECL(arg) struct vnet *arg">VNET_ITERATOR_DECL</a></span><span class="p">(</span>vnet_iter<span class="p">);</span></span><span class="sl inactive" id="L3003"><a class="line-link" href="#L3003" aria-label="Link to line 3003" title="Link to line 3003">3003</a>	<span class="k">struct</span> <a class="ref sym-ref" href="in_pcb.h.html#L167" data-pop="struct inpcb&#10;sys/netinet/in_pcb.h:167&#10;struct inpcb { ... }">inpcb</a> <span class="o">*</span><span class="bind-def" data-bind="v3003:16:inp" data-bind-kind="def">inp</span><span class="p">;</span></span><span class="sl inactive" id="L3004"><a class="line-link" href="#L3004" aria-label="Link to line 3004" title="Link to line 3004">3004</a>	<span class="k">struct</span> <a class="ref sym-ref" href="tcp_var.h.html#L309" data-pop="struct tcpcb&#10;sys/netinet/tcp_var.h:309&#10;struct tcpcb { ... }">tcpcb</a> <span class="o">*</span><span class="bind-def" data-bind="v3004:16:tp" data-bind-kind="def">tp</span><span class="p">;</span></span><span class="sl inactive" id="L3005"><a class="line-link" href="#L3005" aria-label="Link to line 3005" title="Link to line 3005">3005</a>	<span class="kt">bool</span> <span class="bind-def" data-bind="v3005:7:only_locked" data-bind-kind="def">only_locked</span><span class="p">,</span> <span class="bind-def" data-bind="v3005:20:show_bblog" data-bind-kind="def">show_bblog</span><span class="p">,</span> <span class="bind-def" data-bind="v3005:32:show_inpcb" data-bind-kind="def">show_inpcb</span><span class="p">;</span></span><span class="sl" id="L3006"><a class="line-link" href="#L3006" aria-label="Link to line 3006" title="Link to line 3006">3006</a></span><span class="sl inactive" id="L3007"><a class="line-link" href="#L3007" aria-label="Link to line 3007" title="Link to line 3007">3007</a>	only_locked <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../libkern/strchr.c.html#fn-36" data-pop="function strchr&#10;sys/libkern/strchr.c:36&#10;char * strchr(const char *cp, int ch)">strchr</a></span><span class="p">(</span>modif<span class="p">,</span> <span class="sc">'l'</span><span class="p">)</span> <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">;</span></span><span class="sl inactive" id="L3008"><a class="line-link" href="#L3008" aria-label="Link to line 3008" title="Link to line 3008">3008</a>	show_bblog <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../libkern/strchr.c.html#fn-36" data-pop="function strchr&#10;sys/libkern/strchr.c:36&#10;char * strchr(const char *cp, int ch)">strchr</a></span><span class="p">(</span>modif<span class="p">,</span> <span class="sc">'b'</span><span class="p">)</span> <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">;</span></span><span class="sl inactive" id="L3009"><a class="line-link" href="#L3009" aria-label="Link to line 3009" title="Link to line 3009">3009</a>	show_inpcb <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../libkern/strchr.c.html#fn-36" data-pop="function strchr&#10;sys/libkern/strchr.c:36&#10;char * strchr(const char *cp, int ch)">strchr</a></span><span class="p">(</span>modif<span class="p">,</span> <span class="sc">'i'</span><span class="p">)</span> <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">;</span></span><span class="sl inactive" id="L3010"><a class="line-link" href="#L3010" aria-label="Link to line 3010" title="Link to line 3010">3010</a>	<span class="nf"><a class="ref sym-ref" href="../net/vnet.h.html#L270" data-pop="macro VNET_FOREACH&#10;sys/net/vnet.h:270&#10;#define VNET_FOREACH(arg) LIST_FOREACH((arg), &amp;vnet_head, vnet_le)">VNET_FOREACH</a></span><span class="p">(</span>vnet_iter<span class="p">)</span> <span class="p">{</span></span><span class="sl inactive" id="L3011"><a class="line-link" href="#L3011" aria-label="Link to line 3011" title="Link to line 3011">3011</a>		<span class="nf"><a class="ref sym-ref" href="../net/vnet.h.html#L209" data-pop="macro CURVNET_SET&#10;sys/net/vnet.h:209&#10;#define CURVNET_SET(arg) CURVNET_SET_VERBOSE(arg)">CURVNET_SET</a></span><span class="p">(</span>vnet_iter<span class="p">);</span></span><span class="sl inactive" id="L3012"><a class="line-link" href="#L3012" aria-label="Link to line 3012" title="Link to line 3012">3012</a>		<span class="nf">CK_LIST_FOREACH</span><span class="p">(</span><a class="ref sym-ref" href="tcp_usrreq.c.p6.html#L3003" data-pop="variable inp&#10;sys/netinet/tcp_usrreq.c:3003" data-bind="v3003:16:inp" data-bind-kind="use">inp</a><span class="p">,</span> <span class="o">&amp;</span>V_tcbinfo<span class="p">.</span>ipi_listhead<span class="p">,</span> inp_list<span class="p">)</span> <span class="p">{</span></span><span class="sl inactive" id="L3013"><a class="line-link" href="#L3013" aria-label="Link to line 3013" title="Link to line 3013">3013</a>			<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="tcp_usrreq.c.p6.html#L3005" data-pop="variable only_locked&#10;sys/netinet/tcp_usrreq.c:3005" data-bind="v3005:7:only_locked" data-bind-kind="use">only_locked</a> <span class="o">&amp;&amp;</span></span><span class="sl inactive" id="L3014"><a class="line-link" href="#L3014" aria-label="Link to line 3014" title="Link to line 3014">3014</a>			    <a class="ref sym-ref" href="tcp_usrreq.c.p6.html#L3003" data-pop="variable inp&#10;sys/netinet/tcp_usrreq.c:3003" data-bind="v3003:16:inp" data-bind-kind="use">inp</a><span class="o">-&gt;</span>inp_lock<span class="p">.</span>rw_lock <span class="o">==</span> <a class="ref sym-ref" href="../sys/rwlock.h.html#L72" data-pop="macro RW_UNLOCKED&#10;sys/sys/rwlock.h:72&#10;#define RW_UNLOCKED RW_READERS_LOCK(0)">RW_UNLOCKED</a><span class="p">)</span></span><span class="sl inactive" id="L3015"><a class="line-link" href="#L3015" aria-label="Link to line 3015" title="Link to line 3015">3015</a>				<span class="k">continue</span><span class="p">;</span></span><span class="sl inactive" id="L3016"><a class="line-link" href="#L3016" aria-label="Link to line 3016" title="Link to line 3016">3016</a>			<a class="ref sym-ref" href="tcp_usrreq.c.p6.html#L3004" data-pop="variable tp&#10;sys/netinet/tcp_usrreq.c:3004" data-bind="v3004:16:tp" data-bind-kind="use">tp</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="tcp_var.h.p2.html#L644" data-pop="macro intotcpcb&#10;sys/netinet/tcp_var.h:644&#10;#define intotcpcb(inp) __containerof((inp), struct tcpcb, t_inpcb)">intotcpcb</a></span><span class="p">(</span><a class="ref sym-ref" href="tcp_usrreq.c.p6.html#L3003" data-pop="variable inp&#10;sys/netinet/tcp_usrreq.c:3003" data-bind="v3003:16:inp" data-bind-kind="use">inp</a><span class="p">);</span></span><span class="sl inactive" id="L3017"><a class="line-link" href="#L3017" aria-label="Link to line 3017" title="Link to line 3017">3017</a>			<span class="nf"><a class="ref sym-ref" href="tcp_usrreq.c.p5.html#fn-2850" data-pop="function db_print_tcpcb&#10;sys/netinet/tcp_usrreq.c:2850&#10;static void db_print_tcpcb(struct tcpcb *tp, const char *name, int indent, bool show_bblog, bool show_inpcb)">db_print_tcpcb</a></span><span class="p">(</span><a class="ref sym-ref" href="tcp_usrreq.c.p6.html#L3004" data-pop="variable tp&#10;sys/netinet/tcp_usrreq.c:3004" data-bind="v3004:16:tp" data-bind-kind="use">tp</a><span class="p">,</span> <span class="s">"tcpcb"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <a class="ref sym-ref" href="tcp_usrreq.c.p6.html#L3005" data-pop="variable show_bblog&#10;sys/netinet/tcp_usrreq.c:3005" data-bind="v3005:20:show_bblog" data-bind-kind="use">show_bblog</a><span class="p">,</span> <a class="ref sym-ref" href="tcp_usrreq.c.p6.html#L3005" data-pop="variable show_inpcb&#10;sys/netinet/tcp_usrreq.c:3005" data-bind="v3005:32:show_inpcb" data-bind-kind="use">show_inpcb</a><span class="p">);</span></span><span class="sl inactive" id="L3018"><a class="line-link" href="#L3018" aria-label="Link to line 3018" title="Link to line 3018">3018</a>			<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="../ddb/db_output.c.html#L76" data-pop="variable db_pager_quit&#10;sys/ddb/db_output.c:76&#10;volatile int db_pager_quit;">db_pager_quit</a><span class="p">)</span></span><span class="sl inactive" id="L3019"><a class="line-link" href="#L3019" aria-label="Link to line 3019" title="Link to line 3019">3019</a>				<span class="k">break</span><span class="p">;</span></span><span class="sl inactive" id="L3020"><a class="line-link" href="#L3020" aria-label="Link to line 3020" title="Link to line 3020">3020</a>		<span class="p">}</span></span><span class="sl inactive" id="L3021"><a class="line-link" href="#L3021" aria-label="Link to line 3021" title="Link to line 3021">3021</a>		<span class="nf"><a class="ref sym-ref" href="../net/vnet.h.html#L211" data-pop="macro CURVNET_RESTORE&#10;sys/net/vnet.h:211&#10;#define CURVNET_RESTORE() \">CURVNET_RESTORE</a></span><span class="p">();</span></span><span class="sl inactive" id="L3022"><a class="line-link" href="#L3022" aria-label="Link to line 3022" title="Link to line 3022">3022</a>		<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="../ddb/db_output.c.html#L76" data-pop="variable db_pager_quit&#10;sys/ddb/db_output.c:76&#10;volatile int db_pager_quit;">db_pager_quit</a><span class="p">)</span></span><span class="sl inactive" id="L3023"><a class="line-link" href="#L3023" aria-label="Link to line 3023" title="Link to line 3023">3023</a>			<span class="k">break</span><span class="p">;</span></span><span class="sl inactive" id="L3024"><a class="line-link" href="#L3024" aria-label="Link to line 3024" title="Link to line 3024">3024</a>	<span class="p">}</span></span><span class="sl inactive" id="L3025"><a class="line-link" href="#L3025" aria-label="Link to line 3025" title="Link to line 3025">3025</a><span class="p">}</span></span><span class="sl" id="L3026"><a class="line-link" href="#L3026" aria-label="Link to line 3026" title="Link to line 3026">3026</a><span class="cp">#endif</span></span></code></pre>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 3,001–3,026 of 3,026</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="tcp_usrreq.c.p5.html?view=source" rel="prev">← Prev</a>
+    <a class="pager-num" href="tcp_usrreq.c.html?view=source">1</a><a class="pager-num" href="tcp_usrreq.c.p2.html?view=source">2</a><a class="pager-num" href="tcp_usrreq.c.p3.html?view=source">3</a><a class="pager-num" href="tcp_usrreq.c.p4.html?view=source">4</a><a class="pager-num" href="tcp_usrreq.c.p5.html?view=source">5</a><span class="pager-num current" aria-current="page">6</span>
+    
+  </div>
+</nav>
+
+</div>
+<div class="code-panel" id="view-commented" data-view="commented" role="tabpanel" hidden>
+  <div class="annotation-note">
+    <span><strong>Commented code</strong> — the full <code>.annotated</code> copy with comments inserted. Original code is preserved; comments are linkified.</span>
+    <button class="btn btn-small js-show-source" type="button">Plain source view</button>
+  </div>
+  
+  <div class="annotation-version" data-version="Qwen4-35B-A3B">
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 3,001–3,026 of 3,026</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="tcp_usrreq.c.p5.html?view=commented" rel="prev">← Prev</a>
+    <a class="pager-num" href="tcp_usrreq.c.html?view=commented">1</a><a class="pager-num" href="tcp_usrreq.c.p2.html?view=commented">2</a><a class="pager-num" href="tcp_usrreq.c.p3.html?view=commented">3</a><a class="pager-num" href="tcp_usrreq.c.p4.html?view=commented">4</a><a class="pager-num" href="tcp_usrreq.c.p5.html?view=commented">5</a><span class="pager-num current" aria-current="page">6</span>
+    
+  </div>
+</nav>
+
+    <pre class="chroma code-block"><code><span class="sl" id="A4225"><a class="line-link" href="#A4225" aria-label="Link to line 4225" title="Link to line 4225">4225</a><span class="p">{</span></span><span class="sl" id="A4226"><a class="line-link" href="#A4226" aria-label="Link to line 4226" title="Link to line 4226">4226</a>	<span class="nf"><a class="ref sym-ref" href="../net/vnet.h.html#L269" data-pop="macro VNET_ITERATOR_DECL&#10;sys/net/vnet.h:269&#10;#define VNET_ITERATOR_DECL(arg) struct vnet *arg">VNET_ITERATOR_DECL</a></span><span class="p">(</span>vnet_iter<span class="p">);</span></span><span class="sl" id="A4227"><a class="line-link" href="#A4227" aria-label="Link to line 4227" title="Link to line 4227">4227</a>	<span class="k">struct</span> <a class="ref sym-ref" href="in_pcb.h.html#L167" data-pop="struct inpcb&#10;sys/netinet/in_pcb.h:167&#10;struct inpcb { ... }">inpcb</a> <span class="o">*</span>inp<span class="p">;</span></span><span class="sl" id="A4228"><a class="line-link" href="#A4228" aria-label="Link to line 4228" title="Link to line 4228">4228</a>	<span class="k">struct</span> <a class="ref sym-ref" href="tcp_var.h.html#L309" data-pop="struct tcpcb&#10;sys/netinet/tcp_var.h:309&#10;struct tcpcb { ... }">tcpcb</a> <span class="o">*</span>tp<span class="p">;</span></span><span class="sl" id="A4229"><a class="line-link" href="#A4229" aria-label="Link to line 4229" title="Link to line 4229">4229</a>	<span class="kt">bool</span> only_locked<span class="p">,</span> show_bblog<span class="p">,</span> show_inpcb<span class="p">;</span></span><span class="sl" id="A4230"><a class="line-link" href="#A4230" aria-label="Link to line 4230" title="Link to line 4230">4230</a></span><span class="sl" id="A4231"><a class="line-link" href="#A4231" aria-label="Link to line 4231" title="Link to line 4231">4231</a>	only_locked <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../libkern/strchr.c.html#fn-36" data-pop="function strchr&#10;sys/libkern/strchr.c:36&#10;char * strchr(const char *cp, int ch)">strchr</a></span><span class="p">(</span>modif<span class="p">,</span> <span class="sc">'l'</span><span class="p">)</span> <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">;</span></span><span class="sl" id="A4232"><a class="line-link" href="#A4232" aria-label="Link to line 4232" title="Link to line 4232">4232</a>	show_bblog <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../libkern/strchr.c.html#fn-36" data-pop="function strchr&#10;sys/libkern/strchr.c:36&#10;char * strchr(const char *cp, int ch)">strchr</a></span><span class="p">(</span>modif<span class="p">,</span> <span class="sc">'b'</span><span class="p">)</span> <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">;</span></span><span class="sl" id="A4233"><a class="line-link" href="#A4233" aria-label="Link to line 4233" title="Link to line 4233">4233</a>	<span class="cm">/*</span></span><span class="sl" id="A4234"><a class="line-link" href="#A4234" aria-label="Link to line 4234" title="Link to line 4234">4234</a><span class="cm">	 * Walk every VNET and every struct inpcb in that VNET's <a class="ref sym-ref" href="tcp_var.h.p3.html#L1349" title="V_tcbinfo" data-pop="macro V_tcbinfo&#10;sys/netinet/tcp_var.h:1349&#10;#define V_tcbinfo VNET(tcbinfo)">V_tcbinfo</a>.ipi_listhead list,</span></span><span class="sl" id="A4235"><a class="line-link" href="#A4235" aria-label="Link to line 4235" title="Link to line 4235">4235</a><span class="cm">	 * printing each associated tcpcb. The 'l' modifier restricts the output to PCBs</span></span><span class="sl" id="A4236"><a class="line-link" href="#A4236" aria-label="Link to line 4236" title="Link to line 4236">4236</a><span class="cm">	 * whose <a class="ref sym-ref" href="in_pcb.c.p3.html#fn-1467" title="inp_lock" data-pop="function inp_lock&#10;sys/netinet/in_pcb.c:1467&#10;void inp_lock(struct inpcb *inp, const inp_lookup_t lock)">inp_lock</a> is currently held (rw_lock != <a class="ref sym-ref" href="../sys/rwlock.h.html#L72" title="RW_UNLOCKED" data-pop="macro RW_UNLOCKED&#10;sys/sys/rwlock.h:72&#10;#define RW_UNLOCKED RW_READERS_LOCK(0)">RW_UNLOCKED</a>), which is the usual way</span></span><span class="sl" id="A4237"><a class="line-link" href="#A4237" aria-label="Link to line 4237" title="Link to line 4237">4237</a><span class="cm">	 * to find a PCB that is being touched by another thread. Because the list is</span></span><span class="sl" id="A4238"><a class="line-link" href="#A4238" aria-label="Link to line 4238" title="Link to line 4238">4238</a><span class="cm">	 * traversed without the pcbinfo lock, this is a best-effort snapshot intended for</span></span><span class="sl" id="A4239"><a class="line-link" href="#A4239" aria-label="Link to line 4239" title="Link to line 4239">4239</a><span class="cm">	 * debugging rather than a consistent enumeration; <a class="ref sym-ref" href="../ddb/db_output.c.html#L76" title="db_pager_quit" data-pop="variable db_pager_quit&#10;sys/ddb/db_output.c:76&#10;volatile int db_pager_quit;">db_pager_quit</a> lets the operator</span></span><span class="sl" id="A4240"><a class="line-link" href="#A4240" aria-label="Link to line 4240" title="Link to line 4240">4240</a><span class="cm">	 * abort mid-walk at both the inner and outer loop level.</span></span><span class="sl" id="A4241"><a class="line-link" href="#A4241" aria-label="Link to line 4241" title="Link to line 4241">4241</a><span class="cm">	 */</span></span><span class="sl" id="A4242"><a class="line-link" href="#A4242" aria-label="Link to line 4242" title="Link to line 4242">4242</a>	show_inpcb <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../libkern/strchr.c.html#fn-36" data-pop="function strchr&#10;sys/libkern/strchr.c:36&#10;char * strchr(const char *cp, int ch)">strchr</a></span><span class="p">(</span>modif<span class="p">,</span> <span class="sc">'i'</span><span class="p">)</span> <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">;</span></span><span class="sl" id="A4243"><a class="line-link" href="#A4243" aria-label="Link to line 4243" title="Link to line 4243">4243</a>	<span class="nf"><a class="ref sym-ref" href="../net/vnet.h.html#L270" data-pop="macro VNET_FOREACH&#10;sys/net/vnet.h:270&#10;#define VNET_FOREACH(arg) LIST_FOREACH((arg), &amp;vnet_head, vnet_le)">VNET_FOREACH</a></span><span class="p">(</span>vnet_iter<span class="p">)</span> <span class="p">{</span></span><span class="sl" id="A4244"><a class="line-link" href="#A4244" aria-label="Link to line 4244" title="Link to line 4244">4244</a>		<span class="nf"><a class="ref sym-ref" href="../net/vnet.h.html#L209" data-pop="macro CURVNET_SET&#10;sys/net/vnet.h:209&#10;#define CURVNET_SET(arg) CURVNET_SET_VERBOSE(arg)">CURVNET_SET</a></span><span class="p">(</span>vnet_iter<span class="p">);</span></span><span class="sl" id="A4245"><a class="line-link" href="#A4245" aria-label="Link to line 4245" title="Link to line 4245">4245</a>		<span class="nf">CK_LIST_FOREACH</span><span class="p">(</span>inp<span class="p">,</span> <span class="o">&amp;</span>V_tcbinfo<span class="p">.</span>ipi_listhead<span class="p">,</span> inp_list<span class="p">)</span> <span class="p">{</span></span><span class="sl" id="A4246"><a class="line-link" href="#A4246" aria-label="Link to line 4246" title="Link to line 4246">4246</a>			<span class="k">if</span> <span class="p">(</span>only_locked <span class="o">&amp;&amp;</span></span><span class="sl" id="A4247"><a class="line-link" href="#A4247" aria-label="Link to line 4247" title="Link to line 4247">4247</a>			    inp<span class="o">-&gt;</span>inp_lock<span class="p">.</span>rw_lock <span class="o">==</span> <a class="ref sym-ref" href="../sys/rwlock.h.html#L72" data-pop="macro RW_UNLOCKED&#10;sys/sys/rwlock.h:72&#10;#define RW_UNLOCKED RW_READERS_LOCK(0)">RW_UNLOCKED</a><span class="p">)</span></span><span class="sl" id="A4248"><a class="line-link" href="#A4248" aria-label="Link to line 4248" title="Link to line 4248">4248</a>				<span class="k">continue</span><span class="p">;</span></span><span class="sl" id="A4249"><a class="line-link" href="#A4249" aria-label="Link to line 4249" title="Link to line 4249">4249</a>			tp <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="tcp_var.h.p2.html#L644" data-pop="macro intotcpcb&#10;sys/netinet/tcp_var.h:644&#10;#define intotcpcb(inp) __containerof((inp), struct tcpcb, t_inpcb)">intotcpcb</a></span><span class="p">(</span>inp<span class="p">);</span></span><span class="sl" id="A4250"><a class="line-link" href="#A4250" aria-label="Link to line 4250" title="Link to line 4250">4250</a>			<span class="nf"><a class="ref sym-ref" href="tcp_usrreq.c.p5.html#fn-2850" data-pop="function db_print_tcpcb&#10;sys/netinet/tcp_usrreq.c:2850&#10;static void db_print_tcpcb(struct tcpcb *tp, const char *name, int indent, bool show_bblog, bool show_inpcb)">db_print_tcpcb</a></span><span class="p">(</span>tp<span class="p">,</span> <span class="s">"tcpcb"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> show_bblog<span class="p">,</span> show_inpcb<span class="p">);</span></span><span class="sl" id="A4251"><a class="line-link" href="#A4251" aria-label="Link to line 4251" title="Link to line 4251">4251</a>			<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="../ddb/db_output.c.html#L76" data-pop="variable db_pager_quit&#10;sys/ddb/db_output.c:76&#10;volatile int db_pager_quit;">db_pager_quit</a><span class="p">)</span></span><span class="sl" id="A4252"><a class="line-link" href="#A4252" aria-label="Link to line 4252" title="Link to line 4252">4252</a>				<span class="k">break</span><span class="p">;</span></span><span class="sl" id="A4253"><a class="line-link" href="#A4253" aria-label="Link to line 4253" title="Link to line 4253">4253</a>		<span class="p">}</span></span><span class="sl" id="A4254"><a class="line-link" href="#A4254" aria-label="Link to line 4254" title="Link to line 4254">4254</a>		<span class="nf"><a class="ref sym-ref" href="../net/vnet.h.html#L211" data-pop="macro CURVNET_RESTORE&#10;sys/net/vnet.h:211&#10;#define CURVNET_RESTORE() \">CURVNET_RESTORE</a></span><span class="p">();</span></span><span class="sl" id="A4255"><a class="line-link" href="#A4255" aria-label="Link to line 4255" title="Link to line 4255">4255</a>		<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="../ddb/db_output.c.html#L76" data-pop="variable db_pager_quit&#10;sys/ddb/db_output.c:76&#10;volatile int db_pager_quit;">db_pager_quit</a><span class="p">)</span></span><span class="sl" id="A4256"><a class="line-link" href="#A4256" aria-label="Link to line 4256" title="Link to line 4256">4256</a>			<span class="k">break</span><span class="p">;</span></span><span class="sl" id="A4257"><a class="line-link" href="#A4257" aria-label="Link to line 4257" title="Link to line 4257">4257</a>	<span class="p">}</span></span><span class="sl" id="A4258"><a class="line-link" href="#A4258" aria-label="Link to line 4258" title="Link to line 4258">4258</a><span class="p">}</span></span><span class="sl" id="A4259"><a class="line-link" href="#A4259" aria-label="Link to line 4259" title="Link to line 4259">4259</a><span class="cp">#endif</span></span></code></pre>
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 3,001–3,026 of 3,026</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="tcp_usrreq.c.p5.html?view=commented" rel="prev">← Prev</a>
+    <a class="pager-num" href="tcp_usrreq.c.html?view=commented">1</a><a class="pager-num" href="tcp_usrreq.c.p2.html?view=commented">2</a><a class="pager-num" href="tcp_usrreq.c.p3.html?view=commented">3</a><a class="pager-num" href="tcp_usrreq.c.p4.html?view=commented">4</a><a class="pager-num" href="tcp_usrreq.c.p5.html?view=commented">5</a><span class="pager-num current" aria-current="page">6</span>
+    
+  </div>
+</nav>
+
+  </div>
+  
+</div>
+
+<script type="application/json" id="inactive-variants">{"amd64":[[205,205],[210,211],[545,545],[670,670],[1032,1032],[1041,1042],[1071,1071],[1203,1206],[1226,1226],[1280,1280],[1318,1318],[1481,1482],[1530,1531],[1677,1677],[1845,1845],[2043,2043],[2049,2049],[2229,2232],[2234,2238],[2240,2247],[2249,2249],[2399,2400],[2412,2417],[2419,2421],[2423,2426],[2428,2435],[2437,2437],[2439,2453],[2458,2459],[2514,2515],[2517,2529],[2531,2541],[2543,2545],[2547,2553],[2596,2601],[2603,2614],[2669,2669],[2673,2673],[2715,2715],[2748,2751],[2753,2755],[2757,2759],[2761,2764],[2766,2768],[2770,2772],[2774,2776],[2778,2780],[2782,2784],[2786,2788],[2790,2792],[2794,2796],[2798,2800],[2802,2804],[2806,2810],[2812,2847],[2849,2852],[2854,2855],[2857,2857],[2859,2860],[2862,2864],[2866,2868],[2870,2873],[2875,2876],[2878,2879],[2881,2883],[2885,2887],[2889,2891],[2893,2895],[2897,2899],[2901,2903],[2905,2907],[2909,2911],[2913,2915],[2917,2919],[2921,2923],[2925,2927],[2929,2931],[2933,2935],[2937,2939],[2941,2944],[2946,2948],[2950,2952],[2956,2958],[2960,2961],[2963,2964],[2966,2969],[2971,2973],[2975,2975],[2977,2977],[2979,2980],[2982,2983],[2985,2988],[2990,2998],[3000,3005],[3007,3025]],"arm64":[[116,117],[120,121],[205,205],[210,211],[222,228],[230,237],[239,240],[244,255],[260,271],[273,274],[278,285],[287,294],[296,296],[298,306],[311,314],[316,318],[320,324],[326,338],[340,350],[357,363],[365,372],[374,389],[391,392],[394,399],[401,404],[406,411],[415,422],[424,431],[433,433],[435,453],[455,456],[458,463],[465,468],[470,471],[473,478],[489,496],[498,505],[507,515],[519,535],[537,540],[542,553],[557,566],[568,575],[577,578],[580,588],[592,599],[606,607],[609,616],[618,634],[636,639],[641,648],[650,657],[659,662],[664,670],[675,678],[680,684],[727,732],[734,741],[743,754],[756,757],[761,766],[768,775],[777,794],[796,798],[800,802],[804,805],[897,899],[927,927],[929,929],[932,933],[976,996],[998,998],[1000,1000],[1003,1017],[1019,1039],[1041,1042],[1044,1057],[1071,1071],[1079,1080],[1083,1083],[1086,1086],[1170,1171],[1174,1174],[1177,1177],[1203,1206],[1226,1226],[1280,1280],[1318,1318],[1406,1431],[1435,1460],[1470,1475],[1477,1478],[1480,1485],[1487,1491],[1494,1496],[1502,1504],[1506,1512],[1514,1515],[1519,1524],[1526,1527],[1529,1534],[1536,1540],[1543,1545],[1547,1549],[1551,1557],[1559,1560],[1630,1633],[1677,1677],[1683,1684],[1687,1687],[1690,1690],[1699,1703],[1705,1706],[1708,1712],[1715,1720],[1722,1726],[1820,1823],[1845,1845],[1851,1852],[1855,1855],[1858,1858],[2038,2039],[2043,2043],[2049,2049],[2054,2058],[2060,2062],[2065,2067],[2103,2111],[2141,2144],[2229,2232],[2234,2238],[2240,2247],[2249,2249],[2270,2282],[2284,2295],[2399,2400],[2412,2417],[2419,2421],[2423,2426],[2428,2435],[2437,2437],[2439,2453],[2458,2459],[2473,2478],[2514,2515],[2517,2529],[2531,2541],[2543,2545],[2547,2553],[2596,2601],[2603,2614],[2617,2630],[2669,2669],[2673,2673],[2704,2704],[2715,2715],[2748,2751],[2753,2755],[2757,2759],[2761,2764],[2766,2768],[2770,2772],[2774,2776],[2778,2780],[2782,2784],[2786,2788],[2790,2792],[2794,2796],[2798,2800],[2802,2804],[2806,2810],[2812,2847],[2849,2852],[2854,2855],[2857,2857],[2859,2860],[2862,2864],[2866,2868],[2870,2873],[2875,2876],[2878,2879],[2881,2883],[2885,2887],[2889,2891],[2893,2895],[2897,2899],[2901,2903],[2905,2907],[2909,2911],[2913,2915],[2917,2919],[2921,2923],[2925,2927],[2929,2931],[2933,2935],[2937,2939],[2941,2944],[2946,2948],[2950,2952],[2956,2958],[2960,2961],[2963,2964],[2966,2969],[2971,2973],[2975,2975],[2977,2977],[2979,2980],[2982,2983],[2985,2988],[2990,2998],[3000,3005],[3007,3025]],"riscv":[[205,205],[210,211],[545,545],[670,670],[1032,1032],[1041,1042],[1071,1071],[1203,1206],[1226,1226],[1280,1280],[1318,1318],[1481,1482],[1530,1531],[1677,1677],[1845,1845],[2043,2043],[2049,2049],[2229,2232],[2234,2238],[2240,2247],[2249,2249],[2399,2400],[2412,2417],[2419,2421],[2423,2426],[2428,2435],[2437,2437],[2439,2453],[2458,2459],[2514,2515],[2517,2529],[2531,2541],[2543,2545],[2547,2553],[2596,2601],[2603,2614],[2669,2669],[2673,2673],[2715,2715],[2748,2751],[2753,2755],[2757,2759],[2761,2764],[2766,2768],[2770,2772],[2774,2776],[2778,2780],[2782,2784],[2786,2788],[2790,2792],[2794,2796],[2798,2800],[2802,2804],[2806,2810],[2812,2847],[2849,2852],[2854,2855],[2857,2857],[2859,2860],[2862,2864],[2866,2868],[2870,2873],[2875,2876],[2878,2879],[2881,2883],[2885,2887],[2889,2891],[2893,2895],[2897,2899],[2901,2903],[2905,2907],[2909,2911],[2913,2915],[2917,2919],[2921,2923],[2925,2927],[2929,2931],[2933,2935],[2937,2939],[2941,2944],[2946,2948],[2950,2952],[2956,2958],[2960,2961],[2963,2964],[2966,2969],[2971,2973],[2975,2975],[2977,2977],[2979,2980],[2982,2983],[2985,2988],[2990,2998],[3000,3005],[3007,3025]]}</script>
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../../../assets/app.js" defer></script>
+</body>
+</html>

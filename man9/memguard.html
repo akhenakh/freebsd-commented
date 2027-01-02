@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>memguard(9) · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../assets/chroma.css">
+<link rel="stylesheet" href="../assets/chroma-light.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-search-src="../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../index.html">Home</a>
+      <a class="" href="../boot.html">Boot Guide</a>
+      <a class="" href="../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="" href="../files.html">Source Files</a>
+      <a class="active" href="../manpages.html">Man Pages</a>
+      <a class="" href="../handbook.html">Developer Handbook</a>
+      <a class="" href="../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../index.html">Home</a><span class="sep">/</span><a href="../manpages.html">Man Pages</a><span class="sep">/</span><span>memguard(9)</span>
+</nav>
+<header class="page-head man-head">
+  <div class="eyebrow">FreeBSD kernel developer manual · section 9</div>
+  <h1>MEMGUARD(9)</h1>
+  <p class="page-lede">memory allocator for debugging purposes</p>
+  <div class="page-meta">
+    <span class="pill">March 22, 2017</span>
+    <span class="pill">7 documented names</span>
+    <a class="pill pill-link" href="../manpages.html">All man pages</a>
+  </div>
+</header>
+
+<article class="man-page">
+<h2 id="name">NAME</h2><p><strong>MemGuard</strong> — memory allocator for debugging purposes</p><h2 id="synopsis">SYNOPSIS</h2><p><code>options DEBUG_MEMGUARD</code></p><h2 id="description">DESCRIPTION</h2><p><strong>memguard</strong> is a simple and small replacement memory allocator designed to help detect tamper-after-free scenarios. These problems are more and more common and likely with multithreaded kernels where race conditions are more prevalent.</p><p><strong>memguard</strong> can take over <a class="ref sym-ref" href="../file/sys/kern/kern_malloc.c.p2.html#fn-643" data-pop="function malloc&#10;sys/kern/kern_malloc.c:643&#10;void * (malloc)(size_t size, struct malloc_type *mtp, int flags)&#10;Attributes: UnexposedAttr, warn_unused_result">malloc</a>(<var>,</var>) <a class="ref sym-ref" href="../file/sys/kern/kern_malloc.c.p2.html#fn-978" data-pop="function realloc&#10;sys/kern/kern_malloc.c:978&#10;void * realloc(void *addr, size_t size, struct malloc_type *mtp, int flags)&#10;Attributes: warn_unused_result, UnexposedAttr">realloc</a>() and <a class="ref sym-ref" href="../file/sys/kern/kern_malloc.c.p2.html#fn-958" data-pop="function free&#10;sys/kern/kern_malloc.c:958&#10;void free(void *addr, struct malloc_type *mtp)">free</a>() for a single malloc type. Alternatively <strong>memguard</strong> can take over <a class="ref sym-ref" href="../file/sys/vm/uma.h.html#fn-366" data-pop="function uma_zalloc&#10;sys/vm/uma.h:366&#10;static __inline void * uma_zalloc(uma_zone_t zone, int flags)">uma_zalloc</a>(<var>,</var>) <a class="ref sym-ref" href="../file/sys/vm/uma_core.c.p7.html#fn-3756" data-pop="function uma_zalloc_arg&#10;sys/vm/uma_core.c:3756&#10;void * uma_zalloc_arg(uma_zone_t zone, void *udata, int flags)">uma_zalloc_arg</a>() and <a class="ref sym-ref" href="../file/sys/vm/uma.h.html#L451" data-pop="typedef uma_free&#10;sys/vm/uma.h:451&#10;typedef void (*uma_free)(void *item, vm_size_t size, uint8_t pflag);&#10;Canonical: void (*)(void *, unsigned long, unsigned char) (sizeof 8 B, align 8 B)">uma_free</a>() for a single <span class="man-xref">uma(9)</span> zone. Also <strong>memguard</strong> can guard all allocations larger than <code><a class="ref sym-ref" href="../file/sys/amd64/include/param.h.html#L93" title="PAGE_SIZE" data-pop="macro PAGE_SIZE&#10;sys/amd64/include/param.h:93&#10;#define PAGE_SIZE (1&lt;&lt;PAGE_SHIFT) /* bytes/page */">PAGE_SIZE</a> ,</code> and can guard a random fraction of all allocations. There is also a knob to prevent allocations smaller than a specified size from being guarded, to limit memory waste.</p><h2 id="examples">EXAMPLES</h2><p>To use <strong>memguard</strong> for a memory type, either add an entry to <code>/boot/loader.conf :</code></p><div class="man-display"><div class="man-display-line">vm.memguard.desc=&lt;memory_type&gt;</div></div><p>Or set the <var>vm.memguard.desc</var> <span class="man-xref">sysctl(8)</span> variable at run-time:</p><div class="man-display"><div class="man-display-line">sysctl vm.memguard.desc=&lt;memory_type&gt;</div></div><p>Where <var><a class="ref sym-ref" href="../file/lib/libmemstat/memstat_internal.h.html#L39" title="memory_type" data-pop="struct memory_type&#10;lib/libmemstat/memstat_internal.h:39&#10;struct memory_type { ... }">memory_type</a></var> can be either a short description of the memory type to monitor, either name of <span class="man-xref">uma(9)</span> zone. Only allocations from that <var><a class="ref sym-ref" href="../file/lib/libmemstat/memstat_internal.h.html#L39" title="memory_type" data-pop="struct memory_type&#10;lib/libmemstat/memstat_internal.h:39&#10;struct memory_type { ... }">memory_type</a></var> made after <var>vm.memguard.desc</var> is set will potentially be guarded. If <var>vm.memguard.desc</var> is modified at run-time then only allocations of the new <var><a class="ref sym-ref" href="../file/lib/libmemstat/memstat_internal.h.html#L39" title="memory_type" data-pop="struct memory_type&#10;lib/libmemstat/memstat_internal.h:39&#10;struct memory_type { ... }">memory_type</a></var> will potentially be guarded once the <span class="man-xref">sysctl(8)</span> is set. Existing guarded allocations will still be properly released by either <span class="man-xref">free(9)</span> or <span class="man-xref">uma_zfree(9)</span> depending on what kind of allocation was taken over.</p><p>To determine short description of a <a class="man-xref" href="malloc.html">malloc(9)</a> type one can either take it from the first column of <span class="man-xref">vmstat(8)</span> output, or to find it in the kernel source. It is the second argument to <span class="man-xref">MALLOC_DEFINE(9)</span> macro. To determine name of <span class="man-xref">uma(9)</span> zone one can either take it from the first column of <span class="man-xref">vmstat(8)</span> output, or to find it in the kernel source. It is the first argument to the <span class="man-xref">uma_zcreate(9)</span> function.</p><p>The <var>vm.memguard.divisor</var> boot-time tunable is used to scale how much of the system's physical memory <strong>memguard</strong> is allowed to consume. The default is 10, so up to <var>vm_cnt.v_page_count Ns /10</var> pages can be used. <strong>memguard</strong> will reserve <var>vm_kmem_max</var> / <var>vm.memguard.divisor</var> bytes of virtual address space, limited by twice the physical memory size. The physical limit is reported as <var>vm.memguard.phys_limit</var> and the virtual space reserved for <strong>memguard</strong> is reported as <var>vm.memguard.mapsize .</var></p><p><strong>memguard</strong> will not do page promotions for any allocation smaller than <var>vm.memguard.minsize</var> bytes. The default is 0, meaning all allocations can potentially be guarded. <strong>memguard</strong> can guard sufficiently large allocations randomly, with average frequency of every one in 100000 / <var>vm.memguard.frequency</var> allocations. The default is 0, meaning no allocations are randomly guarded.</p><p><strong>memguard</strong> can optionally add unmapped guard pages around each allocation to detect overflow and underflow, if <var>vm.memguard.options</var> has the 1 bit set. This option is enabled by default. <strong>memguard</strong> will optionally guard all allocations of <code><a class="ref sym-ref" href="../file/sys/amd64/include/param.h.html#L93" title="PAGE_SIZE" data-pop="macro PAGE_SIZE&#10;sys/amd64/include/param.h:93&#10;#define PAGE_SIZE (1&lt;&lt;PAGE_SHIFT) /* bytes/page */">PAGE_SIZE</a></code> or larger if <var>vm.memguard.options</var> has the 2 bit set. This option is off by default. By default <strong>memguard</strong> does not guard <span class="man-xref">uma(9)</span> zones that have been initialized with the <code><a class="ref sym-ref" href="../file/sys/vm/uma.h.html#L245" title="UMA_ZONE_NOFREE" data-pop="macro UMA_ZONE_NOFREE&#10;sys/vm/uma.h:245&#10;#define UMA_ZONE_NOFREE 0x0020 /* Do not free slabs of this type! */">UMA_ZONE_NOFREE</a></code> flag set, since it can produce false positives on them. However, this safety measure can be turned off by setting bit 3 of the <var>vm.memguard.options</var> tunable.</p><h2 id="see-also">SEE ALSO</h2><p><span class="man-xref">sysctl(8)</span> <span class="man-xref">vmstat(8)</span> <a class="man-xref" href="contigmalloc.html">contigmalloc(9)</a> <a class="man-xref" href="malloc.html">malloc(9)</a> <a class="man-xref" href="redzone.html">redzone(9)</a> <span class="man-xref">uma(9)</span></p><h2 id="history">HISTORY</h2><p><strong>memguard</strong> first appeared in 6.0 .</p><h2 id="authors">AUTHORS</h2><p>-nosplit <strong>memguard</strong> was originally written by Bosko Milekic Aq Mt bmilekic@FreeBSD.org . This manual page was originally written by Christian Brueffer Aq Mt brueffer@FreeBSD.org . Additions have been made by Matthew Fleming Aq Mt mdf@FreeBSD.org and Gleb Smirnoff Aq Mt glebius@FreeBSD.org to both the implementation and the documentation.</p>
+</article>
+
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

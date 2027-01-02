@@ -1,0 +1,176 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-115">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">Q512</h3>
+          <div class="function-sig"><code>static inline size_t Q512(size_t bitlen, const uint64_t *data, uint64_t *p)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L115">line 115</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>The Edon-R512 compression function. It consumes whole 1024-bit blocks (16 uint64_t words) from data, folding each into the 16-word chaining state p, and returns the number of bits actually consumed, always a multiple of <a class="ref sym-ref" href="../../../../include/sys/edonr.h.html#L54" title="EdonR512_BLOCK_BITSIZE" data-pop="macro EdonR512_BLOCK_BITSIZE&#10;sys/contrib/openzfs/include/sys/edonr.h:54&#10;#define EdonR512_BLOCK_BITSIZE 1024">EdonR512_BLOCK_BITSIZE</a>. p is updated in place, so the caller must hand it a writable state. Only <a class="ref sym-ref" href="edonr.c.html#fn-221" title="EdonRUpdate" data-pop="function EdonRUpdate&#10;sys/contrib/openzfs/module/icp/algs/edonr/edonr.c:221&#10;void EdonRUpdate(EdonRState *state, const uint8_t *data, size_t databitlen)">EdonRUpdate</a>() and <a class="ref sym-ref" href="edonr.c.html#fn-259" title="EdonRFinal" data-pop="function EdonRFinal&#10;sys/contrib/openzfs/module/icp/algs/edonr/edonr.c:259&#10;void EdonRFinal(EdonRState *state, uint8_t *hashval)">EdonRFinal</a>() call it; both are in this file, and the leftover bits are left in data for the caller to buffer.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="edonr.c.html#fn-259" data-pop="void EdonRFinal(EdonRState *state, uint8_t *hashval)">EdonRFinal</a> <code>sys/contrib/openzfs/module/icp/algs/edonr/edonr.c</code></li><li><a href="edonr.c.html#fn-221" data-pop="void EdonRUpdate(EdonRState *state, const uint8_t *data, size_t databitlen)">EdonRUpdate</a> <code>sys/contrib/openzfs/module/icp/algs/edonr/edonr.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-213">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">EdonRInit</h3>
+          <div class="function-sig"><code>void EdonRInit(<a class="ref sym-ref" href="../../../../include/sys/edonr.h.html#L67" title="EdonRState" data-pop="typedef EdonRState&#10;sys/contrib/openzfs/include/sys/edonr.h:67&#10;typedef struct { uint64_t bits_processed; int unprocessed_bits; union { EdonRData512 p512[1]; } pipe[1]; } EdonRState;&#10;Canonical: EdonRState (sizeof 400 B, align 8 B)">EdonRState</a> *<a class="ref sym-ref" href="../../../../../../netgraph/ng_pppoe.c.html#L229" title="state" data-pop="enum state&#10;sys/netgraph/ng_pppoe.c:229&#10;enum state { ... }">state</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L213">line 213</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Initialise a hash context: clear the processed-bit and pending-bit counters and load the fixed IV i512p2 into the 16-word DoublePipe. LastPart[] is deliberately not cleared, because <a class="ref sym-ref" href="edonr.c.html#fn-221" title="EdonRUpdate" data-pop="function EdonRUpdate&#10;sys/contrib/openzfs/module/icp/algs/edonr/edonr.c:221&#10;void EdonRUpdate(EdonRState *state, const uint8_t *data, size_t databitlen)">EdonRUpdate</a>() only writes the bytes it is given and <a class="ref sym-ref" href="edonr.c.html#fn-259" title="EdonRFinal" data-pop="function EdonRFinal&#10;sys/contrib/openzfs/module/icp/algs/edonr/edonr.c:259&#10;void EdonRFinal(EdonRState *state, uint8_t *hashval)">EdonRFinal</a>() zeroes everything after the last message byte before padding, so stale contents never reach the digest. Callers are <a class="ref sym-ref" href="edonr.c.html#fn-311" title="EdonRHash" data-pop="function EdonRHash&#10;sys/contrib/openzfs/module/icp/algs/edonr/edonr.c:311&#10;void EdonRHash(const uint8_t *data, size_t databitlen, uint8_t *hashval)">EdonRHash</a>() below and <a class="ref sym-ref" href="../../../zfs/edonr_zfs.c.html#fn-80" title="abd_checksum_edonr_tmpl_init" data-pop="function abd_checksum_edonr_tmpl_init&#10;sys/contrib/openzfs/module/zfs/edonr_zfs.c:80&#10;void * abd_checksum_edonr_tmpl_init(const zio_cksum_salt_t *salt)">abd_checksum_edonr_tmpl_init</a>() in <a class="ref file-ref" href="../../../zfs/edonr_zfs.c.html">sys/contrib/openzfs/module/zfs/edonr_zfs.c</a>, which uses it to prime a reusable salted context template.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../../include/sys/edonr.h.html#L69"><code>sys/contrib/openzfs/include/sys/edonr.h:69</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="edonr.c.html#fn-311" data-pop="void EdonRHash(const uint8_t *data, size_t databitlen, uint8_t *hashval)">EdonRHash</a> <code>sys/contrib/openzfs/module/icp/algs/edonr/edonr.c</code></li><li><a href="../../../zfs/edonr_zfs.c.html#fn-80" data-pop="void * abd_checksum_edonr_tmpl_init(const zio_cksum_salt_t *salt)">abd_checksum_edonr_tmpl_init</a> <code>sys/contrib/openzfs/module/zfs/edonr_zfs.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../../../../amd64/amd64/machdep.c.p4.html#fn-2077" data-pop="void * memcpy(void * _Nonnull dst, const void * _Nonnull src, size_t len)">memcpy</a> <code>sys/amd64/amd64/machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-221">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">EdonRUpdate</h3>
+          <div class="function-sig"><code>void EdonRUpdate(<a class="ref sym-ref" href="../../../../include/sys/edonr.h.html#L67" title="EdonRState" data-pop="typedef EdonRState&#10;sys/contrib/openzfs/include/sys/edonr.h:67&#10;typedef struct { uint64_t bits_processed; int unprocessed_bits; union { EdonRData512 p512[1]; } pipe[1]; } EdonRState;&#10;Canonical: EdonRState (sizeof 400 B, align 8 B)">EdonRState</a> *<a class="ref sym-ref" href="../../../../../../netgraph/ng_pppoe.c.html#L229" title="state" data-pop="enum state&#10;sys/netgraph/ng_pppoe.c:229&#10;enum state { ... }">state</a>, const uint8_t *data, size_t databitlen)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L221">line 221</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Feed a buffer into the hash. The interface is bit-oriented but only whole bytes are copied, so callers must pass lengths that are multiples of eight; <a class="ref sym-ref" href="../../../zfs/edonr_zfs.c.html#fn-39" title="edonr_incremental" data-pop="function edonr_incremental&#10;sys/contrib/openzfs/module/zfs/edonr_zfs.c:39&#10;static int edonr_incremental(void *buf, size_t size, void *arg)">edonr_incremental</a>() in <a class="ref file-ref" href="../../../zfs/edonr_zfs.c.html">sys/contrib/openzfs/module/zfs/edonr_zfs.c</a> satisfies this by passing size * 8. The function appends to any pending partial block, compresses all complete blocks through <a class="ref sym-ref" href="edonr.c.html#fn-115" title="Q512" data-pop="function Q512&#10;sys/contrib/openzfs/module/icp/algs/edonr/edonr.c:115&#10;static inline size_t Q512(size_t bitlen, const uint64_t *data, uint64_t *p)">Q512</a>(), and buffers the leftover bytes for the next call.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../../include/sys/edonr.h.html#L70"><code>sys/contrib/openzfs/include/sys/edonr.h:70</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">3</span></div>
+          <ul><li><a href="edonr.c.html#fn-311" data-pop="void EdonRHash(const uint8_t *data, size_t databitlen, uint8_t *hashval)">EdonRHash</a> <code>sys/contrib/openzfs/module/icp/algs/edonr/edonr.c</code></li><li><a href="../../../zfs/edonr_zfs.c.html#fn-80" data-pop="void * abd_checksum_edonr_tmpl_init(const zio_cksum_salt_t *salt)">abd_checksum_edonr_tmpl_init</a> <code>sys/contrib/openzfs/module/zfs/edonr_zfs.c</code></li><li><a href="../../../zfs/edonr_zfs.c.html#fn-39" data-pop="static int edonr_incremental(void *buf, size_t size, void *arg)">edonr_incremental</a> <code>sys/contrib/openzfs/module/zfs/edonr_zfs.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="edonr.c.html#fn-115" data-pop="static inline size_t Q512(size_t bitlen, const uint64_t *data, uint64_t *p)">Q512</a> <code>sys/contrib/openzfs/module/icp/algs/edonr/edonr.c</code></li><li><a href="../../../../../../amd64/amd64/machdep.c.p4.html#fn-2077" data-pop="void * memcpy(void * _Nonnull dst, const void * _Nonnull src, size_t len)">memcpy</a> <code>sys/amd64/amd64/machdep.c</code></li><li><a href="../../../../../../amd64/amd64/machdep.c.p4.html#fn-2070" data-pop="void * memmove(void * _Nonnull dst, const void * _Nonnull src, size_t len)">memmove</a> <code>sys/amd64/amd64/machdep.c</code></li><li><a href="../../../../include/os/freebsd/spl/sys/debug.h.html#fn-94" data-pop="static inline int spl_assert(const char *buf, const char *file, const char *func, int line)">spl_assert</a> <code>sys/contrib/openzfs/include/os/freebsd/spl/sys/debug.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-259">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">EdonRFinal</h3>
+          <div class="function-sig"><code>void EdonRFinal(<a class="ref sym-ref" href="../../../../include/sys/edonr.h.html#L67" title="EdonRState" data-pop="typedef EdonRState&#10;sys/contrib/openzfs/include/sys/edonr.h:67&#10;typedef struct { uint64_t bits_processed; int unprocessed_bits; union { EdonRData512 p512[1]; } pipe[1]; } EdonRState;&#10;Canonical: EdonRState (sizeof 400 B, align 8 B)">EdonRState</a> *<a class="ref sym-ref" href="../../../../../../netgraph/ng_pppoe.c.html#L229" title="state" data-pop="enum state&#10;sys/netgraph/ng_pppoe.c:229&#10;enum state { ... }">state</a>, uint8_t *hashval)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L259">line 259</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Pad and finalise the hash, writing an <a class="ref sym-ref" href="../../../../include/sys/edonr.h.html#L52" title="EdonR512_DIGEST_SIZE" data-pop="macro EdonR512_DIGEST_SIZE&#10;sys/contrib/openzfs/include/sys/edonr.h:52&#10;#define EdonR512_DIGEST_SIZE 64">EdonR512_DIGEST_SIZE</a>-byte digest to hashval. This is standard Merkle-Damgard style padding: set the highest unused bit of the last partial byte, zero-fill to the end of the block, append the total message length in bits as a 64-bit word, then run one last compression. The state is left modified and must not be reused, which is why <a class="ref sym-ref" href="../../../zfs/edonr_zfs.c.html#fn-50" title="abd_checksum_edonr_native" data-pop="function abd_checksum_edonr_native&#10;sys/contrib/openzfs/module/zfs/edonr_zfs.c:50&#10;void abd_checksum_edonr_native(abd_t *abd, uint64_t size, const void *ctx_template, zio_cksum_t *zcp)">abd_checksum_edonr_native</a>() in <a class="ref file-ref" href="../../../zfs/edonr_zfs.c.html">sys/contrib/openzfs/module/zfs/edonr_zfs.c</a> copies the template context into a local before calling this.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../../include/sys/edonr.h.html#L71"><code>sys/contrib/openzfs/include/sys/edonr.h:71</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="edonr.c.html#fn-311" data-pop="void EdonRHash(const uint8_t *data, size_t databitlen, uint8_t *hashval)">EdonRHash</a> <code>sys/contrib/openzfs/module/icp/algs/edonr/edonr.c</code></li><li><a href="../../../zfs/edonr_zfs.c.html#fn-50" data-pop="void abd_checksum_edonr_native(abd_t *abd, uint64_t size, const void *ctx_template, zio_cksum_t *zcp)">abd_checksum_edonr_native</a> <code>sys/contrib/openzfs/module/zfs/edonr_zfs.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="edonr.c.html#fn-115" data-pop="static inline size_t Q512(size_t bitlen, const uint64_t *data, uint64_t *p)">Q512</a> <code>sys/contrib/openzfs/module/icp/algs/edonr/edonr.c</code></li><li><a href="../../../../../../amd64/amd64/machdep.c.p4.html#fn-2077" data-pop="void * memcpy(void * _Nonnull dst, const void * _Nonnull src, size_t len)">memcpy</a> <code>sys/amd64/amd64/machdep.c</code></li><li><a href="../../../../../../amd64/amd64/machdep.c.p4.html#fn-2063" data-pop="void * memset(void *buf, int c, size_t len)">memset</a> <code>sys/amd64/amd64/machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-311">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">EdonRHash</h3>
+          <div class="function-sig"><code>void EdonRHash(const uint8_t *data, size_t databitlen, uint8_t *hashval)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L311">line 311</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>One-shot convenience wrapper: init, update, final in sequence over a caller buffer. The EdonRState is a plain stack local, which is safe because the state structure carries all of its own storage (the 16-word pipe and the LastPart buffer) instead of pointing at caller-allocated memory. Its only caller is <a class="ref sym-ref" href="../../../zfs/edonr_zfs.c.html#fn-80" title="abd_checksum_edonr_tmpl_init" data-pop="function abd_checksum_edonr_tmpl_init&#10;sys/contrib/openzfs/module/zfs/edonr_zfs.c:80&#10;void * abd_checksum_edonr_tmpl_init(const zio_cksum_salt_t *salt)">abd_checksum_edonr_tmpl_init</a>() in <a class="ref file-ref" href="../../../zfs/edonr_zfs.c.html">sys/contrib/openzfs/module/zfs/edonr_zfs.c</a>, which uses it to expand the small on-disk salt into a full-size salt block by double hashing.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../../include/sys/edonr.h.html#L72"><code>sys/contrib/openzfs/include/sys/edonr.h:72</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../../../zfs/edonr_zfs.c.html#fn-80" data-pop="void * abd_checksum_edonr_tmpl_init(const zio_cksum_salt_t *salt)">abd_checksum_edonr_tmpl_init</a> <code>sys/contrib/openzfs/module/zfs/edonr_zfs.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="edonr.c.html#fn-259" data-pop="void EdonRFinal(EdonRState *state, uint8_t *hashval)">EdonRFinal</a> <code>sys/contrib/openzfs/module/icp/algs/edonr/edonr.c</code></li><li><a href="edonr.c.html#fn-213" data-pop="void EdonRInit(EdonRState *state)">EdonRInit</a> <code>sys/contrib/openzfs/module/icp/algs/edonr/edonr.c</code></li><li><a href="edonr.c.html#fn-221" data-pop="void EdonRUpdate(EdonRState *state, const uint8_t *data, size_t databitlen)">EdonRUpdate</a> <code>sys/contrib/openzfs/module/icp/algs/edonr/edonr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

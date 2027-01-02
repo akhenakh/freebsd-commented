@@ -1,0 +1,307 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-77">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">edma_probe</h3>
+          <div class="function-sig"><code>static int edma_probe(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L77">line 77</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>DEVICE_PROBE method, called by <a class="ref sym-ref" href="../../../kern/subr_bus.c.p3.html#fn-1676" title="device_probe_child" data-pop="function device_probe_child&#10;sys/kern/subr_bus.c:1676&#10;int device_probe_child(device_t dev, device_t child)">device_probe_child</a>() in <a class="ref file-ref" href="../../../kern/subr_bus.c.html">sys/kern/subr_bus.c</a> during the probe auction for children of simplebus. It rejects nodes whose status property is not okay/ok and nodes whose compatible property does not list fsl,mvf600-edma, then records a human-readable description and returns <a class="ref sym-ref" href="../../../sys/bus.h.html#L837" title="BUS_PROBE_DEFAULT" data-pop="macro BUS_PROBE_DEFAULT&#10;sys/sys/bus.h:837&#10;#define BUS_PROBE_DEFAULT (-20) /* Base OS default driver */">BUS_PROBE_DEFAULT</a> so the driver wins the auction with the default priority. Note that the probe does not read device-id; that happens later in <a class="ref sym-ref" href="vf_edma.c.html#fn-271" title="edma_attach" data-pop="function edma_attach&#10;sys/arm/freescale/vybrid/vf_edma.c:271&#10;static int edma_attach(device_t dev)">edma_attach</a>().</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../../kern/subr_bus.c.p4.html#fn-2104" data-pop="void device_set_desc(device_t dev, const char *desc)">device_set_desc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../dev/ofw/ofw_bus_subr.c.html#fn-265" data-pop="int ofw_bus_is_compatible(device_t dev, const char *onecompat)">ofw_bus_is_compatible</a> <code>sys/dev/ofw/ofw_bus_subr.c</code></li><li><a href="../../../dev/ofw/ofw_bus_subr.c.html#fn-189" data-pop="int ofw_bus_status_okay(device_t dev)">ofw_bus_status_okay</a> <code>sys/dev/ofw/ofw_bus_subr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-91">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">edma_transfer_complete_intr</h3>
+          <div class="function-sig"><code>static void edma_transfer_complete_intr(void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L91">line 91</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Interrupt handler for the transfer-complete interrupt, registered with <a class="ref sym-ref" href="../../../kern/subr_bus.c.p9.html#fn-4816" title="bus_setup_intr" data-pop="function bus_setup_intr&#10;sys/kern/subr_bus.c:4816&#10;int bus_setup_intr(device_t dev, struct resource *r, int flags, driver_filter_t filter, driver_intr_t handler, void *arg, void **cookiep)">bus_setup_intr</a>() as INTR_TYPE_BIO | INTR_MPSAFE, so it may run on any CPU without the Big Lock. It reads <a class="ref sym-ref" href="vf_edma.h.html#L43" title="DMA_INT" data-pop="macro DMA_INT&#10;sys/arm/freescale/vybrid/vf_edma.h:43&#10;#define DMA_INT 0x024 /* Interrupt Request */">DMA_INT</a> to find which channels raised an internal request, then writes <a class="ref sym-ref" href="vf_edma.h.html#L42" title="CINT_CAIR" data-pop="macro CINT_CAIR&#10;sys/arm/freescale/vybrid/vf_edma.h:42&#10;#define CINT_CAIR (1 &lt;&lt; 6) /* Clear All Interrupt Requests */">CINT_CAIR</a> to <a class="ref sym-ref" href="vf_edma.h.html#L41" title="DMA_CINT" data-pop="macro DMA_CINT&#10;sys/arm/freescale/vybrid/vf_edma.h:41&#10;#define DMA_CINT 0x01F /* Clear Interrupt Request */">DMA_CINT</a> to clear all of them in one step before dispatching, which avoids a re-entrant interrupt storm if another channel completes while the handlers run. Each pending channel is passed to its registered callback ch-&gt;ih(ch-&gt;ih_user, i) only if the channel is marked enabled; a channel that has been freed but whose request bit was already latched is therefore silently ignored.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="vf_edma.c.html#L309"><code>sys/arm/freescale/vybrid/vf_edma.c:309</code> · edma_attach()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-116">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">edma_err_intr</h3>
+          <div class="function-sig"><code>static void edma_err_intr(void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L116">line 116</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Interrupt handler for the eDMA error interrupt. The <a class="ref sym-ref" href="vf_edma.h.html#L44" title="DMA_ERR" data-pop="macro DMA_ERR&#10;sys/arm/freescale/vybrid/vf_edma.h:44&#10;#define DMA_ERR 0x02C /* Error */">DMA_ERR</a> register is read (the value is discarded unless the disabled #if 0 block is compiled in) and the error condition is acknowledged by writing <a class="ref sym-ref" href="vf_edma.h.html#L40" title="CERR_CAEI" data-pop="macro CERR_CAEI&#10;sys/arm/freescale/vybrid/vf_edma.h:40&#10;#define CERR_CAEI (1 &lt;&lt; 6) /* Clear All Error Indicators */">CERR_CAEI</a> to <a class="ref sym-ref" href="vf_edma.h.html#L39" title="DMA_CERR" data-pop="macro DMA_CERR&#10;sys/arm/freescale/vybrid/vf_edma.h:39&#10;#define DMA_CERR 0x01E /* Clear Error */">DMA_CERR</a>, which clears all error interrupt requests. No error status is decoded or propagated to the per-channel callbacks, so a transfer that fails with a configuration or bus error is not reported to the code that started it.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="vf_edma.c.html#L315"><code>sys/arm/freescale/vybrid/vf_edma.c:315</code> · edma_attach()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-136">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">channel_free</h3>
+          <div class="function-sig"><code>static int channel_free(struct <a class="ref sym-ref" href="vf_edma.h.html#L170" title="edma_softc" data-pop="struct edma_softc&#10;sys/arm/freescale/vybrid/vf_edma.h:170&#10;struct edma_softc { ... }">edma_softc</a> *sc, int chnum)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L136">line 136</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Release a previously allocated channel: clear the enabled flag so <a class="ref sym-ref" href="vf_edma.c.html#fn-91" title="edma_transfer_complete_intr" data-pop="function edma_transfer_complete_intr&#10;sys/arm/freescale/vybrid/vf_edma.c:91&#10;static void edma_transfer_complete_intr(void *arg)">edma_transfer_complete_intr</a>() stops dispatching to it, then tear down the hardware routing by calling <a class="ref sym-ref" href="vf_dmamux.c.html#fn-93" title="dmamux_configure" data-pop="function dmamux_configure&#10;sys/arm/freescale/vybrid/vf_dmamux.c:93&#10;int dmamux_configure(int mux, int source, int channel, int enable)">dmamux_configure</a>() with enable == 0, which writes 0 to the DMAMUX channel configuration register and then re-enables only the source field. The eDMA channel itself is not stopped here and ch-&gt;ih/ch-&gt;ih_user are left stale; callers pair this with <a class="ref sym-ref" href="vf_edma.c.html#fn-194" title="dma_stop" data-pop="function dma_stop&#10;sys/arm/freescale/vybrid/vf_edma.c:194&#10;static int dma_stop(struct edma_softc *sc, int chnum)">dma_stop</a>() before releasing the channel.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="vf_edma.c.html#L294"><code>sys/arm/freescale/vybrid/vf_edma.c:294</code> · edma_attach()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="vf_dmamux.c.html#fn-93" data-pop="int dmamux_configure(int mux, int source, int channel, int enable)">dmamux_configure</a> <code>sys/arm/freescale/vybrid/vf_dmamux.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-149">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">channel_configure</h3>
+          <div class="function-sig"><code>static int channel_configure(struct <a class="ref sym-ref" href="vf_edma.h.html#L170" title="edma_softc" data-pop="struct edma_softc&#10;sys/arm/freescale/vybrid/vf_edma.h:170&#10;struct edma_softc { ... }">edma_softc</a> *sc, int <a class="ref sym-ref" href="vf_dmamux.h.html#L38" title="mux_grp" data-pop="enum mux_grp&#10;sys/arm/freescale/vybrid/vf_dmamux.h:38&#10;enum mux_grp { ... }">mux_grp</a>, int mux_src)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L149">line 149</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Allocate a hardware channel for a DMA request. <a class="ref sym-ref" href="vf_edma.c.html#L149" title="mux_grp" data-pop="variable mux_grp&#10;sys/arm/freescale/vybrid/vf_edma.c:149&#10;int mux_grp">mux_grp</a> selects which of the two DMAMUX blocks the request comes from and <a class="ref sym-ref" href="vf_edma.c.html#L149" title="mux_src" data-pop="variable mux_src&#10;sys/arm/freescale/vybrid/vf_edma.c:149&#10;int mux_src">mux_src</a> is the request slot within that block; together with sc-&gt;device_id they determine both the multiplexer number and the first channel this eDMA instance may use. The function then scans the <a class="ref sym-ref" href="vf_edma.h.html#L126" title="NCHAN_PER_MUX" data-pop="macro NCHAN_PER_MUX&#10;sys/arm/freescale/vybrid/vf_edma.h:126&#10;#define NCHAN_PER_MUX 16">NCHAN_PER_MUX</a> channels belonging to that instance for the first entry with enabled == 0, marks it busy, records the routing parameters, and enables the DMAMUX channel. It returns the absolute channel number on success and -1 if the instance has no free channel, so callers must test for -1 explicitly rather than for a non-zero result, since channel 0 is a valid allocation.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="vf_edma.c.html#L293"><code>sys/arm/freescale/vybrid/vf_edma.c:293</code> · edma_attach()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="vf_dmamux.c.html#fn-93" data-pop="int dmamux_configure(int mux, int source, int channel, int enable)">dmamux_configure</a> <code>sys/arm/freescale/vybrid/vf_dmamux.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-194">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dma_stop</h3>
+          <div class="function-sig"><code>static int dma_stop(struct <a class="ref sym-ref" href="vf_edma.h.html#L170" title="edma_softc" data-pop="struct edma_softc&#10;sys/arm/freescale/vybrid/vf_edma.h:170&#10;struct edma_softc { ... }">edma_softc</a> *sc, int chnum)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L194">line 194</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Stop a channel by clearing its bit in <a class="ref sym-ref" href="vf_edma.h.html#L31" title="DMA_ERQ" data-pop="macro DMA_ERQ&#10;sys/arm/freescale/vybrid/vf_edma.h:31&#10;#define DMA_ERQ 0x00C /* Enable Request */">DMA_ERQ</a> (Enable Request). This is a read-modify-write on the shared register, so it must not race with the ERQ updates in <a class="ref sym-ref" href="vf_edma.c.html#fn-206" title="dma_setup" data-pop="function dma_setup&#10;sys/arm/freescale/vybrid/vf_edma.c:206&#10;static int dma_setup(struct edma_softc *sc, struct tcd_conf *tcd)">dma_setup</a>(); the TCD contents and the DMAMUX routing are left untouched, so the channel can be re-armed later with <a class="ref sym-ref" href="vf_edma.c.html#fn-258" title="dma_request" data-pop="function dma_request&#10;sys/arm/freescale/vybrid/vf_edma.c:258&#10;static int dma_request(struct edma_softc *sc, int chnum)">dma_request</a>().</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="vf_edma.c.html#L290"><code>sys/arm/freescale/vybrid/vf_edma.c:290</code> · edma_attach()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-206">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dma_setup</h3>
+          <div class="function-sig"><code>static int dma_setup(struct <a class="ref sym-ref" href="vf_edma.h.html#L170" title="edma_softc" data-pop="struct edma_softc&#10;sys/arm/freescale/vybrid/vf_edma.h:170&#10;struct edma_softc { ... }">edma_softc</a> *sc, struct <a class="ref sym-ref" href="vf_edma.h.html#L128" title="tcd_conf" data-pop="struct tcd_conf&#10;sys/arm/freescale/vybrid/vf_edma.h:128&#10;struct tcd_conf { ... }&#10;Layout: sizeof 80 B, align 8, 18 fields">tcd_conf</a> *tcd)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L206">line 206</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Program the Transfer Control Descriptor for a channel and enable its request and error interrupts. The channel must already have been allocated by <a class="ref sym-ref" href="vf_edma.c.html#fn-149" title="channel_configure" data-pop="function channel_configure&#10;sys/arm/freescale/vybrid/vf_edma.c:149&#10;static int channel_configure(struct edma_softc *sc, int mux_grp, int mux_src)">channel_configure</a>() (which also wired the DMAMUX), and tcd-&gt;channel is used directly as an index into <a class="ref sym-ref" href="vf_edma.c.html#L66" title="edma_map" data-pop="variable edma_map&#10;sys/arm/freescale/vybrid/vf_edma.c:66&#10;static struct edma_channel edma_map[EDMA_NUM_CHANNELS];">edma_map</a>[] to publish the completion callback. The TCD fields are written in the order the hardware expects: source and destination addresses, the ATTR word combining source/destination transfer modifiers and sizes, the offsets and last-address adjustments, the byte count, the iteration counts, and finally the control/status word. The transfer is not started here; <a class="ref sym-ref" href="vf_edma.c.html#fn-258" title="dma_request" data-pop="function dma_request&#10;sys/arm/freescale/vybrid/vf_edma.c:258&#10;static int dma_request(struct edma_softc *sc, int chnum)">dma_request</a>() sets <a class="ref sym-ref" href="vf_edma.h.html#L96" title="TCD_CSR_START" data-pop="macro TCD_CSR_START&#10;sys/arm/freescale/vybrid/vf_edma.h:96&#10;#define TCD_CSR_START (1 &lt;&lt; 0)">TCD_CSR_START</a> afterwards.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="vf_edma.c.html#L291"><code>sys/arm/freescale/vybrid/vf_edma.c:291</code> · edma_attach()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-258">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dma_request</h3>
+          <div class="function-sig"><code>static int dma_request(struct <a class="ref sym-ref" href="vf_edma.h.html#L170" title="edma_softc" data-pop="struct edma_softc&#10;sys/arm/freescale/vybrid/vf_edma.h:170&#10;struct edma_softc { ... }">edma_softc</a> *sc, int chnum)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L258">line 258</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Start a programmed channel by setting <a class="ref sym-ref" href="vf_edma.h.html#L96" title="TCD_CSR_START" data-pop="macro TCD_CSR_START&#10;sys/arm/freescale/vybrid/vf_edma.h:96&#10;#define TCD_CSR_START (1 &lt;&lt; 0)">TCD_CSR_START</a> in its control/status word. The read-modify-write preserves the other CSR bits written by <a class="ref sym-ref" href="vf_edma.c.html#fn-206" title="dma_setup" data-pop="function dma_setup&#10;sys/arm/freescale/vybrid/vf_edma.c:206&#10;static int dma_setup(struct edma_softc *sc, struct tcd_conf *tcd)">dma_setup</a>(), including the interrupt-at-major-loop and major-link settings.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="vf_edma.c.html#L292"><code>sys/arm/freescale/vybrid/vf_edma.c:292</code> · edma_attach()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../x86/include/bus.h.html#fn-224" data-pop="static __inline u_int16_t bus_space_read_2(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_2</a> <code>sys/x86/include/bus.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-271">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">edma_attach</h3>
+          <div class="function-sig"><code>static int edma_attach(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L271">line 271</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>DEVICE_ATTACH method. It saves the <a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> in the softc, reads the device-id property from the device tree to identify which eDMA instance this is, publishes the low-level operation table in the softc so that other code can drive the controller without knowing the register layout, allocates the two memory and two interrupt resources, caches their bus space handles, and installs the transfer-complete and error interrupt handlers. Note that no <a class="ref sym-ref" href="../../../kern/subr_bus.c.p5.html#fn-2692" title="device_detach" data-pop="function device_detach&#10;sys/kern/subr_bus.c:2692&#10;int device_detach(device_t dev)">device_detach</a> method is registered in <a class="ref sym-ref" href="vf_edma.c.html#L323" title="edma_methods" data-pop="variable edma_methods&#10;sys/arm/freescale/vybrid/vf_edma.c:323&#10;static device_method_t edma_methods[] = { DEVMETHOD(device_probe, edma_probe), DEVMETHOD(device_attach, edma_attach), { 0, 0 } };">edma_methods</a>[], so the resources and interrupt handlers acquired here are never released, and the error paths below return ENXIO without unwinding what has already been allocated.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">9</span></div>
+          <ul><li><a href="../../../dev/ofw/openfirm.c.html#fn-403" data-pop="ssize_t OF_getencprop(phandle_t node, const char *propname, pcell_t *buf, size_t len)">OF_getencprop</a> <code>sys/dev/ofw/openfirm.c</code></li><li><a href="../../../dev/ofw/openfirm.c.html#fn-374" data-pop="ssize_t OF_getproplen(phandle_t package, const char *propname)">OF_getproplen</a> <code>sys/dev/ofw/openfirm.c</code></li><li><a href="../../../kern/subr_bus.c.p8.html#fn-4615" data-pop="int bus_alloc_resources(device_t dev, struct resource_spec *rs, struct resource **res)">bus_alloc_resources</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p9.html#fn-4816" data-pop="int bus_setup_intr(device_t dev, struct resource *r, int flags, driver_filter_t filter, driver_intr_t handler, void *arg, void **cookiep)">bus_setup_intr</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../dev/ofw/ofw_bus.h.html#fn-60" data-pop="static __inline phandle_t ofw_bus_get_node(device_t dev)">ofw_bus_get_node</a> <code>sys/dev/ofw/ofw_bus.h</code></li><li><a href="../../../kern/subr_rman.c.html#fn-861" data-pop="bus_space_handle_t rman_get_bushandle(const struct resource *r)">rman_get_bushandle</a> <code>sys/kern/subr_rman.c</code></li><li><a href="../../../kern/subr_rman.c.html#fn-847" data-pop="bus_space_tag_t rman_get_bustag(const struct resource *r)">rman_get_bustag</a> <code>sys/kern/subr_rman.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

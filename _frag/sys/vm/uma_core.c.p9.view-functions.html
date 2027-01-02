@@ -1,0 +1,983 @@
+
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">26 of 186 functions on lines 4,801–5,400</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="uma_core.c.p8.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="uma_core.c.html?view=functions">1</a><a class="pager-num" href="uma_core.c.p2.html?view=functions">2</a><a class="pager-num" href="uma_core.c.p3.html?view=functions">3</a><a class="pager-num" href="uma_core.c.p4.html?view=functions">4</a><a class="pager-num" href="uma_core.c.p5.html?view=functions">5</a><a class="pager-num" href="uma_core.c.p6.html?view=functions">6</a><a class="pager-num" href="uma_core.c.p7.html?view=functions">7</a><a class="pager-num" href="uma_core.c.p8.html?view=functions">8</a><span class="pager-num current" aria-current="page">9</span><a class="pager-num" href="uma_core.c.p10.html?view=functions">10</a><a class="pager-num" href="uma_core.c.p11.html?view=functions">11</a>
+    <a class="pager-btn" href="uma_core.c.p10.html?view=functions" rel="next">Next →</a>
+  </div>
+</nav>
+
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-4884">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">slab_free_item</h3>
+          <div class="function-sig"><code>static void slab_free_item(<a class="ref sym-ref" href="uma.h.html#L50" title="uma_zone_t" data-pop="typedef uma_zone_t&#10;sys/vm/uma.h:50&#10;typedef struct uma_zone * uma_zone_t;&#10;Canonical: struct uma_zone * (sizeof 8 B, align 8 B)">uma_zone_t</a> zone, <a class="ref sym-ref" href="uma_int.h.html#L389" title="uma_slab_t" data-pop="typedef uma_slab_t&#10;sys/vm/uma_int.h:389&#10;typedef struct uma_slab * uma_slab_t;&#10;Canonical: struct uma_slab * (sizeof 8 B, align 8 B)">uma_slab_t</a> slab, void *item)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L4884">line 4884</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Return one item to its slab. If the slab becomes completely free it moves to ud_free_slab and the free slab count is incremented; if it was completely full it moves to the partial list. The item's bit is then set in the slab's free bitset and the domain's free item count incremented. The keg domain lock must be held.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="uma_core.c.html#L324"><code>sys/vm/uma_core.c:324</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="uma_core.c.p9.html#fn-4914" data-pop="static void zone_release(void *arg, void **bucket, int cnt)">zone_release</a> <code>sys/vm/uma_core.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="uma_int.h.html#fn-430" data-pop="static inline int slab_item_index(uma_slab_t slab, uma_keg_t keg, void *item)">slab_item_index</a> <code>sys/vm/uma_int.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-4914">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">zone_release</h3>
+          <div class="function-sig"><code>static void zone_release(void *arg, void **bucket, int cnt)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L4914">line 4914</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>The default <a class="ref sym-ref" href="uma.h.html#L134" title="uma_release" data-pop="typedef uma_release&#10;sys/vm/uma.h:134&#10;typedef void (*uma_release)(void *arg, void **store, int count);&#10;Canonical: void (*)(void *, void **, int) (sizeof 8 B, align 8 B)">uma_release</a> implementation: return a batch of items to their slabs. Each item's owning slab is found by one of three methods - a per-page vtophys lookup for <a class="ref sym-ref" href="uma_int.h.html#L156" title="UMA_ZFLAG_VTOSLAB" data-pop="macro UMA_ZFLAG_VTOSLAB&#10;sys/vm/uma_int.h:156&#10;#define UMA_ZFLAG_VTOSLAB 0x00800000 /*">UMA_ZFLAG_VTOSLAB</a> kegs, a hash search for <a class="ref sym-ref" href="uma_int.h.html#L151" title="UMA_ZFLAG_HASH" data-pop="macro UMA_ZFLAG_HASH&#10;sys/vm/uma_int.h:151&#10;#define UMA_ZFLAG_HASH 0x00400000 /*">UMA_ZFLAG_HASH</a> kegs, or arithmetic from the slab-aligned base address using keg-&gt;uk_pgoff. The keg domain lock is held only for the domain of the item currently being released, and is switched as the batch crosses domains.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="uma_core.c.html#L329"><code>sys/vm/uma_core.c:329</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="uma_core.c.p5.html#L2933"><code>sys/vm/uma_core.c:2933</code> · zone_ctor()</a><a class="man-link" href="uma_core.c.p6.html#L3442"><code>sys/vm/uma_core.c:3442</code> · uma_zdestroy()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">8</span></div>
+          <ul><li><a href="../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="uma_int.h.html#fn-604" data-pop="static __inline uma_slab_t hash_sfind(struct uma_hash *hash, uint8_t *data)">hash_sfind</a> <code>sys/vm/uma_int.h</code></li><li><a href="../../lib/libstdthreads/mtx.c.html#fn-109" data-pop="int mtx_unlock(mtx_t *mtx)">mtx_unlock</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="uma_core.c.p9.html#fn-4884" data-pop="static void slab_free_item(uma_zone_t zone, uma_slab_t slab, void *item)">slab_free_item</a> <code>sys/vm/uma_core.c</code></li><li><a href="uma_int.h.html#fn-619" data-pop="static __inline uma_slab_t vtoslab(vm_offset_t va)">vtoslab</a> <code>sys/vm/uma_int.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-4961">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">zone_free_item</h3>
+          <div class="function-sig"><code>static __noinline void zone_free_item(<a class="ref sym-ref" href="uma.h.html#L50" title="uma_zone_t" data-pop="typedef uma_zone_t&#10;sys/vm/uma.h:50&#10;typedef struct uma_zone * uma_zone_t;&#10;Canonical: struct uma_zone * (sizeof 8 B, align 8 B)">uma_zone_t</a> zone, void *item, void *udata, enum <a class="ref sym-ref" href="uma_core.c.html#L271" title="zfreeskip" data-pop="enum zfreeskip&#10;sys/vm/uma_core.c:271&#10;enum zfreeskip { ... }">zfreeskip</a> skip)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          <span class="pill attr-pill" title="Clang attribute">UnexposedAttr</span>
+          <a class="pill pill-link" href="#L4961">line 4961</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Frees a single item to any zone. Arguments: zone   The zone to free to item   The item we're freeing udata  User supplied data for the dtor skip   Skip dtors and finis</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="uma_core.c.html#L314"><code>sys/vm/uma_core.c:314</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">9</span></div>
+          <ul><li><a href="uma_core.c.p3.html#fn-1326" data-pop="static void hash_free(struct uma_hash *hash)">hash_free</a> <code>sys/vm/uma_core.c</code></li><li><a href="uma_core.c.p6.html#fn-3506" data-pop="static inline void * item_ctor(uma_zone_t zone, int uz_flags, int size, void *udata, int flags, void *item)">item_ctor</a> <code>sys/vm/uma_core.c</code></li><li><a href="uma_core.c.p3.html#fn-1755" data-pop="static uma_slab_t keg_alloc_slab(uma_keg_t keg, uma_zone_t zone, int domain, int flags, int aflags)">keg_alloc_slab</a> <code>sys/vm/uma_core.c</code></li><li><a href="uma_core.c.p3.html#fn-1595" data-pop="static void keg_free_slab(uma_keg_t keg, uma_slab_t slab, int start)">keg_free_slab</a> <code>sys/vm/uma_core.c</code></li><li><a href="uma_core.c.p6.html#fn-3434" data-pop="void uma_zdestroy(uma_zone_t zone)">uma_zdestroy</a> <code>sys/vm/uma_core.c</code></li><li><a href="uma_core.c.p8.html#fn-4608" data-pop="void uma_zfree_arg(uma_zone_t zone, void *item, void *udata)">uma_zfree_arg</a> <code>sys/vm/uma_core.c</code></li><li><a href="uma_core.c.p8.html#fn-4583" data-pop="void uma_zfree_smr(uma_zone_t zone, void *item)">uma_zfree_smr</a> <code>sys/vm/uma_core.c</code></li><li><a href="uma_core.c.p8.html#fn-4422" data-pop="static void * zone_alloc_item(uma_zone_t zone, void *udata, int domain, int flags)">zone_alloc_item</a> <code>sys/vm/uma_core.c</code></li><li><a href="uma_core.c.p6.html#fn-3052" data-pop="static void zone_dtor(void *arg, int size, void *udata)">zone_dtor</a> <code>sys/vm/uma_core.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">8</span></div>
+          <ul><li><a href="../riscv/include/counter.h.html#fn-78" data-pop="static inline void counter_u64_add(counter_u64_t c, int64_t inc)">counter_u64_add</a> <code>sys/riscv/include/counter.h</code></li><li><a href="uma_core.c.p6.html#fn-3546" data-pop="static inline void item_dtor(uma_zone_t zone, void *item, int size, void *udata, enum zfreeskip skip)">item_dtor</a> <code>sys/vm/uma_core.c</code></li><li><a href="uma_core.c.html#fn-564" data-pop="static void kasan_mark_item_invalid(uma_zone_t zone, void *item)">kasan_mark_item_invalid</a> <code>sys/vm/uma_core.c</code></li><li><a href="uma_core.c.p2.html#fn-615" data-pop="static void kasan_mark_item_invalid(uma_zone_t zone __unused, void *item __unused)">kasan_mark_item_invalid</a> <code>sys/vm/uma_core.c</code></li><li><a href="uma_core.c.html#fn-542" data-pop="static void kasan_mark_item_valid(uma_zone_t zone, void *item)">kasan_mark_item_valid</a> <code>sys/vm/uma_core.c</code></li><li><a href="uma_core.c.p2.html#fn-610" data-pop="static void kasan_mark_item_valid(uma_zone_t zone __unused, void *item __unused)">kasan_mark_item_valid</a> <code>sys/vm/uma_core.c</code></li><li><a href="../sys/smr.h.html#fn-258" data-pop="static inline void smr_synchronize(smr_t smr)">smr_synchronize</a> <code>sys/sys/smr.h</code></li><li><a href="uma_core.c.p8.html#fn-4309" data-pop="static void zone_free_limit(uma_zone_t zone, int count)">zone_free_limit</a> <code>sys/vm/uma_core.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-4994">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">uma_zone_set_max</h3>
+          <div class="function-sig"><code>int uma_zone_set_max(<a class="ref sym-ref" href="uma.h.html#L50" title="uma_zone_t" data-pop="typedef uma_zone_t&#10;sys/vm/uma.h:50&#10;typedef struct uma_zone * uma_zone_t;&#10;Canonical: struct uma_zone * (sizeof 8 B, align 8 B)">uma_zone_t</a> zone, int nitems)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L4994">line 4994</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>See <a class="ref file-ref" href="uma.h.html">uma.h</a></p></div>
+      
+      <div class="function-man">
+        <span class="call-title">Man page</span>
+        <a class="man-link" href="../../../man9/zone.html" title="general-purpose kernel object allocator">zone(9)</a>
+      </div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="uma.h.html#L521"><code>sys/vm/uma.h:521</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">40</span></div>
+          <ul><li><a href="../dev/pms/freebsd/driver/common/lxencrypt.c.html#fn-634" data-pop="int agtiapi_SetupEncryptionPools(struct agtiapi_softc *pCard)">agtiapi_SetupEncryptionPools</a> <code>sys/dev/pms/freebsd/driver/common/lxencrypt.c</code></li><li><a href="../kern/kern_devctl.c.html#fn-144" data-pop="static void devctl_init(void *dummy __unused)">devctl_init</a> <code>sys/kern/kern_devctl.c</code></li><li><a href="../geom/shsec/g_shsec.c.html#fn-111" data-pop="static void g_shsec_init(struct g_class *mp __unused)">g_shsec_init</a> <code>sys/geom/shsec/g_shsec.c</code></li><li><a href="../geom/stripe/g_stripe.c.html#fn-115" data-pop="static void g_stripe_init(struct g_class *mp __unused)">g_stripe_init</a> <code>sys/geom/stripe/g_stripe.c</code></li><li><a href="../netpfil/ipfw/ip_fw_dynamic.c.p6.html#fn-3182" data-pop="void ipfw_dyn_init(struct ip_fw_chain *chain)">ipfw_dyn_init</a> <code>sys/netpfil/ipfw/ip_fw_dynamic.c</code></li><li><a href="../netinet/ip_reass.c.html#fn-684" data-pop="void ipreass_vnet_init(void)">ipreass_vnet_init</a> <code>sys/netinet/ip_reass.c</code></li><li><a href="../netinet/ip_reass.c.html#fn-828" data-pop="static void ipreass_zone_change(void *tag)">ipreass_zone_change</a> <code>sys/netinet/ip_reass.c</code></li><li><a href="../kern/kern_mbuf.c.html#fn-348" data-pop="static void mbuf_init(void *dummy)">mbuf_init</a> <code>sys/kern/kern_mbuf.c</code></li><li><a href="../dev/mlx5/mlx5_en/mlx5_en_hw_tls.c.html#fn-183" data-pop="static int mlx5e_max_tag_proc(SYSCTL_HANDLER_ARGS)">mlx5e_max_tag_proc</a> <code>sys/dev/mlx5/mlx5_en/mlx5_en_hw_tls.c</code></li><li><a href="../dev/mlx5/mlx5_en/mlx5_en_hw_tls.c.html#fn-204" data-pop="int mlx5e_tls_init(struct mlx5e_priv *priv)">mlx5e_tls_init</a> <code>sys/dev/mlx5/mlx5_en/mlx5_en_hw_tls.c</code></li><li><a href="../netgraph/netflow/netflow.c.html#fn-477" data-pop="void ng_netflow_cache_init(priv_p priv)">ng_netflow_cache_init</a> <code>sys/netgraph/netflow/netflow.c</code></li><li><a href="../netgraph/ng_base.c.p6.html#fn-3200" data-pop="static int ngb_mod_event(module_t mod, int event, void *data)">ngb_mod_event</a> <code>sys/netgraph/ng_base.c</code></li><li><a href="vm_pager.c.html#fn-209" data-pop="uma_zone_t pbuf_zsecond_create(const char *name, int max)">pbuf_zsecond_create</a> <code>sys/vm/vm_pager.c</code></li><li><a href="../netpfil/pf/pf.c.p2.html#fn-1163" data-pop="void pf_initialize(void)">pf_initialize</a> <code>sys/netpfil/pf/pf.c</code></li><li><a href="../netpfil/pf/pf_ioctl.c.p5.html#fn-2717" data-pop="int pf_ioctl_set_limit(int index, unsigned int limit, unsigned int *old_limit)">pf_ioctl_set_limit</a> <code>sys/netpfil/pf/pf_ioctl.c</code></li><li><a href="../netpfil/pf/pf_norm.c.html#fn-178" data-pop="void pf_normalize_init(void)">pf_normalize_init</a> <code>sys/netpfil/pf/pf_norm.c</code></li><li><a href="../netpfil/pf/pf_table.c.html#fn-190" data-pop="void pfr_initialize(void)">pfr_initialize</a> <code>sys/netpfil/pf/pf_table.c</code></li><li><a href="../netinet/sctp_pcb.c.p10.html#fn-5570" data-pop="void sctp_pcb_init(void)">sctp_pcb_init</a> <code>sys/netinet/sctp_pcb.c</code></li><li><a href="../ofed/drivers/infiniband/ulp/sdp/sdp_main.c.p4.html#fn-1868" data-pop="static void sdp_init(void *arg __unused)">sdp_init</a> <code>sys/ofed/drivers/infiniband/ulp/sdp/sdp_main.c</code></li><li><a href="../ofed/drivers/infiniband/ulp/sdp/sdp_main.c.p4.html#fn-1861" data-pop="static void sdp_zone_change(void *tag)">sdp_zone_change</a> <code>sys/ofed/drivers/infiniband/ulp/sdp/sdp_main.c</code></li><li><a href="../kern/uipc_socket.c.p2.html#fn-694" data-pop="static void socket_init(void *tag)">socket_init</a> <code>sys/kern/uipc_socket.c</code></li><li><a href="../kern/uipc_socket.c.html#fn-321" data-pop="static void socket_zone_change(void *tag)">socket_zone_change</a> <code>sys/kern/uipc_socket.c</code></li><li><a href="../netinet/tcp_syncache.c.html#fn-251" data-pop="void syncache_init(void)">syncache_init</a> <code>sys/netinet/tcp_syncache.c</code></li><li><a href="../netpfil/ipfw/ip_fw_dynamic.c.html#fn-387" data-pop="static int sysctl_dyn_max(SYSCTL_HANDLER_ARGS)">sysctl_dyn_max</a> <code>sys/netpfil/ipfw/ip_fw_dynamic.c</code></li><li><a href="../netpfil/ipfw/ip_fw_dynamic.c.html#fn-404" data-pop="static int sysctl_dyn_parent_max(SYSCTL_HANDLER_ARGS)">sysctl_dyn_parent_max</a> <code>sys/netpfil/ipfw/ip_fw_dynamic.c</code></li><li><a href="uma_core.c.p10.html#fn-5697" data-pop="int sysctl_handle_uma_zone_max(SYSCTL_HANDLER_ARGS)">sysctl_handle_uma_zone_max</a> <code>sys/vm/uma_core.c</code></li><li><a href="../netinet/ip_reass.c.html#fn-852" data-pop="static int sysctl_maxfragpackets(SYSCTL_HANDLER_ARGS)">sysctl_maxfragpackets</a> <code>sys/netinet/ip_reass.c</code></li><li><a href="../kern/kern_mbuf.c.html#fn-207" data-pop="static int sysctl_nmbclusters(SYSCTL_HANDLER_ARGS)">sysctl_nmbclusters</a> <code>sys/kern/kern_mbuf.c</code></li><li><a href="../kern/kern_mbuf.c.html#fn-274" data-pop="static int sysctl_nmbjumbo16(SYSCTL_HANDLER_ARGS)">sysctl_nmbjumbo16</a> <code>sys/kern/kern_mbuf.c</code></li><li><a href="../kern/kern_mbuf.c.html#fn-252" data-pop="static int sysctl_nmbjumbo9(SYSCTL_HANDLER_ARGS)">sysctl_nmbjumbo9</a> <code>sys/kern/kern_mbuf.c</code></li><li><a href="../kern/kern_mbuf.c.html#fn-230" data-pop="static int sysctl_nmbjumbop(SYSCTL_HANDLER_ARGS)">sysctl_nmbjumbop</a> <code>sys/kern/kern_mbuf.c</code></li><li><a href="../kern/kern_mbuf.c.html#fn-296" data-pop="static int sysctl_nmbufs(SYSCTL_HANDLER_ARGS)">sysctl_nmbufs</a> <code>sys/kern/kern_mbuf.c</code></li><li><a href="../netinet/tcp_hostcache.c.html#fn-224" data-pop="void tcp_hc_init(void)">tcp_hc_init</a> <code>sys/netinet/tcp_hostcache.c</code></li><li><a href="../netinet/tcp_log_buf.c.p3.html#fn-1255" data-pop="void tcp_log_init(void)">tcp_log_init</a> <code>sys/netinet/tcp_log_buf.c</code></li><li><a href="../netinet/tcp_reass.c.html#fn-263" data-pop="void tcp_reass_global_init(void)">tcp_reass_global_init</a> <code>sys/netinet/tcp_reass.c</code></li><li><a href="../netinet/tcp_reass.c.html#fn-183" data-pop="static void tcp_reass_zone_change(void *tag)">tcp_reass_zone_change</a> <code>sys/netinet/tcp_reass.c</code></li><li><a href="../kern/uipc_usrreq.c.p7.html#fn-3654" data-pop="static void unp_init(void *arg __unused)">unp_init</a> <code>sys/kern/uipc_usrreq.c</code></li><li><a href="../kern/uipc_usrreq.c.p7.html#fn-3626" data-pop="static void unp_zone_change(void *tag)">unp_zone_change</a> <code>sys/kern/uipc_usrreq.c</code></li><li><a href="vm_pager.c.html#fn-196" data-pop="void vm_pager_bufferinit(void)">vm_pager_bufferinit</a> <code>sys/vm/vm_pager.c</code></li><li><a href="../netinet/ip_reass.c.html#fn-836" data-pop="VNET_FOREACH(vnet_iter)">vnet_iter</a> <code>sys/netinet/ip_reass.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">7</span></div>
+          <ul><li><a href="../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="uma_core.c.p9.html#fn-5023" data-pop="void uma_zone_set_maxcache(uma_zone_t zone, int nitems)">uma_zone_set_maxcache</a> <code>sys/vm/uma_core.c</code></li><li><a href="../kern/kern_synch.c.html#fn-341" data-pop="void wakeup(const void *ident)">wakeup</a> <code>sys/kern/kern_synch.c</code></li><li><a href="uma_core.c.p5.html#fn-2839" data-pop="static void zone_update_caches(uma_zone_t zone)">zone_update_caches</a> <code>sys/vm/uma_core.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5023">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">uma_zone_set_maxcache</h3>
+          <div class="function-sig"><code>void uma_zone_set_maxcache(<a class="ref sym-ref" href="uma.h.html#L50" title="uma_zone_t" data-pop="typedef uma_zone_t&#10;sys/vm/uma.h:50&#10;typedef struct uma_zone * uma_zone_t;&#10;Canonical: struct uma_zone * (sizeof 8 B, align 8 B)">uma_zone_t</a> zone, int nitems)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L5023">line 5023</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>See <a class="ref file-ref" href="uma.h.html">uma.h</a></p></div>
+      
+      <div class="function-man">
+        <span class="call-title">Man page</span>
+        <a class="man-link" href="../../../man9/zone.html" title="general-purpose kernel object allocator">zone(9)</a>
+      </div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="uma.h.html#L530"><code>sys/vm/uma.h:530</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">5</span></div>
+          <ul><li><a href="../kern/kern_devctl.c.html#fn-144" data-pop="static void devctl_init(void *dummy __unused)">devctl_init</a> <code>sys/kern/kern_devctl.c</code></li><li><a href="vm_glue.c.html#fn-677" data-pop="static void kstack_cache_init(void *null)">kstack_cache_init</a> <code>sys/vm/vm_glue.c</code></li><li><a href="vm_glue.c.html#fn-288" data-pop="static int sysctl_kstack_cache_size(SYSCTL_HANDLER_ARGS)">sysctl_kstack_cache_size</a> <code>sys/vm/vm_glue.c</code></li><li><a href="uma_core.c.p9.html#fn-4994" data-pop="int uma_zone_set_max(uma_zone_t zone, int nitems)">uma_zone_set_max</a> <code>sys/vm/uma_core.c</code></li><li><a href="vm_page.c.html#fn-218" data-pop="static void vm_page_init_cache_zones(void *dummy __unused)">vm_page_init_cache_zones</a> <code>sys/vm/vm_page.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5059">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">uma_zone_get_max</h3>
+          <div class="function-sig"><code>int uma_zone_get_max(<a class="ref sym-ref" href="uma.h.html#L50" title="uma_zone_t" data-pop="typedef uma_zone_t&#10;sys/vm/uma.h:50&#10;typedef struct uma_zone * uma_zone_t;&#10;Canonical: struct uma_zone * (sizeof 8 B, align 8 B)">uma_zone_t</a> zone)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L5059">line 5059</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>See <a class="ref file-ref" href="uma.h.html">uma.h</a></p></div>
+      
+      <div class="function-man">
+        <span class="call-title">Man page</span>
+        <a class="man-link" href="../../../man9/zone.html" title="general-purpose kernel object allocator">zone(9)</a>
+      </div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="uma.h.html#L542"><code>sys/vm/uma.h:542</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">4</span></div>
+          <ul><li><a href="../netinet/ip_reass.c.html#fn-788" data-pop="static void ipreass_drain_tomax(void)">ipreass_drain_tomax</a> <code>sys/netinet/ip_reass.c</code></li><li><a href="swap_pager.c.p2.html#fn-704" data-pop="void swap_pager_swap_init(void)">swap_pager_swap_init</a> <code>sys/vm/swap_pager.c</code></li><li><a href="uma_core.c.p10.html#fn-5697" data-pop="int sysctl_handle_uma_zone_max(SYSCTL_HANDLER_ARGS)">sysctl_handle_uma_zone_max</a> <code>sys/vm/uma_core.c</code></li><li><a href="../netinet/ip_reass.c.html#fn-852" data-pop="static int sysctl_maxfragpackets(SYSCTL_HANDLER_ARGS)">sysctl_maxfragpackets</a> <code>sys/netinet/ip_reass.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../cddl/compat/opensolaris/kern/opensolaris_atomic.c.html#fn-87" data-pop="uint64_t atomic_load_64(volatile uint64_t *a)">atomic_load_64</a> <code>sys/cddl/compat/opensolaris/kern/opensolaris_atomic.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5070">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">uma_zone_set_warning</h3>
+          <div class="function-sig"><code>void uma_zone_set_warning(<a class="ref sym-ref" href="uma.h.html#L50" title="uma_zone_t" data-pop="typedef uma_zone_t&#10;sys/vm/uma.h:50&#10;typedef struct uma_zone * uma_zone_t;&#10;Canonical: struct uma_zone * (sizeof 8 B, align 8 B)">uma_zone_t</a> zone, const char *warning)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L5070">line 5070</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>See <a class="ref file-ref" href="uma.h.html">uma.h</a></p></div>
+      
+      <div class="function-man">
+        <span class="call-title">Man page</span>
+        <a class="man-link" href="../../../man9/zone.html" title="general-purpose kernel object allocator">zone(9)</a>
+      </div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="uma.h.html#L554"><code>sys/vm/uma.h:554</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">5</span></div>
+          <ul><li><a href="../kern/kern_mbuf.c.html#fn-348" data-pop="static void mbuf_init(void *dummy)">mbuf_init</a> <code>sys/kern/kern_mbuf.c</code></li><li><a href="../netpfil/pf/pf.c.p2.html#fn-1163" data-pop="void pf_initialize(void)">pf_initialize</a> <code>sys/netpfil/pf/pf.c</code></li><li><a href="../netpfil/pf/pf_norm.c.html#fn-178" data-pop="void pf_normalize_init(void)">pf_normalize_init</a> <code>sys/netpfil/pf/pf_norm.c</code></li><li><a href="../kern/uipc_socket.c.p2.html#fn-694" data-pop="static void socket_init(void *tag)">socket_init</a> <code>sys/kern/uipc_socket.c</code></li><li><a href="../kern/uipc_usrreq.c.p7.html#fn-3654" data-pop="static void unp_init(void *arg __unused)">unp_init</a> <code>sys/kern/uipc_usrreq.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5079">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">uma_zone_set_maxaction</h3>
+          <div class="function-sig"><code>void uma_zone_set_maxaction(<a class="ref sym-ref" href="uma.h.html#L50" title="uma_zone_t" data-pop="typedef uma_zone_t&#10;sys/vm/uma.h:50&#10;typedef struct uma_zone * uma_zone_t;&#10;Canonical: struct uma_zone * (sizeof 8 B, align 8 B)">uma_zone_t</a> zone, <a class="ref sym-ref" href="uma.h.html#L566" title="uma_maxaction_t" data-pop="typedef uma_maxaction_t&#10;sys/vm/uma.h:566&#10;typedef void (*uma_maxaction_t)(uma_zone_t, int);&#10;Canonical: void (*)(struct uma_zone *, int) (sizeof 8 B, align 8 B)">uma_maxaction_t</a> maxaction)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L5079">line 5079</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>See <a class="ref file-ref" href="uma.h.html">uma.h</a></p></div>
+      
+      <div class="function-man">
+        <span class="call-title">Man page</span>
+        <a class="man-link" href="../../../man9/zone.html" title="general-purpose kernel object allocator">zone(9)</a>
+      </div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="uma.h.html#L567"><code>sys/vm/uma.h:567</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../kern/kern_mbuf.c.html#fn-348" data-pop="static void mbuf_init(void *dummy)">mbuf_init</a> <code>sys/kern/kern_mbuf.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5088">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">uma_zone_get_cur</h3>
+          <div class="function-sig"><code>int uma_zone_get_cur(<a class="ref sym-ref" href="uma.h.html#L50" title="uma_zone_t" data-pop="typedef uma_zone_t&#10;sys/vm/uma.h:50&#10;typedef struct uma_zone * uma_zone_t;&#10;Canonical: struct uma_zone * (sizeof 8 B, align 8 B)">uma_zone_t</a> zone)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L5088">line 5088</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>See <a class="ref file-ref" href="uma.h.html">uma.h</a></p></div>
+      
+      <div class="function-man">
+        <span class="call-title">Man page</span>
+        <a class="man-link" href="../../../man9/zone.html" title="general-purpose kernel object allocator">zone(9)</a>
+      </div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="uma.h.html#L578"><code>sys/vm/uma.h:578</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">13</span></div>
+          <ul><li><a href="../dev/bnxt/bnxt_en/if_bnxt.c.p6.html#fn-3364" data-pop="static int bnxt_detach(if_ctx_t ctx)">bnxt_detach</a> <code>sys/dev/bnxt/bnxt_en/if_bnxt.c</code></li><li><a href="../netinet/ip_reass.c.html#fn-788" data-pop="static void ipreass_drain_tomax(void)">ipreass_drain_tomax</a> <code>sys/netinet/ip_reass.c</code></li><li><a href="../dev/mlx5/mlx5_en/mlx5_en_main.c.p9.html#fn-5127" data-pop="static void mlx5e_destroy_ifp(struct mlx5_core_dev *mdev, void *vpriv)">mlx5e_destroy_ifp</a> <code>sys/dev/mlx5/mlx5_en/mlx5_en_main.c</code></li><li><a href="../netgraph/netflow/netflow.c.html#fn-282" data-pop="void ng_netflow_copyinfo(priv_p priv, struct ng_netflow_info *i)">ng_netflow_copyinfo</a> <code>sys/netgraph/netflow/netflow.c</code></li><li><a href="../netgraph/netflow/netflow.c.html#fn-1091" data-pop="void ng_netflow_expire(void *arg)">ng_netflow_expire</a> <code>sys/netgraph/netflow/netflow.c</code></li><li><a href="../netpfil/pf/pf_norm.c.html#fn-272" data-pop="static void pf_flush_fragments(void)">pf_flush_fragments</a> <code>sys/netpfil/pf/pf_norm.c</code></li><li><a href="../netpfil/pf/pf.c.p5.html#fn-2783" data-pop="void pf_purge_expired_src_nodes(void)">pf_purge_expired_src_nodes</a> <code>sys/netpfil/pf/pf.c</code></li><li><a href="../netpfil/pf/pf.c.p5.html#fn-2932" data-pop="static u_int pf_purge_expired_states(u_int i, int maxcheck)">pf_purge_expired_states</a> <code>sys/netpfil/pf/pf.c</code></li><li><a href="../netpfil/pf/pf_ioctl.c.p6.html#fn-3059" data-pop="static int pfioctl(struct cdev *dev, u_long cmd, caddr_t addr, int flags, struct thread *td)">pfioctl</a> <code>sys/netpfil/pf/pf_ioctl.c</code></li><li><a href="../contrib/openzfs/module/os/freebsd/spl/spl_kmem.c.html#fn-298" data-pop="uint64_t spl_kmem_cache_inuse(kmem_cache_t *cache)">spl_kmem_cache_inuse</a> <code>sys/contrib/openzfs/module/os/freebsd/spl/spl_kmem.c</code></li><li><a href="../netinet/tcp_syncache.c.html#fn-322" data-pop="void syncache_destroy(void)">syncache_destroy</a> <code>sys/netinet/tcp_syncache.c</code></li><li><a href="uma_core.c.p10.html#fn-5713" data-pop="int sysctl_handle_uma_zone_cur(SYSCTL_HANDLER_ARGS)">sysctl_handle_uma_zone_cur</a> <code>sys/vm/uma_core.c</code></li><li><a href="../dev/virtio/network/if_vtnet.c.html#fn-396" data-pop="static int vtnet_modevent(module_t mod __unused, int type, void *unused __unused)">vtnet_modevent</a> <code>sys/dev/virtio/network/if_vtnet.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../cddl/compat/opensolaris/kern/opensolaris_atomic.c.html#fn-87" data-pop="uint64_t atomic_load_64(volatile uint64_t *a)">atomic_load_64</a> <code>sys/cddl/compat/opensolaris/kern/opensolaris_atomic.c</code></li><li><a href="../kern/subr_counter.c.html#fn-53" data-pop="uint64_t counter_u64_fetch(counter_u64_t c)">counter_u64_fetch</a> <code>sys/kern/subr_counter.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5105">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">uma_zone_get_allocs</h3>
+          <div class="function-sig"><code>static uint64_t uma_zone_get_allocs(<a class="ref sym-ref" href="uma.h.html#L50" title="uma_zone_t" data-pop="typedef uma_zone_t&#10;sys/vm/uma.h:50&#10;typedef struct uma_zone * uma_zone_t;&#10;Canonical: struct uma_zone * (sizeof 8 B, align 8 B)">uma_zone_t</a> zone)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L5105">line 5105</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Total allocation calls for a zone, combining the global counter with the per-CPU cache counters. Used by the sysctl handlers and by the INVARIANTS-only keg accounting.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="uma_core.c.html#L341"><code>sys/vm/uma_core.c:341</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="uma_core.c.p10.html#fn-5731" data-pop="static int sysctl_handle_uma_zone_allocs(SYSCTL_HANDLER_ARGS)">sysctl_handle_uma_zone_allocs</a> <code>sys/vm/uma_core.c</code></li><li><a href="uma_core.c.p9.html#fn-5137" data-pop="static uint64_t uma_keg_get_allocs(uma_keg_t keg)">uma_keg_get_allocs</a> <code>sys/vm/uma_core.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../kern/subr_counter.c.html#fn-53" data-pop="uint64_t counter_u64_fetch(counter_u64_t c)">counter_u64_fetch</a> <code>sys/kern/subr_counter.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5120">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">uma_zone_get_frees</h3>
+          <div class="function-sig"><code>static uint64_t uma_zone_get_frees(<a class="ref sym-ref" href="uma.h.html#L50" title="uma_zone_t" data-pop="typedef uma_zone_t&#10;sys/vm/uma.h:50&#10;typedef struct uma_zone * uma_zone_t;&#10;Canonical: struct uma_zone * (sizeof 8 B, align 8 B)">uma_zone_t</a> zone)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L5120">line 5120</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Total free calls for a zone, combining the global counter with the per-CPU cache counters.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="uma_core.c.p10.html#fn-5741" data-pop="static int sysctl_handle_uma_zone_frees(SYSCTL_HANDLER_ARGS)">sysctl_handle_uma_zone_frees</a> <code>sys/vm/uma_core.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../kern/subr_counter.c.html#fn-53" data-pop="uint64_t counter_u64_fetch(counter_u64_t c)">counter_u64_fetch</a> <code>sys/kern/subr_counter.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5137">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">uma_keg_get_allocs</h3>
+          <div class="function-sig"><code>static uint64_t uma_keg_get_allocs(<a class="ref sym-ref" href="uma_int.h.html#L364" title="uma_keg_t" data-pop="typedef uma_keg_t&#10;sys/vm/uma_int.h:364&#10;typedef struct uma_keg * uma_keg_t;&#10;Canonical: struct uma_keg * (sizeof 8 B, align 8 B)">uma_keg_t</a> keg)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L5137">line 5137</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Used only for <a class="ref sym-ref" href="uma_int.h.html#L562" title="KEG_ASSERT_COLD" data-pop="macro KEG_ASSERT_COLD&#10;sys/vm/uma_int.h:562&#10;#define KEG_ASSERT_COLD(k) \">KEG_ASSERT_COLD</a>().</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="uma_core.c.p9.html#fn-5105" data-pop="static uint64_t uma_zone_get_allocs(uma_zone_t zone)">uma_zone_get_allocs</a> <code>sys/vm/uma_core.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5152">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">uma_zone_set_init</h3>
+          <div class="function-sig"><code>void uma_zone_set_init(<a class="ref sym-ref" href="uma.h.html#L50" title="uma_zone_t" data-pop="typedef uma_zone_t&#10;sys/vm/uma.h:50&#10;typedef struct uma_zone * uma_zone_t;&#10;Canonical: struct uma_zone * (sizeof 8 B, align 8 B)">uma_zone_t</a> zone, <a class="ref sym-ref" href="uma.h.html#L106" title="uma_init" data-pop="typedef uma_init&#10;sys/vm/uma.h:106&#10;typedef int (*uma_init)(void *mem, int size, int flags);&#10;Canonical: int (*)(void *, int, int) (sizeof 8 B, align 8 B)">uma_init</a> uminit)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L5152">line 5152</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>See <a class="ref file-ref" href="uma.h.html">uma.h</a></p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="uma.h.html#L588"><code>sys/vm/uma.h:588</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5163">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">uma_zone_set_fini</h3>
+          <div class="function-sig"><code>void uma_zone_set_fini(<a class="ref sym-ref" href="uma.h.html#L50" title="uma_zone_t" data-pop="typedef uma_zone_t&#10;sys/vm/uma.h:50&#10;typedef struct uma_zone * uma_zone_t;&#10;Canonical: struct uma_zone * (sizeof 8 B, align 8 B)">uma_zone_t</a> zone, <a class="ref sym-ref" href="uma.h.html#L123" title="uma_fini" data-pop="typedef uma_fini&#10;sys/vm/uma.h:123&#10;typedef void (*uma_fini)(void *mem, int size);&#10;Canonical: void (*)(void *, int) (sizeof 8 B, align 8 B)">uma_fini</a> fini)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L5163">line 5163</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>See <a class="ref file-ref" href="uma.h.html">uma.h</a></p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="uma.h.html#L589"><code>sys/vm/uma.h:589</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5174">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">uma_zone_set_zinit</h3>
+          <div class="function-sig"><code>void uma_zone_set_zinit(<a class="ref sym-ref" href="uma.h.html#L50" title="uma_zone_t" data-pop="typedef uma_zone_t&#10;sys/vm/uma.h:50&#10;typedef struct uma_zone * uma_zone_t;&#10;Canonical: struct uma_zone * (sizeof 8 B, align 8 B)">uma_zone_t</a> zone, <a class="ref sym-ref" href="uma.h.html#L106" title="uma_init" data-pop="typedef uma_init&#10;sys/vm/uma.h:106&#10;typedef int (*uma_init)(void *mem, int size, int flags);&#10;Canonical: int (*)(void *, int, int) (sizeof 8 B, align 8 B)">uma_init</a> zinit)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L5174">line 5174</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>See <a class="ref file-ref" href="uma.h.html">uma.h</a></p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="uma.h.html#L599"><code>sys/vm/uma.h:599</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5183">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">uma_zone_set_zfini</h3>
+          <div class="function-sig"><code>void uma_zone_set_zfini(<a class="ref sym-ref" href="uma.h.html#L50" title="uma_zone_t" data-pop="typedef uma_zone_t&#10;sys/vm/uma.h:50&#10;typedef struct uma_zone * uma_zone_t;&#10;Canonical: struct uma_zone * (sizeof 8 B, align 8 B)">uma_zone_t</a> zone, <a class="ref sym-ref" href="uma.h.html#L123" title="uma_fini" data-pop="typedef uma_fini&#10;sys/vm/uma.h:123&#10;typedef void (*uma_fini)(void *mem, int size);&#10;Canonical: void (*)(void *, int) (sizeof 8 B, align 8 B)">uma_fini</a> zfini)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L5183">line 5183</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>See <a class="ref file-ref" href="uma.h.html">uma.h</a></p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="uma.h.html#L600"><code>sys/vm/uma.h:600</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5192">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">uma_zone_set_freef</h3>
+          <div class="function-sig"><code>void uma_zone_set_freef(<a class="ref sym-ref" href="uma.h.html#L50" title="uma_zone_t" data-pop="typedef uma_zone_t&#10;sys/vm/uma.h:50&#10;typedef struct uma_zone * uma_zone_t;&#10;Canonical: struct uma_zone * (sizeof 8 B, align 8 B)">uma_zone_t</a> zone, <a class="ref sym-ref" href="uma.h.html#L451" title="uma_free" data-pop="typedef uma_free&#10;sys/vm/uma.h:451&#10;typedef void (*uma_free)(void *item, vm_size_t size, uint8_t pflag);&#10;Canonical: void (*)(void *, unsigned long, unsigned char) (sizeof 8 B, align 8 B)">uma_free</a> freef)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L5192">line 5192</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>See <a class="ref file-ref" href="uma.h.html">uma.h</a></p></div>
+      
+      <div class="function-man">
+        <span class="call-title">Man page</span>
+        <a class="man-link" href="../../../man9/zone.html" title="general-purpose kernel object allocator">zone(9)</a>
+      </div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="uma.h.html#L631"><code>sys/vm/uma.h:631</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="../kern/subr_busdma_bufalloc.c.html#fn-74" data-pop="busdma_bufalloc_t busdma_bufalloc_create(const char *name, bus_size_t minimum_alignment, uma_alloc alloc_func, uma_free free_func, uint32_t zcreate_flags)">busdma_bufalloc_create</a> <code>sys/kern/subr_busdma_bufalloc.c</code></li><li><a href="vm_map.c.html#fn-257" data-pop="void vm_map_startup(void)">vm_map_startup</a> <code>sys/vm/vm_map.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5203">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">uma_zone_set_allocf</h3>
+          <div class="function-sig"><code>void uma_zone_set_allocf(<a class="ref sym-ref" href="uma.h.html#L50" title="uma_zone_t" data-pop="typedef uma_zone_t&#10;sys/vm/uma.h:50&#10;typedef struct uma_zone * uma_zone_t;&#10;Canonical: struct uma_zone * (sizeof 8 B, align 8 B)">uma_zone_t</a> zone, <a class="ref sym-ref" href="uma.h.html#L437" title="uma_alloc" data-pop="typedef uma_alloc&#10;sys/vm/uma.h:437&#10;typedef void *(*uma_alloc)(uma_zone_t zone, vm_size_t size, int domain, uint8_t *pflag, int wait);&#10;Canonical: void *(*)(struct uma_zone *, unsigned long, int, unsigned char *, int) (sizeof 8 B, align 8 B)">uma_alloc</a> allocf)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L5203">line 5203</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>See <a class="ref file-ref" href="uma.h.html">uma.h</a></p></div>
+      
+      <div class="function-man">
+        <span class="call-title">Man page</span>
+        <a class="man-link" href="../../../man9/zone.html" title="general-purpose kernel object allocator">zone(9)</a>
+      </div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="uma.h.html#L618"><code>sys/vm/uma.h:618</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">6</span></div>
+          <ul><li><a href="../i386/i386/pmap.c.p2.html#fn-953" data-pop="static void __CONCAT(PMTYPE, init)(void)">__CONCAT</a> <code>sys/i386/i386/pmap.c</code></li><li><a href="../kern/subr_busdma_bufalloc.c.html#fn-74" data-pop="busdma_bufalloc_t busdma_bufalloc_create(const char *name, bus_size_t minimum_alignment, uma_alloc alloc_func, uma_free free_func, uint32_t zcreate_flags)">busdma_bufalloc_create</a> <code>sys/kern/subr_busdma_bufalloc.c</code></li><li><a href="../powerpc/aim/mmu_oea64.c.p4.html#fn-1959" data-pop="void moea64_init(void)">moea64_init</a> <code>sys/powerpc/aim/mmu_oea64.c</code></li><li><a href="../powerpc/aim/slb.c.html#fn-518" data-pop="static void slb_zone_init(void *dummy)">slb_zone_init</a> <code>sys/powerpc/aim/slb.c</code></li><li><a href="vm_map.c.html#fn-257" data-pop="void vm_map_startup(void)">vm_map_startup</a> <code>sys/vm/vm_map.c</code></li><li><a href="../kern/subr_vmem.c.p2.html#fn-789" data-pop="void vmem_startup(void)">vmem_startup</a> <code>sys/kern/subr_vmem.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5214">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">uma_zone_set_smr</h3>
+          <div class="function-sig"><code>void uma_zone_set_smr(<a class="ref sym-ref" href="uma.h.html#L50" title="uma_zone_t" data-pop="typedef uma_zone_t&#10;sys/vm/uma.h:50&#10;typedef struct uma_zone * uma_zone_t;&#10;Canonical: struct uma_zone * (sizeof 8 B, align 8 B)">uma_zone_t</a> zone, <a class="ref sym-ref" href="../sys/_smr.h.html#L34" title="smr_t" data-pop="typedef smr_t&#10;sys/sys/_smr.h:34&#10;typedef struct smr *smr_t;&#10;Canonical: struct smr * (sizeof 8 B, align 8 B)">smr_t</a> <a class="ref sym-ref" href="../sys/smr.h.html#L73" title="smr" data-pop="struct smr&#10;sys/sys/smr.h:73&#10;struct smr { ... }&#10;Layout: sizeof 32 B, align 8, 5 fields">smr</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L5214">line 5214</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>See <a class="ref file-ref" href="uma.h.html">uma.h</a></p></div>
+      
+      <div class="function-man">
+        <span class="call-title">Man page</span>
+        <a class="man-link" href="../../../man9/smr.html" title="safe memory reclamation for lock-free data structures">smr(9)</a><a class="man-link" href="../../../man9/zone.html" title="general-purpose kernel object allocator">zone(9)</a>
+      </div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="uma.h.html#L637"><code>sys/vm/uma.h:637</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">5</span></div>
+          <ul><li><a href="../ufs/ffs/ffs_vfsops.c.html#fn-348" data-pop="static int ffs_mount(struct mount *mp)">ffs_mount</a> <code>sys/ufs/ffs/ffs_vfsops.c</code></li><li><a href="../kern/vfs_cache.c.p5.html#fn-2764" data-pop="static void nchinit(void *dummy __unused)">nchinit</a> <code>sys/kern/vfs_cache.c</code></li><li><a href="../fs/tmpfs/tmpfs_subr.c.html#fn-367" data-pop="int tmpfs_subr_init(void)">tmpfs_subr_init</a> <code>sys/fs/tmpfs/tmpfs_subr.c</code></li><li><a href="../kern/vfs_subr.c.p2.html#fn-747" data-pop="static void vntblinit(void *dummy __unused)">vntblinit</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../contrib/openzfs/module/os/freebsd/zfs/zfs_znode_os.c.html#fn-194" data-pop="void zfs_znode_init(void)">zfs_znode_init</a> <code>sys/contrib/openzfs/module/os/freebsd/zfs/zfs_znode_os.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="uma_core.c.p5.html#fn-2839" data-pop="static void zone_update_caches(uma_zone_t zone)">zone_update_caches</a> <code>sys/vm/uma_core.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5228">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">uma_zone_get_smr</h3>
+          <div class="function-sig"><code><a class="ref sym-ref" href="../sys/_smr.h.html#L34" title="smr_t" data-pop="typedef smr_t&#10;sys/sys/_smr.h:34&#10;typedef struct smr *smr_t;&#10;Canonical: struct smr * (sizeof 8 B, align 8 B)">smr_t</a> uma_zone_get_smr(<a class="ref sym-ref" href="uma.h.html#L50" title="uma_zone_t" data-pop="typedef uma_zone_t&#10;sys/vm/uma.h:50&#10;typedef struct uma_zone * uma_zone_t;&#10;Canonical: struct uma_zone * (sizeof 8 B, align 8 B)">uma_zone_t</a> zone)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L5228">line 5228</a>
+        </div>
+      </header>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Man page</span>
+        <a class="man-link" href="../../../man9/zone.html" title="general-purpose kernel object allocator">zone(9)</a>
+      </div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="uma.h.html#L642"><code>sys/vm/uma.h:642</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">6</span></div>
+          <ul><li><a href="../kern/kern_descrip.c.p10.html#fn-5490" data-pop="static void filelistinit(void *dummy)">filelistinit</a> <code>sys/kern/kern_descrip.c</code></li><li><a href="../netinet/in_pcb.c.html#fn-557" data-pop="void in_pcbinfo_init(struct inpcbinfo *pcbinfo, struct inpcbstorage *pcbstor, u_int hash_nelements, u_int porthash_nelements)">in_pcbinfo_init</a> <code>sys/netinet/in_pcb.c</code></li><li><a href="../kern/kern_rangelock.c.html#fn-303" data-pop="static void rangelock_sys_init(void *dummy __unused)">rangelock_sys_init</a> <code>sys/kern/kern_rangelock.c</code></li><li><a href="../netinet/tcp_hostcache.c.html#fn-224" data-pop="void tcp_hc_init(void)">tcp_hc_init</a> <code>sys/netinet/tcp_hostcache.c</code></li><li><a href="vm_radix.c.html#fn-113" data-pop="void vm_radix_zinit(void)">vm_radix_zinit</a> <code>sys/vm/vm_radix.c</code></li><li><a href="../kern/vfs_subr.c.p2.html#fn-747" data-pop="static void vntblinit(void *dummy __unused)">vntblinit</a> <code>sys/kern/vfs_subr.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5236">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">uma_zone_reserve</h3>
+          <div class="function-sig"><code>void uma_zone_reserve(<a class="ref sym-ref" href="uma.h.html#L50" title="uma_zone_t" data-pop="typedef uma_zone_t&#10;sys/vm/uma.h:50&#10;typedef struct uma_zone * uma_zone_t;&#10;Canonical: struct uma_zone * (sizeof 8 B, align 8 B)">uma_zone_t</a> zone, int items)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L5236">line 5236</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>See <a class="ref file-ref" href="uma.h.html">uma.h</a></p></div>
+      
+      <div class="function-man">
+        <span class="call-title">Man page</span>
+        <a class="man-link" href="../../../man9/zone.html" title="general-purpose kernel object allocator">zone(9)</a>
+      </div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="uma.h.html#L489"><code>sys/vm/uma.h:489</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">7</span></div>
+          <ul><li><a href="../kern/kern_devctl.c.html#fn-144" data-pop="static void devctl_init(void *dummy __unused)">devctl_init</a> <code>sys/kern/kern_devctl.c</code></li><li><a href="../geom/eli/g_eli.c.p2.html#fn-873" data-pop="static void g_eli_init_uma(void)">g_eli_init_uma</a> <code>sys/geom/eli/g_eli.c</code></li><li><a href="../compat/linuxkpi/common/src/linux_current.c.html#fn-270" data-pop="static void linux_current_init(void *arg __unused)">linux_current_init</a> <code>sys/compat/linuxkpi/common/src/linux_current.c</code></li><li><a href="../geom/eli/g_eli.c.html#fn-119" data-pop="static int sysctl_g_eli_minbufs(SYSCTL_HANDLER_ARGS)">sysctl_g_eli_minbufs</a> <code>sys/geom/eli/g_eli.c</code></li><li><a href="vm_map.c.html#fn-257" data-pop="void vm_map_startup(void)">vm_map_startup</a> <code>sys/vm/vm_map.c</code></li><li><a href="../kern/subr_vmem.c.p2.html#fn-789" data-pop="void vmem_startup(void)">vmem_startup</a> <code>sys/kern/subr_vmem.c</code></li><li><a href="../dev/virtio/network/if_vtnet.c.html#fn-396" data-pop="static int vtnet_modevent(module_t mod __unused, int type, void *unused __unused)">vtnet_modevent</a> <code>sys/dev/virtio/network/if_vtnet.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5288">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">uma_prealloc</h3>
+          <div class="function-sig"><code>void uma_prealloc(<a class="ref sym-ref" href="uma.h.html#L50" title="uma_zone_t" data-pop="typedef uma_zone_t&#10;sys/vm/uma.h:50&#10;typedef struct uma_zone * uma_zone_t;&#10;Canonical: struct uma_zone * (sizeof 8 B, align 8 B)">uma_zone_t</a> zone, int items)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L5288">line 5288</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>See <a class="ref file-ref" href="uma.h.html">uma.h</a></p></div>
+      
+      <div class="function-man">
+        <span class="call-title">Man page</span>
+        <a class="man-link" href="../../../man9/zone.html" title="general-purpose kernel object allocator">zone(9)</a>
+      </div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="uma.h.html#L664"><code>sys/vm/uma.h:664</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">13</span></div>
+          <ul><li><a href="vm_map.c.p2.html#fn-657" data-pop="void _vm_map_unlock(vm_map_t map, const char *file, int line)">_vm_map_unlock</a> <code>sys/vm/vm_map.c</code></li><li><a href="../kern/kern_devctl.c.html#fn-144" data-pop="static void devctl_init(void *dummy __unused)">devctl_init</a> <code>sys/kern/kern_devctl.c</code></li><li><a href="../geom/eli/g_eli.c.p2.html#fn-873" data-pop="static void g_eli_init_uma(void)">g_eli_init_uma</a> <code>sys/geom/eli/g_eli.c</code></li><li><a href="../compat/linuxkpi/common/src/linux_current.c.html#fn-270" data-pop="static void linux_current_init(void *arg __unused)">linux_current_init</a> <code>sys/compat/linuxkpi/common/src/linux_current.c</code></li><li><a href="../powerpc/booke/pmap.c.p2.html#fn-1063" data-pop="static void mmu_booke_init(void)">mmu_booke_init</a> <code>sys/powerpc/booke/pmap.c</code></li><li><a href="vm_pager.c.html#fn-239" data-pop="static void pbuf_prealloc(void *arg __unused)">pbuf_prealloc</a> <code>sys/vm/vm_pager.c</code></li><li><a href="vm_pager.c.html#fn-209" data-pop="uma_zone_t pbuf_zsecond_create(const char *name, int max)">pbuf_zsecond_create</a> <code>sys/vm/vm_pager.c</code></li><li><a href="../kern/kern_sig.c.html#fn-346" data-pop="static void sigqueue_start(void *dummy __unused)">sigqueue_start</a> <code>sys/kern/kern_sig.c</code></li><li><a href="../geom/eli/g_eli.c.html#fn-119" data-pop="static int sysctl_g_eli_minbufs(SYSCTL_HANDLER_ARGS)">sysctl_g_eli_minbufs</a> <code>sys/geom/eli/g_eli.c</code></li><li><a href="vm_map.c.html#fn-257" data-pop="void vm_map_startup(void)">vm_map_startup</a> <code>sys/vm/vm_map.c</code></li><li><a href="../kern/subr_vmem.c.p2.html#fn-789" data-pop="void vmem_startup(void)">vmem_startup</a> <code>sys/kern/subr_vmem.c</code></li><li><a href="../kern/vfs_subr.c.p2.html#fn-747" data-pop="static void vntblinit(void *dummy __unused)">vntblinit</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../dev/virtio/network/if_vtnet.c.html#fn-396" data-pop="static int vtnet_modevent(module_t mod __unused, int type, void *unused __unused)">vtnet_modevent</a> <code>sys/dev/virtio/network/if_vtnet.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">10</span></div>
+          <ul><li><a href="../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="uma_core.c.p3.html#fn-1755" data-pop="static uma_slab_t keg_alloc_slab(uma_keg_t keg, uma_zone_t zone, int domain, int flags, int aflags)">keg_alloc_slab</a> <code>sys/vm/uma_core.c</code></li><li><a href="../contrib/openzfs/lib/libzpool/kernel.c.p2.html#fn-716" data-pop="__attribute__((noreturn)) void panic(const char *fmt, ...)">panic</a> <code>sys/contrib/openzfs/lib/libzpool/kernel.c</code></li><li><a href="../kern/kern_shutdown.c.p2.html#fn-882" data-pop="void panic(const char *fmt, ...)">panic</a> <code>sys/kern/kern_shutdown.c</code></li><li><a href="vm_domainset.c.html#fn-337" data-pop="int vm_domainset_iter_policy(struct vm_domainset_iter *di, int *domain)">vm_domainset_iter_policy</a> <code>sys/vm/vm_domainset.c</code></li><li><a href="vm_domainset.c.html#fn-382" data-pop="int vm_domainset_iter_policy(struct vm_domainset_iter *di, int *domain)">vm_domainset_iter_policy</a> <code>sys/vm/vm_domainset.c</code></li><li><a href="vm_domainset.c.html#fn-328" data-pop="int vm_domainset_iter_policy_ref_init(struct vm_domainset_iter *di, struct domainset_ref *dr, int *domain, int *flags)">vm_domainset_iter_policy_ref_init</a> <code>sys/vm/vm_domainset.c</code></li><li><a href="vm_domainset.c.html#fn-397" data-pop="int vm_domainset_iter_policy_ref_init(struct vm_domainset_iter *di, struct domainset_ref *dr, int *domain, int *flags)">vm_domainset_iter_policy_ref_init</a> <code>sys/vm/vm_domainset.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5330">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">uma_zone_memory</h3>
+          <div class="function-sig"><code>size_t uma_zone_memory(<a class="ref sym-ref" href="uma.h.html#L50" title="uma_zone_t" data-pop="typedef uma_zone_t&#10;sys/vm/uma.h:50&#10;typedef struct uma_zone * uma_zone_t;&#10;Canonical: struct uma_zone * (sizeof 8 B, align 8 B)">uma_zone_t</a> zone)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L5330">line 5330</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Returns a snapshot of memory consumption in bytes.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="uma.h.html#L680"><code>sys/vm/uma.h:680</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5353">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">uma_reclaim_domain_cb</h3>
+          <div class="function-sig"><code>static void uma_reclaim_domain_cb(<a class="ref sym-ref" href="uma.h.html#L50" title="uma_zone_t" data-pop="typedef uma_zone_t&#10;sys/vm/uma.h:50&#10;typedef struct uma_zone * uma_zone_t;&#10;Canonical: struct uma_zone * (sizeof 8 B, align 8 B)">uma_zone_t</a> zone, void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L5353">line 5353</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="uma_core.c.p6.html#fn-3119" title="zone_foreach" data-pop="function zone_foreach&#10;sys/vm/uma_core.c:3119&#10;static void zone_foreach(void (*zfunc)(uma_zone_t, void *arg), void *arg)">zone_foreach</a>() callback that applies one reclamation request to a zone, skipping unmanaged zones and, for a trim, zones marked <a class="ref sym-ref" href="uma.h.html#L255" title="UMA_ZONE_NOTRIM" data-pop="macro UMA_ZONE_NOTRIM&#10;sys/vm/uma.h:255&#10;#define UMA_ZONE_NOTRIM 0x1000 /* Don't trim this zone */">UMA_ZONE_NOTRIM</a>.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="uma_core.c.p9.html#L5388"><code>sys/vm/uma_core.c:5388</code> · uma_reclaim_domain()</a><a class="man-link" href="uma_core.c.p9.html#L5398"><code>sys/vm/uma_core.c:5398</code> · uma_reclaim_domain()</a><a class="man-link" href="uma_core.c.p9.html#L5400"><code>sys/vm/uma_core.c:5400</code> · uma_reclaim_domain()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="uma_core.c.p10.html#fn-5453" data-pop="void uma_zone_reclaim_domain(uma_zone_t zone, int req, int domain)">uma_zone_reclaim_domain</a> <code>sys/vm/uma_core.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5369">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">uma_reclaim</h3>
+          <div class="function-sig"><code>void uma_reclaim(int req)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L5369">line 5369</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>See <a class="ref file-ref" href="uma.h.html">uma.h</a></p></div>
+      
+      <div class="function-man">
+        <span class="call-title">Man page</span>
+        <a class="man-link" href="../../../man9/zone.html" title="general-purpose kernel object allocator">zone(9)</a>
+      </div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="uma.h.html#L466"><code>sys/vm/uma.h:466</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="uma_core.c.p10.html#L5424"><code>sys/vm/uma_core.c:5424</code> · uma_reclaim_wakeup()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">5</span></div>
+          <ul><li><a href="vm_kern.c.html#fn-1047" data-pop="static int debug_uma_reclaim(SYSCTL_HANDLER_ARGS)">debug_uma_reclaim</a> <code>sys/vm/vm_kern.c</code></li><li><a href="../contrib/openzfs/module/os/freebsd/spl/spl_kmem.c.html#fn-249" data-pop="void kmem_reap(void)">kmem_reap</a> <code>sys/contrib/openzfs/module/os/freebsd/spl/spl_kmem.c</code></li><li><a href="uma_core.c.p10.html#fn-5428" data-pop="void uma_reclaim_worker(void *arg __unused)">uma_reclaim_worker</a> <code>sys/vm/uma_core.c</code></li><li><a href="vm_pageout.c.p4.html#fn-2081" data-pop="static bool vm_pageout_lowmem(void)">vm_pageout_lowmem</a> <code>sys/vm/vm_pageout.c</code></li><li><a href="../kern/vfs_subr.c.p3.html#fn-1787" data-pop="static void vnlru_proc(void)">vnlru_proc</a> <code>sys/kern/vfs_subr.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="uma_core.c.p9.html#fn-5375" data-pop="void uma_reclaim_domain(int req, int domain)">uma_reclaim_domain</a> <code>sys/vm/uma_core.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5375">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">uma_reclaim_domain</h3>
+          <div class="function-sig"><code>void uma_reclaim_domain(int req, int <a class="ref sym-ref" href="../amd64/vmm/intel/vtd.c.html#L103" title="domain" data-pop="struct domain&#10;sys/amd64/vmm/intel/vtd.c:103&#10;struct domain { ... }&#10;Layout: sizeof 40 B, align 8, 7 fields">domain</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L5375">line 5375</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>System-wide reclamation, called by the pageout daemon and by <a class="ref sym-ref" href="uma_core.c.p10.html#fn-5428" title="uma_reclaim_worker" data-pop="function uma_reclaim_worker&#10;sys/vm/uma_core.c:5428&#10;void uma_reclaim_worker(void *arg __unused)&#10;Attributes: __unused">uma_reclaim_worker</a>(). It re-enables or disables bucket caching based on current free memory, then walks every zone under <a class="ref sym-ref" href="uma_core.c.html#L175" title="uma_reclaim_lock" data-pop="variable uma_reclaim_lock&#10;sys/vm/uma_core.c:175&#10;static struct sx uma_reclaim_lock;">uma_reclaim_lock</a>. The DRAIN_CPU request is a three-phase operation - reclaim globally visible items, drain the per-CPU caches by visiting every CPU, then reclaim again what was freed during the drain - which minimizes the expensive context switches needed to touch per-CPU caches. Finally the slab-header zones and the bucket zones are drained, because slabs freed early in the pass may only become empty after other zones have been drained.</p></div>
+      
+      <div class="function-man">
+        <span class="call-title">Man page</span>
+        <a class="man-link" href="../../../man9/zone.html" title="general-purpose kernel object allocator">zone(9)</a>
+      </div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="uma.h.html#L467"><code>sys/vm/uma.h:467</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="vm_kern.c.html#fn-1066" data-pop="static int debug_uma_reclaim_domain(SYSCTL_HANDLER_ARGS)">debug_uma_reclaim_domain</a> <code>sys/vm/vm_kern.c</code></li><li><a href="uma_core.c.p9.html#fn-5369" data-pop="void uma_reclaim(int req)">uma_reclaim</a> <code>sys/vm/uma_core.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">9</span></div>
+          <ul><li><a href="../kern/kern_sx.c.p3.html#fn-1260" data-pop="int _sx_slock_int(struct sx *sx, int opts LOCK_FILE_LINE_ARG_DEF)">_sx_slock_int</a> <code>sys/kern/kern_sx.c</code></li><li><a href="../kern/kern_sx.c.p3.html#fn-1367" data-pop="void _sx_sunlock_int(struct sx *sx LOCK_FILE_LINE_ARG_DEF)">_sx_sunlock_int</a> <code>sys/kern/kern_sx.c</code></li><li><a href="uma_core.c.html#fn-401" data-pop="static void bucket_enable(void)">bucket_enable</a> <code>sys/vm/uma_core.c</code></li><li><a href="uma_core.c.html#fn-531" data-pop="static void bucket_zone_drain(int domain)">bucket_zone_drain</a> <code>sys/vm/uma_core.c</code></li><li><a href="../contrib/openzfs/lib/libzpool/kernel.c.p2.html#fn-716" data-pop="__attribute__((noreturn)) void panic(const char *fmt, ...)">panic</a> <code>sys/contrib/openzfs/lib/libzpool/kernel.c</code></li><li><a href="../kern/kern_shutdown.c.p2.html#fn-882" data-pop="void panic(const char *fmt, ...)">panic</a> <code>sys/kern/kern_shutdown.c</code></li><li><a href="uma_core.c.p3.html#fn-1486" data-pop="static void pcpu_cache_drain_safe(uma_zone_t zone)">pcpu_cache_drain_safe</a> <code>sys/vm/uma_core.c</code></li><li><a href="uma_core.c.p10.html#fn-5453" data-pop="void uma_zone_reclaim_domain(uma_zone_t zone, int req, int domain)">uma_zone_reclaim_domain</a> <code>sys/vm/uma_core.c</code></li><li><a href="uma_core.c.p6.html#fn-3119" data-pop="static void zone_foreach(void (*zfunc)(uma_zone_t, void *arg), void *arg)">zone_foreach</a> <code>sys/vm/uma_core.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">26 of 186 functions on lines 4,801–5,400</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="uma_core.c.p8.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="uma_core.c.html?view=functions">1</a><a class="pager-num" href="uma_core.c.p2.html?view=functions">2</a><a class="pager-num" href="uma_core.c.p3.html?view=functions">3</a><a class="pager-num" href="uma_core.c.p4.html?view=functions">4</a><a class="pager-num" href="uma_core.c.p5.html?view=functions">5</a><a class="pager-num" href="uma_core.c.p6.html?view=functions">6</a><a class="pager-num" href="uma_core.c.p7.html?view=functions">7</a><a class="pager-num" href="uma_core.c.p8.html?view=functions">8</a><span class="pager-num current" aria-current="page">9</span><a class="pager-num" href="uma_core.c.p10.html?view=functions">10</a><a class="pager-num" href="uma_core.c.p11.html?view=functions">11</a>
+    <a class="pager-btn" href="uma_core.c.p10.html?view=functions" rel="next">Next →</a>
+  </div>
+</nav>
+

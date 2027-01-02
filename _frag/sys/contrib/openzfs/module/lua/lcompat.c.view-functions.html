@@ -1,0 +1,147 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-10">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">lcompat_sprintf</h3>
+          <div class="function-sig"><code>ssize_t lcompat_sprintf(char *<a class="ref sym-ref" href="../../../../sys/buf.h.html#L97" title="buf" data-pop="struct buf&#10;sys/sys/buf.h:97&#10;struct buf { ... }&#10;Layout: sizeof 344 B, align 8, 43 fields">buf</a>, size_t size, const char *fmt, ...)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L10">line 10</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Variadic wrapper around <a class="ref sym-ref" href="../../../../kern/subr_prf.c.html#fn-568" title="vsnprintf" data-pop="function vsnprintf&#10;sys/kern/subr_prf.c:568&#10;int vsnprintf(char *str, size_t size, const char *format, va_list ap)&#10;Attributes: UnexposedAttr">vsnprintf</a>() that gives the Lua core a single sprintf-style entry point. Like C99 <a class="ref sym-ref" href="../../../../kern/subr_prf.c.html#fn-568" title="vsnprintf" data-pop="function vsnprintf&#10;sys/kern/subr_prf.c:568&#10;int vsnprintf(char *str, size_t size, const char *format, va_list ap)&#10;Attributes: UnexposedAttr">vsnprintf</a>() it NUL-terminates buf when size is non-zero, never writes past size bytes, and returns the number of characters that would have been produced, so a return value greater than or equal to size means the output was truncated. The only caller resolved in this tree is <a class="ref sym-ref" href="lobject.c.html#fn-174" title="luaO_pushvfstring" data-pop="function luaO_pushvfstring&#10;sys/contrib/openzfs/module/lua/lobject.c:174&#10;const char *luaO_pushvfstring (lua_State *L, const char *fmt, va_list argp)&#10;Attributes: hidden">luaO_pushvfstring</a>() in <a class="ref file-ref" href="lobject.c.html">sys/contrib/openzfs/module/lua/lobject.c</a>, which uses it to render a pointer for the %p conversion into a fixed stack buffer. The ssize_t return type is wider than the int returned by <a class="ref sym-ref" href="../../../../kern/subr_prf.c.html#fn-568" title="vsnprintf" data-pop="function vsnprintf&#10;sys/kern/subr_prf.c:568&#10;int vsnprintf(char *str, size_t size, const char *format, va_list ap)&#10;Attributes: UnexposedAttr">vsnprintf</a>(), so the value is sign-extended unchanged and is never negative.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../include/sys/lua/luaconf.h.html#L15"><code>sys/contrib/openzfs/include/sys/lua/luaconf.h:15</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="lobject.c.html#fn-174" data-pop="const char *luaO_pushvfstring (lua_State *L, const char *fmt, va_list argp)">luaO_pushvfstring</a> <code>sys/contrib/openzfs/module/lua/lobject.c</code></li><li><a href="lvm.c.html#fn-46" data-pop="int luaV_tostring (lua_State *L, StkId obj)">luaV_tostring</a> <code>sys/contrib/openzfs/module/lua/lvm.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../../../lib/libc/stdio/vsnprintf.c.html#fn-83" data-pop="int vsnprintf(char * __restrict str, size_t n, const char * __restrict fmt, __va_list ap)">vsnprintf</a> <code>lib/libc/stdio/vsnprintf.c</code></li><li><a href="../../../../kern/subr_prf.c.html#fn-568" data-pop="int vsnprintf(char *str, size_t size, const char *format, va_list ap)">vsnprintf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-23">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">lcompat_strtoll</h3>
+          <div class="function-sig"><code>int64_t lcompat_strtoll(const char *str, char **ptr)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L23">line 23</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Hand-written replacement for strtoll(3), used where the Lua core or ZFS property parsing must turn text into a 64-bit integer without pulling in the libc parser. It skips leading blanks, accepts an optional minus sign, auto-detects the base from a leading 0 or 0x/0X the way scanf %i does, then accumulates digits until it reaches a character that is not valid in the detected base. The stop position is reported through ptr (which may be NULL) and the sign is applied last. Two simplifications matter to callers: there is no overflow detection, so the accumulation wraps silently instead of clamping to <a class="ref sym-ref" href="../../../../x86/include/_stdint.h.html#L80" title="INT64_MAX" data-pop="macro INT64_MAX&#10;sys/x86/include/_stdint.h:80&#10;#define INT64_MAX 0x7fffffffffffffff">INT64_MAX</a> or <a class="ref sym-ref" href="../../../../x86/include/_stdint.h.html#L79" title="INT64_MIN" data-pop="macro INT64_MIN&#10;sys/x86/include/_stdint.h:79&#10;#define INT64_MIN (-0x7fffffffffffffff-1)">INT64_MIN</a> and setting errno, and only a space, tab or newline counts as leading whitespace rather than the full <a class="ref sym-ref" href="../../include/os/freebsd/spl/sys/ctype.h.html#L43" title="isspace" data-pop="macro isspace&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/ctype.h:43&#10;#define isspace(C) ((C) == 0x20 || ((C) &gt;= 0x9 &amp;&amp; (C) &lt;= 0xD))">isspace</a>() set.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../include/sys/lua/luaconf.h.html#L16"><code>sys/contrib/openzfs/include/sys/lua/luaconf.h:16</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="lobject.c.html#fn-153" data-pop="int luaO_str2d (const char *s, size_t len, lua_Number *result)">luaO_str2d</a> <code>sys/contrib/openzfs/module/lua/lobject.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-77">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">lcompat_pow</h3>
+          <div class="function-sig"><code>int64_t lcompat_pow(int64_t x, int64_t y)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L77">line 77</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Integer exponentiation by squaring, standing in for the floating-point pow() the Lua core would otherwise use for integer exponents. A negative exponent returns 0 because the int64_t result cannot hold a fraction, and there is no other error signalling. The loop multiplies the accumulator by x whenever the low bit of y is set, then shifts y and squares x, giving O(log y) multiplications instead of y of them. Neither the squaring nor the accumulation is checked for overflow, so callers must keep the base and exponent small enough that the signed 64-bit products stay in range.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../include/sys/lua/luaconf.h.html#L17"><code>sys/contrib/openzfs/include/sys/lua/luaconf.h:17</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="lobject.c.html#fn-69" data-pop="lua_Number luaO_arith (int op, lua_Number v1, lua_Number v2)">luaO_arith</a> <code>sys/contrib/openzfs/module/lua/lobject.c</code></li><li><a href="lvm.c.html#fn-595" data-pop="void luaV_execute (lua_State *L)">luaV_execute</a> <code>sys/contrib/openzfs/module/lua/lvm.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-93">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">lcompat_hashnum</h3>
+          <div class="function-sig"><code>int lcompat_hashnum(int64_t x)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L93">line 93</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Non-cryptographic 64-bit integer mixer used to hash integer keys. The body is the classic complement-and-shift, xor-fold, multiply-by-21, xor-fold, add-shifted, xor-fold chain, in which every step pushes high-order entropy down into the low bits so that differences near the top of x still influence the result. The mixing is deterministic, which a table hash requires for stable lookups, and the final cast narrows the mixed 64-bit value to int, the width the Lua table code expects for a bucket index. The shift amounts 18, 31, 11, 6 and 22 are tuned for the 64-bit operand width of int64_t.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../include/sys/lua/luaconf.h.html#L18"><code>sys/contrib/openzfs/include/sys/lua/luaconf.h:18</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="ltable.c.html#fn-80" data-pop="static Node *hashnum (const Table *t, lua_Number n)">hashnum</a> <code>sys/contrib/openzfs/module/lua/ltable.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

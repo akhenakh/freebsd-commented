@@ -1,0 +1,1812 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sys/compat/linux/linux_file.c · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../../../../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../../../../assets/chroma.css">
+<link rel="stylesheet" href="../../../../assets/chroma-light.css">
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body data-root="../../../../" data-search-src="../../../../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../../../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../../../../index.html">Home</a>
+      <a class="" href="../../../../boot.html">Boot Guide</a>
+      <a class="" href="../../../../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="active" href="../../../../files.html">Source Files</a>
+      <a class="" href="../../../../manpages.html">Man Pages</a>
+      <a class="" href="../../../../handbook.html">Developer Handbook</a>
+      <a class="" href="../../../../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../../../files.html">Source Files</a><span class="sep">/</span><a href="../../../../file/sys/">sys</a><span class="sep">/</span><a href="../../../../file/sys/compat/">compat</a><span class="sep">/</span><a href="../../../../file/sys/compat/linux/">linux</a><span class="sep">/</span><span>linux_file.c</span>
+</nav>
+
+<header class="file-head">
+  <div>
+    <h1 class="file-title">linux_file.c</h1>
+    <div class="file-path"><code>sys/compat/linux/linux_file.c</code></div>
+    
+  </div>
+  <div class="file-stats">
+    <span class="badge annotated">Annotated</span>
+    <span class="pill">C</span>
+    <span class="pill">2,071 lines</span>
+    <span class="pill">51.1 KiB</span>
+    
+    <label class="arch-select file-arch-select" title="Kernel architecture used to compute inactive #if branches in this source viewer">
+      <span class="arch-select-label">inactive #if</span>
+      <select id="arch-select" aria-label="Preprocessor architecture for inactive #if branches">
+        <option value="amd64">amd64</option>
+        <option value="arm64">arm64</option>
+        <option value="riscv">riscv</option>
+      </select>
+    </label>
+    
+  </div>
+</header>
+
+
+
+
+
+
+<div class="tabs" role="tablist" aria-label="File views">
+  <button class="tab active" type="button" data-tab="annotated" role="tab" aria-selected="true">Side by side</button>
+  <button class="tab" type="button" data-tab="functions" role="tab" aria-selected="false">Functions <span class="tab-count">12</span></button>
+  <button class="tab" type="button" data-tab="types" role="tab" aria-selected="false">Struct layouts <span class="tab-count">0</span></button>
+  <button class="tab" type="button" data-tab="clang" role="tab" aria-selected="false">Clang facts</button>
+  <button class="tab" type="button" data-tab="source" role="tab" aria-selected="false">Source</button>
+  <button class="tab" type="button" data-tab="commented" role="tab" aria-selected="false">Commented code</button>
+</div>
+
+
+
+
+<div class="code-panel" id="view-annotated" data-view="annotated" role="tabpanel">
+  <div class="annotation-note">
+    <span><strong>AI-assisted annotations</strong>, aligned to the original source by line diff. Click any linked symbol, function or file reference to jump to its definition, call graph or man page; switch tabs for plain source or the full commented copy.</span>
+    <a class="btn btn-small" href="#source">Plain source view</a>
+  </div>
+  
+  <div class="annotation-version" data-version="Qwen4-35B-A3B">
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 1,801–2,071 of 2,071</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="linux_file.c.p3.html?view=annotated" rel="prev">← Prev</a>
+    <a class="pager-num" href="linux_file.c.html?view=annotated">1</a><a class="pager-num" href="linux_file.c.p2.html?view=annotated">2</a><a class="pager-num" href="linux_file.c.p3.html?view=annotated">3</a><span class="pager-num current" aria-current="page">4</span>
+    
+  </div>
+</nav>
+
+    <div class="diff-view" role="table" aria-label="Source with side-by-side annotations">
+      
+      <div class="diff-row" id="S1801">
+        <a class="diff-ln" href="#S1801" aria-label="Link to line 1801" title="Link to line 1801">1801</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1802">
+        <a class="diff-ln" href="#S1802" aria-label="Link to line 1802" title="Link to line 1802">1802</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p3.html#L1793" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1793&#10;struct linux_copy_file_range_args *args" data-bind="v1793:6:args" data-bind-kind="use">args</a><span class="o">-&gt;</span><a class="ref sym-ref" href="linux_file.c.p3.html#L1796" data-pop="variable flags&#10;sys/compat/linux/linux_file.c:1796&#10;int error, flags;">flags</a> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1803">
+        <a class="diff-ln" href="#S1803" aria-label="Link to line 1803" title="Link to line 1803">1803</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="linux_util.c.html#fn-104" data-pop="function linux_msg&#10;sys/compat/linux/linux_util.c:104&#10;void linux_msg(const struct thread *td, const char *fmt, ...)&#10;Attributes: UnexposedAttr">linux_msg</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p3.html#L1792" data-pop="variable td&#10;sys/compat/linux/linux_file.c:1792&#10;struct thread *td" data-bind="v1792:38:td" data-bind-kind="use">td</a><span class="p">,</span> <span class="s">"copy_file_range unsupported flags 0x%x"</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1804">
+        <a class="diff-ln" href="#S1804" aria-label="Link to line 1804" title="Link to line 1804">1804</a>
+        <div class="diff-code"><pre class="line-code"><code>		    <a class="ref sym-ref" href="linux_file.c.p3.html#L1793" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1793&#10;struct linux_copy_file_range_args *args" data-bind="v1793:6:args" data-bind-kind="use">args</a><span class="o">-&gt;</span><a class="ref sym-ref" href="linux_file.c.p3.html#L1796" data-pop="variable flags&#10;sys/compat/linux/linux_file.c:1796&#10;int error, flags;">flags</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1805">
+        <a class="diff-ln" href="#S1805" aria-label="Link to line 1805" title="Link to line 1805">1805</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/errno.h.html#L72" data-pop="macro EINVAL&#10;sys/sys/errno.h:72&#10;#define EINVAL 22 /* Invalid argument */">EINVAL</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1806">
+        <a class="diff-ln" href="#S1806" aria-label="Link to line 1806" title="Link to line 1806">1806</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1807">
+        <a class="diff-ln" href="#S1807" aria-label="Link to line 1807" title="Link to line 1807">1807</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="linux_file.c.p3.html#L1796" data-pop="variable flags&#10;sys/compat/linux/linux_file.c:1796&#10;int error, flags;" data-bind="v1796:13:flags" data-bind-kind="use">flags</a> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1808">
+        <a class="diff-ln" href="#S1808" aria-label="Link to line 1808" title="Link to line 1808">1808</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="linux_file.c.p3.html#L1795" data-pop="variable inoffp&#10;sys/compat/linux/linux_file.c:1795&#10;l_loff_t inoff, outoff, *inoffp, *outoffp;" data-bind="v1795:27:inoffp" data-bind-kind="use">inoffp</a> <span class="o">=</span> <a class="ref sym-ref" href="linux_file.c.p3.html#L1795" data-pop="variable outoffp&#10;sys/compat/linux/linux_file.c:1795&#10;l_loff_t inoff, outoff, *inoffp, *outoffp;" data-bind="v1795:36:outoffp" data-bind-kind="use">outoffp</a> <span class="o">=</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1809">
+        <a class="diff-ln" href="#S1809" aria-label="Link to line 1809" title="Link to line 1809">1809</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p3.html#L1793" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1793&#10;struct linux_copy_file_range_args *args" data-bind="v1793:6:args" data-bind-kind="use">args</a><span class="o">-&gt;</span>off_in <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1810">
+        <a class="diff-ln" href="#S1810" aria-label="Link to line 1810" title="Link to line 1810">1810</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="linux_file.c.p3.html#L1796" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1796&#10;int error, flags;" data-bind="v1796:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../sys/systm.h.html#L324" data-pop="macro copyin&#10;sys/sys/systm.h:324&#10;#define copyin(u, k, l) SAN_INTERCEPTOR(copyin)((u), (k), (l))">copyin</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p3.html#L1793" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1793&#10;struct linux_copy_file_range_args *args" data-bind="v1793:6:args" data-bind-kind="use">args</a><span class="o">-&gt;</span>off_in<span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="linux_file.c.p3.html#L1795" data-pop="variable inoff&#10;sys/compat/linux/linux_file.c:1795&#10;l_loff_t inoff, outoff, *inoffp, *outoffp;" data-bind="v1795:11:inoff" data-bind-kind="use">inoff</a><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../amd64/linux/linux.h.html#L61" data-pop="typedef l_loff_t&#10;sys/amd64/linux/linux.h:61&#10;typedef l_long l_loff_t;&#10;Alias: l_loff_t → l_long → int64_t&#10;Canonical: long (sizeof 8 B, align 8 B)">l_loff_t</a></span><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1811">
+        <a class="diff-ln" href="#S1811" aria-label="Link to line 1811" title="Link to line 1811">1811</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p3.html#L1796" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1796&#10;int error, flags;" data-bind="v1796:6:error" data-bind-kind="use">error</a> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1812">
+        <a class="diff-ln" href="#S1812" aria-label="Link to line 1812" title="Link to line 1812">1812</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p3.html#L1796" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1796&#10;int error, flags;" data-bind="v1796:6:error" data-bind-kind="use">error</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1813">
+        <a class="diff-ln" href="#S1813" aria-label="Link to line 1813" title="Link to line 1813">1813</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="linux_file.c.p3.html#L1795" data-pop="variable inoffp&#10;sys/compat/linux/linux_file.c:1795&#10;l_loff_t inoff, outoff, *inoffp, *outoffp;" data-bind="v1795:27:inoffp" data-bind-kind="use">inoffp</a> <span class="o">=</span> <span class="o">&amp;</span><a class="ref sym-ref" href="linux_file.c.p3.html#L1795" data-pop="variable inoff&#10;sys/compat/linux/linux_file.c:1795&#10;l_loff_t inoff, outoff, *inoffp, *outoffp;" data-bind="v1795:11:inoff" data-bind-kind="use">inoff</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1814">
+        <a class="diff-ln" href="#S1814" aria-label="Link to line 1814" title="Link to line 1814">1814</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1815">
+        <a class="diff-ln" href="#S1815" aria-label="Link to line 1815" title="Link to line 1815">1815</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p3.html#L1793" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1793&#10;struct linux_copy_file_range_args *args" data-bind="v1793:6:args" data-bind-kind="use">args</a><span class="o">-&gt;</span>off_out <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1816">
+        <a class="diff-ln" href="#S1816" aria-label="Link to line 1816" title="Link to line 1816">1816</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="linux_file.c.p3.html#L1796" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1796&#10;int error, flags;" data-bind="v1796:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../sys/systm.h.html#L324" data-pop="macro copyin&#10;sys/sys/systm.h:324&#10;#define copyin(u, k, l) SAN_INTERCEPTOR(copyin)((u), (k), (l))">copyin</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p3.html#L1793" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1793&#10;struct linux_copy_file_range_args *args" data-bind="v1793:6:args" data-bind-kind="use">args</a><span class="o">-&gt;</span>off_out<span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="linux_file.c.p3.html#L1795" data-pop="variable outoff&#10;sys/compat/linux/linux_file.c:1795&#10;l_loff_t inoff, outoff, *inoffp, *outoffp;" data-bind="v1795:18:outoff" data-bind-kind="use">outoff</a><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../amd64/linux/linux.h.html#L61" data-pop="typedef l_loff_t&#10;sys/amd64/linux/linux.h:61&#10;typedef l_long l_loff_t;&#10;Alias: l_loff_t → l_long → int64_t&#10;Canonical: long (sizeof 8 B, align 8 B)">l_loff_t</a></span><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1817">
+        <a class="diff-ln" href="#S1817" aria-label="Link to line 1817" title="Link to line 1817">1817</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p3.html#L1796" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1796&#10;int error, flags;" data-bind="v1796:6:error" data-bind-kind="use">error</a> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1818">
+        <a class="diff-ln" href="#S1818" aria-label="Link to line 1818" title="Link to line 1818">1818</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p3.html#L1796" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1796&#10;int error, flags;" data-bind="v1796:6:error" data-bind-kind="use">error</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1819">
+        <a class="diff-ln" href="#S1819" aria-label="Link to line 1819" title="Link to line 1819">1819</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="linux_file.c.p3.html#L1795" data-pop="variable outoffp&#10;sys/compat/linux/linux_file.c:1795&#10;l_loff_t inoff, outoff, *inoffp, *outoffp;" data-bind="v1795:36:outoffp" data-bind-kind="use">outoffp</a> <span class="o">=</span> <span class="o">&amp;</span><a class="ref sym-ref" href="linux_file.c.p3.html#L1795" data-pop="variable outoff&#10;sys/compat/linux/linux_file.c:1795&#10;l_loff_t inoff, outoff, *inoffp, *outoffp;" data-bind="v1795:18:outoff" data-bind-kind="use">outoff</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1820">
+        <a class="diff-ln" href="#S1820" aria-label="Link to line 1820" title="Link to line 1820">1820</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1821">
+        <a class="diff-ln" href="#S1821" aria-label="Link to line 1821" title="Link to line 1821">1821</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1822">
+        <a class="diff-ln" href="#S1822" aria-label="Link to line 1822" title="Link to line 1822">1822</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="linux_file.c.p3.html#L1796" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1796&#10;int error, flags;" data-bind="v1796:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../kern/vfs_syscalls.c.p9.html#fn-5146" data-pop="function kern_copy_file_range&#10;sys/kern/vfs_syscalls.c:5146&#10;int kern_copy_file_range(struct thread *td, int infd, off_t *inoffp, int outfd, off_t *outoffp, size_t len, unsigned int flags)">kern_copy_file_range</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p3.html#L1792" data-pop="variable td&#10;sys/compat/linux/linux_file.c:1792&#10;struct thread *td" data-bind="v1792:38:td" data-bind-kind="use">td</a><span class="p">,</span> <a class="ref sym-ref" href="linux_file.c.p3.html#L1793" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1793&#10;struct linux_copy_file_range_args *args" data-bind="v1793:6:args" data-bind-kind="use">args</a><span class="o">-&gt;</span>fd_in<span class="p">,</span> <a class="ref sym-ref" href="linux_file.c.p3.html#L1795" data-pop="variable inoffp&#10;sys/compat/linux/linux_file.c:1795&#10;l_loff_t inoff, outoff, *inoffp, *outoffp;" data-bind="v1795:27:inoffp" data-bind-kind="use">inoffp</a><span class="p">,</span> <a class="ref sym-ref" href="linux_file.c.p3.html#L1793" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1793&#10;struct linux_copy_file_range_args *args" data-bind="v1793:6:args" data-bind-kind="use">args</a><span class="o">-&gt;</span>fd_out<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1823">
+        <a class="diff-ln" href="#S1823" aria-label="Link to line 1823" title="Link to line 1823">1823</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <a class="ref sym-ref" href="linux_file.c.p3.html#L1795" data-pop="variable outoffp&#10;sys/compat/linux/linux_file.c:1795&#10;l_loff_t inoff, outoff, *inoffp, *outoffp;" data-bind="v1795:36:outoffp" data-bind-kind="use">outoffp</a><span class="p">,</span> <a class="ref sym-ref" href="linux_file.c.p3.html#L1793" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1793&#10;struct linux_copy_file_range_args *args" data-bind="v1793:6:args" data-bind-kind="use">args</a><span class="o">-&gt;</span>len<span class="p">,</span> <a class="ref sym-ref" href="linux_file.c.p3.html#L1796" data-pop="variable flags&#10;sys/compat/linux/linux_file.c:1796&#10;int error, flags;" data-bind="v1796:13:flags" data-bind-kind="use">flags</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1824">
+        <a class="diff-ln" href="#S1824" aria-label="Link to line 1824" title="Link to line 1824">1824</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p3.html#L1796" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1796&#10;int error, flags;" data-bind="v1796:6:error" data-bind-kind="use">error</a> <span class="o">==</span> <span class="mi">0</span> <span class="o">&amp;&amp;</span> <a class="ref sym-ref" href="linux_file.c.p3.html#L1793" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1793&#10;struct linux_copy_file_range_args *args" data-bind="v1793:6:args" data-bind-kind="use">args</a><span class="o">-&gt;</span>off_in <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1825">
+        <a class="diff-ln" href="#S1825" aria-label="Link to line 1825" title="Link to line 1825">1825</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="linux_file.c.p3.html#L1796" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1796&#10;int error, flags;" data-bind="v1796:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../sys/systm.h.html#L326" data-pop="macro copyout&#10;sys/sys/systm.h:326&#10;#define copyout(k, u, l) SAN_INTERCEPTOR(copyout)((k), (u), (l))">copyout</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p3.html#L1795" data-pop="variable inoffp&#10;sys/compat/linux/linux_file.c:1795&#10;l_loff_t inoff, outoff, *inoffp, *outoffp;" data-bind="v1795:27:inoffp" data-bind-kind="use">inoffp</a><span class="p">,</span> <a class="ref sym-ref" href="linux_file.c.p3.html#L1793" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1793&#10;struct linux_copy_file_range_args *args" data-bind="v1793:6:args" data-bind-kind="use">args</a><span class="o">-&gt;</span>off_in<span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../amd64/linux/linux.h.html#L61" data-pop="typedef l_loff_t&#10;sys/amd64/linux/linux.h:61&#10;typedef l_long l_loff_t;&#10;Alias: l_loff_t → l_long → int64_t&#10;Canonical: long (sizeof 8 B, align 8 B)">l_loff_t</a></span><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1826">
+        <a class="diff-ln" href="#S1826" aria-label="Link to line 1826" title="Link to line 1826">1826</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p3.html#L1796" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1796&#10;int error, flags;" data-bind="v1796:6:error" data-bind-kind="use">error</a> <span class="o">==</span> <span class="mi">0</span> <span class="o">&amp;&amp;</span> <a class="ref sym-ref" href="linux_file.c.p3.html#L1793" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1793&#10;struct linux_copy_file_range_args *args" data-bind="v1793:6:args" data-bind-kind="use">args</a><span class="o">-&gt;</span>off_out <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1827">
+        <a class="diff-ln" href="#S1827" aria-label="Link to line 1827" title="Link to line 1827">1827</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="linux_file.c.p3.html#L1796" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1796&#10;int error, flags;" data-bind="v1796:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../sys/systm.h.html#L326" data-pop="macro copyout&#10;sys/sys/systm.h:326&#10;#define copyout(k, u, l) SAN_INTERCEPTOR(copyout)((k), (u), (l))">copyout</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p3.html#L1795" data-pop="variable outoffp&#10;sys/compat/linux/linux_file.c:1795&#10;l_loff_t inoff, outoff, *inoffp, *outoffp;" data-bind="v1795:36:outoffp" data-bind-kind="use">outoffp</a><span class="p">,</span> <a class="ref sym-ref" href="linux_file.c.p3.html#L1793" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1793&#10;struct linux_copy_file_range_args *args" data-bind="v1793:6:args" data-bind-kind="use">args</a><span class="o">-&gt;</span>off_out<span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../amd64/linux/linux.h.html#L61" data-pop="typedef l_loff_t&#10;sys/amd64/linux/linux.h:61&#10;typedef l_long l_loff_t;&#10;Alias: l_loff_t → l_long → int64_t&#10;Canonical: long (sizeof 8 B, align 8 B)">l_loff_t</a></span><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1828">
+        <a class="diff-ln" href="#S1828" aria-label="Link to line 1828" title="Link to line 1828">1828</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p3.html#L1796" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1796&#10;int error, flags;" data-bind="v1796:6:error" data-bind-kind="use">error</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1829">
+        <a class="diff-ln" href="#S1829" aria-label="Link to line 1829" title="Link to line 1829">1829</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1830">
+        <a class="diff-ln" href="#S1830" aria-label="Link to line 1830" title="Link to line 1830">1830</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S1831">
+        <a class="diff-ln" href="#S1831" aria-label="Link to line 1831" title="Link to line 1831">1831</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#define	LINUX_MEMFD_PREFIX	"memfd:"</span></code></pre></div>
+        <div class="diff-ann"><p>Prefix prepended to the anonymous shared memory object name so that memfd objects are distinguishable in the kernel namespace.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S1832">
+        <a class="diff-ln" href="#S1832" aria-label="Link to line 1832" title="Link to line 1832">1832</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S1833">
+        <a class="diff-ln" href="#S1833" aria-label="Link to line 1833" title="Link to line 1833">1833</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Linux memfd_create(2), implemented on top of anonymous POSIX shared memory. The name is copied directly into a stack buffer positioned after the memfd: prefix to avoid a heap allocation, then the flags are translated through <a class="ref sym-ref" href="linux_file.c.html#L80" title="mfd_bitmap" data-pop="variable mfd_bitmap&#10;sys/compat/linux/linux_file.c:80&#10;static struct bsd_to_linux_bitmap mfd_bitmap[] = { BITMAP_1t1_LINUX(MFD_CLOEXEC), BITMAP_1t1_LINUX(MFD_ALLOW_SEALING), BITMAP_1t1_LINUX(MFD_HUGETLB), MFD_HUGETLB_ENTRY(64KB), MFD_HUGETLB_ENTRY(512KB), MFD_HUGETLB_ENTRY(1MB), MFD_HUGETLB_...">mfd_bitmap</a> and validated. HUGETLB memfds are recognised but rejected with ENOSYS, and the object is created with <a class="ref sym-ref" href="../../kern/uipc_shm.c.p2.html#fn-1154" title="kern_shm_open2" data-pop="function kern_shm_open2&#10;sys/kern/uipc_shm.c:1154&#10;int kern_shm_open2(struct thread *td, const char *userpath, int flags, mode_t mode, int shmflags, struct filecaps *fcaps, const char *name __unused, struct shmfd *shmfd)&#10;Attributes: __unused">kern_shm_open2</a>() using <a class="ref sym-ref" href="../../sys/mman.h.html#L187" title="SHM_ANON" data-pop="macro SHM_ANON&#10;sys/sys/mman.h:187&#10;#define SHM_ANON ((char *)1)">SHM_ANON</a>.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S1834">
+        <a class="diff-ln" href="#S1834" aria-label="Link to line 1834" title="Link to line 1834">1834</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="linux_file.c.p4.html#fn-1834">linux_memfd_create</a></span><span class="p">(</span><span class="k">struct</span> <span class="kr">thread</span> <span class="o">*</span><span class="bind-def" data-bind="v1834:35:td" data-bind-kind="def">td</span><span class="p">,</span> <span class="k">struct</span> <a class="ref sym-ref" href="../../amd64/linux/linux_proto.h.p3.html#L1251" data-pop="struct linux_memfd_create_args&#10;sys/amd64/linux/linux_proto.h:1251&#10;struct linux_memfd_create_args { ... }">linux_memfd_create_args</a> <span class="o">*</span><span class="bind-def" data-bind="v1834:71:args" data-bind-kind="def">args</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1835">
+        <a class="diff-ln" href="#S1835" aria-label="Link to line 1835" title="Link to line 1835">1835</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1836">
+        <a class="diff-ln" href="#S1836" aria-label="Link to line 1836" title="Link to line 1836">1836</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">char</span> <span class="bind-def" data-bind="v1836:7:memfd_name" data-bind-kind="def">memfd_name</span><span class="p">[</span><a class="ref sym-ref" href="linux_misc.h.html#L40" data-pop="macro LINUX_NAME_MAX&#10;sys/compat/linux/linux_misc.h:40&#10;#define LINUX_NAME_MAX 255">LINUX_NAME_MAX</a> <span class="o">+</span> <span class="mi">1</span><span class="p">];</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1837">
+        <a class="diff-ln" href="#S1837" aria-label="Link to line 1837" title="Link to line 1837">1837</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">int</span> <span class="bind-def" data-bind="v1837:6:error" data-bind-kind="def">error</span><span class="p">,</span> <span class="bind-def" data-bind="v1837:13:flags" data-bind-kind="def">flags</span><span class="p">,</span> <span class="bind-def" data-bind="v1837:20:shmflags" data-bind-kind="def">shmflags</span><span class="p">,</span> <span class="bind-def" data-bind="v1837:30:oflags" data-bind-kind="def">oflags</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1838">
+        <a class="diff-ln" href="#S1838" aria-label="Link to line 1838" title="Link to line 1838">1838</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1839">
+        <a class="diff-ln" href="#S1839" aria-label="Link to line 1839" title="Link to line 1839">1839</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1840">
+        <a class="diff-ln" href="#S1840" aria-label="Link to line 1840" title="Link to line 1840">1840</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * This is our clever trick to avoid the heap allocation to copy in the</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1841">
+        <a class="diff-ln" href="#S1841" aria-label="Link to line 1841" title="Link to line 1841">1841</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * uname.  We don't really need to go this far out of our way, but it</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1842">
+        <a class="diff-ln" href="#S1842" aria-label="Link to line 1842" title="Link to line 1842">1842</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * does keep the rest of this function fairly clean as they don't have</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1843">
+        <a class="diff-ln" href="#S1843" aria-label="Link to line 1843" title="Link to line 1843">1843</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * to worry about cleanup on the way out.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1844">
+        <a class="diff-ln" href="#S1844" aria-label="Link to line 1844" title="Link to line 1844">1844</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S1845">
+        <a class="diff-ln" href="#S1845" aria-label="Link to line 1845" title="Link to line 1845">1845</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="linux_file.c.p4.html#L1837" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1837&#10;int error, flags, shmflags, oflags;" data-bind="v1837:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../sys/systm.h.html#L325" data-pop="macro copyinstr&#10;sys/sys/systm.h:325&#10;#define copyinstr(u, k, l, lc) SAN_INTERCEPTOR(copyinstr)((u), (k), (l), (lc))">copyinstr</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1834" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1834&#10;struct linux_memfd_create_args *args" data-bind="v1834:71:args" data-bind-kind="use">args</a><span class="o">-&gt;</span>uname_ptr<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="../../sys/systm.h.html#L325" title="copyinstr" data-pop="macro copyinstr&#10;sys/sys/systm.h:325&#10;#define copyinstr(u, k, l, lc) SAN_INTERCEPTOR(copyinstr)((u), (k), (l), (lc))">copyinstr</a>() is aimed at <a class="ref sym-ref" href="linux_file.c.p4.html#L1836" title="memfd_name" data-pop="variable memfd_name&#10;sys/compat/linux/linux_file.c:1836&#10;char memfd_name[LINUX_NAME_MAX + 1];">memfd_name</a> + 7 with a length that leaves room for the prefix and the NUL, so the user string lands exactly where it belongs; ENAMETOOLONG is rewritten to EINVAL to match Linux.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S1846">
+        <a class="diff-ln" href="#S1846" aria-label="Link to line 1846" title="Link to line 1846">1846</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <a class="ref sym-ref" href="linux_file.c.p4.html#L1836" data-pop="variable memfd_name&#10;sys/compat/linux/linux_file.c:1836&#10;char memfd_name[LINUX_NAME_MAX + 1];" data-bind="v1836:7:memfd_name" data-bind-kind="use">memfd_name</a> <span class="o">+</span> <span class="k">sizeof</span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1831" data-pop="macro LINUX_MEMFD_PREFIX&#10;sys/compat/linux/linux_file.c:1831&#10;#define LINUX_MEMFD_PREFIX &#34;memfd:&#34;">LINUX_MEMFD_PREFIX</a><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1847">
+        <a class="diff-ln" href="#S1847" aria-label="Link to line 1847" title="Link to line 1847">1847</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <a class="ref sym-ref" href="linux_misc.h.html#L40" data-pop="macro LINUX_NAME_MAX&#10;sys/compat/linux/linux_misc.h:40&#10;#define LINUX_NAME_MAX 255">LINUX_NAME_MAX</a> <span class="o">-</span> <span class="k">sizeof</span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1831" data-pop="macro LINUX_MEMFD_PREFIX&#10;sys/compat/linux/linux_file.c:1831&#10;#define LINUX_MEMFD_PREFIX &#34;memfd:&#34;">LINUX_MEMFD_PREFIX</a><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1848">
+        <a class="diff-ln" href="#S1848" aria-label="Link to line 1848" title="Link to line 1848">1848</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1837" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1837&#10;int error, flags, shmflags, oflags;" data-bind="v1837:6:error" data-bind-kind="use">error</a> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1849">
+        <a class="diff-ln" href="#S1849" aria-label="Link to line 1849" title="Link to line 1849">1849</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1837" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1837&#10;int error, flags, shmflags, oflags;" data-bind="v1837:6:error" data-bind-kind="use">error</a> <span class="o">==</span> <a class="ref sym-ref" href="../../sys/errno.h.html#L128" data-pop="macro ENAMETOOLONG&#10;sys/sys/errno.h:128&#10;#define ENAMETOOLONG 63 /* File name too long */">ENAMETOOLONG</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1850">
+        <a class="diff-ln" href="#S1850" aria-label="Link to line 1850" title="Link to line 1850">1850</a>
+        <div class="diff-code"><pre class="line-code"><code>			<a class="ref sym-ref" href="linux_file.c.p4.html#L1837" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1837&#10;int error, flags, shmflags, oflags;" data-bind="v1837:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <a class="ref sym-ref" href="../../sys/errno.h.html#L72" data-pop="macro EINVAL&#10;sys/sys/errno.h:72&#10;#define EINVAL 22 /* Invalid argument */">EINVAL</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1851">
+        <a class="diff-ln" href="#S1851" aria-label="Link to line 1851" title="Link to line 1851">1851</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1837" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1837&#10;int error, flags, shmflags, oflags;" data-bind="v1837:6:error" data-bind-kind="use">error</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1852">
+        <a class="diff-ln" href="#S1852" aria-label="Link to line 1852" title="Link to line 1852">1852</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1853">
+        <a class="diff-ln" href="#S1853" aria-label="Link to line 1853" title="Link to line 1853">1853</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1854">
+        <a class="diff-ln" href="#S1854" aria-label="Link to line 1854" title="Link to line 1854">1854</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../amd64/amd64/machdep.c.p4.html#fn-2077" data-pop="function memcpy&#10;sys/amd64/amd64/machdep.c:2077&#10;void * memcpy(void * _Nonnull dst, const void * _Nonnull src, size_t len)">memcpy</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1836" data-pop="variable memfd_name&#10;sys/compat/linux/linux_file.c:1836&#10;char memfd_name[LINUX_NAME_MAX + 1];" data-bind="v1836:7:memfd_name" data-bind-kind="use">memfd_name</a><span class="p">,</span> <a class="ref sym-ref" href="linux_file.c.p4.html#L1831" data-pop="macro LINUX_MEMFD_PREFIX&#10;sys/compat/linux/linux_file.c:1831&#10;#define LINUX_MEMFD_PREFIX &#34;memfd:&#34;">LINUX_MEMFD_PREFIX</a><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1831" data-pop="macro LINUX_MEMFD_PREFIX&#10;sys/compat/linux/linux_file.c:1831&#10;#define LINUX_MEMFD_PREFIX &#34;memfd:&#34;">LINUX_MEMFD_PREFIX</a><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1855">
+        <a class="diff-ln" href="#S1855" aria-label="Link to line 1855" title="Link to line 1855">1855</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="linux_file.c.p4.html#L1837" data-pop="variable flags&#10;sys/compat/linux/linux_file.c:1837&#10;int error, flags, shmflags, oflags;" data-bind="v1837:13:flags" data-bind-kind="use">flags</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="linux.h.html#L226" data-pop="macro linux_to_bsd_bits&#10;sys/compat/linux/linux.h:226&#10;#define linux_to_bsd_bits(_val, _bmap, _noval) \">linux_to_bsd_bits</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1834" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1834&#10;struct linux_memfd_create_args *args" data-bind="v1834:71:args" data-bind-kind="use">args</a><span class="o">-&gt;</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1837" data-pop="variable flags&#10;sys/compat/linux/linux_file.c:1837&#10;int error, flags, shmflags, oflags;">flags</a><span class="p">,</span> <a class="ref sym-ref" href="linux_file.c.html#L80" data-pop="variable mfd_bitmap&#10;sys/compat/linux/linux_file.c:80&#10;static struct bsd_to_linux_bitmap mfd_bitmap[] = { BITMAP_1t1_LINUX(MFD_CLOEXEC), BITMAP_1t1_LINUX(MFD_ALLOW_SEALING), BITMAP_1t1_LINUX(MFD_HUGETLB), MFD_HUGETLB_ENTRY(64KB), MFD_HUGETLB_ENTRY(512KB), MFD_HUGETLB_ENTRY(1MB), MFD_HUGETLB_..." data-bind="v80:35:mfd_bitmap" data-bind-kind="use">mfd_bitmap</a><span class="p">,</span> <span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1856">
+        <a class="diff-ln" href="#S1856" aria-label="Link to line 1856" title="Link to line 1856">1856</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1837" data-pop="variable flags&#10;sys/compat/linux/linux_file.c:1837&#10;int error, flags, shmflags, oflags;" data-bind="v1837:13:flags" data-bind-kind="use">flags</a> <span class="o">&amp;</span> <span class="o">~</span><span class="p">(</span><a class="ref sym-ref" href="../../sys/mman.h.html#L209" data-pop="macro MFD_CLOEXEC&#10;sys/sys/mman.h:209&#10;#define MFD_CLOEXEC 0x00000001">MFD_CLOEXEC</a> <span class="o">|</span> <a class="ref sym-ref" href="../../sys/mman.h.html#L210" data-pop="macro MFD_ALLOW_SEALING&#10;sys/sys/mman.h:210&#10;#define MFD_ALLOW_SEALING 0x00000002">MFD_ALLOW_SEALING</a> <span class="o">|</span> <a class="ref sym-ref" href="../../sys/mman.h.html#L212" data-pop="macro MFD_HUGETLB&#10;sys/sys/mman.h:212&#10;#define MFD_HUGETLB 0x00000004">MFD_HUGETLB</a> <span class="o">|</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1857">
+        <a class="diff-ln" href="#S1857" aria-label="Link to line 1857" title="Link to line 1857">1857</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <a class="ref sym-ref" href="../../sys/mman.h.html#L214" data-pop="macro MFD_HUGE_MASK&#10;sys/sys/mman.h:214&#10;#define MFD_HUGE_MASK 0xFC000000">MFD_HUGE_MASK</a><span class="p">))</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1858">
+        <a class="diff-ln" href="#S1858" aria-label="Link to line 1858" title="Link to line 1858">1858</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/errno.h.html#L72" data-pop="macro EINVAL&#10;sys/sys/errno.h:72&#10;#define EINVAL 22 /* Invalid argument */">EINVAL</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1859">
+        <a class="diff-ln" href="#S1859" aria-label="Link to line 1859" title="Link to line 1859">1859</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Size specified but no HUGETLB. */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1860">
+        <a class="diff-ln" href="#S1860" aria-label="Link to line 1860" title="Link to line 1860">1860</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1837" data-pop="variable flags&#10;sys/compat/linux/linux_file.c:1837&#10;int error, flags, shmflags, oflags;" data-bind="v1837:13:flags" data-bind-kind="use">flags</a> <span class="o">&amp;</span> <a class="ref sym-ref" href="../../sys/mman.h.html#L214" data-pop="macro MFD_HUGE_MASK&#10;sys/sys/mman.h:214&#10;#define MFD_HUGE_MASK 0xFC000000">MFD_HUGE_MASK</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span> <span class="o">&amp;&amp;</span> <span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1837" data-pop="variable flags&#10;sys/compat/linux/linux_file.c:1837&#10;int error, flags, shmflags, oflags;" data-bind="v1837:13:flags" data-bind-kind="use">flags</a> <span class="o">&amp;</span> <a class="ref sym-ref" href="../../sys/mman.h.html#L212" data-pop="macro MFD_HUGETLB&#10;sys/sys/mman.h:212&#10;#define MFD_HUGETLB 0x00000004">MFD_HUGETLB</a><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1861">
+        <a class="diff-ln" href="#S1861" aria-label="Link to line 1861" title="Link to line 1861">1861</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/errno.h.html#L72" data-pop="macro EINVAL&#10;sys/sys/errno.h:72&#10;#define EINVAL 22 /* Invalid argument */">EINVAL</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1862">
+        <a class="diff-ln" href="#S1862" aria-label="Link to line 1862" title="Link to line 1862">1862</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* We don't actually support HUGETLB. */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1863">
+        <a class="diff-ln" href="#S1863" aria-label="Link to line 1863" title="Link to line 1863">1863</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1837" data-pop="variable flags&#10;sys/compat/linux/linux_file.c:1837&#10;int error, flags, shmflags, oflags;" data-bind="v1837:13:flags" data-bind-kind="use">flags</a> <span class="o">&amp;</span> <a class="ref sym-ref" href="../../sys/mman.h.html#L212" data-pop="macro MFD_HUGETLB&#10;sys/sys/mman.h:212&#10;#define MFD_HUGETLB 0x00000004">MFD_HUGETLB</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1864">
+        <a class="diff-ln" href="#S1864" aria-label="Link to line 1864" title="Link to line 1864">1864</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/errno.h.html#L154" data-pop="macro ENOSYS&#10;sys/sys/errno.h:154&#10;#define ENOSYS 78 /* Function not implemented */">ENOSYS</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1865">
+        <a class="diff-ln" href="#S1865" aria-label="Link to line 1865" title="Link to line 1865">1865</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="linux_file.c.p4.html#L1837" data-pop="variable oflags&#10;sys/compat/linux/linux_file.c:1837&#10;int error, flags, shmflags, oflags;" data-bind="v1837:30:oflags" data-bind-kind="use">oflags</a> <span class="o">=</span> <a class="ref sym-ref" href="../../sys/fcntl.h.html#L74" data-pop="macro O_RDWR&#10;sys/sys/fcntl.h:74&#10;#define O_RDWR 0x0002 /* open for reading and writing */">O_RDWR</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1866">
+        <a class="diff-ln" href="#S1866" aria-label="Link to line 1866" title="Link to line 1866">1866</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="linux_file.c.p4.html#L1837" data-pop="variable shmflags&#10;sys/compat/linux/linux_file.c:1837&#10;int error, flags, shmflags, oflags;" data-bind="v1837:20:shmflags" data-bind-kind="use">shmflags</a> <span class="o">=</span> <a class="ref sym-ref" href="../../sys/mman.h.html#L193" data-pop="macro SHM_GROW_ON_WRITE&#10;sys/sys/mman.h:193&#10;#define SHM_GROW_ON_WRITE 0x00000002">SHM_GROW_ON_WRITE</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1867">
+        <a class="diff-ln" href="#S1867" aria-label="Link to line 1867" title="Link to line 1867">1867</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1837" data-pop="variable flags&#10;sys/compat/linux/linux_file.c:1837&#10;int error, flags, shmflags, oflags;" data-bind="v1837:13:flags" data-bind-kind="use">flags</a> <span class="o">&amp;</span> <a class="ref sym-ref" href="../../sys/mman.h.html#L209" data-pop="macro MFD_CLOEXEC&#10;sys/sys/mman.h:209&#10;#define MFD_CLOEXEC 0x00000001">MFD_CLOEXEC</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1868">
+        <a class="diff-ln" href="#S1868" aria-label="Link to line 1868" title="Link to line 1868">1868</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="linux_file.c.p4.html#L1837" data-pop="variable oflags&#10;sys/compat/linux/linux_file.c:1837&#10;int error, flags, shmflags, oflags;" data-bind="v1837:30:oflags" data-bind-kind="use">oflags</a> <span class="o">|=</span> <a class="ref sym-ref" href="../../sys/fcntl.h.html#L130" data-pop="macro O_CLOEXEC&#10;sys/sys/fcntl.h:130&#10;#define O_CLOEXEC 0x00100000">O_CLOEXEC</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1869">
+        <a class="diff-ln" href="#S1869" aria-label="Link to line 1869" title="Link to line 1869">1869</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1837" data-pop="variable flags&#10;sys/compat/linux/linux_file.c:1837&#10;int error, flags, shmflags, oflags;" data-bind="v1837:13:flags" data-bind-kind="use">flags</a> <span class="o">&amp;</span> <a class="ref sym-ref" href="../../sys/mman.h.html#L210" data-pop="macro MFD_ALLOW_SEALING&#10;sys/sys/mman.h:210&#10;#define MFD_ALLOW_SEALING 0x00000002">MFD_ALLOW_SEALING</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1870">
+        <a class="diff-ln" href="#S1870" aria-label="Link to line 1870" title="Link to line 1870">1870</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="linux_file.c.p4.html#L1837" data-pop="variable shmflags&#10;sys/compat/linux/linux_file.c:1837&#10;int error, flags, shmflags, oflags;" data-bind="v1837:20:shmflags" data-bind-kind="use">shmflags</a> <span class="o">|=</span> <a class="ref sym-ref" href="../../sys/mman.h.html#L192" data-pop="macro SHM_ALLOW_SEALING&#10;sys/sys/mman.h:192&#10;#define SHM_ALLOW_SEALING 0x00000001">SHM_ALLOW_SEALING</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1871">
+        <a class="diff-ln" href="#S1871" aria-label="Link to line 1871" title="Link to line 1871">1871</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../kern/uipc_shm.c.p2.html#fn-1154" data-pop="function kern_shm_open2&#10;sys/kern/uipc_shm.c:1154&#10;int kern_shm_open2(struct thread *td, const char *userpath, int flags, mode_t mode, int shmflags, struct filecaps *fcaps, const char *name __unused, struct shmfd *shmfd)&#10;Attributes: __unused">kern_shm_open2</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1834" data-pop="variable td&#10;sys/compat/linux/linux_file.c:1834&#10;struct thread *td" data-bind="v1834:35:td" data-bind-kind="use">td</a><span class="p">,</span> <a class="ref sym-ref" href="../../sys/mman.h.html#L187" data-pop="macro SHM_ANON&#10;sys/sys/mman.h:187&#10;#define SHM_ANON ((char *)1)">SHM_ANON</a><span class="p">,</span> <a class="ref sym-ref" href="linux_file.c.p4.html#L1837" data-pop="variable oflags&#10;sys/compat/linux/linux_file.c:1837&#10;int error, flags, shmflags, oflags;" data-bind="v1837:30:oflags" data-bind-kind="use">oflags</a><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <a class="ref sym-ref" href="linux_file.c.p4.html#L1837" data-pop="variable shmflags&#10;sys/compat/linux/linux_file.c:1837&#10;int error, flags, shmflags, oflags;" data-bind="v1837:20:shmflags" data-bind-kind="use">shmflags</a><span class="p">,</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1872">
+        <a class="diff-ln" href="#S1872" aria-label="Link to line 1872" title="Link to line 1872">1872</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <a class="ref sym-ref" href="linux_file.c.p4.html#L1836" data-pop="variable memfd_name&#10;sys/compat/linux/linux_file.c:1836&#10;char memfd_name[LINUX_NAME_MAX + 1];" data-bind="v1836:7:memfd_name" data-bind-kind="use">memfd_name</a><span class="p">,</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1873">
+        <a class="diff-ln" href="#S1873" aria-label="Link to line 1873" title="Link to line 1873">1873</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1874">
+        <a class="diff-ln" href="#S1874" aria-label="Link to line 1874" title="Link to line 1874">1874</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S1875">
+        <a class="diff-ln" href="#S1875" aria-label="Link to line 1875" title="Link to line 1875">1875</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Linux splice(2) is not implemented. EINVAL is returned rather than ENOSYS deliberately, because the Linux documentation lists EINVAL among the possible results and userspace fallback paths therefore behave correctly.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S1876">
+        <a class="diff-ln" href="#S1876" aria-label="Link to line 1876" title="Link to line 1876">1876</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="linux_file.c.p4.html#fn-1876">linux_splice</a></span><span class="p">(</span><span class="k">struct</span> <span class="kr">thread</span> <span class="o">*</span><span class="bind-def" data-bind="v1876:29:td" data-bind-kind="def">td</span><span class="p">,</span> <span class="k">struct</span> <a class="ref sym-ref" href="../../amd64/linux/linux_proto.h.p2.html#L1029" data-pop="struct linux_splice_args&#10;sys/amd64/linux/linux_proto.h:1029&#10;struct linux_splice_args { ... }">linux_splice_args</a> <span class="o">*</span><span class="bind-def" data-bind="v1876:59:args" data-bind-kind="def">args</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1877">
+        <a class="diff-ln" href="#S1877" aria-label="Link to line 1877" title="Link to line 1877">1877</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1878">
+        <a class="diff-ln" href="#S1878" aria-label="Link to line 1878" title="Link to line 1878">1878</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1879">
+        <a class="diff-ln" href="#S1879" aria-label="Link to line 1879" title="Link to line 1879">1879</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="linux_util.c.html#fn-104" data-pop="function linux_msg&#10;sys/compat/linux/linux_util.c:104&#10;void linux_msg(const struct thread *td, const char *fmt, ...)&#10;Attributes: UnexposedAttr">linux_msg</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1876" data-pop="variable td&#10;sys/compat/linux/linux_file.c:1876&#10;struct thread *td" data-bind="v1876:29:td" data-bind-kind="use">td</a><span class="p">,</span> <span class="s">"syscall splice not really implemented"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1880">
+        <a class="diff-ln" href="#S1880" aria-label="Link to line 1880" title="Link to line 1880">1880</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1881">
+        <a class="diff-ln" href="#S1881" aria-label="Link to line 1881" title="Link to line 1881">1881</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1882">
+        <a class="diff-ln" href="#S1882" aria-label="Link to line 1882" title="Link to line 1882">1882</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * splice(2) is documented to return EINVAL in various circumstances;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1883">
+        <a class="diff-ln" href="#S1883" aria-label="Link to line 1883" title="Link to line 1883">1883</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * returning it instead of ENOSYS should hint the caller to use fallback</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1884">
+        <a class="diff-ln" href="#S1884" aria-label="Link to line 1884" title="Link to line 1884">1884</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * instead.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1885">
+        <a class="diff-ln" href="#S1885" aria-label="Link to line 1885" title="Link to line 1885">1885</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1886">
+        <a class="diff-ln" href="#S1886" aria-label="Link to line 1886" title="Link to line 1886">1886</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/errno.h.html#L72" data-pop="macro EINVAL&#10;sys/sys/errno.h:72&#10;#define EINVAL 22 /* Invalid argument */">EINVAL</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1887">
+        <a class="diff-ln" href="#S1887" aria-label="Link to line 1887" title="Link to line 1887">1887</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1888">
+        <a class="diff-ln" href="#S1888" aria-label="Link to line 1888" title="Link to line 1888">1888</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S1889">
+        <a class="diff-ln" href="#S1889" aria-label="Link to line 1889" title="Link to line 1889">1889</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Linux close_range(2). CLOSE_RANGE_UNSHARE is rejected because FreeBSD shares descriptor tables at process level while Linux does so at thread level, so there is no equivalent unshare operation; only <a class="ref sym-ref" href="linux_file.h.html#L241" title="LINUX_CLOSE_RANGE_CLOEXEC" data-pop="macro LINUX_CLOSE_RANGE_CLOEXEC&#10;sys/compat/linux/linux_file.h:241&#10;#define LINUX_CLOSE_RANGE_CLOEXEC (1U &lt;&lt; 2)">LINUX_CLOSE_RANGE_CLOEXEC</a> is translated.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S1890">
+        <a class="diff-ln" href="#S1890" aria-label="Link to line 1890" title="Link to line 1890">1890</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="linux_file.c.p4.html#fn-1890">linux_close_range</a></span><span class="p">(</span><span class="k">struct</span> <span class="kr">thread</span> <span class="o">*</span><span class="bind-def" data-bind="v1890:34:td" data-bind-kind="def">td</span><span class="p">,</span> <span class="k">struct</span> <a class="ref sym-ref" href="../../amd64/linux/linux_proto.h.p3.html#L1379" data-pop="struct linux_close_range_args&#10;sys/amd64/linux/linux_proto.h:1379&#10;struct linux_close_range_args { ... }">linux_close_range_args</a> <span class="o">*</span><span class="bind-def" data-bind="v1890:69:args" data-bind-kind="def">args</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1891">
+        <a class="diff-ln" href="#S1891" aria-label="Link to line 1891" title="Link to line 1891">1891</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1892">
+        <a class="diff-ln" href="#S1892" aria-label="Link to line 1892" title="Link to line 1892">1892</a>
+        <div class="diff-code"><pre class="line-code"><code>	u_int <span class="bind-def" data-bind="v1892:8:flags" data-bind-kind="def">flags</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1893">
+        <a class="diff-ln" href="#S1893" aria-label="Link to line 1893" title="Link to line 1893">1893</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1894">
+        <a class="diff-ln" href="#S1894" aria-label="Link to line 1894" title="Link to line 1894">1894</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1895">
+        <a class="diff-ln" href="#S1895" aria-label="Link to line 1895" title="Link to line 1895">1895</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * Implementing close_range(CLOSE_RANGE_UNSHARE) allows Linux to</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1896">
+        <a class="diff-ln" href="#S1896" aria-label="Link to line 1896" title="Link to line 1896">1896</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * unshare filedesc table of the calling thread from others threads</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1897">
+        <a class="diff-ln" href="#S1897" aria-label="Link to line 1897" title="Link to line 1897">1897</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * in a thread group (i.e., process in the FreeBSD) or others processes,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1898">
+        <a class="diff-ln" href="#S1898" aria-label="Link to line 1898" title="Link to line 1898">1898</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * which shares the same table, before closing the files. FreeBSD does</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1899">
+        <a class="diff-ln" href="#S1899" aria-label="Link to line 1899" title="Link to line 1899">1899</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * not have compatible unsharing mechanism due to the fact that sharing</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1900">
+        <a class="diff-ln" href="#S1900" aria-label="Link to line 1900" title="Link to line 1900">1900</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * process resources, including filedesc table, is at thread level in the</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1901">
+        <a class="diff-ln" href="#S1901" aria-label="Link to line 1901" title="Link to line 1901">1901</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * Linux, while in the FreeBSD it is at the process level.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1902">
+        <a class="diff-ln" href="#S1902" aria-label="Link to line 1902" title="Link to line 1902">1902</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * Return EINVAL for now if the CLOSE_RANGE_UNSHARE flag is specified</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1903">
+        <a class="diff-ln" href="#S1903" aria-label="Link to line 1903" title="Link to line 1903">1903</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * until this new Linux API stabilizes.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1904">
+        <a class="diff-ln" href="#S1904" aria-label="Link to line 1904" title="Link to line 1904">1904</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1905">
+        <a class="diff-ln" href="#S1905" aria-label="Link to line 1905" title="Link to line 1905">1905</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1906">
+        <a class="diff-ln" href="#S1906" aria-label="Link to line 1906" title="Link to line 1906">1906</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1890" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1890&#10;struct linux_close_range_args *args" data-bind="v1890:69:args" data-bind-kind="use">args</a><span class="o">-&gt;</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1892" data-pop="variable flags&#10;sys/compat/linux/linux_file.c:1892&#10;u_int flags = 0;">flags</a> <span class="o">&amp;</span> <span class="o">~</span><span class="p">(</span><a class="ref sym-ref" href="linux_file.h.html#L241" data-pop="macro LINUX_CLOSE_RANGE_CLOEXEC&#10;sys/compat/linux/linux_file.h:241&#10;#define LINUX_CLOSE_RANGE_CLOEXEC (1U &lt;&lt; 2)">LINUX_CLOSE_RANGE_CLOEXEC</a><span class="p">))</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1907">
+        <a class="diff-ln" href="#S1907" aria-label="Link to line 1907" title="Link to line 1907">1907</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/errno.h.html#L72" data-pop="macro EINVAL&#10;sys/sys/errno.h:72&#10;#define EINVAL 22 /* Invalid argument */">EINVAL</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1908">
+        <a class="diff-ln" href="#S1908" aria-label="Link to line 1908" title="Link to line 1908">1908</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1890" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1890&#10;struct linux_close_range_args *args" data-bind="v1890:69:args" data-bind-kind="use">args</a><span class="o">-&gt;</span>first <span class="o">&gt;</span> <a class="ref sym-ref" href="linux_file.c.p4.html#L1890" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1890&#10;struct linux_close_range_args *args" data-bind="v1890:69:args" data-bind-kind="use">args</a><span class="o">-&gt;</span>last<span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1909">
+        <a class="diff-ln" href="#S1909" aria-label="Link to line 1909" title="Link to line 1909">1909</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/errno.h.html#L72" data-pop="macro EINVAL&#10;sys/sys/errno.h:72&#10;#define EINVAL 22 /* Invalid argument */">EINVAL</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1910">
+        <a class="diff-ln" href="#S1910" aria-label="Link to line 1910" title="Link to line 1910">1910</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1890" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1890&#10;struct linux_close_range_args *args" data-bind="v1890:69:args" data-bind-kind="use">args</a><span class="o">-&gt;</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1892" data-pop="variable flags&#10;sys/compat/linux/linux_file.c:1892&#10;u_int flags = 0;">flags</a> <span class="o">&amp;</span> <a class="ref sym-ref" href="linux_file.h.html#L241" data-pop="macro LINUX_CLOSE_RANGE_CLOEXEC&#10;sys/compat/linux/linux_file.h:241&#10;#define LINUX_CLOSE_RANGE_CLOEXEC (1U &lt;&lt; 2)">LINUX_CLOSE_RANGE_CLOEXEC</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1911">
+        <a class="diff-ln" href="#S1911" aria-label="Link to line 1911" title="Link to line 1911">1911</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="linux_file.c.p4.html#L1892" data-pop="variable flags&#10;sys/compat/linux/linux_file.c:1892&#10;u_int flags = 0;" data-bind="v1892:8:flags" data-bind-kind="use">flags</a> <span class="o">|=</span> <a class="ref sym-ref" href="../../sys/unistd.h.html#L217" data-pop="macro CLOSE_RANGE_CLOEXEC&#10;sys/sys/unistd.h:217&#10;#define CLOSE_RANGE_CLOEXEC (1&lt;&lt;2)">CLOSE_RANGE_CLOEXEC</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1912">
+        <a class="diff-ln" href="#S1912" aria-label="Link to line 1912" title="Link to line 1912">1912</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../kern/kern_descrip.c.p3.html#fn-1584" data-pop="function kern_close_range&#10;sys/kern/kern_descrip.c:1584&#10;int kern_close_range(struct thread *td, int flags, u_int lowfd, u_int highfd)">kern_close_range</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1890" data-pop="variable td&#10;sys/compat/linux/linux_file.c:1890&#10;struct thread *td" data-bind="v1890:34:td" data-bind-kind="use">td</a><span class="p">,</span> <a class="ref sym-ref" href="linux_file.c.p4.html#L1892" data-pop="variable flags&#10;sys/compat/linux/linux_file.c:1892&#10;u_int flags = 0;" data-bind="v1892:8:flags" data-bind-kind="use">flags</a><span class="p">,</span> <a class="ref sym-ref" href="linux_file.c.p4.html#L1890" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1890&#10;struct linux_close_range_args *args" data-bind="v1890:69:args" data-bind-kind="use">args</a><span class="o">-&gt;</span>first<span class="p">,</span> <a class="ref sym-ref" href="linux_file.c.p4.html#L1890" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1890&#10;struct linux_close_range_args *args" data-bind="v1890:69:args" data-bind-kind="use">args</a><span class="o">-&gt;</span>last<span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1913">
+        <a class="diff-ln" href="#S1913" aria-label="Link to line 1913" title="Link to line 1913">1913</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1914">
+        <a class="diff-ln" href="#S1914" aria-label="Link to line 1914" title="Link to line 1914">1914</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S1915">
+        <a class="diff-ln" href="#S1915" aria-label="Link to line 1915" title="Link to line 1915">1915</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Rewrite ENOBUFS as EAGAIN when the descriptor is a non-blocking socket. Linux applications expect EAGAIN from a non-blocking write that cannot proceed immediately, while the native socket layer can surface ENOBUFS.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S1916">
+        <a class="diff-ln" href="#S1916" aria-label="Link to line 1916" title="Link to line 1916">1916</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="linux_file.c.p4.html#fn-1916">linux_enobufs2eagain</a></span><span class="p">(</span><span class="k">struct</span> <span class="kr">thread</span> <span class="o">*</span><span class="bind-def" data-bind="v1916:37:td" data-bind-kind="def">td</span><span class="p">,</span> <span class="kt">int</span> <span class="bind-def" data-bind="v1916:45:fd" data-bind-kind="def">fd</span><span class="p">,</span> <span class="kt">int</span> <span class="bind-def" data-bind="v1916:53:error" data-bind-kind="def">error</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1917">
+        <a class="diff-ln" href="#S1917" aria-label="Link to line 1917" title="Link to line 1917">1917</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1918">
+        <a class="diff-ln" href="#S1918" aria-label="Link to line 1918" title="Link to line 1918">1918</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="../../sys/tty.h.html#L46" data-pop="struct file&#10;sys/sys/tty.h:46">file</a> <span class="o">*</span><span class="bind-def" data-bind="v1918:15:fp" data-bind-kind="def">fp</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1919">
+        <a class="diff-ln" href="#S1919" aria-label="Link to line 1919" title="Link to line 1919">1919</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1920">
+        <a class="diff-ln" href="#S1920" aria-label="Link to line 1920" title="Link to line 1920">1920</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1916" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1916&#10;int error" data-bind="v1916:53:error" data-bind-kind="use">error</a> <span class="o">!=</span> <a class="ref sym-ref" href="../../sys/errno.h.html#L118" data-pop="macro ENOBUFS&#10;sys/sys/errno.h:118&#10;#define ENOBUFS 55 /* No buffer space available */">ENOBUFS</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1921">
+        <a class="diff-ln" href="#S1921" aria-label="Link to line 1921" title="Link to line 1921">1921</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1916" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1916&#10;int error" data-bind="v1916:53:error" data-bind-kind="use">error</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1922">
+        <a class="diff-ln" href="#S1922" aria-label="Link to line 1922" title="Link to line 1922">1922</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../kern/kern_descrip.c.p7.html#fn-3786" data-pop="function fget&#10;sys/kern/kern_descrip.c:3786&#10;int fget(struct thread *td, int fd, const cap_rights_t *rightsp, struct file **fpp)">fget</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1916" data-pop="variable td&#10;sys/compat/linux/linux_file.c:1916&#10;struct thread *td" data-bind="v1916:37:td" data-bind-kind="use">td</a><span class="p">,</span> <a class="ref sym-ref" href="linux_file.c.p4.html#L1916" data-pop="variable fd&#10;sys/compat/linux/linux_file.c:1916&#10;int fd" data-bind="v1916:45:fd" data-bind-kind="use">fd</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="../../kern/subr_capability.c.html#L114" data-pop="variable cap_no_rights&#10;sys/kern/subr_capability.c:114&#10;const cap_rights_t cap_no_rights = CAP_RIGHTS_INITIALIZER(0ULL);">cap_no_rights</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1918" data-pop="variable fp&#10;sys/compat/linux/linux_file.c:1918&#10;struct file *fp;" data-bind="v1918:15:fp" data-bind-kind="use">fp</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1923">
+        <a class="diff-ln" href="#S1923" aria-label="Link to line 1923" title="Link to line 1923">1923</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1916" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1916&#10;int error" data-bind="v1916:53:error" data-bind-kind="use">error</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1924">
+        <a class="diff-ln" href="#S1924" aria-label="Link to line 1924" title="Link to line 1924">1924</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1918" data-pop="variable fp&#10;sys/compat/linux/linux_file.c:1918&#10;struct file *fp;" data-bind="v1918:15:fp" data-bind-kind="use">fp</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/file.h.html#L208" data-pop="field f_type (struct file)&#10;sys/sys/file.h:208&#10;short&#10;Offset: +0x0028 (40 B)" data-bind="field:sys/sys/file.h:208:f_type" data-bind-kind="use">f_type</a> <span class="o">==</span> <a class="ref sym-ref" href="../../sys/file.h.html#L61" data-pop="macro DTYPE_SOCKET&#10;sys/sys/file.h:61&#10;#define DTYPE_SOCKET 2 /* communications endpoint */">DTYPE_SOCKET</a> <span class="o">&amp;&amp;</span> <span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1918" data-pop="variable fp&#10;sys/compat/linux/linux_file.c:1918&#10;struct file *fp;" data-bind="v1918:15:fp" data-bind-kind="use">fp</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/file.h.html#L202" data-pop="field f_flag (struct file)&#10;sys/sys/file.h:202&#10;volatile u_int&#10;Offset: +0x0000 (0 B)&#10;Canonical: volatile unsigned int" data-bind="field:sys/sys/file.h:202:f_flag" data-bind-kind="use">f_flag</a> <span class="o">&amp;</span> <a class="ref sym-ref" href="../../sys/fcntl.h.html#L223" data-pop="macro FNONBLOCK&#10;sys/sys/fcntl.h:223&#10;#define FNONBLOCK O_NONBLOCK /* kernel */">FNONBLOCK</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1925">
+        <a class="diff-ln" href="#S1925" aria-label="Link to line 1925" title="Link to line 1925">1925</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="linux_file.c.p4.html#L1916" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1916&#10;int error" data-bind="v1916:53:error" data-bind-kind="use">error</a> <span class="o">=</span> <a class="ref sym-ref" href="../../sys/errno.h.html#L91" data-pop="macro EAGAIN&#10;sys/sys/errno.h:91&#10;#define EAGAIN 35 /* Resource temporarily unavailable */">EAGAIN</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1926">
+        <a class="diff-ln" href="#S1926" aria-label="Link to line 1926" title="Link to line 1926">1926</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/file.h.html#L328" data-pop="macro fdrop&#10;sys/sys/file.h:328&#10;#define fdrop(fp, td) ({ \">fdrop</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1918" data-pop="variable fp&#10;sys/compat/linux/linux_file.c:1918&#10;struct file *fp;" data-bind="v1918:15:fp" data-bind-kind="use">fp</a><span class="p">,</span> <a class="ref sym-ref" href="linux_file.c.p4.html#L1916" data-pop="variable td&#10;sys/compat/linux/linux_file.c:1916&#10;struct thread *td" data-bind="v1916:37:td" data-bind-kind="use">td</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1927">
+        <a class="diff-ln" href="#S1927" aria-label="Link to line 1927" title="Link to line 1927">1927</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1916" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1916&#10;int error" data-bind="v1916:53:error" data-bind-kind="use">error</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1928">
+        <a class="diff-ln" href="#S1928" aria-label="Link to line 1928" title="Link to line 1928">1928</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1929">
+        <a class="diff-ln" href="#S1929" aria-label="Link to line 1929" title="Link to line 1929">1929</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S1930">
+        <a class="diff-ln" href="#S1930" aria-label="Link to line 1930" title="Link to line 1930">1930</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Linux write(2). The Linux argument structure is copied into a native struct <a class="ref sym-ref" href="../../sys/sysproto.h.html#L47" title="write_args" data-pop="struct write_args&#10;sys/sys/sysproto.h:47&#10;struct write_args { ... }&#10;Layout: sizeof 24 B, align 8, 9 fields">write_args</a> and <a class="ref sym-ref" href="../../kern/sys_generic.c.html#fn-397" title="sys_write" data-pop="function sys_write&#10;sys/kern/sys_generic.c:397&#10;int sys_write(struct thread *td, struct write_args *uap)">sys_write</a>() is called, with the result passed through <a class="ref sym-ref" href="linux_file.c.p4.html#fn-1916" title="linux_enobufs2eagain" data-pop="function linux_enobufs2eagain&#10;sys/compat/linux/linux_file.c:1916&#10;int linux_enobufs2eagain(struct thread *td, int fd, int error)">linux_enobufs2eagain</a>().</p></div>
+      </div>
+      
+      <div class="diff-row" id="S1931">
+        <a class="diff-ln" href="#S1931" aria-label="Link to line 1931" title="Link to line 1931">1931</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="linux_file.c.p4.html#fn-1931">linux_write</a></span><span class="p">(</span><span class="k">struct</span> <span class="kr">thread</span> <span class="o">*</span><span class="bind-def" data-bind="v1931:28:td" data-bind-kind="def">td</span><span class="p">,</span> <span class="k">struct</span> <a class="ref sym-ref" href="../../amd64/linux/linux_proto.h.html#L36" data-pop="struct linux_write_args&#10;sys/amd64/linux/linux_proto.h:36&#10;struct linux_write_args { ... }">linux_write_args</a> <span class="o">*</span><span class="bind-def" data-bind="v1931:57:args" data-bind-kind="def">args</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1932">
+        <a class="diff-ln" href="#S1932" aria-label="Link to line 1932" title="Link to line 1932">1932</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1933">
+        <a class="diff-ln" href="#S1933" aria-label="Link to line 1933" title="Link to line 1933">1933</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="../../sys/sysproto.h.html#L47" data-pop="struct write_args&#10;sys/sys/sysproto.h:47&#10;struct write_args { ... }&#10;Layout: sizeof 24 B, align 8, 9 fields">write_args</a> <span class="bind-def" data-bind="v1933:20:bargs" data-bind-kind="def">bargs</span> <span class="o">=</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1934">
+        <a class="diff-ln" href="#S1934" aria-label="Link to line 1934" title="Link to line 1934">1934</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">.</span><a class="ref sym-ref" href="../linuxkpi/common/include/linux/file.h.html#L172" data-pop="struct fd&#10;sys/compat/linuxkpi/common/include/linux/file.h:172&#10;struct fd { ... }&#10;Layout: sizeof 8 B, align 8, 1 fields">fd</a>	<span class="o">=</span> <a class="ref sym-ref" href="linux_file.c.p4.html#L1931" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1931&#10;struct linux_write_args *args" data-bind="v1931:57:args" data-bind-kind="use">args</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../linuxkpi/common/include/linux/file.h.html#L172" data-pop="struct fd&#10;sys/compat/linuxkpi/common/include/linux/file.h:172&#10;struct fd { ... }&#10;Layout: sizeof 8 B, align 8, 1 fields">fd</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1935">
+        <a class="diff-ln" href="#S1935" aria-label="Link to line 1935" title="Link to line 1935">1935</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">.</span><a class="ref sym-ref" href="../../sys/buf.h.html#L97" data-pop="struct buf&#10;sys/sys/buf.h:97&#10;struct buf { ... }&#10;Layout: sizeof 344 B, align 8, 43 fields">buf</a>	<span class="o">=</span> <a class="ref sym-ref" href="linux_file.c.p4.html#L1931" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1931&#10;struct linux_write_args *args" data-bind="v1931:57:args" data-bind-kind="use">args</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/buf.h.html#L97" data-pop="struct buf&#10;sys/sys/buf.h:97&#10;struct buf { ... }&#10;Layout: sizeof 344 B, align 8, 43 fields">buf</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1936">
+        <a class="diff-ln" href="#S1936" aria-label="Link to line 1936" title="Link to line 1936">1936</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">.</span>nbyte	<span class="o">=</span> <a class="ref sym-ref" href="linux_file.c.p4.html#L1931" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1931&#10;struct linux_write_args *args" data-bind="v1931:57:args" data-bind-kind="use">args</a><span class="o">-&gt;</span>nbyte<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1937">
+        <a class="diff-ln" href="#S1937" aria-label="Link to line 1937" title="Link to line 1937">1937</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">};</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1938">
+        <a class="diff-ln" href="#S1938" aria-label="Link to line 1938" title="Link to line 1938">1938</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1939">
+        <a class="diff-ln" href="#S1939" aria-label="Link to line 1939" title="Link to line 1939">1939</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="linux_file.c.p4.html#fn-1916" data-pop="function linux_enobufs2eagain&#10;sys/compat/linux/linux_file.c:1916&#10;int linux_enobufs2eagain(struct thread *td, int fd, int error)">linux_enobufs2eagain</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1931" data-pop="variable td&#10;sys/compat/linux/linux_file.c:1931&#10;struct thread *td" data-bind="v1931:28:td" data-bind-kind="use">td</a><span class="p">,</span> <a class="ref sym-ref" href="linux_file.c.p4.html#L1931" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1931&#10;struct linux_write_args *args" data-bind="v1931:57:args" data-bind-kind="use">args</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../linuxkpi/common/include/linux/file.h.html#L172" data-pop="struct fd&#10;sys/compat/linuxkpi/common/include/linux/file.h:172&#10;struct fd { ... }&#10;Layout: sizeof 8 B, align 8, 1 fields">fd</a><span class="p">,</span> <span class="nf"><a class="ref sym-ref" href="../../kern/sys_generic.c.html#fn-397" data-pop="function sys_write&#10;sys/kern/sys_generic.c:397&#10;int sys_write(struct thread *td, struct write_args *uap)">sys_write</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1931" data-pop="variable td&#10;sys/compat/linux/linux_file.c:1931&#10;struct thread *td" data-bind="v1931:28:td" data-bind-kind="use">td</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1933" data-pop="variable bargs&#10;sys/compat/linux/linux_file.c:1933&#10;struct write_args bargs = { .fd = args-&gt;fd, .buf = args-&gt;buf, .nbyte = args-&gt;nbyte, };" data-bind="v1933:20:bargs" data-bind-kind="use">bargs</a><span class="p">)));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1940">
+        <a class="diff-ln" href="#S1940" aria-label="Link to line 1940" title="Link to line 1940">1940</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1941">
+        <a class="diff-ln" href="#S1941" aria-label="Link to line 1941" title="Link to line 1941">1941</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S1942">
+        <a class="diff-ln" href="#S1942" aria-label="Link to line 1942" title="Link to line 1942">1942</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Linux writev(2): copy the iovec array into a kernel uio, call <a class="ref sym-ref" href="../../kern/sys_generic.c.html#fn-488" title="kern_writev" data-pop="function kern_writev&#10;sys/kern/sys_generic.c:488&#10;int kern_writev(struct thread *td, int fd, struct uio *auio)">kern_writev</a>(), release the uio and translate the error for non-blocking sockets.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S1943">
+        <a class="diff-ln" href="#S1943" aria-label="Link to line 1943" title="Link to line 1943">1943</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="linux_file.c.p4.html#fn-1943">linux_writev</a></span><span class="p">(</span><span class="k">struct</span> <span class="kr">thread</span> <span class="o">*</span><span class="bind-def" data-bind="v1943:29:td" data-bind-kind="def">td</span><span class="p">,</span> <span class="k">struct</span> <a class="ref sym-ref" href="../../amd64/linux/linux_proto.h.html#L116" data-pop="struct linux_writev_args&#10;sys/amd64/linux/linux_proto.h:116&#10;struct linux_writev_args { ... }&#10;Layout: sizeof 24 B, align 8, 9 fields">linux_writev_args</a> <span class="o">*</span><span class="bind-def" data-bind="v1943:59:args" data-bind-kind="def">args</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1944">
+        <a class="diff-ln" href="#S1944" aria-label="Link to line 1944" title="Link to line 1944">1944</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1945">
+        <a class="diff-ln" href="#S1945" aria-label="Link to line 1945" title="Link to line 1945">1945</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="../../sys/ttydisc.h.html#L42" data-pop="struct uio&#10;sys/sys/ttydisc.h:42">uio</a> <span class="o">*</span><span class="bind-def" data-bind="v1945:14:auio" data-bind-kind="def">auio</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1946">
+        <a class="diff-ln" href="#S1946" aria-label="Link to line 1946" title="Link to line 1946">1946</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">int</span> <span class="bind-def" data-bind="v1946:6:error" data-bind-kind="def">error</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1947">
+        <a class="diff-ln" href="#S1947" aria-label="Link to line 1947" title="Link to line 1947">1947</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1948">
+        <a class="diff-ln" href="#S1948" aria-label="Link to line 1948" title="Link to line 1948">1948</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#ifdef COMPAT_LINUX32</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1949">
+        <a class="diff-ln" href="#S1949" aria-label="Link to line 1949" title="Link to line 1949">1949</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="linux_file.c.p4.html#L1946" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1946&#10;int error;">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../freebsd32/freebsd32_misc.c.p3.html#fn-1294" data-pop="function freebsd32_copyinuio&#10;sys/compat/freebsd32/freebsd32_misc.c:1294&#10;int freebsd32_copyinuio(const struct iovec32 *iovp, u_int iovcnt, struct uio **uiop)">freebsd32_copyinuio</a></span><span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../sys/abi_compat.h.html#L38" data-pop="macro PTRIN&#10;sys/sys/abi_compat.h:38&#10;#define PTRIN(v) (void *)(uintptr_t)(v)">PTRIN</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1943" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1943&#10;struct linux_writev_args *args">args</a><span class="o">-&gt;</span>iovp<span class="p">),</span> <a class="ref sym-ref" href="linux_file.c.p4.html#L1943" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1943&#10;struct linux_writev_args *args">args</a><span class="o">-&gt;</span>iovcnt<span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1945" data-pop="variable auio&#10;sys/compat/linux/linux_file.c:1945&#10;struct uio *auio;">auio</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1950">
+        <a class="diff-ln" href="#S1950" aria-label="Link to line 1950" title="Link to line 1950">1950</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#else</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1951">
+        <a class="diff-ln" href="#S1951" aria-label="Link to line 1951" title="Link to line 1951">1951</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="linux_file.c.p4.html#L1946" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1946&#10;int error;">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../kern/subr_uio.c.html#fn-404" data-pop="function copyinuio&#10;sys/kern/subr_uio.c:404&#10;int copyinuio(const struct iovec *iovp, u_int iovcnt, struct uio **uiop)">copyinuio</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1943" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1943&#10;struct linux_writev_args *args">args</a><span class="o">-&gt;</span>iovp<span class="p">,</span> <a class="ref sym-ref" href="linux_file.c.p4.html#L1943" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1943&#10;struct linux_writev_args *args">args</a><span class="o">-&gt;</span>iovcnt<span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1945" data-pop="variable auio&#10;sys/compat/linux/linux_file.c:1945&#10;struct uio *auio;">auio</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1952">
+        <a class="diff-ln" href="#S1952" aria-label="Link to line 1952" title="Link to line 1952">1952</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#endif</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1953">
+        <a class="diff-ln" href="#S1953" aria-label="Link to line 1953" title="Link to line 1953">1953</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1946" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1946&#10;int error;" data-bind="v1946:6:error" data-bind-kind="use">error</a> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1954">
+        <a class="diff-ln" href="#S1954" aria-label="Link to line 1954" title="Link to line 1954">1954</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1946" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1946&#10;int error;" data-bind="v1946:6:error" data-bind-kind="use">error</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1955">
+        <a class="diff-ln" href="#S1955" aria-label="Link to line 1955" title="Link to line 1955">1955</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="linux_file.c.p4.html#L1946" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1946&#10;int error;" data-bind="v1946:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../kern/sys_generic.c.html#fn-488" data-pop="function kern_writev&#10;sys/kern/sys_generic.c:488&#10;int kern_writev(struct thread *td, int fd, struct uio *auio)">kern_writev</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1943" data-pop="variable td&#10;sys/compat/linux/linux_file.c:1943&#10;struct thread *td" data-bind="v1943:29:td" data-bind-kind="use">td</a><span class="p">,</span> <a class="ref sym-ref" href="linux_file.c.p4.html#L1943" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1943&#10;struct linux_writev_args *args" data-bind="v1943:59:args" data-bind-kind="use">args</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../linuxkpi/common/include/linux/file.h.html#L172" data-pop="struct fd&#10;sys/compat/linuxkpi/common/include/linux/file.h:172&#10;struct fd { ... }&#10;Layout: sizeof 8 B, align 8, 1 fields">fd</a><span class="p">,</span> <a class="ref sym-ref" href="linux_file.c.p4.html#L1945" data-pop="variable auio&#10;sys/compat/linux/linux_file.c:1945&#10;struct uio *auio;" data-bind="v1945:14:auio" data-bind-kind="use">auio</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1956">
+        <a class="diff-ln" href="#S1956" aria-label="Link to line 1956" title="Link to line 1956">1956</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../kern/subr_uio.c.html#fn-452" data-pop="function freeuio&#10;sys/kern/subr_uio.c:452&#10;void freeuio(struct uio *uio)">freeuio</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1945" data-pop="variable auio&#10;sys/compat/linux/linux_file.c:1945&#10;struct uio *auio;" data-bind="v1945:14:auio" data-bind-kind="use">auio</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1957">
+        <a class="diff-ln" href="#S1957" aria-label="Link to line 1957" title="Link to line 1957">1957</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="linux_file.c.p4.html#fn-1916" data-pop="function linux_enobufs2eagain&#10;sys/compat/linux/linux_file.c:1916&#10;int linux_enobufs2eagain(struct thread *td, int fd, int error)">linux_enobufs2eagain</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1943" data-pop="variable td&#10;sys/compat/linux/linux_file.c:1943&#10;struct thread *td" data-bind="v1943:29:td" data-bind-kind="use">td</a><span class="p">,</span> <a class="ref sym-ref" href="linux_file.c.p4.html#L1943" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1943&#10;struct linux_writev_args *args" data-bind="v1943:59:args" data-bind-kind="use">args</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../linuxkpi/common/include/linux/file.h.html#L172" data-pop="struct fd&#10;sys/compat/linuxkpi/common/include/linux/file.h:172&#10;struct fd { ... }&#10;Layout: sizeof 8 B, align 8, 1 fields">fd</a><span class="p">,</span> <a class="ref sym-ref" href="linux_file.c.p4.html#L1946" data-pop="variable error&#10;sys/compat/linux/linux_file.c:1946&#10;int error;" data-bind="v1946:6:error" data-bind-kind="use">error</a><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1958">
+        <a class="diff-ln" href="#S1958" aria-label="Link to line 1958" title="Link to line 1958">1958</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1959">
+        <a class="diff-ln" href="#S1959" aria-label="Link to line 1959" title="Link to line 1959">1959</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S1960">
+        <a class="diff-ln" href="#S1960" aria-label="Link to line 1960" title="Link to line 1960">1960</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Translate inotify_init1(2) flags. Unsupported bits are reported with <a class="ref sym-ref" href="linux_util.c.html#fn-104" title="linux_msg" data-pop="function linux_msg&#10;sys/compat/linux/linux_util.c:104&#10;void linux_msg(const struct thread *td, const char *fmt, ...)&#10;Attributes: UnexposedAttr">linux_msg</a>() using a NULL thread, which is safe because the message is emitted without per-process context, and the call still proceeds with the flags that are understood.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S1961">
+        <a class="diff-ln" href="#S1961" aria-label="Link to line 1961" title="Link to line 1961">1961</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="linux_file.c.p4.html#fn-1961">linux_inotify_init_flags</a></span><span class="p">(</span><span class="kt">int</span> <span class="bind-def" data-bind="v1961:30:l_flags" data-bind-kind="def">l_flags</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1962">
+        <a class="diff-ln" href="#S1962" aria-label="Link to line 1962" title="Link to line 1962">1962</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1963">
+        <a class="diff-ln" href="#S1963" aria-label="Link to line 1963" title="Link to line 1963">1963</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">int</span> <span class="bind-def" data-bind="v1963:6:bsd_flags" data-bind-kind="def">bsd_flags</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1964">
+        <a class="diff-ln" href="#S1964" aria-label="Link to line 1964" title="Link to line 1964">1964</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1965">
+        <a class="diff-ln" href="#S1965" aria-label="Link to line 1965" title="Link to line 1965">1965</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1961" data-pop="variable l_flags&#10;sys/compat/linux/linux_file.c:1961&#10;int l_flags" data-bind="v1961:30:l_flags" data-bind-kind="use">l_flags</a> <span class="o">&amp;</span> <span class="o">~</span><span class="p">(</span><a class="ref sym-ref" href="linux_file.h.html#L223" data-pop="macro LINUX_IN_CLOEXEC&#10;sys/compat/linux/linux_file.h:223&#10;#define LINUX_IN_CLOEXEC 0x00080000">LINUX_IN_CLOEXEC</a> <span class="o">|</span> <a class="ref sym-ref" href="linux_file.h.html#L222" data-pop="macro LINUX_IN_NONBLOCK&#10;sys/compat/linux/linux_file.h:222&#10;#define LINUX_IN_NONBLOCK 0x00000800">LINUX_IN_NONBLOCK</a><span class="p">))</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1966">
+        <a class="diff-ln" href="#S1966" aria-label="Link to line 1966" title="Link to line 1966">1966</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="linux_util.c.html#fn-104" data-pop="function linux_msg&#10;sys/compat/linux/linux_util.c:104&#10;void linux_msg(const struct thread *td, const char *fmt, ...)&#10;Attributes: UnexposedAttr">linux_msg</a></span><span class="p">(</span><span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">,</span> <span class="s">"inotify_init1 unsupported flags 0x%x"</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1967">
+        <a class="diff-ln" href="#S1967" aria-label="Link to line 1967" title="Link to line 1967">1967</a>
+        <div class="diff-code"><pre class="line-code"><code>		    <a class="ref sym-ref" href="linux_file.c.p4.html#L1961" data-pop="variable l_flags&#10;sys/compat/linux/linux_file.c:1961&#10;int l_flags" data-bind="v1961:30:l_flags" data-bind-kind="use">l_flags</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1968">
+        <a class="diff-ln" href="#S1968" aria-label="Link to line 1968" title="Link to line 1968">1968</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1969">
+        <a class="diff-ln" href="#S1969" aria-label="Link to line 1969" title="Link to line 1969">1969</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="linux_file.c.p4.html#L1963" data-pop="variable bsd_flags&#10;sys/compat/linux/linux_file.c:1963&#10;int bsd_flags;" data-bind="v1963:6:bsd_flags" data-bind-kind="use">bsd_flags</a> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1970">
+        <a class="diff-ln" href="#S1970" aria-label="Link to line 1970" title="Link to line 1970">1970</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1961" data-pop="variable l_flags&#10;sys/compat/linux/linux_file.c:1961&#10;int l_flags" data-bind="v1961:30:l_flags" data-bind-kind="use">l_flags</a> <span class="o">&amp;</span> <a class="ref sym-ref" href="linux_file.h.html#L223" data-pop="macro LINUX_IN_CLOEXEC&#10;sys/compat/linux/linux_file.h:223&#10;#define LINUX_IN_CLOEXEC 0x00080000">LINUX_IN_CLOEXEC</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1971">
+        <a class="diff-ln" href="#S1971" aria-label="Link to line 1971" title="Link to line 1971">1971</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="linux_file.c.p4.html#L1963" data-pop="variable bsd_flags&#10;sys/compat/linux/linux_file.c:1963&#10;int bsd_flags;" data-bind="v1963:6:bsd_flags" data-bind-kind="use">bsd_flags</a> <span class="o">|=</span> <a class="ref sym-ref" href="../../sys/fcntl.h.html#L130" data-pop="macro O_CLOEXEC&#10;sys/sys/fcntl.h:130&#10;#define O_CLOEXEC 0x00100000">O_CLOEXEC</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1972">
+        <a class="diff-ln" href="#S1972" aria-label="Link to line 1972" title="Link to line 1972">1972</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1961" data-pop="variable l_flags&#10;sys/compat/linux/linux_file.c:1961&#10;int l_flags" data-bind="v1961:30:l_flags" data-bind-kind="use">l_flags</a> <span class="o">&amp;</span> <a class="ref sym-ref" href="linux_file.h.html#L222" data-pop="macro LINUX_IN_NONBLOCK&#10;sys/compat/linux/linux_file.h:222&#10;#define LINUX_IN_NONBLOCK 0x00000800">LINUX_IN_NONBLOCK</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1973">
+        <a class="diff-ln" href="#S1973" aria-label="Link to line 1973" title="Link to line 1973">1973</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="linux_file.c.p4.html#L1963" data-pop="variable bsd_flags&#10;sys/compat/linux/linux_file.c:1963&#10;int bsd_flags;" data-bind="v1963:6:bsd_flags" data-bind-kind="use">bsd_flags</a> <span class="o">|=</span> <a class="ref sym-ref" href="../../sys/fcntl.h.html#L89" data-pop="macro O_NONBLOCK&#10;sys/sys/fcntl.h:89&#10;#define O_NONBLOCK 0x0004 /* no delay */">O_NONBLOCK</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1974">
+        <a class="diff-ln" href="#S1974" aria-label="Link to line 1974" title="Link to line 1974">1974</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1963" data-pop="variable bsd_flags&#10;sys/compat/linux/linux_file.c:1963&#10;int bsd_flags;" data-bind="v1963:6:bsd_flags" data-bind-kind="use">bsd_flags</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1975">
+        <a class="diff-ln" href="#S1975" aria-label="Link to line 1975" title="Link to line 1975">1975</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1976">
+        <a class="diff-ln" href="#S1976" aria-label="Link to line 1976" title="Link to line 1976">1976</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S1977">
+        <a class="diff-ln" href="#S1977" aria-label="Link to line 1977" title="Link to line 1977">1977</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Shared implementation of <a class="ref sym-ref" href="../../kern/vfs_inotify.c.html#fn-141" title="inotify_init" data-pop="function inotify_init&#10;sys/kern/vfs_inotify.c:141&#10;static void inotify_init(void *arg __unused)&#10;Attributes: __unused">inotify_init</a>() and inotify_init1(): build a struct <a class="ref sym-ref" href="../../sys/specialfd.h.html#L41" title="specialfd_inotify" data-pop="struct specialfd_inotify&#10;sys/sys/specialfd.h:41&#10;struct specialfd_inotify { ... }&#10;Layout: sizeof 4 B, align 4, 1 fields">specialfd_inotify</a> carrying the translated flags and create the descriptor with <a class="ref sym-ref" href="../../kern/sys_generic.c.p2.html#fn-976" title="kern_specialfd" data-pop="function kern_specialfd&#10;sys/kern/sys_generic.c:976&#10;int kern_specialfd(struct thread *td, int type, void *arg)">kern_specialfd</a>().</p></div>
+      </div>
+      
+      <div class="diff-row" id="S1978">
+        <a class="diff-ln" href="#S1978" aria-label="Link to line 1978" title="Link to line 1978">1978</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="linux_file.c.p4.html#fn-1978">inotify_init_common</a></span><span class="p">(</span><span class="k">struct</span> <span class="kr">thread</span> <span class="o">*</span><span class="bind-def" data-bind="v1978:36:td" data-bind-kind="def">td</span><span class="p">,</span> <span class="kt">int</span> <span class="bind-def" data-bind="v1978:44:flags" data-bind-kind="def">flags</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1979">
+        <a class="diff-ln" href="#S1979" aria-label="Link to line 1979" title="Link to line 1979">1979</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1980">
+        <a class="diff-ln" href="#S1980" aria-label="Link to line 1980" title="Link to line 1980">1980</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="../../sys/specialfd.h.html#L41" data-pop="struct specialfd_inotify&#10;sys/sys/specialfd.h:41&#10;struct specialfd_inotify { ... }&#10;Layout: sizeof 4 B, align 4, 1 fields">specialfd_inotify</a> <span class="bind-def" data-bind="v1980:27:si" data-bind-kind="def">si</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1981">
+        <a class="diff-ln" href="#S1981" aria-label="Link to line 1981" title="Link to line 1981">1981</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1982">
+        <a class="diff-ln" href="#S1982" aria-label="Link to line 1982" title="Link to line 1982">1982</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="linux_file.c.p4.html#L1980" data-pop="variable si&#10;sys/compat/linux/linux_file.c:1980&#10;struct specialfd_inotify si;" data-bind="v1980:27:si" data-bind-kind="use">si</a><span class="p">.</span><a class="ref sym-ref" href="../../sys/specialfd.h.html#L42" data-pop="field flags (struct specialfd_inotify)&#10;sys/sys/specialfd.h:42&#10;int&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/sys/specialfd.h:42:flags" data-bind-kind="use">flags</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="linux_file.c.p4.html#fn-1961" data-pop="function linux_inotify_init_flags&#10;sys/compat/linux/linux_file.c:1961&#10;static int linux_inotify_init_flags(int l_flags)">linux_inotify_init_flags</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1978" data-pop="variable flags&#10;sys/compat/linux/linux_file.c:1978&#10;int flags" data-bind="v1978:44:flags" data-bind-kind="use">flags</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1983">
+        <a class="diff-ln" href="#S1983" aria-label="Link to line 1983" title="Link to line 1983">1983</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../kern/sys_generic.c.p2.html#fn-976" data-pop="function kern_specialfd&#10;sys/kern/sys_generic.c:976&#10;int kern_specialfd(struct thread *td, int type, void *arg)">kern_specialfd</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1978" data-pop="variable td&#10;sys/compat/linux/linux_file.c:1978&#10;struct thread *td" data-bind="v1978:36:td" data-bind-kind="use">td</a><span class="p">,</span> <a class="ref sym-ref" href="../../sys/specialfd.h.html#L33" data-pop="enum constant SPECIALFD_INOTIFY&#10;sys/sys/specialfd.h:33&#10;int = 2 (0x2)" data-bind="const:sys/sys/specialfd.h:33:SPECIALFD_INOTIFY" data-bind-kind="use">SPECIALFD_INOTIFY</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1980" data-pop="variable si&#10;sys/compat/linux/linux_file.c:1980&#10;struct specialfd_inotify si;" data-bind="v1980:27:si" data-bind-kind="use">si</a><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1984">
+        <a class="diff-ln" href="#S1984" aria-label="Link to line 1984" title="Link to line 1984">1984</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1985">
+        <a class="diff-ln" href="#S1985" aria-label="Link to line 1985" title="Link to line 1985">1985</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1986">
+        <a class="diff-ln" href="#S1986" aria-label="Link to line 1986" title="Link to line 1986">1986</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#if defined(__i386__) || defined(__amd64__)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S1987">
+        <a class="diff-ln" href="#S1987" aria-label="Link to line 1987" title="Link to line 1987">1987</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Linux <a class="ref sym-ref" href="../../kern/vfs_inotify.c.html#fn-141" title="inotify_init" data-pop="function inotify_init&#10;sys/kern/vfs_inotify.c:141&#10;static void inotify_init(void *arg __unused)&#10;Attributes: __unused">inotify_init</a>(), the no-flags variant.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S1988">
+        <a class="diff-ln" href="#S1988" aria-label="Link to line 1988" title="Link to line 1988">1988</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="linux_file.c.p4.html#fn-1988">linux_inotify_init</a></span><span class="p">(</span><span class="k">struct</span> <span class="kr">thread</span> <span class="o">*</span><span class="bind-def" data-bind="v1988:35:td" data-bind-kind="def">td</span><span class="p">,</span> <span class="k">struct</span> <a class="ref sym-ref" href="../../amd64/linux/linux_proto.h.p2.html#L913" data-pop="struct linux_inotify_init_args&#10;sys/amd64/linux/linux_proto.h:913&#10;struct linux_inotify_init_args { ... }&#10;Layout: sizeof 8 B, align 8, 1 fields">linux_inotify_init_args</a> <span class="o">*</span><span class="bind-def" data-bind="v1988:71:args" data-bind-kind="def">args</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1989">
+        <a class="diff-ln" href="#S1989" aria-label="Link to line 1989" title="Link to line 1989">1989</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1990">
+        <a class="diff-ln" href="#S1990" aria-label="Link to line 1990" title="Link to line 1990">1990</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="linux_file.c.p4.html#fn-1978" data-pop="function inotify_init_common&#10;sys/compat/linux/linux_file.c:1978&#10;static int inotify_init_common(struct thread *td, int flags)">inotify_init_common</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1988" data-pop="variable td&#10;sys/compat/linux/linux_file.c:1988&#10;struct thread *td" data-bind="v1988:35:td" data-bind-kind="use">td</a><span class="p">,</span> <span class="mi">0</span><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1991">
+        <a class="diff-ln" href="#S1991" aria-label="Link to line 1991" title="Link to line 1991">1991</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1992">
+        <a class="diff-ln" href="#S1992" aria-label="Link to line 1992" title="Link to line 1992">1992</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#endif</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1993">
+        <a class="diff-ln" href="#S1993" aria-label="Link to line 1993" title="Link to line 1993">1993</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S1994">
+        <a class="diff-ln" href="#S1994" aria-label="Link to line 1994" title="Link to line 1994">1994</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Linux inotify_init1(), which accepts <a class="ref sym-ref" href="linux_file.h.html#L223" title="LINUX_IN_CLOEXEC" data-pop="macro LINUX_IN_CLOEXEC&#10;sys/compat/linux/linux_file.h:223&#10;#define LINUX_IN_CLOEXEC 0x00080000">LINUX_IN_CLOEXEC</a> and <a class="ref sym-ref" href="linux_file.h.html#L222" title="LINUX_IN_NONBLOCK" data-pop="macro LINUX_IN_NONBLOCK&#10;sys/compat/linux/linux_file.h:222&#10;#define LINUX_IN_NONBLOCK 0x00000800">LINUX_IN_NONBLOCK</a>.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S1995">
+        <a class="diff-ln" href="#S1995" aria-label="Link to line 1995" title="Link to line 1995">1995</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="linux_file.c.p4.html#fn-1995">linux_inotify_init1</a></span><span class="p">(</span><span class="k">struct</span> <span class="kr">thread</span> <span class="o">*</span><span class="bind-def" data-bind="v1995:36:td" data-bind-kind="def">td</span><span class="p">,</span> <span class="k">struct</span> <a class="ref sym-ref" href="../../amd64/linux/linux_proto.h.p2.html#L1117" data-pop="struct linux_inotify_init1_args&#10;sys/amd64/linux/linux_proto.h:1117&#10;struct linux_inotify_init1_args { ... }">linux_inotify_init1_args</a> <span class="o">*</span><span class="bind-def" data-bind="v1995:73:args" data-bind-kind="def">args</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1996">
+        <a class="diff-ln" href="#S1996" aria-label="Link to line 1996" title="Link to line 1996">1996</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1997">
+        <a class="diff-ln" href="#S1997" aria-label="Link to line 1997" title="Link to line 1997">1997</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="linux_file.c.p4.html#fn-1978" data-pop="function inotify_init_common&#10;sys/compat/linux/linux_file.c:1978&#10;static int inotify_init_common(struct thread *td, int flags)">inotify_init_common</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L1995" data-pop="variable td&#10;sys/compat/linux/linux_file.c:1995&#10;struct thread *td" data-bind="v1995:36:td" data-bind-kind="use">td</a><span class="p">,</span> <a class="ref sym-ref" href="linux_file.c.p4.html#L1995" data-pop="variable args&#10;sys/compat/linux/linux_file.c:1995&#10;struct linux_inotify_init1_args *args" data-bind="v1995:73:args" data-bind-kind="use">args</a><span class="o">-&gt;</span>flags<span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1998">
+        <a class="diff-ln" href="#S1998" aria-label="Link to line 1998" title="Link to line 1998">1998</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1999">
+        <a class="diff-ln" href="#S1999" aria-label="Link to line 1999" title="Link to line 1999">1999</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2000">
+        <a class="diff-ln" href="#S2000" aria-label="Link to line 2000" title="Link to line 2000">2000</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2001">
+        <a class="diff-ln" href="#S2001" aria-label="Link to line 2001" title="Link to line 2001">2001</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * The native implementation uses the same values for inotify events as</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2002">
+        <a class="diff-ln" href="#S2002" aria-label="Link to line 2002" title="Link to line 2002">2002</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * libinotify, which gives us binary compatibility with Linux.  This simplifies</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2003">
+        <a class="diff-ln" href="#S2003" aria-label="Link to line 2003" title="Link to line 2003">2003</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * the shim implementation a lot, as otherwise we would have to handle read(2)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2004">
+        <a class="diff-ln" href="#S2004" aria-label="Link to line 2004" title="Link to line 2004">2004</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * calls on inotify descriptors and translate events to Linux's ABI.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2005">
+        <a class="diff-ln" href="#S2005" aria-label="Link to line 2005" title="Link to line 2005">2005</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S2006">
+        <a class="diff-ln" href="#S2006" aria-label="Link to line 2006" title="Link to line 2006">2006</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../sys/cdefs.h.html#L193" data-pop="macro _Static_assert&#10;sys/sys/cdefs.h:193&#10;#define _Static_assert(x, y) static_assert(x, y)">_Static_assert</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.h.html#L194" data-pop="macro LINUX_IN_ACCESS&#10;sys/compat/linux/linux_file.h:194&#10;#define LINUX_IN_ACCESS 0x00000001">LINUX_IN_ACCESS</a> <span class="o">==</span> <a class="ref sym-ref" href="../../sys/inotify.h.html#L25" data-pop="macro IN_ACCESS&#10;sys/sys/inotify.h:25&#10;#define IN_ACCESS 0x00000001">IN_ACCESS</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"><p>The native libinotify implementation uses the same numeric event and flag values as Linux, which is what allows the Linuxulator to pass inotify descriptors straight through without intercepting read(2) and rewriting events. These compile-time assertions turn that assumption into a build failure if either header changes.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S2007">
+        <a class="diff-ln" href="#S2007" aria-label="Link to line 2007" title="Link to line 2007">2007</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="s">"IN_ACCESS mismatch"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2008">
+        <a class="diff-ln" href="#S2008" aria-label="Link to line 2008" title="Link to line 2008">2008</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../sys/cdefs.h.html#L193" data-pop="macro _Static_assert&#10;sys/sys/cdefs.h:193&#10;#define _Static_assert(x, y) static_assert(x, y)">_Static_assert</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.h.html#L195" data-pop="macro LINUX_IN_MODIFY&#10;sys/compat/linux/linux_file.h:195&#10;#define LINUX_IN_MODIFY 0x00000002">LINUX_IN_MODIFY</a> <span class="o">==</span> <a class="ref sym-ref" href="../../sys/inotify.h.html#L26" data-pop="macro IN_MODIFY&#10;sys/sys/inotify.h:26&#10;#define IN_MODIFY 0x00000002">IN_MODIFY</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2009">
+        <a class="diff-ln" href="#S2009" aria-label="Link to line 2009" title="Link to line 2009">2009</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="s">"IN_MODIFY mismatch"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2010">
+        <a class="diff-ln" href="#S2010" aria-label="Link to line 2010" title="Link to line 2010">2010</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../sys/cdefs.h.html#L193" data-pop="macro _Static_assert&#10;sys/sys/cdefs.h:193&#10;#define _Static_assert(x, y) static_assert(x, y)">_Static_assert</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.h.html#L196" data-pop="macro LINUX_IN_ATTRIB&#10;sys/compat/linux/linux_file.h:196&#10;#define LINUX_IN_ATTRIB 0x00000004">LINUX_IN_ATTRIB</a> <span class="o">==</span> <a class="ref sym-ref" href="../../sys/inotify.h.html#L27" data-pop="macro IN_ATTRIB&#10;sys/sys/inotify.h:27&#10;#define IN_ATTRIB 0x00000004">IN_ATTRIB</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2011">
+        <a class="diff-ln" href="#S2011" aria-label="Link to line 2011" title="Link to line 2011">2011</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="s">"IN_ATTRIB mismatch"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2012">
+        <a class="diff-ln" href="#S2012" aria-label="Link to line 2012" title="Link to line 2012">2012</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../sys/cdefs.h.html#L193" data-pop="macro _Static_assert&#10;sys/sys/cdefs.h:193&#10;#define _Static_assert(x, y) static_assert(x, y)">_Static_assert</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.h.html#L197" data-pop="macro LINUX_IN_CLOSE_WRITE&#10;sys/compat/linux/linux_file.h:197&#10;#define LINUX_IN_CLOSE_WRITE 0x00000008">LINUX_IN_CLOSE_WRITE</a> <span class="o">==</span> <a class="ref sym-ref" href="../../sys/inotify.h.html#L28" data-pop="macro IN_CLOSE_WRITE&#10;sys/sys/inotify.h:28&#10;#define IN_CLOSE_WRITE 0x00000008">IN_CLOSE_WRITE</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2013">
+        <a class="diff-ln" href="#S2013" aria-label="Link to line 2013" title="Link to line 2013">2013</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="s">"IN_CLOSE_WRITE mismatch"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2014">
+        <a class="diff-ln" href="#S2014" aria-label="Link to line 2014" title="Link to line 2014">2014</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../sys/cdefs.h.html#L193" data-pop="macro _Static_assert&#10;sys/sys/cdefs.h:193&#10;#define _Static_assert(x, y) static_assert(x, y)">_Static_assert</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.h.html#L198" data-pop="macro LINUX_IN_CLOSE_NOWRITE&#10;sys/compat/linux/linux_file.h:198&#10;#define LINUX_IN_CLOSE_NOWRITE 0x00000010">LINUX_IN_CLOSE_NOWRITE</a> <span class="o">==</span> <a class="ref sym-ref" href="../../sys/inotify.h.html#L29" data-pop="macro IN_CLOSE_NOWRITE&#10;sys/sys/inotify.h:29&#10;#define IN_CLOSE_NOWRITE 0x00000010">IN_CLOSE_NOWRITE</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2015">
+        <a class="diff-ln" href="#S2015" aria-label="Link to line 2015" title="Link to line 2015">2015</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="s">"IN_CLOSE_NOWRITE mismatch"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2016">
+        <a class="diff-ln" href="#S2016" aria-label="Link to line 2016" title="Link to line 2016">2016</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../sys/cdefs.h.html#L193" data-pop="macro _Static_assert&#10;sys/sys/cdefs.h:193&#10;#define _Static_assert(x, y) static_assert(x, y)">_Static_assert</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.h.html#L199" data-pop="macro LINUX_IN_OPEN&#10;sys/compat/linux/linux_file.h:199&#10;#define LINUX_IN_OPEN 0x00000020">LINUX_IN_OPEN</a> <span class="o">==</span> <a class="ref sym-ref" href="../../sys/inotify.h.html#L31" data-pop="macro IN_OPEN&#10;sys/sys/inotify.h:31&#10;#define IN_OPEN 0x00000020">IN_OPEN</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2017">
+        <a class="diff-ln" href="#S2017" aria-label="Link to line 2017" title="Link to line 2017">2017</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="s">"IN_OPEN mismatch"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2018">
+        <a class="diff-ln" href="#S2018" aria-label="Link to line 2018" title="Link to line 2018">2018</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../sys/cdefs.h.html#L193" data-pop="macro _Static_assert&#10;sys/sys/cdefs.h:193&#10;#define _Static_assert(x, y) static_assert(x, y)">_Static_assert</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.h.html#L200" data-pop="macro LINUX_IN_MOVED_FROM&#10;sys/compat/linux/linux_file.h:200&#10;#define LINUX_IN_MOVED_FROM 0x00000040">LINUX_IN_MOVED_FROM</a> <span class="o">==</span> <a class="ref sym-ref" href="../../sys/inotify.h.html#L32" data-pop="macro IN_MOVED_FROM&#10;sys/sys/inotify.h:32&#10;#define IN_MOVED_FROM 0x00000040">IN_MOVED_FROM</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2019">
+        <a class="diff-ln" href="#S2019" aria-label="Link to line 2019" title="Link to line 2019">2019</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="s">"IN_MOVED_FROM mismatch"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2020">
+        <a class="diff-ln" href="#S2020" aria-label="Link to line 2020" title="Link to line 2020">2020</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../sys/cdefs.h.html#L193" data-pop="macro _Static_assert&#10;sys/sys/cdefs.h:193&#10;#define _Static_assert(x, y) static_assert(x, y)">_Static_assert</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.h.html#L201" data-pop="macro LINUX_IN_MOVED_TO&#10;sys/compat/linux/linux_file.h:201&#10;#define LINUX_IN_MOVED_TO 0x00000080">LINUX_IN_MOVED_TO</a> <span class="o">==</span> <a class="ref sym-ref" href="../../sys/inotify.h.html#L33" data-pop="macro IN_MOVED_TO&#10;sys/sys/inotify.h:33&#10;#define IN_MOVED_TO 0x00000080">IN_MOVED_TO</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2021">
+        <a class="diff-ln" href="#S2021" aria-label="Link to line 2021" title="Link to line 2021">2021</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="s">"IN_MOVED_TO mismatch"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2022">
+        <a class="diff-ln" href="#S2022" aria-label="Link to line 2022" title="Link to line 2022">2022</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../sys/cdefs.h.html#L193" data-pop="macro _Static_assert&#10;sys/sys/cdefs.h:193&#10;#define _Static_assert(x, y) static_assert(x, y)">_Static_assert</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.h.html#L202" data-pop="macro LINUX_IN_CREATE&#10;sys/compat/linux/linux_file.h:202&#10;#define LINUX_IN_CREATE 0x00000100">LINUX_IN_CREATE</a> <span class="o">==</span> <a class="ref sym-ref" href="../../sys/inotify.h.html#L35" data-pop="macro IN_CREATE&#10;sys/sys/inotify.h:35&#10;#define IN_CREATE 0x00000100">IN_CREATE</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2023">
+        <a class="diff-ln" href="#S2023" aria-label="Link to line 2023" title="Link to line 2023">2023</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="s">"IN_CREATE mismatch"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2024">
+        <a class="diff-ln" href="#S2024" aria-label="Link to line 2024" title="Link to line 2024">2024</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../sys/cdefs.h.html#L193" data-pop="macro _Static_assert&#10;sys/sys/cdefs.h:193&#10;#define _Static_assert(x, y) static_assert(x, y)">_Static_assert</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.h.html#L203" data-pop="macro LINUX_IN_DELETE&#10;sys/compat/linux/linux_file.h:203&#10;#define LINUX_IN_DELETE 0x00000200">LINUX_IN_DELETE</a> <span class="o">==</span> <a class="ref sym-ref" href="../../sys/inotify.h.html#L36" data-pop="macro IN_DELETE&#10;sys/sys/inotify.h:36&#10;#define IN_DELETE 0x00000200">IN_DELETE</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2025">
+        <a class="diff-ln" href="#S2025" aria-label="Link to line 2025" title="Link to line 2025">2025</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="s">"IN_DELETE mismatch"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2026">
+        <a class="diff-ln" href="#S2026" aria-label="Link to line 2026" title="Link to line 2026">2026</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../sys/cdefs.h.html#L193" data-pop="macro _Static_assert&#10;sys/sys/cdefs.h:193&#10;#define _Static_assert(x, y) static_assert(x, y)">_Static_assert</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.h.html#L204" data-pop="macro LINUX_IN_DELETE_SELF&#10;sys/compat/linux/linux_file.h:204&#10;#define LINUX_IN_DELETE_SELF 0x00000400">LINUX_IN_DELETE_SELF</a> <span class="o">==</span> <a class="ref sym-ref" href="../../sys/inotify.h.html#L37" data-pop="macro IN_DELETE_SELF&#10;sys/sys/inotify.h:37&#10;#define IN_DELETE_SELF 0x00000400">IN_DELETE_SELF</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2027">
+        <a class="diff-ln" href="#S2027" aria-label="Link to line 2027" title="Link to line 2027">2027</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="s">"IN_DELETE_SELF mismatch"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2028">
+        <a class="diff-ln" href="#S2028" aria-label="Link to line 2028" title="Link to line 2028">2028</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../sys/cdefs.h.html#L193" data-pop="macro _Static_assert&#10;sys/sys/cdefs.h:193&#10;#define _Static_assert(x, y) static_assert(x, y)">_Static_assert</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.h.html#L205" data-pop="macro LINUX_IN_MOVE_SELF&#10;sys/compat/linux/linux_file.h:205&#10;#define LINUX_IN_MOVE_SELF 0x00000800">LINUX_IN_MOVE_SELF</a> <span class="o">==</span> <a class="ref sym-ref" href="../../sys/inotify.h.html#L38" data-pop="macro IN_MOVE_SELF&#10;sys/sys/inotify.h:38&#10;#define IN_MOVE_SELF 0x00000800">IN_MOVE_SELF</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2029">
+        <a class="diff-ln" href="#S2029" aria-label="Link to line 2029" title="Link to line 2029">2029</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="s">"IN_MOVE_SELF mismatch"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2030">
+        <a class="diff-ln" href="#S2030" aria-label="Link to line 2030" title="Link to line 2030">2030</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2031">
+        <a class="diff-ln" href="#S2031" aria-label="Link to line 2031" title="Link to line 2031">2031</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../sys/cdefs.h.html#L193" data-pop="macro _Static_assert&#10;sys/sys/cdefs.h:193&#10;#define _Static_assert(x, y) static_assert(x, y)">_Static_assert</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.h.html#L207" data-pop="macro LINUX_IN_UNMOUNT&#10;sys/compat/linux/linux_file.h:207&#10;#define LINUX_IN_UNMOUNT 0x00002000">LINUX_IN_UNMOUNT</a> <span class="o">==</span> <a class="ref sym-ref" href="../../sys/inotify.h.html#L71" data-pop="macro IN_UNMOUNT&#10;sys/sys/inotify.h:71&#10;#define IN_UNMOUNT 0x00002000">IN_UNMOUNT</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2032">
+        <a class="diff-ln" href="#S2032" aria-label="Link to line 2032" title="Link to line 2032">2032</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="s">"IN_UNMOUNT mismatch"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2033">
+        <a class="diff-ln" href="#S2033" aria-label="Link to line 2033" title="Link to line 2033">2033</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../sys/cdefs.h.html#L193" data-pop="macro _Static_assert&#10;sys/sys/cdefs.h:193&#10;#define _Static_assert(x, y) static_assert(x, y)">_Static_assert</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.h.html#L208" data-pop="macro LINUX_IN_Q_OVERFLOW&#10;sys/compat/linux/linux_file.h:208&#10;#define LINUX_IN_Q_OVERFLOW 0x00004000">LINUX_IN_Q_OVERFLOW</a> <span class="o">==</span> <a class="ref sym-ref" href="../../sys/inotify.h.html#L72" data-pop="macro IN_Q_OVERFLOW&#10;sys/sys/inotify.h:72&#10;#define IN_Q_OVERFLOW 0x00004000">IN_Q_OVERFLOW</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2034">
+        <a class="diff-ln" href="#S2034" aria-label="Link to line 2034" title="Link to line 2034">2034</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="s">"IN_Q_OVERFLOW mismatch"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2035">
+        <a class="diff-ln" href="#S2035" aria-label="Link to line 2035" title="Link to line 2035">2035</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../sys/cdefs.h.html#L193" data-pop="macro _Static_assert&#10;sys/sys/cdefs.h:193&#10;#define _Static_assert(x, y) static_assert(x, y)">_Static_assert</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.h.html#L209" data-pop="macro LINUX_IN_IGNORED&#10;sys/compat/linux/linux_file.h:209&#10;#define LINUX_IN_IGNORED 0x00008000">LINUX_IN_IGNORED</a> <span class="o">==</span> <a class="ref sym-ref" href="../../sys/inotify.h.html#L73" data-pop="macro IN_IGNORED&#10;sys/sys/inotify.h:73&#10;#define IN_IGNORED 0x00008000">IN_IGNORED</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2036">
+        <a class="diff-ln" href="#S2036" aria-label="Link to line 2036" title="Link to line 2036">2036</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="s">"IN_IGNORED mismatch"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2037">
+        <a class="diff-ln" href="#S2037" aria-label="Link to line 2037" title="Link to line 2037">2037</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2038">
+        <a class="diff-ln" href="#S2038" aria-label="Link to line 2038" title="Link to line 2038">2038</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../sys/cdefs.h.html#L193" data-pop="macro _Static_assert&#10;sys/sys/cdefs.h:193&#10;#define _Static_assert(x, y) static_assert(x, y)">_Static_assert</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.h.html#L216" data-pop="macro LINUX_IN_ISDIR&#10;sys/compat/linux/linux_file.h:216&#10;#define LINUX_IN_ISDIR 0x40000000">LINUX_IN_ISDIR</a> <span class="o">==</span> <a class="ref sym-ref" href="../../sys/inotify.h.html#L74" data-pop="macro IN_ISDIR&#10;sys/sys/inotify.h:74&#10;#define IN_ISDIR 0x40000000">IN_ISDIR</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2039">
+        <a class="diff-ln" href="#S2039" aria-label="Link to line 2039" title="Link to line 2039">2039</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="s">"IN_ISDIR mismatch"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2040">
+        <a class="diff-ln" href="#S2040" aria-label="Link to line 2040" title="Link to line 2040">2040</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../sys/cdefs.h.html#L193" data-pop="macro _Static_assert&#10;sys/sys/cdefs.h:193&#10;#define _Static_assert(x, y) static_assert(x, y)">_Static_assert</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.h.html#L211" data-pop="macro LINUX_IN_ONLYDIR&#10;sys/compat/linux/linux_file.h:211&#10;#define LINUX_IN_ONLYDIR 0x01000000">LINUX_IN_ONLYDIR</a> <span class="o">==</span> <a class="ref sym-ref" href="../../sys/inotify.h.html#L60" data-pop="macro IN_ONLYDIR&#10;sys/sys/inotify.h:60&#10;#define IN_ONLYDIR 0x01000000">IN_ONLYDIR</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2041">
+        <a class="diff-ln" href="#S2041" aria-label="Link to line 2041" title="Link to line 2041">2041</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="s">"IN_ONLYDIR mismatch"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2042">
+        <a class="diff-ln" href="#S2042" aria-label="Link to line 2042" title="Link to line 2042">2042</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../sys/cdefs.h.html#L193" data-pop="macro _Static_assert&#10;sys/sys/cdefs.h:193&#10;#define _Static_assert(x, y) static_assert(x, y)">_Static_assert</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.h.html#L212" data-pop="macro LINUX_IN_DONT_FOLLOW&#10;sys/compat/linux/linux_file.h:212&#10;#define LINUX_IN_DONT_FOLLOW 0x02000000">LINUX_IN_DONT_FOLLOW</a> <span class="o">==</span> <a class="ref sym-ref" href="../../sys/inotify.h.html#L61" data-pop="macro IN_DONT_FOLLOW&#10;sys/sys/inotify.h:61&#10;#define IN_DONT_FOLLOW 0x02000000">IN_DONT_FOLLOW</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2043">
+        <a class="diff-ln" href="#S2043" aria-label="Link to line 2043" title="Link to line 2043">2043</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="s">"IN_DONT_FOLLOW mismatch"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2044">
+        <a class="diff-ln" href="#S2044" aria-label="Link to line 2044" title="Link to line 2044">2044</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../sys/cdefs.h.html#L193" data-pop="macro _Static_assert&#10;sys/sys/cdefs.h:193&#10;#define _Static_assert(x, y) static_assert(x, y)">_Static_assert</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.h.html#L214" data-pop="macro LINUX_IN_MASK_CREATE&#10;sys/compat/linux/linux_file.h:214&#10;#define LINUX_IN_MASK_CREATE 0x10000000">LINUX_IN_MASK_CREATE</a> <span class="o">==</span> <a class="ref sym-ref" href="../../sys/inotify.h.html#L63" data-pop="macro IN_MASK_CREATE&#10;sys/sys/inotify.h:63&#10;#define IN_MASK_CREATE 0x10000000">IN_MASK_CREATE</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2045">
+        <a class="diff-ln" href="#S2045" aria-label="Link to line 2045" title="Link to line 2045">2045</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="s">"IN_MASK_CREATE mismatch"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2046">
+        <a class="diff-ln" href="#S2046" aria-label="Link to line 2046" title="Link to line 2046">2046</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../sys/cdefs.h.html#L193" data-pop="macro _Static_assert&#10;sys/sys/cdefs.h:193&#10;#define _Static_assert(x, y) static_assert(x, y)">_Static_assert</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.h.html#L215" data-pop="macro LINUX_IN_MASK_ADD&#10;sys/compat/linux/linux_file.h:215&#10;#define LINUX_IN_MASK_ADD 0x20000000">LINUX_IN_MASK_ADD</a> <span class="o">==</span> <a class="ref sym-ref" href="../../sys/inotify.h.html#L64" data-pop="macro IN_MASK_ADD&#10;sys/sys/inotify.h:64&#10;#define IN_MASK_ADD 0x20000000">IN_MASK_ADD</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2047">
+        <a class="diff-ln" href="#S2047" aria-label="Link to line 2047" title="Link to line 2047">2047</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="s">"IN_MASK_ADD mismatch"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2048">
+        <a class="diff-ln" href="#S2048" aria-label="Link to line 2048" title="Link to line 2048">2048</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../sys/cdefs.h.html#L193" data-pop="macro _Static_assert&#10;sys/sys/cdefs.h:193&#10;#define _Static_assert(x, y) static_assert(x, y)">_Static_assert</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.h.html#L217" data-pop="macro LINUX_IN_ONESHOT&#10;sys/compat/linux/linux_file.h:217&#10;#define LINUX_IN_ONESHOT 0x80000000">LINUX_IN_ONESHOT</a> <span class="o">==</span> <a class="ref sym-ref" href="../../sys/inotify.h.html#L65" data-pop="macro IN_ONESHOT&#10;sys/sys/inotify.h:65&#10;#define IN_ONESHOT 0x80000000">IN_ONESHOT</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2049">
+        <a class="diff-ln" href="#S2049" aria-label="Link to line 2049" title="Link to line 2049">2049</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="s">"IN_ONESHOT mismatch"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2050">
+        <a class="diff-ln" href="#S2050" aria-label="Link to line 2050" title="Link to line 2050">2050</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../sys/cdefs.h.html#L193" data-pop="macro _Static_assert&#10;sys/sys/cdefs.h:193&#10;#define _Static_assert(x, y) static_assert(x, y)">_Static_assert</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.h.html#L213" data-pop="macro LINUX_IN_EXCL_UNLINK&#10;sys/compat/linux/linux_file.h:213&#10;#define LINUX_IN_EXCL_UNLINK 0x04000000">LINUX_IN_EXCL_UNLINK</a> <span class="o">==</span> <a class="ref sym-ref" href="../../sys/inotify.h.html#L62" data-pop="macro IN_EXCL_UNLINK&#10;sys/sys/inotify.h:62&#10;#define IN_EXCL_UNLINK 0x04000000">IN_EXCL_UNLINK</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2051">
+        <a class="diff-ln" href="#S2051" aria-label="Link to line 2051" title="Link to line 2051">2051</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="s">"IN_EXCL_UNLINK mismatch"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2052">
+        <a class="diff-ln" href="#S2052" aria-label="Link to line 2052" title="Link to line 2052">2052</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S2053">
+        <a class="diff-ln" href="#S2053" aria-label="Link to line 2053" title="Link to line 2053">2053</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Linux inotify_add_watch(2). The mask is validated against the union of all known events and flags, and the watch is created with <a class="ref sym-ref" href="../../kern/vfs_inotify.c.html#fn-933" title="kern_inotify_add_watch" data-pop="function kern_inotify_add_watch&#10;sys/kern/vfs_inotify.c:933&#10;int kern_inotify_add_watch(int fd, int dfd, const char *path, uint32_t mask, struct thread *td)">kern_inotify_add_watch</a>() relative to <a class="ref sym-ref" href="../../sys/fcntl.h.html#L245" title="AT_FDCWD" data-pop="macro AT_FDCWD&#10;sys/sys/fcntl.h:245&#10;#define AT_FDCWD -100">AT_FDCWD</a>, since the Linux call takes a pathname rather than a descriptor.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S2054">
+        <a class="diff-ln" href="#S2054" aria-label="Link to line 2054" title="Link to line 2054">2054</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="linux_file.c.p4.html#fn-2054">linux_inotify_add_watch</a></span><span class="p">(</span><span class="k">struct</span> <span class="kr">thread</span> <span class="o">*</span><span class="bind-def" data-bind="v2054:40:td" data-bind-kind="def">td</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2055">
+        <a class="diff-ln" href="#S2055" aria-label="Link to line 2055" title="Link to line 2055">2055</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="k">struct</span> <a class="ref sym-ref" href="../../amd64/linux/linux_proto.h.p2.html#L916" data-pop="struct linux_inotify_add_watch_args&#10;sys/amd64/linux/linux_proto.h:916&#10;struct linux_inotify_add_watch_args { ... }">linux_inotify_add_watch_args</a> <span class="o">*</span><span class="bind-def" data-bind="v2055:42:args" data-bind-kind="def">args</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2056">
+        <a class="diff-ln" href="#S2056" aria-label="Link to line 2056" title="Link to line 2056">2056</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2057">
+        <a class="diff-ln" href="#S2057" aria-label="Link to line 2057" title="Link to line 2057">2057</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="linux_file.c.p4.html#L2055" data-pop="variable args&#10;sys/compat/linux/linux_file.c:2055&#10;struct linux_inotify_add_watch_args *args" data-bind="v2055:42:args" data-bind-kind="use">args</a><span class="o">-&gt;</span>mask <span class="o">&amp;</span> <span class="o">~</span><span class="p">(</span><a class="ref sym-ref" href="linux_file.h.html#L219" data-pop="macro LINUX_IN_ALL_EVENTS&#10;sys/compat/linux/linux_file.h:219&#10;#define LINUX_IN_ALL_EVENTS 0x00000fff">LINUX_IN_ALL_EVENTS</a> <span class="o">|</span> <a class="ref sym-ref" href="linux_file.h.html#L220" data-pop="macro LINUX_IN_ALL_FLAGS&#10;sys/compat/linux/linux_file.h:220&#10;#define LINUX_IN_ALL_FLAGS 0xf700e000">LINUX_IN_ALL_FLAGS</a><span class="p">))</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2058">
+        <a class="diff-ln" href="#S2058" aria-label="Link to line 2058" title="Link to line 2058">2058</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="linux_util.c.html#fn-104" data-pop="function linux_msg&#10;sys/compat/linux/linux_util.c:104&#10;void linux_msg(const struct thread *td, const char *fmt, ...)&#10;Attributes: UnexposedAttr">linux_msg</a></span><span class="p">(</span><span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">,</span> <span class="s">"inotify_add_watch unsupported flags 0x%x"</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2059">
+        <a class="diff-ln" href="#S2059" aria-label="Link to line 2059" title="Link to line 2059">2059</a>
+        <div class="diff-code"><pre class="line-code"><code>		    <a class="ref sym-ref" href="linux_file.c.p4.html#L2055" data-pop="variable args&#10;sys/compat/linux/linux_file.c:2055&#10;struct linux_inotify_add_watch_args *args" data-bind="v2055:42:args" data-bind-kind="use">args</a><span class="o">-&gt;</span>mask<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2060">
+        <a class="diff-ln" href="#S2060" aria-label="Link to line 2060" title="Link to line 2060">2060</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/errno.h.html#L72" data-pop="macro EINVAL&#10;sys/sys/errno.h:72&#10;#define EINVAL 22 /* Invalid argument */">EINVAL</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2061">
+        <a class="diff-ln" href="#S2061" aria-label="Link to line 2061" title="Link to line 2061">2061</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2062">
+        <a class="diff-ln" href="#S2062" aria-label="Link to line 2062" title="Link to line 2062">2062</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../kern/vfs_inotify.c.html#fn-933" data-pop="function kern_inotify_add_watch&#10;sys/kern/vfs_inotify.c:933&#10;int kern_inotify_add_watch(int fd, int dfd, const char *path, uint32_t mask, struct thread *td)">kern_inotify_add_watch</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L2055" data-pop="variable args&#10;sys/compat/linux/linux_file.c:2055&#10;struct linux_inotify_add_watch_args *args" data-bind="v2055:42:args" data-bind-kind="use">args</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../linuxkpi/common/include/linux/file.h.html#L172" data-pop="struct fd&#10;sys/compat/linuxkpi/common/include/linux/file.h:172&#10;struct fd { ... }&#10;Layout: sizeof 8 B, align 8, 1 fields">fd</a><span class="p">,</span> <a class="ref sym-ref" href="../../sys/fcntl.h.html#L245" data-pop="macro AT_FDCWD&#10;sys/sys/fcntl.h:245&#10;#define AT_FDCWD -100">AT_FDCWD</a><span class="p">,</span> <a class="ref sym-ref" href="linux_file.c.p4.html#L2055" data-pop="variable args&#10;sys/compat/linux/linux_file.c:2055&#10;struct linux_inotify_add_watch_args *args" data-bind="v2055:42:args" data-bind-kind="use">args</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../contrib/openzfs/include/sys/pathname.h.html#L56" data-pop="struct pathname&#10;sys/contrib/openzfs/include/sys/pathname.h:56&#10;struct pathname { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">pathname</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2063">
+        <a class="diff-ln" href="#S2063" aria-label="Link to line 2063" title="Link to line 2063">2063</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <a class="ref sym-ref" href="linux_file.c.p4.html#L2055" data-pop="variable args&#10;sys/compat/linux/linux_file.c:2055&#10;struct linux_inotify_add_watch_args *args" data-bind="v2055:42:args" data-bind-kind="use">args</a><span class="o">-&gt;</span>mask<span class="p">,</span> <a class="ref sym-ref" href="linux_file.c.p4.html#L2054" data-pop="variable td&#10;sys/compat/linux/linux_file.c:2054&#10;struct thread *td" data-bind="v2054:40:td" data-bind-kind="use">td</a><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2064">
+        <a class="diff-ln" href="#S2064" aria-label="Link to line 2064" title="Link to line 2064">2064</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2065">
+        <a class="diff-ln" href="#S2065" aria-label="Link to line 2065" title="Link to line 2065">2065</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S2066">
+        <a class="diff-ln" href="#S2066" aria-label="Link to line 2066" title="Link to line 2066">2066</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Linux inotify_rm_watch(2), a direct delegation to <a class="ref sym-ref" href="../../kern/vfs_inotify.c.html#fn-1019" title="kern_inotify_rm_watch" data-pop="function kern_inotify_rm_watch&#10;sys/kern/vfs_inotify.c:1019&#10;int kern_inotify_rm_watch(int fd, uint32_t wd, struct thread *td)">kern_inotify_rm_watch</a>().</p></div>
+      </div>
+      
+      <div class="diff-row" id="S2067">
+        <a class="diff-ln" href="#S2067" aria-label="Link to line 2067" title="Link to line 2067">2067</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="linux_file.c.p4.html#fn-2067">linux_inotify_rm_watch</a></span><span class="p">(</span><span class="k">struct</span> <span class="kr">thread</span> <span class="o">*</span><span class="bind-def" data-bind="v2067:39:td" data-bind-kind="def">td</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2068">
+        <a class="diff-ln" href="#S2068" aria-label="Link to line 2068" title="Link to line 2068">2068</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="k">struct</span> <a class="ref sym-ref" href="../../amd64/linux/linux_proto.h.p2.html#L921" data-pop="struct linux_inotify_rm_watch_args&#10;sys/amd64/linux/linux_proto.h:921&#10;struct linux_inotify_rm_watch_args { ... }">linux_inotify_rm_watch_args</a> <span class="o">*</span><span class="bind-def" data-bind="v2068:41:args" data-bind-kind="def">args</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2069">
+        <a class="diff-ln" href="#S2069" aria-label="Link to line 2069" title="Link to line 2069">2069</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2070">
+        <a class="diff-ln" href="#S2070" aria-label="Link to line 2070" title="Link to line 2070">2070</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../kern/vfs_inotify.c.html#fn-1019" data-pop="function kern_inotify_rm_watch&#10;sys/kern/vfs_inotify.c:1019&#10;int kern_inotify_rm_watch(int fd, uint32_t wd, struct thread *td)">kern_inotify_rm_watch</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_file.c.p4.html#L2068" data-pop="variable args&#10;sys/compat/linux/linux_file.c:2068&#10;struct linux_inotify_rm_watch_args *args" data-bind="v2068:41:args" data-bind-kind="use">args</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../linuxkpi/common/include/linux/file.h.html#L172" data-pop="struct fd&#10;sys/compat/linuxkpi/common/include/linux/file.h:172&#10;struct fd { ... }&#10;Layout: sizeof 8 B, align 8, 1 fields">fd</a><span class="p">,</span> <a class="ref sym-ref" href="linux_file.c.p4.html#L2068" data-pop="variable args&#10;sys/compat/linux/linux_file.c:2068&#10;struct linux_inotify_rm_watch_args *args" data-bind="v2068:41:args" data-bind-kind="use">args</a><span class="o">-&gt;</span>wd<span class="p">,</span> <a class="ref sym-ref" href="linux_file.c.p4.html#L2067" data-pop="variable td&#10;sys/compat/linux/linux_file.c:2067&#10;struct thread *td" data-bind="v2067:39:td" data-bind-kind="use">td</a><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2071">
+        <a class="diff-ln" href="#S2071" aria-label="Link to line 2071" title="Link to line 2071">2071</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+    </div>
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 1,801–2,071 of 2,071</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="linux_file.c.p3.html?view=annotated" rel="prev">← Prev</a>
+    <a class="pager-num" href="linux_file.c.html?view=annotated">1</a><a class="pager-num" href="linux_file.c.p2.html?view=annotated">2</a><a class="pager-num" href="linux_file.c.p3.html?view=annotated">3</a><span class="pager-num current" aria-current="page">4</span>
+    
+  </div>
+</nav>
+
+  </div>
+  
+</div>
+
+
+
+<div class="code-panel" id="view-types" data-view="types" role="tabpanel" hidden data-frag="../../../../_frag/sys/compat/linux/linux_file.c.p4.view-types.html"></div>
+
+
+
+<div class="code-panel" id="view-clang" data-view="clang" role="tabpanel" hidden data-frag="../../../../_frag/sys/compat/linux/linux_file.c.p4.view-clang.html"></div>
+
+
+
+<div class="code-panel" id="view-functions" data-view="functions" role="tabpanel" hidden data-frag="../../../../_frag/sys/compat/linux/linux_file.c.p4.view-functions.html"></div>
+
+
+
+<div class="code-panel" id="view-source" data-view="source" role="tabpanel" hidden data-frag="../../../../_frag/sys/compat/linux/linux_file.c.p4.view-source.html"></div>
+<div class="code-panel" id="view-commented" data-view="commented" role="tabpanel" hidden data-frag="../../../../_frag/sys/compat/linux/linux_file.c.p4.view-commented.html"></div>
+
+<script type="application/json" id="inactive-variants">{"amd64":[[322,326],[328,328],[330,332],[334,336],[338,340],[559,559],[610,618],[620,621],[623,630],[632,633],[635,636],[638,645],[647,651],[879,880],[945,948],[951,951],[953,953],[956,957],[968,971],[974,974],[976,976],[979,980],[1024,1025],[1049,1049],[1073,1073],[1107,1107],[1134,1134],[1231,1233],[1235,1236],[1271,1271],[1320,1326],[1328,1328],[1330,1330],[1332,1354],[1356,1374],[1508,1508],[1551,1557],[1559,1571],[1573,1580],[1582,1590],[1592,1596],[1668,1668],[1680,1684],[1687,1688],[1690,1691],[1694,1698],[1781,1782],[1949,1949]],"arm64":[[100,102],[104,106],[219,221],[223,225],[322,326],[328,328],[330,332],[334,336],[338,340],[440,452],[459,463],[465,470],[472,472],[474,477],[479,481],[483,484],[489,492],[494,497],[501,510],[512,514],[516,517],[519,524],[559,559],[610,618],[620,621],[623,630],[632,633],[635,636],[638,645],[647,651],[659,661],[664,665],[667,669],[718,722],[724,726],[728,733],[735,736],[779,781],[783,785],[799,801],[803,804],[817,819],[821,823],[825,827],[829,831],[879,880],[892,894],[896,898],[912,914],[916,917],[919,921],[945,948],[951,951],[953,953],[956,957],[968,971],[974,974],[976,976],[979,980],[984,986],[988,990],[1024,1025],[1049,1049],[1073,1073],[1107,1107],[1134,1134],[1231,1233],[1235,1236],[1240,1243],[1245,1253],[1255,1256],[1271,1271],[1320,1326],[1328,1328],[1330,1330],[1332,1354],[1356,1374],[1508,1508],[1551,1557],[1559,1571],[1573,1580],[1582,1590],[1592,1596],[1600,1602],[1604,1606],[1631,1633],[1635,1637],[1668,1668],[1680,1684],[1687,1688],[1690,1691],[1694,1698],[1702,1706],[1708,1710],[1712,1716],[1718,1719],[1781,1782],[1949,1949],[1987,1991]],"riscv":[[100,102],[104,106],[219,221],[223,225],[322,326],[328,328],[330,332],[334,336],[338,340],[440,452],[459,463],[465,470],[472,472],[474,477],[479,481],[483,484],[489,492],[494,497],[501,510],[512,514],[516,517],[519,524],[559,559],[610,618],[620,621],[623,630],[632,633],[635,636],[638,645],[647,651],[659,661],[664,665],[667,669],[718,722],[724,726],[728,733],[735,736],[779,781],[783,785],[799,801],[803,804],[817,819],[821,823],[825,827],[829,831],[879,880],[892,894],[896,898],[912,914],[916,917],[919,921],[945,948],[951,951],[953,953],[956,957],[968,971],[974,974],[976,976],[979,980],[984,986],[988,990],[1024,1025],[1049,1049],[1073,1073],[1107,1107],[1134,1134],[1231,1233],[1235,1236],[1240,1243],[1245,1253],[1255,1256],[1271,1271],[1320,1326],[1328,1328],[1330,1330],[1332,1354],[1356,1374],[1551,1557],[1559,1571],[1573,1580],[1582,1590],[1592,1596],[1600,1602],[1604,1606],[1631,1633],[1635,1637],[1668,1668],[1680,1684],[1687,1688],[1690,1691],[1694,1698],[1702,1706],[1708,1710],[1712,1716],[1718,1719],[1781,1782],[1949,1949],[1987,1991]]}</script>
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../../../../assets/app.js" defer></script>
+</body>
+</html>

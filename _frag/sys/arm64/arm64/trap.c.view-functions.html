@@ -1,0 +1,491 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-123">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">call_trapsignal</h3>
+          <div class="function-sig"><code>static __inline void call_trapsignal(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, int sig, int code, void *addr, int trapno)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L123">line 123</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Build a trap-style <a class="ref sym-ref" href="../../sys/signalvar.h.html#L217" title="ksiginfo_t" data-pop="typedef ksiginfo_t&#10;sys/sys/signalvar.h:217&#10;typedef struct ksiginfo { TAILQ_ENTRY(ksiginfo) ksi_link; siginfo_t ksi_info; int ksi_flags; struct sigqueue *ksi_sigq; } ksiginfo_t;&#10;Canonical: struct ksiginfo (sizeof 112 B, align 8 B)">ksiginfo_t</a> and hand it to <a class="ref sym-ref" href="../../kern/kern_sig.c.p4.html#fn-2143" title="trapsignal" data-pop="function trapsignal&#10;sys/kern/kern_sig.c:2143&#10;void trapsignal(struct thread *td, ksiginfo_t *ksi)">trapsignal</a>() in <a class="ref file-ref" href="../../kern/kern_sig.c.html">sys/kern/kern_sig.c</a>. <a class="ref sym-ref" href="../../sys/signalvar.h.html#L303" title="ksiginfo_init_trap" data-pop="macro ksiginfo_init_trap&#10;sys/sys/signalvar.h:303&#10;#define ksiginfo_init_trap(ksi) \">ksiginfo_init_trap</a>() zeroes the structure and marks it as a trap signal, so the caller only fills in the signal number, si_code, the faulting address and the hardware exception class. <a class="ref sym-ref" href="../../kern/kern_sig.c.p4.html#fn-2143" title="trapsignal" data-pop="function trapsignal&#10;sys/kern/kern_sig.c:2143&#10;void trapsignal(struct thread *td, ksiginfo_t *ksi)">trapsignal</a>() expects the process lock to be held by the caller, which is the case on every path here because these handlers run on the faulting thread with its proc locked by the trap entry code.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">6</span></div>
+          <ul><li><a href="trap.c.html#fn-213" data-pop="static void align_abort(struct thread *td, struct trapframe *frame, uint64_t esr, uint64_t far, int lower)">align_abort</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="trap.c.html#fn-271" data-pop="static void NO_PERTHREAD_SSP data_abort(struct thread *td, struct trapframe *frame, uint64_t esr, uint64_t far, int lower)">data_abort</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="trap.c.html#fn-672" data-pop="void do_el0_sync(struct thread *td, struct trapframe *frame)">do_el0_sync</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="trap.c.html#fn-240" data-pop="static void external_abort(struct thread *td, struct trapframe *frame, uint64_t esr, uint64_t far, int lower)">external_abort</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="trap.c.html#fn-470" data-pop="static void fpe_trap(struct thread *td, void *addr, uint32_t exception)">fpe_trap</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="trap.c.html#fn-197" data-pop="static bool svc_handler(struct thread *td, struct trapframe *frame)">svc_handler</a> <code>sys/arm64/arm64/trap.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/kern_sig.c.p4.html#fn-2143" data-pop="void trapsignal(struct thread *td, ksiginfo_t *ksi)">trapsignal</a> <code>sys/kern/kern_sig.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-136">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">cpu_fetch_syscall_args</h3>
+          <div class="function-sig"><code>int cpu_fetch_syscall_args(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L136">line 136</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Machine-dependent half of the system call entry path, declared in <a class="ref file-ref" href="../../sys/proc.h.html">sys/sys/proc.h</a> and called from the machine-independent dispatcher in <a class="ref file-ref" href="../../kern/subr_syscall.c.html">sys/kern/subr_syscall.c</a>. It reads the syscall number from x8 and the arguments from x0-x7 out of the trapframe, stores them in td-&gt;td_sa, and selects the sysent entry. The arm64 ABI passes arguments in x0-x7, so the first argument is consumed either as the real syscall number (compatibility form) or copied into the argument array. Out-of-range numbers are bound to <a class="ref sym-ref" href="../../kern/kern_syscalls.c.html#L64" title="nosys_sysent" data-pop="variable nosys_sysent&#10;sys/kern/kern_syscalls.c:64&#10;struct sysent nosys_sysent = { .sy_call = (sy_call_t *)nosys, .sy_systrace_args_func = NULL, .sy_narg = 0, .sy_flags = SYF_CAPENABLED, .sy_auevent = AUE_NULL, .sy_entry = 0, /* DTRACE_IDNONE */ .sy_return = 0, .sy_thrcnt = SY_THR_STATIC, };">nosys_sysent</a> so that <a class="ref sym-ref" href="../../kern/kern_sig.c.p7.html#fn-3805" title="kern_nosys" data-pop="function kern_nosys&#10;sys/kern/kern_sig.c:3805&#10;int kern_nosys(struct thread *td, int dummy)">kern_nosys</a>() runs instead of indexing past sv_table.</p></div>
+      
+      <div class="function-man">
+        <span class="call-title">Man page</span>
+        <a class="man-link" href="../../../../man9/cpu_machdep.html" title="machine-dependent interfaces to handle CPU and thread state">cpu_machdep(9)</a>
+      </div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../sys/proc.h.html#L1266"><code>sys/sys/proc.h:1266</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../amd64/amd64/machdep.c.p4.html#fn-2077" data-pop="void * memcpy(void * _Nonnull dst, const void * _Nonnull src, size_t len)">memcpy</a> <code>sys/amd64/amd64/machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-184">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">test_bs_fault</h3>
+          <div class="function-sig"><code>static bool test_bs_fault(void *addr)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L184">line 184</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Return true if the faulting instruction pointer is one of the generic <a class="ref sym-ref" href="../include/bus.h.html#L98" title="bus_space" data-pop="struct bus_space&#10;sys/arm64/include/bus.h:98&#10;struct bus_space { ... }&#10;Layout: sizeof 600 B, align 8, 75 fields">bus_space</a> peek or poke stubs. This lets <a class="ref sym-ref" href="trap.c.html#fn-240" title="external_abort" data-pop="function external_abort&#10;sys/arm64/arm64/trap.c:240&#10;static void external_abort(struct thread *td, struct trapframe *frame, uint64_t esr, uint64_t far, int lower)">external_abort</a>() distinguish a driver-caused device access failure, which is recoverable, from an arbitrary kernel external abort, which is not.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="trap.c.html#fn-240" data-pop="static void external_abort(struct thread *td, struct trapframe *frame, uint64_t esr, uint64_t far, int lower)">external_abort</a> <code>sys/arm64/arm64/trap.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-197">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">svc_handler</h3>
+          <div class="function-sig"><code>static bool svc_handler(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, struct <a class="ref sym-ref" href="../include/frame.h.html#L46" title="trapframe" data-pop="struct trapframe&#10;sys/arm64/include/frame.h:46&#10;struct trapframe { ... }&#10;Layout: sizeof 288 B, align 8, 7 fields">trapframe</a> *<a class="ref sym-ref" href="../include/frame.h.html#L67" title="frame" data-pop="struct frame&#10;sys/arm64/include/frame.h:67&#10;struct frame { ... }&#10;Layout: sizeof 4 B, align 4, 1 fields">frame</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L197">line 197</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Handle an SVC instruction taken from EL0. The immediate field of the SVC encoding is zero for a normal system call; any other immediate is not a syscall and is reported as an illegal instruction. The return value tells the caller whether <a class="ref sym-ref" href="../../kern/subr_trap.c.html#fn-86" title="userret" data-pop="function userret&#10;sys/kern/subr_trap.c:86&#10;void userret(struct thread *td, struct trapframe *frame)">userret</a>() still has to run: <a class="ref sym-ref" href="../../kern/subr_syscall.c.html#fn-217" title="syscallret" data-pop="function syscallret&#10;sys/kern/subr_syscall.c:217&#10;static inline void syscallret(struct thread *td)">syscallret</a>() already performs the return-to-user work for a real syscall, so the caller must skip its own <a class="ref sym-ref" href="../../kern/subr_trap.c.html#fn-86" title="userret" data-pop="function userret&#10;sys/kern/subr_trap.c:86&#10;void userret(struct thread *td, struct trapframe *frame)">userret</a>() in that case.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="trap.c.html#fn-672" data-pop="void do_el0_sync(struct thread *td, struct trapframe *frame)">do_el0_sync</a> <code>sys/arm64/arm64/trap.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="trap.c.html#fn-123" data-pop="static __inline void call_trapsignal(struct thread *td, int sig, int code, void *addr, int trapno)">call_trapsignal</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="../../riscv/riscv/trap.c.html#fn-84" data-pop="static __inline void call_trapsignal(struct thread *td, int sig, int code, void *addr, int trapno)">call_trapsignal</a> <code>sys/riscv/riscv/trap.c</code></li><li><a href="../../kern/subr_syscall.c.html#fn-53" data-pop="static inline void syscallenter(struct thread *td)">syscallenter</a> <code>sys/kern/subr_syscall.c</code></li><li><a href="../../kern/subr_syscall.c.html#fn-217" data-pop="static inline void syscallret(struct thread *td)">syscallret</a> <code>sys/kern/subr_syscall.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-213">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">align_abort</h3>
+          <div class="function-sig"><code>static void align_abort(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, struct <a class="ref sym-ref" href="../include/frame.h.html#L46" title="trapframe" data-pop="struct trapframe&#10;sys/arm64/include/frame.h:46&#10;struct trapframe { ... }&#10;Layout: sizeof 288 B, align 8, 7 fields">trapframe</a> *<a class="ref sym-ref" href="../include/frame.h.html#L67" title="frame" data-pop="struct frame&#10;sys/arm64/include/frame.h:67&#10;struct frame { ... }&#10;Layout: sizeof 4 B, align 4, 1 fields">frame</a>, uint64_t esr, uint64_t far, int lower)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L213">line 213</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Handle an alignment fault. For a kernel-mode fault (lower == 0) the code first checks for a registered fault-recovery address in pcb_onfault, which is how <a class="ref sym-ref" href="../../sys/systm.h.html#L324" title="copyin" data-pop="macro copyin&#10;sys/sys/systm.h:324&#10;#define copyin(u, k, l) SAN_INTERCEPTOR(copyin)((u), (k), (l))">copyin</a>()/<a class="ref sym-ref" href="../../sys/systm.h.html#L326" title="copyout" data-pop="macro copyout&#10;sys/sys/systm.h:326&#10;#define copyout(k, u, l) SAN_INTERCEPTOR(copyout)((k), (u), (l))">copyout</a>() and similar routines survive unaligned accesses to user memory such as the atomics used by _umtx_op(); if there is no recovery path the registers are dumped and the kernel panics. For a user-mode fault the alignment violation is reported to the process as SIGBUS with <a class="ref sym-ref" href="../../sys/signal.h.html#L300" title="BUS_ADRALN" data-pop="macro BUS_ADRALN&#10;sys/sys/signal.h:300&#10;#define BUS_ADRALN 1 /* Invalid address alignment. */">BUS_ADRALN</a>.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="trap.c.html#L94"><code>sys/arm64/arm64/trap.c:94</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">7</span></div>
+          <ul><li><a href="trap.c.html#fn-123" data-pop="static __inline void call_trapsignal(struct thread *td, int sig, int code, void *addr, int trapno)">call_trapsignal</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="../../riscv/riscv/trap.c.html#fn-84" data-pop="static __inline void call_trapsignal(struct thread *td, int sig, int code, void *addr, int trapno)">call_trapsignal</a> <code>sys/riscv/riscv/trap.c</code></li><li><a href="../../contrib/openzfs/lib/libzpool/kernel.c.p2.html#fn-716" data-pop="__attribute__((noreturn)) void panic(const char *fmt, ...)">panic</a> <code>sys/contrib/openzfs/lib/libzpool/kernel.c</code></li><li><a href="../../kern/kern_shutdown.c.p2.html#fn-882" data-pop="void panic(const char *fmt, ...)">panic</a> <code>sys/kern/kern_shutdown.c</code></li><li><a href="trap.c.html#fn-428" data-pop="static void print_gp_register(const char *name, uint64_t value)">print_gp_register</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="trap.c.html#fn-452" data-pop="static void print_registers(struct trapframe *frame)">print_registers</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-240">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">external_abort</h3>
+          <div class="function-sig"><code>static void external_abort(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, struct <a class="ref sym-ref" href="../include/frame.h.html#L46" title="trapframe" data-pop="struct trapframe&#10;sys/arm64/include/frame.h:46&#10;struct trapframe { ... }&#10;Layout: sizeof 288 B, align 8, 7 fields">trapframe</a> *<a class="ref sym-ref" href="../include/frame.h.html#L67" title="frame" data-pop="struct frame&#10;sys/arm64/include/frame.h:67&#10;struct frame { ... }&#10;Layout: sizeof 4 B, align 4, 1 fields">frame</a>, uint64_t esr, uint64_t far, int lower)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L240">line 240</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Handle an external data abort, which signals a bus or memory error rather than a translation problem. User-mode external aborts are reported as SIGBUS with <a class="ref sym-ref" href="../../sys/signal.h.html#L302" title="BUS_OBJERR" data-pop="macro BUS_OBJERR&#10;sys/sys/signal.h:302&#10;#define BUS_OBJERR 3 /* Object-specific hardware error. */">BUS_OBJERR</a>. Kernel-mode aborts caused by a <a class="ref sym-ref" href="../include/bus.h.html#L98" title="bus_space" data-pop="struct bus_space&#10;sys/arm64/include/bus.h:98&#10;struct bus_space { ... }&#10;Layout: sizeof 600 B, align 8, 75 fields">bus_space</a> peek or poke are redirected to generic_bs_fault so the driver's error path runs; anything else is unrecoverable and panics after dumping the registers.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="trap.c.html#L96"><code>sys/arm64/arm64/trap.c:96</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">8</span></div>
+          <ul><li><a href="trap.c.html#fn-123" data-pop="static __inline void call_trapsignal(struct thread *td, int sig, int code, void *addr, int trapno)">call_trapsignal</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="../../riscv/riscv/trap.c.html#fn-84" data-pop="static __inline void call_trapsignal(struct thread *td, int sig, int code, void *addr, int trapno)">call_trapsignal</a> <code>sys/riscv/riscv/trap.c</code></li><li><a href="../../contrib/openzfs/lib/libzpool/kernel.c.p2.html#fn-716" data-pop="__attribute__((noreturn)) void panic(const char *fmt, ...)">panic</a> <code>sys/contrib/openzfs/lib/libzpool/kernel.c</code></li><li><a href="../../kern/kern_shutdown.c.p2.html#fn-882" data-pop="void panic(const char *fmt, ...)">panic</a> <code>sys/kern/kern_shutdown.c</code></li><li><a href="trap.c.html#fn-428" data-pop="static void print_gp_register(const char *name, uint64_t value)">print_gp_register</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="trap.c.html#fn-452" data-pop="static void print_registers(struct trapframe *frame)">print_registers</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li><li><a href="trap.c.html#fn-184" data-pop="static bool test_bs_fault(void *addr)">test_bs_fault</a> <code>sys/arm64/arm64/trap.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-271">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">data_abort</h3>
+          <div class="function-sig"><code>static void NO_PERTHREAD_SSP data_abort(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, struct <a class="ref sym-ref" href="../include/frame.h.html#L46" title="trapframe" data-pop="struct trapframe&#10;sys/arm64/include/frame.h:46&#10;struct trapframe { ... }&#10;Layout: sizeof 288 B, align 8, 7 fields">trapframe</a> *<a class="ref sym-ref" href="../include/frame.h.html#L67" title="frame" data-pop="struct frame&#10;sys/arm64/include/frame.h:67&#10;struct frame { ... }&#10;Layout: sizeof 4 B, align 4, 1 fields">frame</a>, uint64_t esr, uint64_t far, int lower)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L271">line 271</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>It is unsafe to access the stack canary value stored in "td" until kernel map translation faults are handled, see the <a class="ref sym-ref" href="pmap.c.p4.html#fn-2330" title="pmap_klookup" data-pop="function pmap_klookup&#10;sys/arm64/arm64/pmap.c:2330&#10;bool NO_PERTHREAD_SSP pmap_klookup(vm_offset_t va, vm_paddr_t *pa)">pmap_klookup</a>() call below. Thus, stack-smashing detection with per-thread canaries must be disabled in this function.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">10</span></div>
+          <ul><li><a href="trap.c.html#fn-123" data-pop="static __inline void call_trapsignal(struct thread *td, int sig, int code, void *addr, int trapno)">call_trapsignal</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="../../kern/subr_kdb.c.html#fn-610" data-pop="void kdb_reenter(void)">kdb_reenter</a> <code>sys/kern/subr_kdb.c</code></li><li><a href="../../kern/subr_kdb.c.html#fn-740" data-pop="int kdb_trap(int type, int code, struct trapframe *tf)">kdb_trap</a> <code>sys/kern/subr_kdb.c</code></li><li><a href="../../kern/kern_shutdown.c.p2.html#fn-882" data-pop="void panic(const char *fmt, ...)">panic</a> <code>sys/kern/kern_shutdown.c</code></li><li><a href="../../arm/arm/pmap-v6.c.p11.html#fn-6410" data-pop="int pmap_fault(pmap_t pmap, vm_offset_t far, uint32_t fsr, int idx, bool usermode)">pmap_fault</a> <code>sys/arm/arm/pmap-v6.c</code></li><li><a href="pmap.c.p4.html#fn-2330" data-pop="bool NO_PERTHREAD_SSP pmap_klookup(vm_offset_t va, vm_paddr_t *pa)">pmap_klookup</a> <code>sys/arm64/arm64/pmap.c</code></li><li><a href="trap.c.html#fn-428" data-pop="static void print_gp_register(const char *name, uint64_t value)">print_gp_register</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="trap.c.html#fn-452" data-pop="static void print_registers(struct trapframe *frame)">print_registers</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li><li><a href="../../vm/vm_fault.c.p2.html#fn-743" data-pop="int vm_fault_trap(vm_map_t map, vm_offset_t vaddr, vm_prot_t fault_type, int fault_flags, int *signo, int *ucode)">vm_fault_trap</a> <code>sys/vm/vm_fault.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-428">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">print_gp_register</h3>
+          <div class="function-sig"><code>static void print_gp_register(const char *name, uint64_t value)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L428">line 428</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Print one general-purpose register value, and when DDB is available and the value looks like a kernel address, resolve it to the nearest symbol so that a panic dump names the variable or function instead of showing a bare number. <a class="ref sym-ref" href="../../ddb/db_sym.c.html#fn-369" title="db_search_symbol" data-pop="function db_search_symbol&#10;sys/ddb/db_sym.c:369&#10;c_db_sym_t db_search_symbol(db_addr_t val, db_strategy_t strategy, db_expr_t *offp)">db_search_symbol</a>() and <a class="ref sym-ref" href="../../ddb/db_sym.c.html#fn-406" title="db_symbol_values" data-pop="function db_symbol_values&#10;sys/ddb/db_sym.c:406&#10;void db_symbol_values(c_db_sym_t sym, const char **namep, db_expr_t *valuep)">db_symbol_values</a>() in <a class="ref file-ref" href="../../ddb/db_sym.c.html">sys/ddb/db_sym.c</a> return the symbol name and the offset from it.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="trap.c.html#L83"><code>sys/arm64/arm64/trap.c:83</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">8</span></div>
+          <ul><li><a href="trap.c.html#fn-213" data-pop="static void align_abort(struct thread *td, struct trapframe *frame, uint64_t esr, uint64_t far, int lower)">align_abort</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="trap.c.html#fn-271" data-pop="static void NO_PERTHREAD_SSP data_abort(struct thread *td, struct trapframe *frame, uint64_t esr, uint64_t far, int lower)">data_abort</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="trap.c.html#fn-672" data-pop="void do_el0_sync(struct thread *td, struct trapframe *frame)">do_el0_sync</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="trap.c.html#fn-555" data-pop="void NO_PERTHREAD_SSP do_el1h_sync(struct thread *td, struct trapframe *frame)">do_el1h_sync</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="trap.c.html#fn-826" data-pop="void do_serror(struct trapframe *frame)">do_serror</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="trap.c.html#fn-240" data-pop="static void external_abort(struct thread *td, struct trapframe *frame, uint64_t esr, uint64_t far, int lower)">external_abort</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="trap.c.html#fn-452" data-pop="static void print_registers(struct trapframe *frame)">print_registers</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="trap.c.html#fn-843" data-pop="void unhandled_exception(struct trapframe *frame)">unhandled_exception</a> <code>sys/arm64/arm64/trap.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../ddb/db_sym.c.html#fn-369" data-pop="c_db_sym_t db_search_symbol(db_addr_t val, db_strategy_t strategy, db_expr_t *offp)">db_search_symbol</a> <code>sys/ddb/db_sym.c</code></li><li><a href="../../ddb/db_sym.c.html#fn-406" data-pop="void db_symbol_values(c_db_sym_t sym, const char **namep, db_expr_t *valuep)">db_symbol_values</a> <code>sys/ddb/db_sym.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-452">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">print_registers</h3>
+          <div class="function-sig"><code>static void print_registers(struct <a class="ref sym-ref" href="../include/frame.h.html#L46" title="trapframe" data-pop="struct trapframe&#10;sys/arm64/include/frame.h:46&#10;struct trapframe { ... }&#10;Layout: sizeof 288 B, align 8, 7 fields">trapframe</a> *<a class="ref sym-ref" href="../include/frame.h.html#L67" title="frame" data-pop="struct frame&#10;sys/arm64/include/frame.h:67&#10;struct frame { ... }&#10;Layout: sizeof 4 B, align 4, 1 fields">frame</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L452">line 452</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Dump the full register state of a trapframe: all 31 general-purpose registers, the stack pointer, the link register, the exception link register and the saved PSTATE. This is the standard preamble to every panic path in this file, so that a crash dump can be reconstructed from the console log.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="trap.c.html#L84"><code>sys/arm64/arm64/trap.c:84</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">7</span></div>
+          <ul><li><a href="trap.c.html#fn-213" data-pop="static void align_abort(struct thread *td, struct trapframe *frame, uint64_t esr, uint64_t far, int lower)">align_abort</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="trap.c.html#fn-271" data-pop="static void NO_PERTHREAD_SSP data_abort(struct thread *td, struct trapframe *frame, uint64_t esr, uint64_t far, int lower)">data_abort</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="trap.c.html#fn-672" data-pop="void do_el0_sync(struct thread *td, struct trapframe *frame)">do_el0_sync</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="trap.c.html#fn-555" data-pop="void NO_PERTHREAD_SSP do_el1h_sync(struct thread *td, struct trapframe *frame)">do_el1h_sync</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="trap.c.html#fn-826" data-pop="void do_serror(struct trapframe *frame)">do_serror</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="trap.c.html#fn-240" data-pop="static void external_abort(struct thread *td, struct trapframe *frame, uint64_t esr, uint64_t far, int lower)">external_abort</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="trap.c.html#fn-843" data-pop="void unhandled_exception(struct trapframe *frame)">unhandled_exception</a> <code>sys/arm64/arm64/trap.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="trap.c.html#fn-428" data-pop="static void print_gp_register(const char *name, uint64_t value)">print_gp_register</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-553" data-pop="int snprintf(char *str, size_t size, const char *format, ...)">snprintf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-470">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">fpe_trap</h3>
+          <div class="function-sig"><code>static void fpe_trap(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, void *addr, uint32_t exception)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L470">line 470</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="trap.c.html#fn-470" title="fpe_trap" data-pop="function fpe_trap&#10;sys/arm64/arm64/trap.c:470&#10;static void fpe_trap(struct thread *td, void *addr, uint32_t exception)">fpe_trap</a>() converts the floating-point exception syndrome recorded in the FPSR/ESR into the corresponding si_code for SIGFPE and delivers it to the faulting thread. It is called only from <a class="ref sym-ref" href="trap.c.html#fn-672" title="do_el0_sync" data-pop="function do_el0_sync&#10;sys/arm64/arm64/trap.c:672&#10;void do_el0_sync(struct thread *td, struct trapframe *frame)">do_el0_sync</a>() for <a class="ref sym-ref" href="../include/armreg.h.p2.html#L681" title="EXCP_TRAP_FP" data-pop="macro EXCP_TRAP_FP&#10;sys/arm64/include/armreg.h:681&#10;#define EXCP_TRAP_FP 0x2c /* Trapped FP exception */">EXCP_TRAP_FP</a> when VFP is enabled, so 'addr' is the user PC (tf_elr) and 'exception' is the raw ESR value whose ISS_FP_* bits describe which exception condition was trapped. The default <a class="ref sym-ref" href="../../sys/signal.h.html#L320" title="FPE_FLTIDO" data-pop="macro FPE_FLTIDO&#10;sys/sys/signal.h:320&#10;#define FPE_FLTIDO 9 /* Input denormal operation */">FPE_FLTIDO</a> covers an input-denormal or unspecified case; the <a class="ref sym-ref" href="../include/armreg.h.html#L531" title="ISS_FP_TFV" data-pop="macro ISS_FP_TFV&#10;sys/arm64/include/armreg.h:531&#10;#define ISS_FP_TFV (0x01 &lt;&lt; ISS_FP_TFV_SHIFT)">ISS_FP_TFV</a> bit indicates that a specific trapped exception occurred and selects the more precise code.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="trap.c.html#fn-672" data-pop="void do_el0_sync(struct thread *td, struct trapframe *frame)">do_el0_sync</a> <code>sys/arm64/arm64/trap.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="trap.c.html#fn-123" data-pop="static __inline void call_trapsignal(struct thread *td, int sig, int code, void *addr, int trapno)">call_trapsignal</a> <code>sys/arm64/arm64/trap.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-492">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">handle_moe</h3>
+          <div class="function-sig"><code>static void handle_moe(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, struct <a class="ref sym-ref" href="../include/frame.h.html#L46" title="trapframe" data-pop="struct trapframe&#10;sys/arm64/include/frame.h:46&#10;struct trapframe { ... }&#10;Layout: sizeof 288 B, align 8, 7 fields">trapframe</a> *<a class="ref sym-ref" href="../include/frame.h.html#L67" title="frame" data-pop="struct frame&#10;sys/arm64/include/frame.h:67&#10;struct frame { ... }&#10;Layout: sizeof 4 B, align 4, 1 fields">frame</a>, uint64_t esr)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L492">line 492</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Emulate the ARMv8.3 memory-operation (MTE/LSE) prologue and epilogue instructions SET and CPY, which trap as <a class="ref sym-ref" href="../include/armreg.h.p2.html#L680" title="EXCP_MOE" data-pop="macro EXCP_MOE&#10;sys/arm64/include/armreg.h:680&#10;#define EXCP_MOE 0x27 /* Memory Operation Exception */">EXCP_MOE</a> when the kernel does not implement them. These instructions are used by library memcpy implementations to set up a copy loop; the handler reconstructs the register state the instructions would have produced, following the CNTMJ and MWFQH rules from the Arm ARM, and rewinds ELR so the instruction is re-executed after the fixup. Without this, userland memcpy would fault on every call.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="trap.c.html#fn-672" data-pop="void do_el0_sync(struct thread *td, struct trapframe *frame)">do_el0_sync</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="trap.c.html#fn-555" data-pop="void NO_PERTHREAD_SSP do_el1h_sync(struct thread *td, struct trapframe *frame)">do_el1h_sync</a> <code>sys/arm64/arm64/trap.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-555">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">do_el1h_sync</h3>
+          <div class="function-sig"><code>void NO_PERTHREAD_SSP do_el1h_sync(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, struct <a class="ref sym-ref" href="../include/frame.h.html#L46" title="trapframe" data-pop="struct trapframe&#10;sys/arm64/include/frame.h:46&#10;struct trapframe { ... }&#10;Layout: sizeof 288 B, align 8, 7 fields">trapframe</a> *<a class="ref sym-ref" href="../include/frame.h.html#L67" title="frame" data-pop="struct frame&#10;sys/arm64/include/frame.h:67&#10;struct frame { ... }&#10;Layout: sizeof 4 B, align 4, 1 fields">frame</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L555">line 555</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>See the comment above <a class="ref sym-ref" href="trap.c.html#fn-271" title="data_abort" data-pop="function data_abort&#10;sys/arm64/arm64/trap.c:271&#10;static void NO_PERTHREAD_SSP data_abort(struct thread *td, struct trapframe *frame, uint64_t esr, uint64_t far, int lower)">data_abort</a>().</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">9</span></div>
+          <ul><li><a href="trap.c.html#fn-492" data-pop="static void handle_moe(struct thread *td, struct trapframe *frame, uint64_t esr)">handle_moe</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="../../kern/subr_asan.c.html#fn-258" data-pop="void kasan_mark(const void *addr, size_t size, size_t redzsize, uint8_t code)">kasan_mark</a> <code>sys/kern/subr_asan.c</code></li><li><a href="../../kern/subr_kdb.c.html#fn-740" data-pop="int kdb_trap(int type, int code, struct trapframe *tf)">kdb_trap</a> <code>sys/kern/subr_kdb.c</code></li><li><a href="../../kern/subr_msan.c.html#fn-555" data-pop="void kmsan_mark(const void *addr, size_t size, uint8_t c)">kmsan_mark</a> <code>sys/kern/subr_msan.c</code></li><li><a href="../../kern/kern_shutdown.c.p2.html#fn-882" data-pop="void panic(const char *fmt, ...)">panic</a> <code>sys/kern/kern_shutdown.c</code></li><li><a href="trap.c.html#fn-428" data-pop="static void print_gp_register(const char *name, uint64_t value)">print_gp_register</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="trap.c.html#fn-452" data-pop="static void print_registers(struct trapframe *frame)">print_registers</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li><li><a href="vfp.c.html#fn-733" data-pop="void vfp_restore_state(void)">vfp_restore_state</a> <code>sys/arm64/arm64/vfp.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-672">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">do_el0_sync</h3>
+          <div class="function-sig"><code>void do_el0_sync(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, struct <a class="ref sym-ref" href="../include/frame.h.html#L46" title="trapframe" data-pop="struct trapframe&#10;sys/arm64/include/frame.h:46&#10;struct trapframe { ... }&#10;Layout: sizeof 288 B, align 8, 7 fields">trapframe</a> *<a class="ref sym-ref" href="../include/frame.h.html#L67" title="frame" data-pop="struct frame&#10;sys/arm64/include/frame.h:67&#10;struct frame { ... }&#10;Layout: sizeof 4 B, align 4, 1 fields">frame</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L672">line 672</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Handle a synchronous exception taken from user mode (EL0). This is the entry point for system calls, user page faults and every user-visible exception. Interrupts are enabled early because user-mode traps carry no kernel locks, and each case either fixes up the trapframe, delivers a signal to the process, or panics. The skip_userret flag suppresses the trailing <a class="ref sym-ref" href="../../kern/subr_trap.c.html#fn-86" title="userret" data-pop="function userret&#10;sys/kern/subr_trap.c:86&#10;void userret(struct thread *td, struct trapframe *frame)">userret</a>() for the case where the syscall path has already performed the return-to-user work.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="trap.c.html#L78"><code>sys/arm64/arm64/trap.c:78</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">20</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="trap.c.html#fn-123" data-pop="static __inline void call_trapsignal(struct thread *td, int sig, int code, void *addr, int trapno)">call_trapsignal</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="../../riscv/riscv/trap.c.html#fn-84" data-pop="static __inline void call_trapsignal(struct thread *td, int sig, int code, void *addr, int trapno)">call_trapsignal</a> <code>sys/riscv/riscv/trap.c</code></li><li><a href="trap.c.html#fn-470" data-pop="static void fpe_trap(struct thread *td, void *addr, uint32_t exception)">fpe_trap</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="trap.c.html#fn-492" data-pop="static void handle_moe(struct thread *td, struct trapframe *frame, uint64_t esr)">handle_moe</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="../../kern/subr_asan.c.html#fn-258" data-pop="void kasan_mark(const void *addr, size_t size, size_t redzsize, uint8_t code)">kasan_mark</a> <code>sys/kern/subr_asan.c</code></li><li><a href="../../kern/subr_msan.c.html#fn-555" data-pop="void kmsan_mark(const void *addr, size_t size, uint8_t c)">kmsan_mark</a> <code>sys/kern/subr_msan.c</code></li><li><a href="../../contrib/openzfs/lib/libzpool/kernel.c.p2.html#fn-716" data-pop="__attribute__((noreturn)) void panic(const char *fmt, ...)">panic</a> <code>sys/contrib/openzfs/lib/libzpool/kernel.c</code></li><li><a href="../../kern/kern_shutdown.c.p2.html#fn-882" data-pop="void panic(const char *fmt, ...)">panic</a> <code>sys/kern/kern_shutdown.c</code></li><li><a href="trap.c.html#fn-428" data-pop="static void print_gp_register(const char *name, uint64_t value)">print_gp_register</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="trap.c.html#fn-452" data-pop="static void print_registers(struct trapframe *frame)">print_registers</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li><li><a href="trap.c.html#fn-197" data-pop="static bool svc_handler(struct thread *td, struct trapframe *frame)">svc_handler</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="vfp.c.html#fn-744" data-pop="bool sve_restore_state(struct thread *td)">sve_restore_state</a> <code>sys/arm64/arm64/vfp.c</code></li><li><a href="undefined.c.html#fn-405" data-pop="int undef_insn(struct trapframe *frame)">undef_insn</a> <code>sys/arm64/arm64/undefined.c</code></li><li><a href="../../kern/subr_trap.c.html#fn-86" data-pop="void userret(struct thread *td, struct trapframe *frame)">userret</a> <code>sys/kern/subr_trap.c</code></li><li><a href="vfp.c.html#fn-733" data-pop="void vfp_restore_state(void)">vfp_restore_state</a> <code>sys/arm64/arm64/vfp.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-826">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">do_serror</h3>
+          <div class="function-sig"><code>void do_serror(struct <a class="ref sym-ref" href="../include/frame.h.html#L46" title="trapframe" data-pop="struct trapframe&#10;sys/arm64/include/frame.h:46&#10;struct trapframe { ... }&#10;Layout: sizeof 288 B, align 8, 7 fields">trapframe</a> *<a class="ref sym-ref" href="../include/frame.h.html#L67" title="frame" data-pop="struct frame&#10;sys/arm64/include/frame.h:67&#10;struct frame { ... }&#10;Layout: sizeof 4 B, align 4, 1 fields">frame</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L826">line 826</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>TODO: We will need to handle these later when we support ARMv8.2 RAS.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="trap.c.html#L80"><code>sys/arm64/arm64/trap.c:80</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">7</span></div>
+          <ul><li><a href="../../kern/subr_asan.c.html#fn-258" data-pop="void kasan_mark(const void *addr, size_t size, size_t redzsize, uint8_t code)">kasan_mark</a> <code>sys/kern/subr_asan.c</code></li><li><a href="../../kern/subr_msan.c.html#fn-555" data-pop="void kmsan_mark(const void *addr, size_t size, uint8_t c)">kmsan_mark</a> <code>sys/kern/subr_msan.c</code></li><li><a href="../../contrib/openzfs/lib/libzpool/kernel.c.p2.html#fn-716" data-pop="__attribute__((noreturn)) void panic(const char *fmt, ...)">panic</a> <code>sys/contrib/openzfs/lib/libzpool/kernel.c</code></li><li><a href="../../kern/kern_shutdown.c.p2.html#fn-882" data-pop="void panic(const char *fmt, ...)">panic</a> <code>sys/kern/kern_shutdown.c</code></li><li><a href="trap.c.html#fn-428" data-pop="static void print_gp_register(const char *name, uint64_t value)">print_gp_register</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="trap.c.html#fn-452" data-pop="static void print_registers(struct trapframe *frame)">print_registers</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-843">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">unhandled_exception</h3>
+          <div class="function-sig"><code>void unhandled_exception(struct <a class="ref sym-ref" href="../include/frame.h.html#L46" title="trapframe" data-pop="struct trapframe&#10;sys/arm64/include/frame.h:46&#10;struct trapframe { ... }&#10;Layout: sizeof 288 B, align 8, 7 fields">trapframe</a> *<a class="ref sym-ref" href="../include/frame.h.html#L67" title="frame" data-pop="struct frame&#10;sys/arm64/include/frame.h:67&#10;struct frame { ... }&#10;Layout: sizeof 4 B, align 4, 1 fields">frame</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L843">line 843</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Catch-all for exception classes the vector table could not classify. As with SError, the full register state is printed and the kernel panics, since there is no safe way to continue from an unrecognised exception.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="trap.c.html#L81"><code>sys/arm64/arm64/trap.c:81</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">7</span></div>
+          <ul><li><a href="../../kern/subr_asan.c.html#fn-258" data-pop="void kasan_mark(const void *addr, size_t size, size_t redzsize, uint8_t code)">kasan_mark</a> <code>sys/kern/subr_asan.c</code></li><li><a href="../../kern/subr_msan.c.html#fn-555" data-pop="void kmsan_mark(const void *addr, size_t size, uint8_t c)">kmsan_mark</a> <code>sys/kern/subr_msan.c</code></li><li><a href="../../contrib/openzfs/lib/libzpool/kernel.c.p2.html#fn-716" data-pop="__attribute__((noreturn)) void panic(const char *fmt, ...)">panic</a> <code>sys/contrib/openzfs/lib/libzpool/kernel.c</code></li><li><a href="../../kern/kern_shutdown.c.p2.html#fn-882" data-pop="void panic(const char *fmt, ...)">panic</a> <code>sys/kern/kern_shutdown.c</code></li><li><a href="trap.c.html#fn-428" data-pop="static void print_gp_register(const char *name, uint64_t value)">print_gp_register</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="trap.c.html#fn-452" data-pop="static void print_registers(struct trapframe *frame)">print_registers</a> <code>sys/arm64/arm64/trap.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

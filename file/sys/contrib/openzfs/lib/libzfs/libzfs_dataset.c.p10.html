@@ -1,0 +1,1734 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../../../../../../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../../../../../../assets/chroma.css">
+<link rel="stylesheet" href="../../../../../../assets/chroma-light.css">
+<link rel="stylesheet" href="../../../../../../assets/style.css">
+</head>
+<body data-root="../../../../../../" data-search-src="../../../../../../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../../../../../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../../../../../../index.html">Home</a>
+      <a class="" href="../../../../../../boot.html">Boot Guide</a>
+      <a class="" href="../../../../../../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="active" href="../../../../../../files.html">Source Files</a>
+      <a class="" href="../../../../../../manpages.html">Man Pages</a>
+      <a class="" href="../../../../../../handbook.html">Developer Handbook</a>
+      <a class="" href="../../../../../../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../../../../../files.html">Source Files</a><span class="sep">/</span><a href="../../../../../../file/sys/">sys</a><span class="sep">/</span><a href="../../../../../../file/sys/contrib/">contrib</a><span class="sep">/</span><a href="../../../../../../file/sys/contrib/openzfs/">openzfs</a><span class="sep">/</span><a href="../../../../../../file/sys/contrib/openzfs/lib/">lib</a><span class="sep">/</span><a href="../../../../../../file/sys/contrib/openzfs/lib/libzfs/">libzfs</a><span class="sep">/</span><span>libzfs_dataset.c</span>
+</nav>
+
+<header class="file-head">
+  <div>
+    <h1 class="file-title">libzfs_dataset.c</h1>
+    <div class="file-path"><code>sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c</code></div>
+    
+  </div>
+  <div class="file-stats">
+    <span class="badge annotated">Annotated</span>
+    <span class="pill">C</span>
+    <span class="pill">5,658 lines</span>
+    <span class="pill">141.8 KiB</span>
+    
+    <label class="arch-select file-arch-select" title="Kernel architecture used to compute inactive #if branches in this source viewer">
+      <span class="arch-select-label">inactive #if</span>
+      <select id="arch-select" aria-label="Preprocessor architecture for inactive #if branches">
+        <option value="amd64">amd64</option>
+        <option value="arm64">arm64</option>
+        <option value="riscv">riscv</option>
+      </select>
+    </label>
+    
+  </div>
+</header>
+
+
+
+
+
+
+<div class="tabs" role="tablist" aria-label="File views">
+  <button class="tab active" type="button" data-tab="annotated" role="tab" aria-selected="true">Side by side</button>
+  <button class="tab" type="button" data-tab="functions" role="tab" aria-selected="false">Functions <span class="tab-count">5</span></button>
+  <button class="tab" type="button" data-tab="types" role="tab" aria-selected="false">Struct layouts <span class="tab-count">0</span></button>
+  <button class="tab" type="button" data-tab="clang" role="tab" aria-selected="false">Clang facts</button>
+  <button class="tab" type="button" data-tab="source" role="tab" aria-selected="false">Source</button>
+  <button class="tab" type="button" data-tab="commented" role="tab" aria-selected="false">Commented code</button>
+</div>
+
+
+
+
+<div class="code-panel" id="view-annotated" data-view="annotated" role="tabpanel">
+  <div class="annotation-note">
+    <span><strong>AI-assisted annotations</strong>, aligned to the original source by line diff. Click any linked symbol, function or file reference to jump to its definition, call graph or man page; switch tabs for plain source or the full commented copy.</span>
+    <a class="btn btn-small" href="#source">Plain source view</a>
+  </div>
+  
+  <div class="annotation-version" data-version="Qwen4-35B-A3B">
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 5,401–5,658 of 5,658</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="libzfs_dataset.c.p9.html?view=annotated" rel="prev">← Prev</a>
+    <a class="pager-num" href="libzfs_dataset.c.html?view=annotated">1</a><a class="pager-num" href="libzfs_dataset.c.p2.html?view=annotated">2</a><a class="pager-num" href="libzfs_dataset.c.p3.html?view=annotated">3</a><a class="pager-num" href="libzfs_dataset.c.p4.html?view=annotated">4</a><a class="pager-num" href="libzfs_dataset.c.p5.html?view=annotated">5</a><a class="pager-num" href="libzfs_dataset.c.p6.html?view=annotated">6</a><a class="pager-num" href="libzfs_dataset.c.p7.html?view=annotated">7</a><a class="pager-num" href="libzfs_dataset.c.p8.html?view=annotated">8</a><a class="pager-num" href="libzfs_dataset.c.p9.html?view=annotated">9</a><span class="pager-num current" aria-current="page">10</span>
+    
+  </div>
+</nav>
+
+    <div class="diff-view" role="table" aria-label="Source with side-by-side annotations">
+      
+      <div class="diff-row" id="S5401">
+        <a class="diff-ln" href="#S5401" aria-label="Link to line 5401" title="Link to line 5401">5401</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5402">
+        <a class="diff-ln" href="#S5402" aria-label="Link to line 5402" title="Link to line 5402">5402</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Every raidz allocation is sized to be a multiple of nparity+1 sectors.  That</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5403">
+        <a class="diff-ln" href="#S5403" aria-label="Link to line 5403" title="Link to line 5403">5403</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * is, every raidz1 allocation will be a multiple of 2 sectors, raidz2</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5404">
+        <a class="diff-ln" href="#S5404" aria-label="Link to line 5404" title="Link to line 5404">5404</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * allocations are a multiple of 3 sectors, and raidz3 allocations are a</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5405">
+        <a class="diff-ln" href="#S5405" aria-label="Link to line 5405" title="Link to line 5405">5405</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * multiple of of 4 sectors.  When a block does not fill the required number of</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5406">
+        <a class="diff-ln" href="#S5406" aria-label="Link to line 5406" title="Link to line 5406">5406</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * sectors, skip blocks (sectors) are used.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5407">
+        <a class="diff-ln" href="#S5407" aria-label="Link to line 5407" title="Link to line 5407">5407</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5408">
+        <a class="diff-ln" href="#S5408" aria-label="Link to line 5408" title="Link to line 5408">5408</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * An 8k block being written to a raidz vdev may be written as follows:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5409">
+        <a class="diff-ln" href="#S5409" aria-label="Link to line 5409" title="Link to line 5409">5409</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5410">
+        <a class="diff-ln" href="#S5410" aria-label="Link to line 5410" title="Link to line 5410">5410</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * +-------+-------+-------+-------+-------+</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5411">
+        <a class="diff-ln" href="#S5411" aria-label="Link to line 5411" title="Link to line 5411">5411</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * | disk1 | disk2 | disk3 | disk4 | disk5 |</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5412">
+        <a class="diff-ln" href="#S5412" aria-label="Link to line 5412" title="Link to line 5412">5412</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * +-------+-------+-------+-------+-------+</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5413">
+        <a class="diff-ln" href="#S5413" aria-label="Link to line 5413" title="Link to line 5413">5413</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * |  P0   |  D0   |  <a class="ref sym-ref" href="../../../../netpfil/ipfw/ip_dn_private.h.html#L43" title="D1" data-pop="macro D1&#10;sys/netpfil/ipfw/ip_dn_private.h:43&#10;#define D1(fmt, ...) do {} while (0)">D1</a>   |  S0   |       |</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5414">
+        <a class="diff-ln" href="#S5414" aria-label="Link to line 5414" title="Link to line 5414">5414</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * +-------+-------+-------+-------+-------+</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5415">
+        <a class="diff-ln" href="#S5415" aria-label="Link to line 5415" title="Link to line 5415">5415</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5416">
+        <a class="diff-ln" href="#S5416" aria-label="Link to line 5416" title="Link to line 5416">5416</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * In order to maintain the nparity+1 allocation size, a skip block (S0) was</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5417">
+        <a class="diff-ln" href="#S5417" aria-label="Link to line 5417" title="Link to line 5417">5417</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * added.  For this 8k block, the pool's allocated and free properties are</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5418">
+        <a class="diff-ln" href="#S5418" aria-label="Link to line 5418" title="Link to line 5418">5418</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * adjusted by 16k and the dataset's referenced is increased by 16k * 128k /</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5419">
+        <a class="diff-ln" href="#S5419" aria-label="Link to line 5419" title="Link to line 5419">5419</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * 160k.  Again, 128k is from <a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p4.html#L1961" title="SPA_OLD_MAXBLOCKSIZE" data-pop="macro SPA_OLD_MAXBLOCKSIZE&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:1961&#10;#define SPA_OLD_MAXBLOCKSIZE (1ULL &lt;&lt; SPA_OLD_MAXBLOCKSHIFT)">SPA_OLD_MAXBLOCKSIZE</a> and 160k is as calculated in</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5420">
+        <a class="diff-ln" href="#S5420" aria-label="Link to line 5420" title="Link to line 5420">5420</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * the 128k block example above.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5421">
+        <a class="diff-ln" href="#S5421" aria-label="Link to line 5421" title="Link to line 5421">5421</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5422">
+        <a class="diff-ln" href="#S5422" aria-label="Link to line 5422" title="Link to line 5422">5422</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * The situation is slightly different for dRAID since the minimum allocation</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5423">
+        <a class="diff-ln" href="#S5423" aria-label="Link to line 5423" title="Link to line 5423">5423</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * size is the full group width.  The same 8K block above would be written as</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5424">
+        <a class="diff-ln" href="#S5424" aria-label="Link to line 5424" title="Link to line 5424">5424</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * follows in a dRAID group:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5425">
+        <a class="diff-ln" href="#S5425" aria-label="Link to line 5425" title="Link to line 5425">5425</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5426">
+        <a class="diff-ln" href="#S5426" aria-label="Link to line 5426" title="Link to line 5426">5426</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * +-------+-------+-------+-------+-------+</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5427">
+        <a class="diff-ln" href="#S5427" aria-label="Link to line 5427" title="Link to line 5427">5427</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * | disk1 | disk2 | disk3 | disk4 | disk5 |</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5428">
+        <a class="diff-ln" href="#S5428" aria-label="Link to line 5428" title="Link to line 5428">5428</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * +-------+-------+-------+-------+-------+</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5429">
+        <a class="diff-ln" href="#S5429" aria-label="Link to line 5429" title="Link to line 5429">5429</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * |  P0   |  D0   |  <a class="ref sym-ref" href="../../../../netpfil/ipfw/ip_dn_private.h.html#L43" title="D1" data-pop="macro D1&#10;sys/netpfil/ipfw/ip_dn_private.h:43&#10;#define D1(fmt, ...) do {} while (0)">D1</a>   |  S0   |  S1   |</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5430">
+        <a class="diff-ln" href="#S5430" aria-label="Link to line 5430" title="Link to line 5430">5430</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * +-------+-------+-------+-------+-------+</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5431">
+        <a class="diff-ln" href="#S5431" aria-label="Link to line 5431" title="Link to line 5431">5431</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5432">
+        <a class="diff-ln" href="#S5432" aria-label="Link to line 5432" title="Link to line 5432">5432</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Compression may lead to a variety of block sizes being written for the same</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5433">
+        <a class="diff-ln" href="#S5433" aria-label="Link to line 5433" title="Link to line 5433">5433</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * volume or file.  There is no clear way to reserve just the amount of space</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5434">
+        <a class="diff-ln" href="#S5434" aria-label="Link to line 5434" title="Link to line 5434">5434</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * that will be required, so the worst case (no compression) is assumed.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5435">
+        <a class="diff-ln" href="#S5435" aria-label="Link to line 5435" title="Link to line 5435">5435</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Note that metadata blocks will typically be compressed, so the reservation</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5436">
+        <a class="diff-ln" href="#S5436" aria-label="Link to line 5436" title="Link to line 5436">5436</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * size returned by <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#fn-5587" title="zvol_volsize_to_reservation" data-pop="function zvol_volsize_to_reservation&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5587&#10;uint64_t zvol_volsize_to_reservation(zpool_handle_t *zph, uint64_t volsize, nvlist_t *props)&#10;Attributes: default">zvol_volsize_to_reservation</a>() will generally be slightly</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5437">
+        <a class="diff-ln" href="#S5437" aria-label="Link to line 5437" title="Link to line 5437">5437</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * larger than the maximum that the volume can reference.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5438">
+        <a class="diff-ln" href="#S5438" aria-label="Link to line 5438" title="Link to line 5438">5438</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5439">
+        <a class="diff-ln" href="#S5439" aria-label="Link to line 5439" title="Link to line 5439">5439</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5440">
+        <a class="diff-ln" href="#S5440" aria-label="Link to line 5440" title="Link to line 5440">5440</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5441">
+        <a class="diff-ln" href="#S5441" aria-label="Link to line 5441" title="Link to line 5441">5441</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Derived from function of same name in module/zfs/vdev_raidz.c.  Returns the</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5442">
+        <a class="diff-ln" href="#S5442" aria-label="Link to line 5442" title="Link to line 5442">5442</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * amount of space (in bytes) that will be allocated for the specified block</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5443">
+        <a class="diff-ln" href="#S5443" aria-label="Link to line 5443" title="Link to line 5443">5443</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * size. Note that the "referenced" space accounted will be less than this, but</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5444">
+        <a class="diff-ln" href="#S5444" aria-label="Link to line 5444" title="Link to line 5444">5444</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * not necessarily equal to "blksize", due to RAIDZ deflation.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5445">
+        <a class="diff-ln" href="#S5445" aria-label="Link to line 5445" title="Link to line 5445">5445</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S5446">
+        <a class="diff-ln" href="#S5446" aria-label="Link to line 5446" title="Link to line 5446">5446</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">uint64_t</span></code></pre></div>
+        <div class="diff-ann"><p>The comment block that follows documents RAIDZ deflation, which is the model used by <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#fn-5484" title="volsize_from_vdevs" data-pop="function volsize_from_vdevs&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5484&#10;static uint64_t volsize_from_vdevs(zpool_handle_t *zhp, uint64_t nblocks, uint64_t blksize)">volsize_from_vdevs</a>() and <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#fn-5587" title="zvol_volsize_to_reservation" data-pop="function zvol_volsize_to_reservation&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5587&#10;uint64_t zvol_volsize_to_reservation(zpool_handle_t *zph, uint64_t volsize, nvlist_t *props)&#10;Attributes: default">zvol_volsize_to_reservation</a>() below: a dataset is charged for space as if it were written with 128KB blocks, even when the actual blocks are smaller and therefore proportionally more expensive in parity and skip sectors. Understanding this is necessary to see why the reservation computed for a zvol is larger than the raw volume size.</p><p>Mirror of the kernel's raidz allocation sizing: round the block up to whole 2^ashift sectors, add the parity sectors spread across the data disks, then round up to a multiple of nparity+1 sectors because every raidz allocation must fill a full stripe width. The result is the physical space consumed, which is larger than the space charged to the dataset.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S5447">
+        <a class="diff-ln" href="#S5447" aria-label="Link to line 5447" title="Link to line 5447">5447</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#fn-5447">vdev_raidz_psize_to_asize</a></span><span class="p">(</span><span class="kt">uint64_t</span> <span class="bind-def" data-bind="v5447:36:ndisks" data-bind-kind="def">ndisks</span><span class="p">,</span> <span class="kt">uint64_t</span> <span class="bind-def" data-bind="v5447:53:nparity" data-bind-kind="def">nparity</span><span class="p">,</span> <span class="kt">uint64_t</span> <span class="bind-def" data-bind="v5447:71:ashift" data-bind-kind="def">ashift</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5448">
+        <a class="diff-ln" href="#S5448" aria-label="Link to line 5448" title="Link to line 5448">5448</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="kt">uint64_t</span> <span class="bind-def" data-bind="v5448:14:blksize" data-bind-kind="def">blksize</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5449">
+        <a class="diff-ln" href="#S5449" aria-label="Link to line 5449" title="Link to line 5449">5449</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5450">
+        <a class="diff-ln" href="#S5450" aria-label="Link to line 5450" title="Link to line 5450">5450</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">uint64_t</span> <span class="bind-def" data-bind="v5450:11:asize" data-bind-kind="def">asize</span><span class="p">,</span> <span class="bind-def" data-bind="v5450:18:ndata" data-bind-kind="def">ndata</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5451">
+        <a class="diff-ln" href="#S5451" aria-label="Link to line 5451" title="Link to line 5451">5451</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5452">
+        <a class="diff-ln" href="#S5452" aria-label="Link to line 5452" title="Link to line 5452">5452</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../include/os/freebsd/spl/sys/debug.h.html#L265" data-pop="macro ASSERT3U&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/debug.h:265&#10;#define ASSERT3U(x, y, z) \">ASSERT3U</a></span><span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5447" data-pop="variable ndisks&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5447&#10;uint64_t ndisks" data-bind="v5447:36:ndisks" data-bind-kind="use">ndisks</a><span class="p">,</span> <span class="o">&gt;</span><span class="p">,</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5447" data-pop="variable nparity&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5447&#10;uint64_t nparity" data-bind="v5447:53:nparity" data-bind-kind="use">nparity</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5453">
+        <a class="diff-ln" href="#S5453" aria-label="Link to line 5453" title="Link to line 5453">5453</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5450" data-pop="variable ndata&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5450&#10;uint64_t asize, ndata;" data-bind="v5450:18:ndata" data-bind-kind="use">ndata</a> <span class="o">=</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5447" data-pop="variable ndisks&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5447&#10;uint64_t ndisks" data-bind="v5447:36:ndisks" data-bind-kind="use">ndisks</a> <span class="o">-</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5447" data-pop="variable nparity&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5447&#10;uint64_t nparity" data-bind="v5447:53:nparity" data-bind-kind="use">nparity</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5454">
+        <a class="diff-ln" href="#S5454" aria-label="Link to line 5454" title="Link to line 5454">5454</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5450" data-pop="variable asize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5450&#10;uint64_t asize, ndata;" data-bind="v5450:11:asize" data-bind-kind="use">asize</a> <span class="o">=</span> <span class="p">((</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5448" data-pop="variable blksize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5448&#10;uint64_t blksize" data-bind="v5448:14:blksize" data-bind-kind="use">blksize</a> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&gt;&gt;</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5447" data-pop="variable ashift&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5447&#10;uint64_t ashift" data-bind="v5447:71:ashift" data-bind-kind="use">ashift</a><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5455">
+        <a class="diff-ln" href="#S5455" aria-label="Link to line 5455" title="Link to line 5455">5455</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5450" data-pop="variable asize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5450&#10;uint64_t asize, ndata;" data-bind="v5450:11:asize" data-bind-kind="use">asize</a> <span class="o">+=</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5447" data-pop="variable nparity&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5447&#10;uint64_t nparity" data-bind="v5447:53:nparity" data-bind-kind="use">nparity</a> <span class="o">*</span> <span class="p">((</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5450" data-pop="variable asize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5450&#10;uint64_t asize, ndata;" data-bind="v5450:11:asize" data-bind-kind="use">asize</a> <span class="o">+</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5450" data-pop="variable ndata&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5450&#10;uint64_t asize, ndata;" data-bind="v5450:18:ndata" data-bind-kind="use">ndata</a> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5450" data-pop="variable ndata&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5450&#10;uint64_t asize, ndata;" data-bind="v5450:18:ndata" data-bind-kind="use">ndata</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5456">
+        <a class="diff-ln" href="#S5456" aria-label="Link to line 5456" title="Link to line 5456">5456</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5450" data-pop="variable asize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5450&#10;uint64_t asize, ndata;" data-bind="v5450:11:asize" data-bind-kind="use">asize</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../include/os/freebsd/spl/sys/sysmacros.h.html#L176" data-pop="macro roundup&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/sysmacros.h:176&#10;#define roundup(x, y) ((((x)+((y)-1))/(y))*(y))">roundup</a></span><span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5450" data-pop="variable asize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5450&#10;uint64_t asize, ndata;" data-bind="v5450:11:asize" data-bind-kind="use">asize</a><span class="p">,</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5447" data-pop="variable nparity&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5447&#10;uint64_t nparity" data-bind="v5447:53:nparity" data-bind-kind="use">nparity</a> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5447" data-pop="variable ashift&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5447&#10;uint64_t ashift" data-bind="v5447:71:ashift" data-bind-kind="use">ashift</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5457">
+        <a class="diff-ln" href="#S5457" aria-label="Link to line 5457" title="Link to line 5457">5457</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5458">
+        <a class="diff-ln" href="#S5458" aria-label="Link to line 5458" title="Link to line 5458">5458</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5450" data-pop="variable asize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5450&#10;uint64_t asize, ndata;" data-bind="v5450:11:asize" data-bind-kind="use">asize</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5459">
+        <a class="diff-ln" href="#S5459" aria-label="Link to line 5459" title="Link to line 5459">5459</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5460">
+        <a class="diff-ln" href="#S5460" aria-label="Link to line 5460" title="Link to line 5460">5460</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5461">
+        <a class="diff-ln" href="#S5461" aria-label="Link to line 5461" title="Link to line 5461">5461</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5462">
+        <a class="diff-ln" href="#S5462" aria-label="Link to line 5462" title="Link to line 5462">5462</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Derived from function of same name in module/zfs/vdev_draid.c.  Returns the</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5463">
+        <a class="diff-ln" href="#S5463" aria-label="Link to line 5463" title="Link to line 5463">5463</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * amount of space (in bytes) that will be allocated for the specified block</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5464">
+        <a class="diff-ln" href="#S5464" aria-label="Link to line 5464" title="Link to line 5464">5464</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * size.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5465">
+        <a class="diff-ln" href="#S5465" aria-label="Link to line 5465" title="Link to line 5465">5465</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S5466">
+        <a class="diff-ln" href="#S5466" aria-label="Link to line 5466" title="Link to line 5466">5466</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">uint64_t</span></code></pre></div>
+        <div class="diff-ann"><p>dRAID counterpart: dRAID always writes a full group width, so the allocation is the number of rows needed times the total number of disks, in units of 2^ashift bytes.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S5467">
+        <a class="diff-ln" href="#S5467" aria-label="Link to line 5467" title="Link to line 5467">5467</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#fn-5467">vdev_draid_psize_to_asize</a></span><span class="p">(</span><span class="kt">uint64_t</span> <span class="bind-def" data-bind="v5467:36:ndisks" data-bind-kind="def">ndisks</span><span class="p">,</span> <span class="kt">uint64_t</span> <span class="bind-def" data-bind="v5467:53:nparity" data-bind-kind="def">nparity</span><span class="p">,</span> <span class="kt">uint64_t</span> <span class="bind-def" data-bind="v5467:71:ashift" data-bind-kind="def">ashift</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5468">
+        <a class="diff-ln" href="#S5468" aria-label="Link to line 5468" title="Link to line 5468">5468</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="kt">uint64_t</span> <span class="bind-def" data-bind="v5468:14:blksize" data-bind-kind="def">blksize</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5469">
+        <a class="diff-ln" href="#S5469" aria-label="Link to line 5469" title="Link to line 5469">5469</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5470">
+        <a class="diff-ln" href="#S5470" aria-label="Link to line 5470" title="Link to line 5470">5470</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../include/os/freebsd/spl/sys/debug.h.html#L265" data-pop="macro ASSERT3U&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/debug.h:265&#10;#define ASSERT3U(x, y, z) \">ASSERT3U</a></span><span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5467" data-pop="variable ndisks&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5467&#10;uint64_t ndisks" data-bind="v5467:36:ndisks" data-bind-kind="use">ndisks</a><span class="p">,</span> <span class="o">&gt;</span><span class="p">,</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5467" data-pop="variable nparity&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5467&#10;uint64_t nparity" data-bind="v5467:53:nparity" data-bind-kind="use">nparity</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5471">
+        <a class="diff-ln" href="#S5471" aria-label="Link to line 5471" title="Link to line 5471">5471</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">uint64_t</span> <span class="bind-def" data-bind="v5471:11:ndata" data-bind-kind="def">ndata</span> <span class="o">=</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5467" data-pop="variable ndisks&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5467&#10;uint64_t ndisks" data-bind="v5467:36:ndisks" data-bind-kind="use">ndisks</a> <span class="o">-</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5467" data-pop="variable nparity&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5467&#10;uint64_t nparity" data-bind="v5467:53:nparity" data-bind-kind="use">nparity</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5472">
+        <a class="diff-ln" href="#S5472" aria-label="Link to line 5472" title="Link to line 5472">5472</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">uint64_t</span> <span class="bind-def" data-bind="v5472:11:rows" data-bind-kind="def">rows</span> <span class="o">=</span> <span class="p">((</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5468" data-pop="variable blksize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5468&#10;uint64_t blksize" data-bind="v5468:14:blksize" data-bind-kind="use">blksize</a> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5471" data-pop="variable ndata&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5471&#10;uint64_t ndata = ndisks - nparity;" data-bind="v5471:11:ndata" data-bind-kind="use">ndata</a> <span class="o">&lt;&lt;</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5467" data-pop="variable ashift&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5467&#10;uint64_t ashift" data-bind="v5467:71:ashift" data-bind-kind="use">ashift</a><span class="p">))</span> <span class="o">+</span> <span class="mi">1</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5473">
+        <a class="diff-ln" href="#S5473" aria-label="Link to line 5473" title="Link to line 5473">5473</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">uint64_t</span> <span class="bind-def" data-bind="v5473:11:asize" data-bind-kind="def">asize</span> <span class="o">=</span> <span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5472" data-pop="variable rows&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5472&#10;uint64_t rows = ((blksize - 1) / (ndata &lt;&lt; ashift)) + 1;" data-bind="v5472:11:rows" data-bind-kind="use">rows</a> <span class="o">*</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5467" data-pop="variable ndisks&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5467&#10;uint64_t ndisks" data-bind="v5467:36:ndisks" data-bind-kind="use">ndisks</a><span class="p">)</span> <span class="o">&lt;&lt;</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5467" data-pop="variable ashift&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5467&#10;uint64_t ashift" data-bind="v5467:71:ashift" data-bind-kind="use">ashift</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5474">
+        <a class="diff-ln" href="#S5474" aria-label="Link to line 5474" title="Link to line 5474">5474</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5475">
+        <a class="diff-ln" href="#S5475" aria-label="Link to line 5475" title="Link to line 5475">5475</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5473" data-pop="variable asize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5473&#10;uint64_t asize = (rows * ndisks) &lt;&lt; ashift;" data-bind="v5473:11:asize" data-bind-kind="use">asize</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5476">
+        <a class="diff-ln" href="#S5476" aria-label="Link to line 5476" title="Link to line 5476">5476</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5477">
+        <a class="diff-ln" href="#S5477" aria-label="Link to line 5477" title="Link to line 5477">5477</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5478">
+        <a class="diff-ln" href="#S5478" aria-label="Link to line 5478" title="Link to line 5478">5478</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5479">
+        <a class="diff-ln" href="#S5479" aria-label="Link to line 5479" title="Link to line 5479">5479</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Determine how much space will be allocated if it lands on the most space-</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5480">
+        <a class="diff-ln" href="#S5480" aria-label="Link to line 5480" title="Link to line 5480">5480</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * inefficient top-level vdev.  Returns the size in bytes required to store one</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5481">
+        <a class="diff-ln" href="#S5481" aria-label="Link to line 5481" title="Link to line 5481">5481</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * copy of the volume data.  See theory comment above.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5482">
+        <a class="diff-ln" href="#S5482" aria-label="Link to line 5482" title="Link to line 5482">5482</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S5483">
+        <a class="diff-ln" href="#S5483" aria-label="Link to line 5483" title="Link to line 5483">5483</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">uint64_t</span></code></pre></div>
+        <div class="diff-ann"><p>Compute how much space nblocks of blksize would consume on the most space-inefficient top-level vdev in the pool. Only raidz and dRAID vdevs are considered; for each one the allocation for the requested block size is scaled by the ratio of the 128KB reference allocation, which is the deflation model described above, and the largest result across all vdevs is returned. If the pool configuration cannot be read, or no raidz/dRAID vdev is present, the plain nblocks * blksize is used.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S5484">
+        <a class="diff-ln" href="#S5484" aria-label="Link to line 5484" title="Link to line 5484">5484</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#fn-5484">volsize_from_vdevs</a></span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../include/libzfs.h.html#L207" data-pop="typedef zpool_handle_t&#10;sys/contrib/openzfs/include/libzfs.h:207&#10;typedef struct zpool_handle zpool_handle_t;&#10;Alias: zpool_handle_t → struct zpool_handle&#10;Canonical: struct zpool_handle">zpool_handle_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v5484:36:zhp" data-bind-kind="def">zhp</span><span class="p">,</span> <span class="kt">uint64_t</span> <span class="bind-def" data-bind="v5484:50:nblocks" data-bind-kind="def">nblocks</span><span class="p">,</span> <span class="kt">uint64_t</span> <span class="bind-def" data-bind="v5484:68:blksize" data-bind-kind="def">blksize</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5485">
+        <a class="diff-ln" href="#S5485" aria-label="Link to line 5485" title="Link to line 5485">5485</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5486">
+        <a class="diff-ln" href="#S5486" aria-label="Link to line 5486" title="Link to line 5486">5486</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt"><a class="ref sym-ref" href="../../include/sys/nvpair.h.html#L92" data-pop="typedef nvlist_t&#10;sys/contrib/openzfs/include/sys/nvpair.h:92&#10;typedef struct nvlist { int32_t nvl_version; uint32_t nvl_nvflag; /* persistent flags */ uint64_t nvl_priv; /* ptr to private data if not packed */ uint32_t nvl_flag; int32_t nvl_pad; /* currently not used, for alignment */ } nvlist_t;&#10;Canonical: struct nvlist (sizeof 24 B, align 8 B)">nvlist_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v5486:12:config" data-bind-kind="def">config</span><span class="p">,</span> <span class="o">*</span><span class="bind-def" data-bind="v5486:21:tree" data-bind-kind="def">tree</span><span class="p">,</span> <span class="o">**</span><span class="bind-def" data-bind="v5486:29:vdevs" data-bind-kind="def">vdevs</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5487">
+        <a class="diff-ln" href="#S5487" aria-label="Link to line 5487" title="Link to line 5487">5487</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">uint_t</span> <span class="bind-def" data-bind="v5487:9:nvdevs" data-bind-kind="def">nvdevs</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5488">
+        <a class="diff-ln" href="#S5488" aria-label="Link to line 5488" title="Link to line 5488">5488</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">uint64_t</span> <span class="bind-def" data-bind="v5488:11:ret" data-bind-kind="def">ret</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5489">
+        <a class="diff-ln" href="#S5489" aria-label="Link to line 5489" title="Link to line 5489">5489</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5490">
+        <a class="diff-ln" href="#S5490" aria-label="Link to line 5490" title="Link to line 5490">5490</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5486" data-pop="variable config&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5486&#10;nvlist_t *config, *tree, **vdevs;" data-bind="v5486:12:config" data-bind-kind="use">config</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="libzfs_config.c.html#fn-205" data-pop="function zpool_get_config&#10;sys/contrib/openzfs/lib/libzfs/libzfs_config.c:205&#10;nvlist_t * zpool_get_config(zpool_handle_t *zhp, nvlist_t **oldconfig)&#10;Attributes: default">zpool_get_config</a></span><span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5484" data-pop="variable zhp&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5484&#10;zpool_handle_t *zhp" data-bind="v5484:36:zhp" data-bind-kind="use">zhp</a><span class="p">,</span> <span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5491">
+        <a class="diff-ln" href="#S5491" aria-label="Link to line 5491" title="Link to line 5491">5491</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../module/nvpair/nvpair.c.p3.html#fn-1781" data-pop="function nvlist_lookup_nvlist&#10;sys/contrib/openzfs/module/nvpair/nvpair.c:1781&#10;int nvlist_lookup_nvlist(nvlist_t *nvl, const char *name, nvlist_t **val)&#10;Attributes: default">nvlist_lookup_nvlist</a></span><span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5486" data-pop="variable config&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5486&#10;nvlist_t *config, *tree, **vdevs;" data-bind="v5486:12:config" data-bind-kind="use">config</a><span class="p">,</span> <a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p2.html#L737" data-pop="macro ZPOOL_CONFIG_VDEV_TREE&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:737&#10;#define ZPOOL_CONFIG_VDEV_TREE &#34;vdev_tree&#34;">ZPOOL_CONFIG_VDEV_TREE</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5486" data-pop="variable tree&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5486&#10;nvlist_t *config, *tree, **vdevs;" data-bind="v5486:21:tree" data-bind-kind="use">tree</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span> <span class="o">||</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5492">
+        <a class="diff-ln" href="#S5492" aria-label="Link to line 5492" title="Link to line 5492">5492</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <span class="nf"><a class="ref sym-ref" href="../../module/nvpair/nvpair.c.p4.html#fn-1864" data-pop="function nvlist_lookup_nvlist_array&#10;sys/contrib/openzfs/module/nvpair/nvpair.c:1864&#10;int nvlist_lookup_nvlist_array(nvlist_t *nvl, const char *name, nvlist_t ***a, uint_t *n)">nvlist_lookup_nvlist_array</a></span><span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5486" data-pop="variable tree&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5486&#10;nvlist_t *config, *tree, **vdevs;" data-bind="v5486:21:tree" data-bind-kind="use">tree</a><span class="p">,</span> <a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p2.html#L739" data-pop="macro ZPOOL_CONFIG_CHILDREN&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:739&#10;#define ZPOOL_CONFIG_CHILDREN &#34;children&#34;">ZPOOL_CONFIG_CHILDREN</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5493">
+        <a class="diff-ln" href="#S5493" aria-label="Link to line 5493" title="Link to line 5493">5493</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <span class="o">&amp;</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5486" data-pop="variable vdevs&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5486&#10;nvlist_t *config, *tree, **vdevs;" data-bind="v5486:29:vdevs" data-bind-kind="use">vdevs</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5487" data-pop="variable nvdevs&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5487&#10;uint_t nvdevs;" data-bind="v5487:9:nvdevs" data-bind-kind="use">nvdevs</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5494">
+        <a class="diff-ln" href="#S5494" aria-label="Link to line 5494" title="Link to line 5494">5494</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5484" data-pop="variable nblocks&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5484&#10;uint64_t nblocks" data-bind="v5484:50:nblocks" data-bind-kind="use">nblocks</a> <span class="o">*</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5484" data-pop="variable blksize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5484&#10;uint64_t blksize" data-bind="v5484:68:blksize" data-bind-kind="use">blksize</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5495">
+        <a class="diff-ln" href="#S5495" aria-label="Link to line 5495" title="Link to line 5495">5495</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5496">
+        <a class="diff-ln" href="#S5496" aria-label="Link to line 5496" title="Link to line 5496">5496</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5497">
+        <a class="diff-ln" href="#S5497" aria-label="Link to line 5497" title="Link to line 5497">5497</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="bind-def" data-bind="v5497:11:v" data-bind-kind="def">v</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5497" data-pop="variable v&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5497&#10;int v = 0;" data-bind="v5497:11:v" data-bind-kind="use">v</a> <span class="o">&lt;</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5487" data-pop="variable nvdevs&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5487&#10;uint_t nvdevs;" data-bind="v5487:9:nvdevs" data-bind-kind="use">nvdevs</a><span class="p">;</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5497" data-pop="variable v&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5497&#10;int v = 0;" data-bind="v5497:11:v" data-bind-kind="use">v</a><span class="o">++</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5498">
+        <a class="diff-ln" href="#S5498" aria-label="Link to line 5498" title="Link to line 5498">5498</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v5498:15:type" data-bind-kind="def">type</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5499">
+        <a class="diff-ln" href="#S5499" aria-label="Link to line 5499" title="Link to line 5499">5499</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="kt">uint64_t</span> <span class="bind-def" data-bind="v5499:12:nparity" data-bind-kind="def">nparity</span><span class="p">,</span> <span class="bind-def" data-bind="v5499:21:ashift" data-bind-kind="def">ashift</span><span class="p">,</span> <span class="bind-def" data-bind="v5499:29:asize" data-bind-kind="def">asize</span><span class="p">,</span> <span class="bind-def" data-bind="v5499:36:tsize" data-bind-kind="def">tsize</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5500">
+        <a class="diff-ln" href="#S5500" aria-label="Link to line 5500" title="Link to line 5500">5500</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="kt">uint64_t</span> <span class="bind-def" data-bind="v5500:12:volsize" data-bind-kind="def">volsize</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5501">
+        <a class="diff-ln" href="#S5501" aria-label="Link to line 5501" title="Link to line 5501">5501</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5502">
+        <a class="diff-ln" href="#S5502" aria-label="Link to line 5502" title="Link to line 5502">5502</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../module/nvpair/nvpair.c.p3.html#fn-1775" data-pop="function nvlist_lookup_string&#10;sys/contrib/openzfs/module/nvpair/nvpair.c:1775&#10;int nvlist_lookup_string(const nvlist_t *nvl, const char *name, const char **val)&#10;Attributes: default">nvlist_lookup_string</a></span><span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5486" data-pop="variable vdevs&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5486&#10;nvlist_t *config, *tree, **vdevs;" data-bind="v5486:29:vdevs" data-bind-kind="use">vdevs</a><span class="p">[</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5497" data-pop="variable v&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5497&#10;int v = 0;" data-bind="v5497:11:v" data-bind-kind="use">v</a><span class="p">],</span> <a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p2.html#L738" data-pop="macro ZPOOL_CONFIG_TYPE&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:738&#10;#define ZPOOL_CONFIG_TYPE &#34;type&#34;">ZPOOL_CONFIG_TYPE</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5503">
+        <a class="diff-ln" href="#S5503" aria-label="Link to line 5503" title="Link to line 5503">5503</a>
+        <div class="diff-code"><pre class="line-code"><code>		    <span class="o">&amp;</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5498" data-pop="variable type&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5498&#10;const char *type;" data-bind="v5498:15:type" data-bind-kind="use">type</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5504">
+        <a class="diff-ln" href="#S5504" aria-label="Link to line 5504" title="Link to line 5504">5504</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">continue</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5505">
+        <a class="diff-ln" href="#S5505" aria-label="Link to line 5505" title="Link to line 5505">5505</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5506">
+        <a class="diff-ln" href="#S5506" aria-label="Link to line 5506" title="Link to line 5506">5506</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../../../libkern/strcmp.c.html#fn-42" data-pop="function strcmp&#10;sys/libkern/strcmp.c:42&#10;int (strcmp)(const char *s1, const char *s2)">strcmp</a></span><span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5498" data-pop="variable type&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5498&#10;const char *type;" data-bind="v5498:15:type" data-bind-kind="use">type</a><span class="p">,</span> <a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p2.html#L917" data-pop="macro VDEV_TYPE_RAIDZ&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:917&#10;#define VDEV_TYPE_RAIDZ &#34;raidz&#34;">VDEV_TYPE_RAIDZ</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span> <span class="o">&amp;&amp;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5507">
+        <a class="diff-ln" href="#S5507" aria-label="Link to line 5507" title="Link to line 5507">5507</a>
+        <div class="diff-code"><pre class="line-code"><code>		    <span class="nf"><a class="ref sym-ref" href="../../../../libkern/strcmp.c.html#fn-42" data-pop="function strcmp&#10;sys/libkern/strcmp.c:42&#10;int (strcmp)(const char *s1, const char *s2)">strcmp</a></span><span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5498" data-pop="variable type&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5498&#10;const char *type;" data-bind="v5498:15:type" data-bind-kind="use">type</a><span class="p">,</span> <a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p2.html#L918" data-pop="macro VDEV_TYPE_DRAID&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:918&#10;#define VDEV_TYPE_DRAID &#34;draid&#34;">VDEV_TYPE_DRAID</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5508">
+        <a class="diff-ln" href="#S5508" aria-label="Link to line 5508" title="Link to line 5508">5508</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">continue</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5509">
+        <a class="diff-ln" href="#S5509" aria-label="Link to line 5509" title="Link to line 5509">5509</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5510">
+        <a class="diff-ln" href="#S5510" aria-label="Link to line 5510" title="Link to line 5510">5510</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../module/nvpair/nvpair.c.p3.html#fn-1761" data-pop="function nvlist_lookup_uint64&#10;sys/contrib/openzfs/module/nvpair/nvpair.c:1761&#10;int nvlist_lookup_uint64(const nvlist_t *nvl, const char *name, uint64_t *val)&#10;Attributes: default">nvlist_lookup_uint64</a></span><span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5486" data-pop="variable vdevs&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5486&#10;nvlist_t *config, *tree, **vdevs;" data-bind="v5486:29:vdevs" data-bind-kind="use">vdevs</a><span class="p">[</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5497" data-pop="variable v&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5497&#10;int v = 0;" data-bind="v5497:11:v" data-bind-kind="use">v</a><span class="p">],</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5511">
+        <a class="diff-ln" href="#S5511" aria-label="Link to line 5511" title="Link to line 5511">5511</a>
+        <div class="diff-code"><pre class="line-code"><code>		    <a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p2.html#L826" data-pop="macro ZPOOL_CONFIG_NPARITY&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:826&#10;#define ZPOOL_CONFIG_NPARITY &#34;nparity&#34;">ZPOOL_CONFIG_NPARITY</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5499" data-pop="variable nparity&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5499&#10;uint64_t nparity, ashift, asize, tsize;" data-bind="v5499:12:nparity" data-bind-kind="use">nparity</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5512">
+        <a class="diff-ln" href="#S5512" aria-label="Link to line 5512" title="Link to line 5512">5512</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">continue</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5513">
+        <a class="diff-ln" href="#S5513" aria-label="Link to line 5513" title="Link to line 5513">5513</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5514">
+        <a class="diff-ln" href="#S5514" aria-label="Link to line 5514" title="Link to line 5514">5514</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../module/nvpair/nvpair.c.p3.html#fn-1761" data-pop="function nvlist_lookup_uint64&#10;sys/contrib/openzfs/module/nvpair/nvpair.c:1761&#10;int nvlist_lookup_uint64(const nvlist_t *nvl, const char *name, uint64_t *val)&#10;Attributes: default">nvlist_lookup_uint64</a></span><span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5486" data-pop="variable vdevs&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5486&#10;nvlist_t *config, *tree, **vdevs;" data-bind="v5486:29:vdevs" data-bind-kind="use">vdevs</a><span class="p">[</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5497" data-pop="variable v&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5497&#10;int v = 0;" data-bind="v5497:11:v" data-bind-kind="use">v</a><span class="p">],</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5515">
+        <a class="diff-ln" href="#S5515" aria-label="Link to line 5515" title="Link to line 5515">5515</a>
+        <div class="diff-code"><pre class="line-code"><code>		    <a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p2.html#L750" data-pop="macro ZPOOL_CONFIG_ASHIFT&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:750&#10;#define ZPOOL_CONFIG_ASHIFT &#34;ashift&#34;">ZPOOL_CONFIG_ASHIFT</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5499" data-pop="variable ashift&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5499&#10;uint64_t nparity, ashift, asize, tsize;" data-bind="v5499:21:ashift" data-bind-kind="use">ashift</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5516">
+        <a class="diff-ln" href="#S5516" aria-label="Link to line 5516" title="Link to line 5516">5516</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">continue</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5517">
+        <a class="diff-ln" href="#S5517" aria-label="Link to line 5517" title="Link to line 5517">5517</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5518">
+        <a class="diff-ln" href="#S5518" aria-label="Link to line 5518" title="Link to line 5518">5518</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../../../libkern/strcmp.c.html#fn-42" data-pop="function strcmp&#10;sys/libkern/strcmp.c:42&#10;int (strcmp)(const char *s1, const char *s2)">strcmp</a></span><span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5498" data-pop="variable type&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5498&#10;const char *type;" data-bind="v5498:15:type" data-bind-kind="use">type</a><span class="p">,</span> <a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p2.html#L917" data-pop="macro VDEV_TYPE_RAIDZ&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:917&#10;#define VDEV_TYPE_RAIDZ &#34;raidz&#34;">VDEV_TYPE_RAIDZ</a><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5519">
+        <a class="diff-ln" href="#S5519" aria-label="Link to line 5519" title="Link to line 5519">5519</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="kt"><a class="ref sym-ref" href="../../include/sys/nvpair.h.html#L92" data-pop="typedef nvlist_t&#10;sys/contrib/openzfs/include/sys/nvpair.h:92&#10;typedef struct nvlist { int32_t nvl_version; uint32_t nvl_nvflag; /* persistent flags */ uint64_t nvl_priv; /* ptr to private data if not packed */ uint32_t nvl_flag; int32_t nvl_pad; /* currently not used, for alignment */ } nvlist_t;&#10;Canonical: struct nvlist (sizeof 24 B, align 8 B)">nvlist_t</a></span> <span class="o">**</span><span class="bind-def" data-bind="v5519:15:disks" data-bind-kind="def">disks</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5520">
+        <a class="diff-ln" href="#S5520" aria-label="Link to line 5520" title="Link to line 5520">5520</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="kt">uint_t</span> <span class="bind-def" data-bind="v5520:11:ndisks" data-bind-kind="def">ndisks</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5521">
+        <a class="diff-ln" href="#S5521" aria-label="Link to line 5521" title="Link to line 5521">5521</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5522">
+        <a class="diff-ln" href="#S5522" aria-label="Link to line 5522" title="Link to line 5522">5522</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">if</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../module/nvpair/nvpair.c.p4.html#fn-1864" data-pop="function nvlist_lookup_nvlist_array&#10;sys/contrib/openzfs/module/nvpair/nvpair.c:1864&#10;int nvlist_lookup_nvlist_array(nvlist_t *nvl, const char *name, nvlist_t ***a, uint_t *n)">nvlist_lookup_nvlist_array</a></span><span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5486" data-pop="variable vdevs&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5486&#10;nvlist_t *config, *tree, **vdevs;" data-bind="v5486:29:vdevs" data-bind-kind="use">vdevs</a><span class="p">[</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5497" data-pop="variable v&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5497&#10;int v = 0;" data-bind="v5497:11:v" data-bind-kind="use">v</a><span class="p">],</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5523">
+        <a class="diff-ln" href="#S5523" aria-label="Link to line 5523" title="Link to line 5523">5523</a>
+        <div class="diff-code"><pre class="line-code"><code>			    <a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p2.html#L739" data-pop="macro ZPOOL_CONFIG_CHILDREN&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:739&#10;#define ZPOOL_CONFIG_CHILDREN &#34;children&#34;">ZPOOL_CONFIG_CHILDREN</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5519" data-pop="variable disks&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5519&#10;nvlist_t **disks;" data-bind="v5519:15:disks" data-bind-kind="use">disks</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5520" data-pop="variable ndisks&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5520&#10;uint_t ndisks;" data-bind="v5520:11:ndisks" data-bind-kind="use">ndisks</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5524">
+        <a class="diff-ln" href="#S5524" aria-label="Link to line 5524" title="Link to line 5524">5524</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="k">continue</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5525">
+        <a class="diff-ln" href="#S5525" aria-label="Link to line 5525" title="Link to line 5525">5525</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5526">
+        <a class="diff-ln" href="#S5526" aria-label="Link to line 5526" title="Link to line 5526">5526</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="cm">/* allocation size for the "typical" 128k block */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5527">
+        <a class="diff-ln" href="#S5527" aria-label="Link to line 5527" title="Link to line 5527">5527</a>
+        <div class="diff-code"><pre class="line-code"><code>			<a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5499" data-pop="variable tsize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5499&#10;uint64_t nparity, ashift, asize, tsize;" data-bind="v5499:36:tsize" data-bind-kind="use">tsize</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#fn-5447" data-pop="function vdev_raidz_psize_to_asize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5447&#10;static uint64_t vdev_raidz_psize_to_asize(uint64_t ndisks, uint64_t nparity, uint64_t ashift, uint64_t blksize)">vdev_raidz_psize_to_asize</a></span><span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5520" data-pop="variable ndisks&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5520&#10;uint_t ndisks;" data-bind="v5520:11:ndisks" data-bind-kind="use">ndisks</a><span class="p">,</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5499" data-pop="variable nparity&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5499&#10;uint64_t nparity, ashift, asize, tsize;" data-bind="v5499:12:nparity" data-bind-kind="use">nparity</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5528">
+        <a class="diff-ln" href="#S5528" aria-label="Link to line 5528" title="Link to line 5528">5528</a>
+        <div class="diff-code"><pre class="line-code"><code>			    <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5499" data-pop="variable ashift&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5499&#10;uint64_t nparity, ashift, asize, tsize;" data-bind="v5499:21:ashift" data-bind-kind="use">ashift</a><span class="p">,</span> <a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p4.html#L1961" data-pop="macro SPA_OLD_MAXBLOCKSIZE&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:1961&#10;#define SPA_OLD_MAXBLOCKSIZE (1ULL &lt;&lt; SPA_OLD_MAXBLOCKSHIFT)">SPA_OLD_MAXBLOCKSIZE</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5529">
+        <a class="diff-ln" href="#S5529" aria-label="Link to line 5529" title="Link to line 5529">5529</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5530">
+        <a class="diff-ln" href="#S5530" aria-label="Link to line 5530" title="Link to line 5530">5530</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="cm">/* allocation size for the blksize block */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5531">
+        <a class="diff-ln" href="#S5531" aria-label="Link to line 5531" title="Link to line 5531">5531</a>
+        <div class="diff-code"><pre class="line-code"><code>			<a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5499" data-pop="variable asize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5499&#10;uint64_t nparity, ashift, asize, tsize;" data-bind="v5499:29:asize" data-bind-kind="use">asize</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#fn-5447" data-pop="function vdev_raidz_psize_to_asize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5447&#10;static uint64_t vdev_raidz_psize_to_asize(uint64_t ndisks, uint64_t nparity, uint64_t ashift, uint64_t blksize)">vdev_raidz_psize_to_asize</a></span><span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5520" data-pop="variable ndisks&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5520&#10;uint_t ndisks;" data-bind="v5520:11:ndisks" data-bind-kind="use">ndisks</a><span class="p">,</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5499" data-pop="variable nparity&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5499&#10;uint64_t nparity, ashift, asize, tsize;" data-bind="v5499:12:nparity" data-bind-kind="use">nparity</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5532">
+        <a class="diff-ln" href="#S5532" aria-label="Link to line 5532" title="Link to line 5532">5532</a>
+        <div class="diff-code"><pre class="line-code"><code>			    <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5499" data-pop="variable ashift&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5499&#10;uint64_t nparity, ashift, asize, tsize;" data-bind="v5499:21:ashift" data-bind-kind="use">ashift</a><span class="p">,</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5484" data-pop="variable blksize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5484&#10;uint64_t blksize" data-bind="v5484:68:blksize" data-bind-kind="use">blksize</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5533">
+        <a class="diff-ln" href="#S5533" aria-label="Link to line 5533" title="Link to line 5533">5533</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">}</span> <span class="k">else</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5534">
+        <a class="diff-ln" href="#S5534" aria-label="Link to line 5534" title="Link to line 5534">5534</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="kt">uint64_t</span> <span class="bind-def" data-bind="v5534:13:ndata" data-bind-kind="def">ndata</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5535">
+        <a class="diff-ln" href="#S5535" aria-label="Link to line 5535" title="Link to line 5535">5535</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5536">
+        <a class="diff-ln" href="#S5536" aria-label="Link to line 5536" title="Link to line 5536">5536</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">if</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../module/nvpair/nvpair.c.p3.html#fn-1761" data-pop="function nvlist_lookup_uint64&#10;sys/contrib/openzfs/module/nvpair/nvpair.c:1761&#10;int nvlist_lookup_uint64(const nvlist_t *nvl, const char *name, uint64_t *val)&#10;Attributes: default">nvlist_lookup_uint64</a></span><span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5486" data-pop="variable vdevs&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5486&#10;nvlist_t *config, *tree, **vdevs;" data-bind="v5486:29:vdevs" data-bind-kind="use">vdevs</a><span class="p">[</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5497" data-pop="variable v&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5497&#10;int v = 0;" data-bind="v5497:11:v" data-bind-kind="use">v</a><span class="p">],</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5537">
+        <a class="diff-ln" href="#S5537" aria-label="Link to line 5537" title="Link to line 5537">5537</a>
+        <div class="diff-code"><pre class="line-code"><code>			    <a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p2.html#L910" data-pop="macro ZPOOL_CONFIG_DRAID_NDATA&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:910&#10;#define ZPOOL_CONFIG_DRAID_NDATA &#34;draid_ndata&#34;">ZPOOL_CONFIG_DRAID_NDATA</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5534" data-pop="variable ndata&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5534&#10;uint64_t ndata;" data-bind="v5534:13:ndata" data-bind-kind="use">ndata</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5538">
+        <a class="diff-ln" href="#S5538" aria-label="Link to line 5538" title="Link to line 5538">5538</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="k">continue</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5539">
+        <a class="diff-ln" href="#S5539" aria-label="Link to line 5539" title="Link to line 5539">5539</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5540">
+        <a class="diff-ln" href="#S5540" aria-label="Link to line 5540" title="Link to line 5540">5540</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="cm">/* allocation size for the "typical" 128k block */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5541">
+        <a class="diff-ln" href="#S5541" aria-label="Link to line 5541" title="Link to line 5541">5541</a>
+        <div class="diff-code"><pre class="line-code"><code>			<a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5499" data-pop="variable tsize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5499&#10;uint64_t nparity, ashift, asize, tsize;" data-bind="v5499:36:tsize" data-bind-kind="use">tsize</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#fn-5467" data-pop="function vdev_draid_psize_to_asize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5467&#10;static uint64_t vdev_draid_psize_to_asize(uint64_t ndisks, uint64_t nparity, uint64_t ashift, uint64_t blksize)">vdev_draid_psize_to_asize</a></span><span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5534" data-pop="variable ndata&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5534&#10;uint64_t ndata;" data-bind="v5534:13:ndata" data-bind-kind="use">ndata</a> <span class="o">+</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5499" data-pop="variable nparity&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5499&#10;uint64_t nparity, ashift, asize, tsize;" data-bind="v5499:12:nparity" data-bind-kind="use">nparity</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5542">
+        <a class="diff-ln" href="#S5542" aria-label="Link to line 5542" title="Link to line 5542">5542</a>
+        <div class="diff-code"><pre class="line-code"><code>			    <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5499" data-pop="variable nparity&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5499&#10;uint64_t nparity, ashift, asize, tsize;" data-bind="v5499:12:nparity" data-bind-kind="use">nparity</a><span class="p">,</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5499" data-pop="variable ashift&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5499&#10;uint64_t nparity, ashift, asize, tsize;" data-bind="v5499:21:ashift" data-bind-kind="use">ashift</a><span class="p">,</span> <a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p4.html#L1961" data-pop="macro SPA_OLD_MAXBLOCKSIZE&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:1961&#10;#define SPA_OLD_MAXBLOCKSIZE (1ULL &lt;&lt; SPA_OLD_MAXBLOCKSHIFT)">SPA_OLD_MAXBLOCKSIZE</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5543">
+        <a class="diff-ln" href="#S5543" aria-label="Link to line 5543" title="Link to line 5543">5543</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5544">
+        <a class="diff-ln" href="#S5544" aria-label="Link to line 5544" title="Link to line 5544">5544</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="cm">/* allocation size for the blksize block */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5545">
+        <a class="diff-ln" href="#S5545" aria-label="Link to line 5545" title="Link to line 5545">5545</a>
+        <div class="diff-code"><pre class="line-code"><code>			<a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5499" data-pop="variable asize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5499&#10;uint64_t nparity, ashift, asize, tsize;" data-bind="v5499:29:asize" data-bind-kind="use">asize</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#fn-5467" data-pop="function vdev_draid_psize_to_asize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5467&#10;static uint64_t vdev_draid_psize_to_asize(uint64_t ndisks, uint64_t nparity, uint64_t ashift, uint64_t blksize)">vdev_draid_psize_to_asize</a></span><span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5534" data-pop="variable ndata&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5534&#10;uint64_t ndata;" data-bind="v5534:13:ndata" data-bind-kind="use">ndata</a> <span class="o">+</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5499" data-pop="variable nparity&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5499&#10;uint64_t nparity, ashift, asize, tsize;" data-bind="v5499:12:nparity" data-bind-kind="use">nparity</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5546">
+        <a class="diff-ln" href="#S5546" aria-label="Link to line 5546" title="Link to line 5546">5546</a>
+        <div class="diff-code"><pre class="line-code"><code>			    <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5499" data-pop="variable nparity&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5499&#10;uint64_t nparity, ashift, asize, tsize;" data-bind="v5499:12:nparity" data-bind-kind="use">nparity</a><span class="p">,</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5499" data-pop="variable ashift&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5499&#10;uint64_t nparity, ashift, asize, tsize;" data-bind="v5499:21:ashift" data-bind-kind="use">ashift</a><span class="p">,</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5484" data-pop="variable blksize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5484&#10;uint64_t blksize" data-bind="v5484:68:blksize" data-bind-kind="use">blksize</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5547">
+        <a class="diff-ln" href="#S5547" aria-label="Link to line 5547" title="Link to line 5547">5547</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5548">
+        <a class="diff-ln" href="#S5548" aria-label="Link to line 5548" title="Link to line 5548">5548</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5549">
+        <a class="diff-ln" href="#S5549" aria-label="Link to line 5549" title="Link to line 5549">5549</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5550">
+        <a class="diff-ln" href="#S5550" aria-label="Link to line 5550" title="Link to line 5550">5550</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">		 * Scale this size down as a ratio of 128k / tsize.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5551">
+        <a class="diff-ln" href="#S5551" aria-label="Link to line 5551" title="Link to line 5551">5551</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">		 * See theory statement above.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5552">
+        <a class="diff-ln" href="#S5552" aria-label="Link to line 5552" title="Link to line 5552">5552</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">		 *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5553">
+        <a class="diff-ln" href="#S5553" aria-label="Link to line 5553" title="Link to line 5553">5553</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">		 * Bitshift is to avoid the case of nblocks * asize &lt; tsize</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5554">
+        <a class="diff-ln" href="#S5554" aria-label="Link to line 5554" title="Link to line 5554">5554</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">		 * producing a size of 0.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5555">
+        <a class="diff-ln" href="#S5555" aria-label="Link to line 5555" title="Link to line 5555">5555</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">		 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5556">
+        <a class="diff-ln" href="#S5556" aria-label="Link to line 5556" title="Link to line 5556">5556</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5500" data-pop="variable volsize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5500&#10;uint64_t volsize;" data-bind="v5500:12:volsize" data-bind-kind="use">volsize</a> <span class="o">=</span> <span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5484" data-pop="variable nblocks&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5484&#10;uint64_t nblocks" data-bind="v5484:50:nblocks" data-bind-kind="use">nblocks</a> <span class="o">*</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5499" data-pop="variable asize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5499&#10;uint64_t nparity, ashift, asize, tsize;" data-bind="v5499:29:asize" data-bind-kind="use">asize</a><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5499" data-pop="variable tsize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5499&#10;uint64_t nparity, ashift, asize, tsize;" data-bind="v5499:36:tsize" data-bind-kind="use">tsize</a> <span class="o">&gt;&gt;</span> <a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p4.html#L1957" data-pop="macro SPA_MINBLOCKSHIFT&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:1957&#10;#define SPA_MINBLOCKSHIFT 9">SPA_MINBLOCKSHIFT</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5557">
+        <a class="diff-ln" href="#S5557" aria-label="Link to line 5557" title="Link to line 5557">5557</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5558">
+        <a class="diff-ln" href="#S5558" aria-label="Link to line 5558" title="Link to line 5558">5558</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">		 * If we would blow <a class="ref sym-ref" href="../../../../x86/include/_stdint.h.html#L81" title="UINT64_MAX" data-pop="macro UINT64_MAX&#10;sys/x86/include/_stdint.h:81&#10;#define UINT64_MAX 0xffffffffffffffff">UINT64_MAX</a> with this next multiplication,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5559">
+        <a class="diff-ln" href="#S5559" aria-label="Link to line 5559" title="Link to line 5559">5559</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">		 * don't.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5560">
+        <a class="diff-ln" href="#S5560" aria-label="Link to line 5560" title="Link to line 5560">5560</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">		 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5561">
+        <a class="diff-ln" href="#S5561" aria-label="Link to line 5561" title="Link to line 5561">5561</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5500" data-pop="variable volsize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5500&#10;uint64_t volsize;" data-bind="v5500:12:volsize" data-bind-kind="use">volsize</a> <span class="o">&gt;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5562">
+        <a class="diff-ln" href="#S5562" aria-label="Link to line 5562" title="Link to line 5562">5562</a>
+        <div class="diff-code"><pre class="line-code"><code>		    <span class="p">(</span><a class="ref sym-ref" href="../../../../x86/include/_stdint.h.html#L81" data-pop="macro UINT64_MAX&#10;sys/x86/include/_stdint.h:81&#10;#define UINT64_MAX 0xffffffffffffffff">UINT64_MAX</a> <span class="o">/</span> <span class="p">(</span><a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p4.html#L1961" data-pop="macro SPA_OLD_MAXBLOCKSIZE&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:1961&#10;#define SPA_OLD_MAXBLOCKSIZE (1ULL &lt;&lt; SPA_OLD_MAXBLOCKSHIFT)">SPA_OLD_MAXBLOCKSIZE</a> <span class="o">&gt;&gt;</span> <a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p4.html#L1957" data-pop="macro SPA_MINBLOCKSHIFT&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:1957&#10;#define SPA_MINBLOCKSHIFT 9">SPA_MINBLOCKSHIFT</a><span class="p">)))</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5563">
+        <a class="diff-ln" href="#S5563" aria-label="Link to line 5563" title="Link to line 5563">5563</a>
+        <div class="diff-code"><pre class="line-code"><code>			<a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5500" data-pop="variable volsize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5500&#10;uint64_t volsize;" data-bind="v5500:12:volsize" data-bind-kind="use">volsize</a> <span class="o">=</span> <a class="ref sym-ref" href="../../../../x86/include/_stdint.h.html#L81" data-pop="macro UINT64_MAX&#10;sys/x86/include/_stdint.h:81&#10;#define UINT64_MAX 0xffffffffffffffff">UINT64_MAX</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5564">
+        <a class="diff-ln" href="#S5564" aria-label="Link to line 5564" title="Link to line 5564">5564</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">else</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5565">
+        <a class="diff-ln" href="#S5565" aria-label="Link to line 5565" title="Link to line 5565">5565</a>
+        <div class="diff-code"><pre class="line-code"><code>			<a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5500" data-pop="variable volsize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5500&#10;uint64_t volsize;" data-bind="v5500:12:volsize" data-bind-kind="use">volsize</a> <span class="o">*=</span> <span class="p">(</span><a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p4.html#L1961" data-pop="macro SPA_OLD_MAXBLOCKSIZE&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:1961&#10;#define SPA_OLD_MAXBLOCKSIZE (1ULL &lt;&lt; SPA_OLD_MAXBLOCKSHIFT)">SPA_OLD_MAXBLOCKSIZE</a> <span class="o">&gt;&gt;</span> <a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p4.html#L1957" data-pop="macro SPA_MINBLOCKSHIFT&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:1957&#10;#define SPA_MINBLOCKSHIFT 9">SPA_MINBLOCKSHIFT</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5566">
+        <a class="diff-ln" href="#S5566" aria-label="Link to line 5566" title="Link to line 5566">5566</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5567">
+        <a class="diff-ln" href="#S5567" aria-label="Link to line 5567" title="Link to line 5567">5567</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5500" data-pop="variable volsize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5500&#10;uint64_t volsize;" data-bind="v5500:12:volsize" data-bind-kind="use">volsize</a> <span class="o">&gt;</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5488" data-pop="variable ret&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5488&#10;uint64_t ret = 0;" data-bind="v5488:11:ret" data-bind-kind="use">ret</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5568">
+        <a class="diff-ln" href="#S5568" aria-label="Link to line 5568" title="Link to line 5568">5568</a>
+        <div class="diff-code"><pre class="line-code"><code>			<a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5488" data-pop="variable ret&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5488&#10;uint64_t ret = 0;" data-bind="v5488:11:ret" data-bind-kind="use">ret</a> <span class="o">=</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5500" data-pop="variable volsize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5500&#10;uint64_t volsize;" data-bind="v5500:12:volsize" data-bind-kind="use">volsize</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5569">
+        <a class="diff-ln" href="#S5569" aria-label="Link to line 5569" title="Link to line 5569">5569</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5570">
+        <a class="diff-ln" href="#S5570" aria-label="Link to line 5570" title="Link to line 5570">5570</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5571">
+        <a class="diff-ln" href="#S5571" aria-label="Link to line 5571" title="Link to line 5571">5571</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5572">
+        <a class="diff-ln" href="#S5572" aria-label="Link to line 5572" title="Link to line 5572">5572</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5488" data-pop="variable ret&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5488&#10;uint64_t ret = 0;" data-bind="v5488:11:ret" data-bind-kind="use">ret</a> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5573">
+        <a class="diff-ln" href="#S5573" aria-label="Link to line 5573" title="Link to line 5573">5573</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5488" data-pop="variable ret&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5488&#10;uint64_t ret = 0;" data-bind="v5488:11:ret" data-bind-kind="use">ret</a> <span class="o">=</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5484" data-pop="variable nblocks&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5484&#10;uint64_t nblocks" data-bind="v5484:50:nblocks" data-bind-kind="use">nblocks</a> <span class="o">*</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5484" data-pop="variable blksize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5484&#10;uint64_t blksize" data-bind="v5484:68:blksize" data-bind-kind="use">blksize</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5574">
+        <a class="diff-ln" href="#S5574" aria-label="Link to line 5574" title="Link to line 5574">5574</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5575">
+        <a class="diff-ln" href="#S5575" aria-label="Link to line 5575" title="Link to line 5575">5575</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5576">
+        <a class="diff-ln" href="#S5576" aria-label="Link to line 5576" title="Link to line 5576">5576</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5488" data-pop="variable ret&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5488&#10;uint64_t ret = 0;" data-bind="v5488:11:ret" data-bind-kind="use">ret</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5577">
+        <a class="diff-ln" href="#S5577" aria-label="Link to line 5577" title="Link to line 5577">5577</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5578">
+        <a class="diff-ln" href="#S5578" aria-label="Link to line 5578" title="Link to line 5578">5578</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5579">
+        <a class="diff-ln" href="#S5579" aria-label="Link to line 5579" title="Link to line 5579">5579</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5580">
+        <a class="diff-ln" href="#S5580" aria-label="Link to line 5580" title="Link to line 5580">5580</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Convert the zvol's volume size to an appropriate reservation.  See theory</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5581">
+        <a class="diff-ln" href="#S5581" aria-label="Link to line 5581" title="Link to line 5581">5581</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * comment above.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5582">
+        <a class="diff-ln" href="#S5582" aria-label="Link to line 5582" title="Link to line 5582">5582</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5583">
+        <a class="diff-ln" href="#S5583" aria-label="Link to line 5583" title="Link to line 5583">5583</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Note: If this routine is updated, it is necessary to update the ZFS test</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5584">
+        <a class="diff-ln" href="#S5584" aria-label="Link to line 5584" title="Link to line 5584">5584</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * suite's shell version in reservation.shlib.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5585">
+        <a class="diff-ln" href="#S5585" aria-label="Link to line 5585" title="Link to line 5585">5585</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S5586">
+        <a class="diff-ln" href="#S5586" aria-label="Link to line 5586" title="Link to line 5586">5586</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">uint64_t</span></code></pre></div>
+        <div class="diff-ann"><p>Convert a zvol's volsize into the reservation that guarantees the volume can always be written. Data blocks are scaled by the vdev geometry, then the metadata overhead is added: seven dnode levels plus the indirect blocks needed to describe the volume, multiplied by the number of dvas per block pointer and by the copy count, and sized at <a class="ref sym-ref" href="../../include/sys/dnode.h.html#L71" title="DN_MAX_INDBLKSHIFT" data-pop="macro DN_MAX_INDBLKSHIFT&#10;sys/contrib/openzfs/include/sys/dnode.h:71&#10;#define DN_MAX_INDBLKSHIFT 17 /* 128k */">DN_MAX_INDBLKSHIFT</a> per indirect block. The comment notes that the shell implementation in the ZFS test suite's reservation.shlib must be kept in step with this function.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S5587">
+        <a class="diff-ln" href="#S5587" aria-label="Link to line 5587" title="Link to line 5587">5587</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#fn-5587">zvol_volsize_to_reservation</a></span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../include/libzfs.h.html#L207" data-pop="typedef zpool_handle_t&#10;sys/contrib/openzfs/include/libzfs.h:207&#10;typedef struct zpool_handle zpool_handle_t;&#10;Alias: zpool_handle_t → struct zpool_handle&#10;Canonical: struct zpool_handle">zpool_handle_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v5587:45:zph" data-bind-kind="def">zph</span><span class="p">,</span> <span class="kt">uint64_t</span> <span class="bind-def" data-bind="v5587:59:volsize" data-bind-kind="def">volsize</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5588">
+        <a class="diff-ln" href="#S5588" aria-label="Link to line 5588" title="Link to line 5588">5588</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="kt"><a class="ref sym-ref" href="../../include/sys/nvpair.h.html#L92" data-pop="typedef nvlist_t&#10;sys/contrib/openzfs/include/sys/nvpair.h:92&#10;typedef struct nvlist { int32_t nvl_version; uint32_t nvl_nvflag; /* persistent flags */ uint64_t nvl_priv; /* ptr to private data if not packed */ uint32_t nvl_flag; int32_t nvl_pad; /* currently not used, for alignment */ } nvlist_t;&#10;Canonical: struct nvlist (sizeof 24 B, align 8 B)">nvlist_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v5588:15:props" data-bind-kind="def">props</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5589">
+        <a class="diff-ln" href="#S5589" aria-label="Link to line 5589" title="Link to line 5589">5589</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5590">
+        <a class="diff-ln" href="#S5590" aria-label="Link to line 5590" title="Link to line 5590">5590</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">uint64_t</span> <span class="bind-def" data-bind="v5590:11:numdb" data-bind-kind="def">numdb</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5591">
+        <a class="diff-ln" href="#S5591" aria-label="Link to line 5591" title="Link to line 5591">5591</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">uint64_t</span> <span class="bind-def" data-bind="v5591:11:nblocks" data-bind-kind="def">nblocks</span><span class="p">,</span> <span class="bind-def" data-bind="v5591:20:volblocksize" data-bind-kind="def">volblocksize</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5592">
+        <a class="diff-ln" href="#S5592" aria-label="Link to line 5592" title="Link to line 5592">5592</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">int</span> <span class="bind-def" data-bind="v5592:6:ncopies" data-bind-kind="def">ncopies</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5593">
+        <a class="diff-ln" href="#S5593" aria-label="Link to line 5593" title="Link to line 5593">5593</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v5593:14:strval" data-bind-kind="def">strval</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5594">
+        <a class="diff-ln" href="#S5594" aria-label="Link to line 5594" title="Link to line 5594">5594</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5595">
+        <a class="diff-ln" href="#S5595" aria-label="Link to line 5595" title="Link to line 5595">5595</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../module/nvpair/nvpair.c.p3.html#fn-1775" data-pop="function nvlist_lookup_string&#10;sys/contrib/openzfs/module/nvpair/nvpair.c:1775&#10;int nvlist_lookup_string(const nvlist_t *nvl, const char *name, const char **val)&#10;Attributes: default">nvlist_lookup_string</a></span><span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5588" data-pop="variable props&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5588&#10;nvlist_t *props" data-bind="v5588:15:props" data-bind-kind="use">props</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5596">
+        <a class="diff-ln" href="#S5596" aria-label="Link to line 5596" title="Link to line 5596">5596</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <span class="nf"><a class="ref sym-ref" href="../../module/zcommon/zfs_prop.c.html#fn-985" data-pop="function zfs_prop_to_name&#10;sys/contrib/openzfs/module/zcommon/zfs_prop.c:985&#10;const char * zfs_prop_to_name(zfs_prop_t prop)&#10;Attributes: default">zfs_prop_to_name</a></span><span class="p">(</span><a class="ref sym-ref" href="../../include/sys/fs/zfs.h.html#L132" data-pop="enum constant ZFS_PROP_COPIES&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:132&#10;int = 32 (0x20)" data-bind="const:sys/contrib/openzfs/include/sys/fs/zfs.h:132:ZFS_PROP_COPIES" data-bind-kind="use">ZFS_PROP_COPIES</a><span class="p">),</span> <span class="o">&amp;</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5593" data-pop="variable strval&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5593&#10;const char *strval;" data-bind="v5593:14:strval" data-bind-kind="use">strval</a><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5597">
+        <a class="diff-ln" href="#S5597" aria-label="Link to line 5597" title="Link to line 5597">5597</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5592" data-pop="variable ncopies&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5592&#10;int ncopies;" data-bind="v5592:6:ncopies" data-bind-kind="use">ncopies</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../../../compat/linsysfs/linsysfs.c.html#fn-61" data-pop="function atoi&#10;sys/compat/linsysfs/linsysfs.c:61&#10;static int atoi(const char *str)">atoi</a></span><span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5593" data-pop="variable strval&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5593&#10;const char *strval;" data-bind="v5593:14:strval" data-bind-kind="use">strval</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5598">
+        <a class="diff-ln" href="#S5598" aria-label="Link to line 5598" title="Link to line 5598">5598</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">else</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5599">
+        <a class="diff-ln" href="#S5599" aria-label="Link to line 5599" title="Link to line 5599">5599</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5592" data-pop="variable ncopies&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5592&#10;int ncopies;" data-bind="v5592:6:ncopies" data-bind-kind="use">ncopies</a> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5600">
+        <a class="diff-ln" href="#S5600" aria-label="Link to line 5600" title="Link to line 5600">5600</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../module/nvpair/nvpair.c.p3.html#fn-1761" data-pop="function nvlist_lookup_uint64&#10;sys/contrib/openzfs/module/nvpair/nvpair.c:1761&#10;int nvlist_lookup_uint64(const nvlist_t *nvl, const char *name, uint64_t *val)&#10;Attributes: default">nvlist_lookup_uint64</a></span><span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5588" data-pop="variable props&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5588&#10;nvlist_t *props" data-bind="v5588:15:props" data-bind-kind="use">props</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5601">
+        <a class="diff-ln" href="#S5601" aria-label="Link to line 5601" title="Link to line 5601">5601</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <span class="nf"><a class="ref sym-ref" href="../../module/zcommon/zfs_prop.c.html#fn-985" data-pop="function zfs_prop_to_name&#10;sys/contrib/openzfs/module/zcommon/zfs_prop.c:985&#10;const char * zfs_prop_to_name(zfs_prop_t prop)&#10;Attributes: default">zfs_prop_to_name</a></span><span class="p">(</span><a class="ref sym-ref" href="../../include/sys/fs/zfs.h.html#L111" data-pop="enum constant ZFS_PROP_VOLBLOCKSIZE&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:111&#10;int = 11 (0xb)" data-bind="const:sys/contrib/openzfs/include/sys/fs/zfs.h:111:ZFS_PROP_VOLBLOCKSIZE" data-bind-kind="use">ZFS_PROP_VOLBLOCKSIZE</a><span class="p">),</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5602">
+        <a class="diff-ln" href="#S5602" aria-label="Link to line 5602" title="Link to line 5602">5602</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <span class="o">&amp;</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5591" data-pop="variable volblocksize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5591&#10;uint64_t nblocks, volblocksize;" data-bind="v5591:20:volblocksize" data-bind-kind="use">volblocksize</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5603">
+        <a class="diff-ln" href="#S5603" aria-label="Link to line 5603" title="Link to line 5603">5603</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5591" data-pop="variable volblocksize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5591&#10;uint64_t nblocks, volblocksize;" data-bind="v5591:20:volblocksize" data-bind-kind="use">volblocksize</a> <span class="o">=</span> <a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p3.html#L1437" data-pop="macro ZVOL_DEFAULT_BLOCKSIZE&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:1437&#10;#define ZVOL_DEFAULT_BLOCKSIZE 16384">ZVOL_DEFAULT_BLOCKSIZE</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5604">
+        <a class="diff-ln" href="#S5604" aria-label="Link to line 5604" title="Link to line 5604">5604</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5605">
+        <a class="diff-ln" href="#S5605" aria-label="Link to line 5605" title="Link to line 5605">5605</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5591" data-pop="variable nblocks&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5591&#10;uint64_t nblocks, volblocksize;" data-bind="v5591:11:nblocks" data-bind-kind="use">nblocks</a> <span class="o">=</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5587" data-pop="variable volsize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5587&#10;uint64_t volsize&#10;Attributes: default" data-bind="v5587:59:volsize" data-bind-kind="use">volsize</a> <span class="o">/</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5591" data-pop="variable volblocksize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5591&#10;uint64_t nblocks, volblocksize;" data-bind="v5591:20:volblocksize" data-bind-kind="use">volblocksize</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5606">
+        <a class="diff-ln" href="#S5606" aria-label="Link to line 5606" title="Link to line 5606">5606</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5607">
+        <a class="diff-ln" href="#S5607" aria-label="Link to line 5607" title="Link to line 5607">5607</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * Metadata defaults to using 128k blocks, not volblocksize blocks.  For</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5608">
+        <a class="diff-ln" href="#S5608" aria-label="Link to line 5608" title="Link to line 5608">5608</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * this reason, only the data blocks are scaled based on vdev config.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5609">
+        <a class="diff-ln" href="#S5609" aria-label="Link to line 5609" title="Link to line 5609">5609</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5610">
+        <a class="diff-ln" href="#S5610" aria-label="Link to line 5610" title="Link to line 5610">5610</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5587" data-pop="variable volsize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5587&#10;uint64_t volsize&#10;Attributes: default" data-bind="v5587:59:volsize" data-bind-kind="use">volsize</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#fn-5484" data-pop="function volsize_from_vdevs&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5484&#10;static uint64_t volsize_from_vdevs(zpool_handle_t *zhp, uint64_t nblocks, uint64_t blksize)">volsize_from_vdevs</a></span><span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5587" data-pop="variable zph&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5587&#10;zpool_handle_t *zph&#10;Attributes: default" data-bind="v5587:45:zph" data-bind-kind="use">zph</a><span class="p">,</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5591" data-pop="variable nblocks&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5591&#10;uint64_t nblocks, volblocksize;" data-bind="v5591:11:nblocks" data-bind-kind="use">nblocks</a><span class="p">,</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5591" data-pop="variable volblocksize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5591&#10;uint64_t nblocks, volblocksize;" data-bind="v5591:20:volblocksize" data-bind-kind="use">volblocksize</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5611">
+        <a class="diff-ln" href="#S5611" aria-label="Link to line 5611" title="Link to line 5611">5611</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5612">
+        <a class="diff-ln" href="#S5612" aria-label="Link to line 5612" title="Link to line 5612">5612</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* start with metadnode L0-L6 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5613">
+        <a class="diff-ln" href="#S5613" aria-label="Link to line 5613" title="Link to line 5613">5613</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5590" data-pop="variable numdb&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5590&#10;uint64_t numdb;" data-bind="v5590:11:numdb" data-bind-kind="use">numdb</a> <span class="o">=</span> <span class="mi">7</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5614">
+        <a class="diff-ln" href="#S5614" aria-label="Link to line 5614" title="Link to line 5614">5614</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* calculate number of indirects */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5615">
+        <a class="diff-ln" href="#S5615" aria-label="Link to line 5615" title="Link to line 5615">5615</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">while</span> <span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5591" data-pop="variable nblocks&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5591&#10;uint64_t nblocks, volblocksize;" data-bind="v5591:11:nblocks" data-bind-kind="use">nblocks</a> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5616">
+        <a class="diff-ln" href="#S5616" aria-label="Link to line 5616" title="Link to line 5616">5616</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5591" data-pop="variable nblocks&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5591&#10;uint64_t nblocks, volblocksize;" data-bind="v5591:11:nblocks" data-bind-kind="use">nblocks</a> <span class="o">+=</span> <a class="ref sym-ref" href="../../include/sys/dnode.h.html#L119" data-pop="macro DNODES_PER_LEVEL&#10;sys/contrib/openzfs/include/sys/dnode.h:119&#10;#define DNODES_PER_LEVEL (1ULL &lt;&lt; DNODES_PER_LEVEL_SHIFT)">DNODES_PER_LEVEL</a> <span class="o">-</span> <span class="mi">1</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5617">
+        <a class="diff-ln" href="#S5617" aria-label="Link to line 5617" title="Link to line 5617">5617</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5591" data-pop="variable nblocks&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5591&#10;uint64_t nblocks, volblocksize;" data-bind="v5591:11:nblocks" data-bind-kind="use">nblocks</a> <span class="o">/=</span> <a class="ref sym-ref" href="../../include/sys/dnode.h.html#L119" data-pop="macro DNODES_PER_LEVEL&#10;sys/contrib/openzfs/include/sys/dnode.h:119&#10;#define DNODES_PER_LEVEL (1ULL &lt;&lt; DNODES_PER_LEVEL_SHIFT)">DNODES_PER_LEVEL</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5618">
+        <a class="diff-ln" href="#S5618" aria-label="Link to line 5618" title="Link to line 5618">5618</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5590" data-pop="variable numdb&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5590&#10;uint64_t numdb;" data-bind="v5590:11:numdb" data-bind-kind="use">numdb</a> <span class="o">+=</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5591" data-pop="variable nblocks&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5591&#10;uint64_t nblocks, volblocksize;" data-bind="v5591:11:nblocks" data-bind-kind="use">nblocks</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5619">
+        <a class="diff-ln" href="#S5619" aria-label="Link to line 5619" title="Link to line 5619">5619</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5620">
+        <a class="diff-ln" href="#S5620" aria-label="Link to line 5620" title="Link to line 5620">5620</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5590" data-pop="variable numdb&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5590&#10;uint64_t numdb;" data-bind="v5590:11:numdb" data-bind-kind="use">numdb</a> <span class="o">*=</span> <span class="nf"><a class="ref sym-ref" href="../../include/os/freebsd/spl/sys/sysmacros.h.html#L58" data-pop="macro MIN&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/sysmacros.h:58&#10;#define MIN(a, b) ((a) &lt; (b) ? (a) : (b))">MIN</a></span><span class="p">(</span><a class="ref sym-ref" href="../../include/sys/spa.h.html#L362" data-pop="macro SPA_DVAS_PER_BP&#10;sys/contrib/openzfs/include/sys/spa.h:362&#10;#define SPA_DVAS_PER_BP 3 /* Number of DVAs in a bp */">SPA_DVAS_PER_BP</a><span class="p">,</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5592" data-pop="variable ncopies&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5592&#10;int ncopies;" data-bind="v5592:6:ncopies" data-bind-kind="use">ncopies</a> <span class="o">+</span> <span class="mi">1</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5621">
+        <a class="diff-ln" href="#S5621" aria-label="Link to line 5621" title="Link to line 5621">5621</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5587" data-pop="variable volsize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5587&#10;uint64_t volsize&#10;Attributes: default" data-bind="v5587:59:volsize" data-bind-kind="use">volsize</a> <span class="o">*=</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5592" data-pop="variable ncopies&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5592&#10;int ncopies;" data-bind="v5592:6:ncopies" data-bind-kind="use">ncopies</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5622">
+        <a class="diff-ln" href="#S5622" aria-label="Link to line 5622" title="Link to line 5622">5622</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5623">
+        <a class="diff-ln" href="#S5623" aria-label="Link to line 5623" title="Link to line 5623">5623</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * this is exactly <a class="ref sym-ref" href="../../include/sys/dnode.h.html#L71" title="DN_MAX_INDBLKSHIFT" data-pop="macro DN_MAX_INDBLKSHIFT&#10;sys/contrib/openzfs/include/sys/dnode.h:71&#10;#define DN_MAX_INDBLKSHIFT 17 /* 128k */">DN_MAX_INDBLKSHIFT</a> when metadata isn't</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5624">
+        <a class="diff-ln" href="#S5624" aria-label="Link to line 5624" title="Link to line 5624">5624</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * compressed, but in practice they compress down to about</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5625">
+        <a class="diff-ln" href="#S5625" aria-label="Link to line 5625" title="Link to line 5625">5625</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * 1100 bytes</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5626">
+        <a class="diff-ln" href="#S5626" aria-label="Link to line 5626" title="Link to line 5626">5626</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5627">
+        <a class="diff-ln" href="#S5627" aria-label="Link to line 5627" title="Link to line 5627">5627</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5590" data-pop="variable numdb&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5590&#10;uint64_t numdb;" data-bind="v5590:11:numdb" data-bind-kind="use">numdb</a> <span class="o">*=</span> <span class="mi">1ULL</span> <span class="o">&lt;&lt;</span> <a class="ref sym-ref" href="../../include/sys/dnode.h.html#L71" data-pop="macro DN_MAX_INDBLKSHIFT&#10;sys/contrib/openzfs/include/sys/dnode.h:71&#10;#define DN_MAX_INDBLKSHIFT 17 /* 128k */">DN_MAX_INDBLKSHIFT</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5628">
+        <a class="diff-ln" href="#S5628" aria-label="Link to line 5628" title="Link to line 5628">5628</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5587" data-pop="variable volsize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5587&#10;uint64_t volsize&#10;Attributes: default" data-bind="v5587:59:volsize" data-bind-kind="use">volsize</a> <span class="o">+=</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5590" data-pop="variable numdb&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5590&#10;uint64_t numdb;" data-bind="v5590:11:numdb" data-bind-kind="use">numdb</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5629">
+        <a class="diff-ln" href="#S5629" aria-label="Link to line 5629" title="Link to line 5629">5629</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5587" data-pop="variable volsize&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5587&#10;uint64_t volsize&#10;Attributes: default" data-bind="v5587:59:volsize" data-bind-kind="use">volsize</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5630">
+        <a class="diff-ln" href="#S5630" aria-label="Link to line 5630" title="Link to line 5630">5630</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5631">
+        <a class="diff-ln" href="#S5631" aria-label="Link to line 5631" title="Link to line 5631">5631</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5632">
+        <a class="diff-ln" href="#S5632" aria-label="Link to line 5632" title="Link to line 5632">5632</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5633">
+        <a class="diff-ln" href="#S5633" aria-label="Link to line 5633" title="Link to line 5633">5633</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Wait for the given activity and return the status of the wait (whether or not</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5634">
+        <a class="diff-ln" href="#S5634" aria-label="Link to line 5634" title="Link to line 5634">5634</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * any waiting was done) in the 'waited' parameter. Non-existent fses are</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5635">
+        <a class="diff-ln" href="#S5635" aria-label="Link to line 5635" title="Link to line 5635">5635</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * reported via the 'missing' parameter, rather than by printing an error</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5636">
+        <a class="diff-ln" href="#S5636" aria-label="Link to line 5636" title="Link to line 5636">5636</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * message. This is convenient when this function is called in a loop over a</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5637">
+        <a class="diff-ln" href="#S5637" aria-label="Link to line 5637" title="Link to line 5637">5637</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * long period of time (as it is, for example, by zfs's wait cmd). In that</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5638">
+        <a class="diff-ln" href="#S5638" aria-label="Link to line 5638" title="Link to line 5638">5638</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * scenario, a fs being exported or destroyed should be considered a normal</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5639">
+        <a class="diff-ln" href="#S5639" aria-label="Link to line 5639" title="Link to line 5639">5639</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * event, so we don't want to print an error when we find that the fs doesn't</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5640">
+        <a class="diff-ln" href="#S5640" aria-label="Link to line 5640" title="Link to line 5640">5640</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * exist.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5641">
+        <a class="diff-ln" href="#S5641" aria-label="Link to line 5641" title="Link to line 5641">5641</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S5642">
+        <a class="diff-ln" href="#S5642" aria-label="Link to line 5642" title="Link to line 5642">5642</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Wait for a dataset-level activity (currently the delete queue) to drain. A missing filesystem is reported through *missing rather than as an error, because 'zfs wait' polls in a loop and a dataset being destroyed or exported is a normal event there. *waited reports whether any actual waiting was performed.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S5643">
+        <a class="diff-ln" href="#S5643" aria-label="Link to line 5643" title="Link to line 5643">5643</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#fn-5643">zfs_wait_status</a></span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../include/libzfs.h.html#L206" data-pop="typedef zfs_handle_t&#10;sys/contrib/openzfs/include/libzfs.h:206&#10;typedef struct zfs_handle zfs_handle_t;&#10;Alias: zfs_handle_t → struct zfs_handle&#10;Canonical: struct zfs_handle">zfs_handle_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v5643:31:zhp" data-bind-kind="def">zhp</span><span class="p">,</span> <span class="kt"><a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p3.html#L1717" data-pop="typedef zfs_wait_activity_t&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:1717&#10;typedef enum { ZFS_WAIT_DELETEQ, ZFS_WAIT_NUM_ACTIVITIES } zfs_wait_activity_t;&#10;Canonical: zfs_wait_activity_t (sizeof 4 B, align 4 B)">zfs_wait_activity_t</a></span> <span class="bind-def" data-bind="v5643:56:activity" data-bind-kind="def">activity</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5644">
+        <a class="diff-ln" href="#S5644" aria-label="Link to line 5644" title="Link to line 5644">5644</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="kt">boolean_t</span> <span class="o">*</span><span class="bind-def" data-bind="v5644:16:missing" data-bind-kind="def">missing</span><span class="p">,</span> <span class="kt">boolean_t</span> <span class="o">*</span><span class="bind-def" data-bind="v5644:36:waited" data-bind-kind="def">waited</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5645">
+        <a class="diff-ln" href="#S5645" aria-label="Link to line 5645" title="Link to line 5645">5645</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5646">
+        <a class="diff-ln" href="#S5646" aria-label="Link to line 5646" title="Link to line 5646">5646</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">int</span> <span class="bind-def" data-bind="v5646:6:error" data-bind-kind="def">error</span> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../libzfs_core/libzfs_core.c.p4.html#fn-1939" data-pop="function lzc_wait_fs&#10;sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c:1939&#10;int lzc_wait_fs(const char *fs, zfs_wait_activity_t activity, boolean_t *waited)&#10;Attributes: default">lzc_wait_fs</a></span><span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5643" data-pop="variable zhp&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5643&#10;zfs_handle_t *zhp&#10;Attributes: default" data-bind="v5643:31:zhp" data-bind-kind="use">zhp</a><span class="o">-&gt;</span><a class="ref sym-ref" href="libzfs_impl.h.html#L81" data-pop="field zfs_name (struct zfs_handle)&#10;sys/contrib/openzfs/lib/libzfs/libzfs_impl.h:81&#10;char[256]&#10;Offset: +0x0010 (16 B)" data-bind="field:sys/contrib/openzfs/lib/libzfs/libzfs_impl.h:81:zfs_name" data-bind-kind="use">zfs_name</a><span class="p">,</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5643" data-pop="variable activity&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5643&#10;zfs_wait_activity_t activity&#10;Attributes: default" data-bind="v5643:56:activity" data-bind-kind="use">activity</a><span class="p">,</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5644" data-pop="variable waited&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5644&#10;boolean_t *waited" data-bind="v5644:36:waited" data-bind-kind="use">waited</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5647">
+        <a class="diff-ln" href="#S5647" aria-label="Link to line 5647" title="Link to line 5647">5647</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="o">*</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5644" data-pop="variable missing&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5644&#10;boolean_t *missing" data-bind="v5644:16:missing" data-bind-kind="use">missing</a> <span class="o">=</span> <span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5646" data-pop="variable error&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5646&#10;int error = lzc_wait_fs(zhp-&gt;zfs_name, activity, waited);" data-bind="v5646:6:error" data-bind-kind="use">error</a> <span class="o">==</span> <a class="ref sym-ref" href="../../../../sys/errno.h.html#L49" data-pop="macro ENOENT&#10;sys/sys/errno.h:49&#10;#define ENOENT 2 /* No such file or directory */">ENOENT</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5648">
+        <a class="diff-ln" href="#S5648" aria-label="Link to line 5648" title="Link to line 5648">5648</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><span class="o">*</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5644" data-pop="variable missing&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5644&#10;boolean_t *missing" data-bind="v5644:16:missing" data-bind-kind="use">missing</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5649">
+        <a class="diff-ln" href="#S5649" aria-label="Link to line 5649" title="Link to line 5649">5649</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5650">
+        <a class="diff-ln" href="#S5650" aria-label="Link to line 5650" title="Link to line 5650">5650</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5651">
+        <a class="diff-ln" href="#S5651" aria-label="Link to line 5651" title="Link to line 5651">5651</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5646" data-pop="variable error&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5646&#10;int error = lzc_wait_fs(zhp-&gt;zfs_name, activity, waited);" data-bind="v5646:6:error" data-bind-kind="use">error</a> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5652">
+        <a class="diff-ln" href="#S5652" aria-label="Link to line 5652" title="Link to line 5652">5652</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">(</span><span class="kt">void</span><span class="p">)</span> <span class="nf"><a class="ref sym-ref" href="libzfs_util.c.html#fn-437" data-pop="function zfs_standard_error_fmt&#10;sys/contrib/openzfs/lib/libzfs/libzfs_util.c:437&#10;int zfs_standard_error_fmt(libzfs_handle_t *hdl, int error, const char *fmt, ...)&#10;Attributes: format(printf,3,4)">zfs_standard_error_fmt</a></span><span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5643" data-pop="variable zhp&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5643&#10;zfs_handle_t *zhp&#10;Attributes: default" data-bind="v5643:31:zhp" data-bind-kind="use">zhp</a><span class="o">-&gt;</span><a class="ref sym-ref" href="libzfs_impl.h.html#L79" data-pop="field zfs_hdl (struct zfs_handle)&#10;sys/contrib/openzfs/lib/libzfs/libzfs_impl.h:79&#10;libzfs_handle_t *&#10;Offset: +0x0000 (0 B)&#10;Canonical: struct libzfs_handle *" data-bind="field:sys/contrib/openzfs/lib/libzfs/libzfs_impl.h:79:zfs_hdl" data-bind-kind="use">zfs_hdl</a><span class="p">,</span> <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5646" data-pop="variable error&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5646&#10;int error = lzc_wait_fs(zhp-&gt;zfs_name, activity, waited);" data-bind="v5646:6:error" data-bind-kind="use">error</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5653">
+        <a class="diff-ln" href="#S5653" aria-label="Link to line 5653" title="Link to line 5653">5653</a>
+        <div class="diff-code"><pre class="line-code"><code>		    <span class="nf">dgettext</span><span class="p">(</span>TEXT_DOMAIN<span class="p">,</span> <span class="s">"error waiting in fs '%s'"</span><span class="p">),</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5654">
+        <a class="diff-ln" href="#S5654" aria-label="Link to line 5654" title="Link to line 5654">5654</a>
+        <div class="diff-code"><pre class="line-code"><code>		    <a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5643" data-pop="variable zhp&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5643&#10;zfs_handle_t *zhp&#10;Attributes: default" data-bind="v5643:31:zhp" data-bind-kind="use">zhp</a><span class="o">-&gt;</span><a class="ref sym-ref" href="libzfs_impl.h.html#L81" data-pop="field zfs_name (struct zfs_handle)&#10;sys/contrib/openzfs/lib/libzfs/libzfs_impl.h:81&#10;char[256]&#10;Offset: +0x0010 (16 B)" data-bind="field:sys/contrib/openzfs/lib/libzfs/libzfs_impl.h:81:zfs_name" data-bind-kind="use">zfs_name</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5655">
+        <a class="diff-ln" href="#S5655" aria-label="Link to line 5655" title="Link to line 5655">5655</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5656">
+        <a class="diff-ln" href="#S5656" aria-label="Link to line 5656" title="Link to line 5656">5656</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5657">
+        <a class="diff-ln" href="#S5657" aria-label="Link to line 5657" title="Link to line 5657">5657</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="libzfs_dataset.c.p10.html#L5646" data-pop="variable error&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:5646&#10;int error = lzc_wait_fs(zhp-&gt;zfs_name, activity, waited);" data-bind="v5646:6:error" data-bind-kind="use">error</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5658">
+        <a class="diff-ln" href="#S5658" aria-label="Link to line 5658" title="Link to line 5658">5658</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+    </div>
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 5,401–5,658 of 5,658</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="libzfs_dataset.c.p9.html?view=annotated" rel="prev">← Prev</a>
+    <a class="pager-num" href="libzfs_dataset.c.html?view=annotated">1</a><a class="pager-num" href="libzfs_dataset.c.p2.html?view=annotated">2</a><a class="pager-num" href="libzfs_dataset.c.p3.html?view=annotated">3</a><a class="pager-num" href="libzfs_dataset.c.p4.html?view=annotated">4</a><a class="pager-num" href="libzfs_dataset.c.p5.html?view=annotated">5</a><a class="pager-num" href="libzfs_dataset.c.p6.html?view=annotated">6</a><a class="pager-num" href="libzfs_dataset.c.p7.html?view=annotated">7</a><a class="pager-num" href="libzfs_dataset.c.p8.html?view=annotated">8</a><a class="pager-num" href="libzfs_dataset.c.p9.html?view=annotated">9</a><span class="pager-num current" aria-current="page">10</span>
+    
+  </div>
+</nav>
+
+  </div>
+  
+</div>
+
+
+
+<div class="code-panel" id="view-types" data-view="types" role="tabpanel" hidden data-frag="../../../../../../_frag/sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c.p10.view-types.html"></div>
+
+
+
+<div class="code-panel" id="view-clang" data-view="clang" role="tabpanel" hidden data-frag="../../../../../../_frag/sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c.p10.view-clang.html"></div>
+
+
+
+<div class="code-panel" id="view-functions" data-view="functions" role="tabpanel" hidden data-frag="../../../../../../_frag/sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c.p10.view-functions.html"></div>
+
+
+
+<div class="code-panel" id="view-source" data-view="source" role="tabpanel" hidden data-frag="../../../../../../_frag/sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c.p10.view-source.html"></div>
+<div class="code-panel" id="view-commented" data-view="commented" role="tabpanel" hidden data-frag="../../../../../../_frag/sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c.p10.view-commented.html"></div>
+
+<script type="application/json" id="inactive-variants">{"amd64":[[1288,1289],[1292,1293],[1296,1300],[1303,1309],[1312,1315],[1318,1321],[1323,1323],[1325,1330],[2058,2058],[2079,2079],[2216,2216],[2889,2890],[2892,2893],[2895,2897],[2905,2909],[2911,2918],[2920,2921],[3087,3093],[3095,3096],[3098,3115],[3181,3183],[3185,3204],[3206,3208],[3210,3211],[3226,3227],[3229,3233],[3834,3834],[3838,3841],[4379,4379],[4742,4742],[5206,5206],[5272,5272]],"arm64":[[1288,1289],[1292,1293],[1296,1300],[1303,1309],[1312,1315],[1318,1321],[1323,1323],[1325,1330],[2058,2058],[2079,2079],[2216,2216],[2889,2890],[2892,2893],[2895,2897],[2905,2909],[2911,2918],[2920,2921],[3087,3093],[3095,3096],[3098,3115],[3181,3183],[3185,3204],[3206,3208],[3210,3211],[3226,3227],[3229,3233],[3834,3834],[3838,3841],[4379,4379],[4742,4742],[5206,5206],[5272,5272]],"riscv":[[1288,1289],[1292,1293],[1296,1300],[1303,1309],[1312,1315],[1318,1321],[1323,1323],[1325,1330],[2058,2058],[2079,2079],[2216,2216],[2889,2890],[2892,2893],[2895,2897],[2905,2909],[2911,2918],[2920,2921],[3087,3093],[3095,3096],[3098,3115],[3181,3183],[3185,3204],[3206,3208],[3210,3211],[3226,3227],[3229,3233],[3834,3834],[3838,3841],[4379,4379],[4742,4742],[5206,5206],[5272,5272]]}</script>
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../../../../../../assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,636 @@
+
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">18 of 59 functions on lines 1,201–1,800</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="vlapic.c.p2.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="vlapic.c.html?view=functions">1</a><a class="pager-num" href="vlapic.c.p2.html?view=functions">2</a><span class="pager-num current" aria-current="page">3</span><a class="pager-num" href="vlapic.c.p4.html?view=functions">4</a>
+    <a class="pager-btn" href="vlapic.c.p4.html?view=functions" rel="next">Next →</a>
+  </div>
+</nav>
+
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-1217">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vlapic_self_ipi_handler</h3>
+          <div class="function-sig"><code>void vlapic_self_ipi_handler(struct <a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a> *<a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a>, uint64_t val)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L1217">line 1217</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="vlapic.c.p3.html#fn-1217" title="vlapic_self_ipi_handler" data-pop="function vlapic_self_ipi_handler&#10;sys/amd64/vmm/io/vlapic.c:1217&#10;void vlapic_self_ipi_handler(struct vlapic *vlapic, uint64_t val)">vlapic_self_ipi_handler</a>() implements a write to the x2APIC SELF_IPI MSR: the low byte is the vector and the interrupt is delivered to this vCPU only, with both the send and receive counters incremented. The KASSERT records that this register does not exist in xAPIC mode, where the equivalent operation is an ICR write with the self shorthand.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vlapic.h.html#L110"><code>sys/amd64/vmm/io/vlapic.h:110</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="vlapic.c.p3.html#fn-1456" data-pop="int vlapic_write(struct vlapic *vlapic, int mmio_access, uint64_t offset, uint64_t data, bool *retu)">vlapic_write</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="../intel/vmx.c.p4.html#fn-2175" data-pop="static int vmx_handle_apic_write(struct vmx_vcpu *vcpu, struct vlapic *vlapic, uint64_t qual)">vmx_handle_apic_write</a> <code>sys/amd64/vmm/intel/vmx.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1231">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vlapic_pending_intr</h3>
+          <div class="function-sig"><code>int vlapic_pending_intr(struct <a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a> *<a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a>, int *vecptr)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L1231">line 1231</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="vlapic.c.p3.html#fn-1231" title="vlapic_pending_intr" data-pop="function vlapic_pending_intr&#10;sys/amd64/vmm/io/vlapic.c:1231&#10;int vlapic_pending_intr(struct vlapic *vlapic, int *vecptr)">vlapic_pending_intr</a>() answers the question 'is there a maskable interrupt that should be delivered to this guest now, and which vector is it'. It first refreshes the PPR, then delegates to vlapic-&gt;ops.pending_intr if the VMM module provides one (<a class="ref sym-ref" href="../intel/vmx.c.p7.html#fn-3814" title="vmx_pending_intr" data-pop="function vmx_pending_intr&#10;sys/amd64/vmm/intel/vmx.c:3814&#10;static int vmx_pending_intr(struct vlapic *vlapic, int *vecptr)">vmx_pending_intr</a>() consults the posted-interrupt request register instead). Otherwise it scans IRR7 down to IRR0 for the highest set bit and returns that vector only if its priority exceeds the current PPR; a vector that does not exceed the PPR stops the scan, because lower vectors cannot pass either. The caller (for example <a class="ref sym-ref" href="../intel/vmx.c.p3.html#fn-1464" title="vmx_inject_interrupts" data-pop="function vmx_inject_interrupts&#10;sys/amd64/vmm/intel/vmx.c:1464&#10;static void vmx_inject_interrupts(struct vmx_vcpu *vcpu, struct vlapic *vlapic, uint64_t guestrip)">vmx_inject_interrupts</a>()) uses the result to decide whether to enable interrupt-window exiting or inject directly.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vlapic.h.html#L51"><code>sys/amd64/vmm/io/vlapic.h:51</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">3</span></div>
+          <ul><li><a href="../amd/svm.c.p3.html#fn-1744" data-pop="static void svm_inj_interrupts(struct svm_softc *sc, struct svm_vcpu *vcpu, struct vlapic *vlapic)">svm_inj_interrupts</a> <code>sys/amd64/vmm/amd/svm.c</code></li><li><a href="../vmm.c.p2.html#fn-747" data-pop="static int vm_handle_hlt(struct vcpu *vcpu, bool intr_disabled, bool *retu)">vm_handle_hlt</a> <code>sys/amd64/vmm/vmm.c</code></li><li><a href="../intel/vmx.c.p3.html#fn-1464" data-pop="static void vmx_inject_interrupts(struct vmx_vcpu *vcpu, struct vlapic *vlapic, uint64_t guestrip)">vmx_inject_interrupts</a> <code>sys/amd64/vmm/intel/vmx.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../../netpfil/ipfw/dn_sched_qfq.c.html#fn-77" data-pop="int fls(unsigned int n)">fls</a> <code>sys/netpfil/ipfw/dn_sched_qfq.c</code></li><li><a href="../../../sys/libkern.h.html#fn-156" data-pop="static __inline __pure2 int fls(int mask)">fls</a> <code>sys/sys/libkern.h</code></li><li><a href="vlapic.c.html#fn-496" data-pop="static void vlapic_update_ppr(struct vlapic *vlapic)">vlapic_update_ppr</a> <code>sys/amd64/vmm/io/vlapic.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1263">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vlapic_intr_accepted</h3>
+          <div class="function-sig"><code>void vlapic_intr_accepted(struct <a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a> *<a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a>, int vector)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L1263">line 1263</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="vlapic.c.p3.html#fn-1263" title="vlapic_intr_accepted" data-pop="function vlapic_intr_accepted&#10;sys/amd64/vmm/io/vlapic.c:1263&#10;void vlapic_intr_accepted(struct vlapic *vlapic, int vector)">vlapic_intr_accepted</a>() records that the guest has begun servicing 'vector': the IRR bit is cleared, the ISR bit is set, and the vector is pushed onto vlapic-&gt;isrvec_stk so that <a class="ref sym-ref" href="vlapic.c.html#fn-496" title="vlapic_update_ppr" data-pop="function vlapic_update_ppr&#10;sys/amd64/vmm/io/vlapic.c:496&#10;static void vlapic_update_ppr(struct vlapic *vlapic)">vlapic_update_ppr</a>() can compute the new processor priority. The stack depth is checked against <a class="ref sym-ref" href="vlapic_priv.h.html#L129" title="ISRVEC_STK_SIZE" data-pop="macro ISRVEC_STK_SIZE&#10;sys/amd64/vmm/io/vlapic_priv.h:129&#10;#define ISRVEC_STK_SIZE (16 + 1)">ISRVEC_STK_SIZE</a> and an overflow panics, since a deeper nesting would silently corrupt the PPR. When APICv is in use the hardware maintains ISR itself and vlapic-&gt;ops.intr_accepted replaces this path (<a class="ref sym-ref" href="../intel/vmx.c.p7.html#fn-3893" title="vmx_intr_accepted" data-pop="function vmx_intr_accepted&#10;sys/amd64/vmm/intel/vmx.c:3893&#10;static void vmx_intr_accepted(struct vlapic *vlapic, int vector)">vmx_intr_accepted</a>() panics because it should never be reached).</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vlapic.h.html#L59"><code>sys/amd64/vmm/io/vlapic.h:59</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="../amd/svm.c.p3.html#fn-1744" data-pop="static void svm_inj_interrupts(struct svm_softc *sc, struct svm_vcpu *vcpu, struct vlapic *vlapic)">svm_inj_interrupts</a> <code>sys/amd64/vmm/amd/svm.c</code></li><li><a href="../intel/vmx.c.p3.html#fn-1464" data-pop="static void vmx_inject_interrupts(struct vmx_vcpu *vcpu, struct vlapic *vlapic, uint64_t guestrip)">vmx_inject_interrupts</a> <code>sys/amd64/vmm/intel/vmx.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../contrib/openzfs/lib/libzpool/kernel.c.p2.html#fn-716" data-pop="__attribute__((noreturn)) void panic(const char *fmt, ...)">panic</a> <code>sys/contrib/openzfs/lib/libzpool/kernel.c</code></li><li><a href="../../../kern/kern_shutdown.c.p2.html#fn-882" data-pop="void panic(const char *fmt, ...)">panic</a> <code>sys/kern/kern_shutdown.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1299">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vlapic_svr_write_handler</h3>
+          <div class="function-sig"><code>void vlapic_svr_write_handler(struct <a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a> *<a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L1299">line 1299</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="vlapic.c.p3.html#fn-1299" title="vlapic_svr_write_handler" data-pop="function vlapic_svr_write_handler&#10;sys/amd64/vmm/io/vlapic.c:1299&#10;void vlapic_svr_write_handler(struct vlapic *vlapic)">vlapic_svr_write_handler</a>() is called after a guest write to the spurious interrupt vector register. It compares the new SVR against the cached vlapic-&gt;svr_last and reacts only to a transition of the APIC-Software-Enable bit. On disable it stops the APIC timer callout under vlapic-&gt;timer_mtx and masks every LVT; on enable it restarts the timer if the timer LVT is in periodic mode, by re-running the initial-count handler. The cached value is updated unconditionally so that other bits of the SVR (such as the spurious vector) can change without side effects.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vlapic.h.html#L104"><code>sys/amd64/vmm/io/vlapic.h:104</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="vlapic.c.p3.html#fn-1456" data-pop="int vlapic_write(struct vlapic *vlapic, int mmio_access, uint64_t offset, uint64_t data, bool *retu)">vlapic_write</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="../intel/vmx.c.p4.html#fn-2175" data-pop="static int vmx_handle_apic_write(struct vmx_vcpu *vcpu, struct vlapic *vlapic, uint64_t qual)">vmx_handle_apic_write</a> <code>sys/amd64/vmm/intel/vmx.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">8</span></div>
+          <ul><li><a href="../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../kern/kern_timeout.c.p2.html#fn-1105" data-pop="int _callout_stop_safe(struct callout *c, int flags)">_callout_stop_safe</a> <code>sys/kern/kern_timeout.c</code></li><li><a href="../../../../stand/kshim/bsd_kernel.c.html#fn-512" data-pop="void callout_stop(struct callout *c)">callout_stop</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../../../riscv/riscv/machdep.c.html#fn-240" data-pop="void spinlock_enter(void)">spinlock_enter</a> <code>sys/riscv/riscv/machdep.c</code></li><li><a href="../../../riscv/riscv/machdep.c.html#fn-256" data-pop="void spinlock_exit(void)">spinlock_exit</a> <code>sys/riscv/riscv/machdep.c</code></li><li><a href="vlapic.c.p2.html#fn-779" data-pop="void vlapic_icrtmr_write_handler(struct vlapic *vlapic)">vlapic_icrtmr_write_handler</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="vlapic.c.html#fn-414" data-pop="static void vlapic_mask_lvts(struct vlapic *vlapic)">vlapic_mask_lvts</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="vlapic.c.p2.html#fn-610" data-pop="static __inline int vlapic_periodic_timer(struct vlapic *vlapic)">vlapic_periodic_timer</a> <code>sys/amd64/vmm/io/vlapic.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1335">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vlapic_read</h3>
+          <div class="function-sig"><code>int vlapic_read(struct <a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a> *<a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a>, int mmio_access, uint64_t offset, uint64_t *data, bool *retu)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L1335">line 1335</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="vlapic.c.p3.html#fn-1335" title="vlapic_read" data-pop="function vlapic_read&#10;sys/amd64/vmm/io/vlapic.c:1335&#10;int vlapic_read(struct vlapic *vlapic, int mmio_access, uint64_t offset, uint64_t *data, bool *retu)">vlapic_read</a>() is the read dispatcher for the whole lapic register file, reached from <a class="ref sym-ref" href="../vmm_lapic.c.html#fn-218" title="lapic_mmio_read" data-pop="function lapic_mmio_read&#10;sys/amd64/vmm/vmm_lapic.c:218&#10;int lapic_mmio_read(struct vcpu *vcpu, uint64_t gpa, uint64_t *rval, int size, void *arg)">lapic_mmio_read</a>() for MMIO accesses and from <a class="ref sym-ref" href="../vmm_lapic.c.html#fn-157" title="lapic_rdmsr" data-pop="function lapic_rdmsr&#10;sys/amd64/vmm/vmm_lapic.c:157&#10;int lapic_rdmsr(struct vcpu *vcpu, u_int msr, uint64_t *rval, bool *retu)">lapic_rdmsr</a>() in <a class="ref file-ref" href="../vmm_lapic.c.html">sys/amd64/vmm/vmm_lapic.c</a> for x2APIC MSR accesses; the '<a class="ref sym-ref" href="vlapic.c.p3.html#L1335" title="mmio_access" data-pop="variable mmio_access&#10;sys/amd64/vmm/io/vlapic.c:1335&#10;int mmio_access">mmio_access</a>' argument distinguishes the two. Accesses in the wrong mode are ignored and return zero: MMIO in x2APIC mode and MSR accesses in xAPIC mode (the latter is marked XXX because a #GP should be injected instead). Offsets beyond the register page read as zero, and the offset is rounded down to a 4-byte boundary because the APIC register file is addressed in 16-byte slots but the guest may use sub-register offsets. The switch returns the plain register values, with three exceptions: the IRR registers are read with an acquire atomic load because the host may be setting them concurrently, the LVT registers are read from the lvt_last[] shadow array (with an INVARIANTS-only cross-check against the raw register), and the timer CCR is computed on demand by <a class="ref sym-ref" href="vlapic.c.html#fn-199" title="vlapic_get_ccr" data-pop="function vlapic_get_ccr&#10;sys/amd64/vmm/io/vlapic.c:199&#10;static uint32_t vlapic_get_ccr(struct vlapic *vlapic)">vlapic_get_ccr</a>(). In x2APIC mode a read of ICR_LOW returns the full 64-bit ICR including icr_hi.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vlapic.h.html#L38"><code>sys/amd64/vmm/io/vlapic.h:38</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="../vmm_lapic.c.html#fn-218" data-pop="int lapic_mmio_read(struct vcpu *vcpu, uint64_t gpa, uint64_t *rval, int size, void *arg)">lapic_mmio_read</a> <code>sys/amd64/vmm/vmm_lapic.c</code></li><li><a href="../vmm_lapic.c.html#fn-157" data-pop="int lapic_rdmsr(struct vcpu *vcpu, u_int msr, uint64_t *rval, bool *retu)">lapic_rdmsr</a> <code>sys/amd64/vmm/vmm_lapic.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="vlapic.c.html#fn-199" data-pop="static uint32_t vlapic_get_ccr(struct vlapic *vlapic)">vlapic_get_ccr</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="vlapic.c.html#fn-369" data-pop="static __inline uint32_t vlapic_get_lvt(struct vlapic *vlapic, uint32_t offset)">vlapic_get_lvt</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="vlapic.c.html#fn-315" data-pop="static __inline uint32_t * vlapic_get_lvtptr(struct vlapic *vlapic, uint32_t offset)">vlapic_get_lvtptr</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="vlapic.c.p2.html#fn-922" data-pop="static uint8_t vlapic_get_tpr(struct vlapic *vlapic)">vlapic_get_tpr</a> <code>sys/amd64/vmm/io/vlapic.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1456">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vlapic_write</h3>
+          <div class="function-sig"><code>int vlapic_write(struct <a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a> *<a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a>, int mmio_access, uint64_t offset, uint64_t data, bool *retu)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L1456">line 1456</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="vlapic.c.p3.html#fn-1456" title="vlapic_write" data-pop="function vlapic_write&#10;sys/amd64/vmm/io/vlapic.c:1456&#10;int vlapic_write(struct vlapic *vlapic, int mmio_access, uint64_t offset, uint64_t data, bool *retu)">vlapic_write</a>() is the write dispatcher for the lapic register file, reached from <a class="ref sym-ref" href="../vmm_lapic.c.html#fn-196" title="lapic_mmio_write" data-pop="function lapic_mmio_write&#10;sys/amd64/vmm/vmm_lapic.c:196&#10;int lapic_mmio_write(struct vcpu *vcpu, uint64_t gpa, uint64_t wval, int size, void *arg)">lapic_mmio_write</a>() and from <a class="ref sym-ref" href="../vmm_lapic.c.html#fn-177" title="lapic_wrmsr" data-pop="function lapic_wrmsr&#10;sys/amd64/vmm/vmm_lapic.c:177&#10;int lapic_wrmsr(struct vcpu *vcpu, u_int msr, uint64_t val, bool *retu)">lapic_wrmsr</a>(). It asserts that the offset is 16-byte aligned and inside a page, ignores writes beyond the register page, and drops accesses made in the wrong mode (MMIO in x2APIC mode, MSR in xAPIC mode). Most cases simply store the guest value into struct LAPIC and then call the corresponding write handler, which is where the architectural restrictions are enforced: the ID, LDR, DFR and SVR handlers overwrite or sanitize the stored value, the ICR low case additionally runs <a class="ref sym-ref" href="vlapic.c.p2.html#fn-1033" title="vlapic_icrlo_write_handler" data-pop="function vlapic_icrlo_write_handler&#10;sys/amd64/vmm/io/vlapic.c:1033&#10;int vlapic_icrlo_write_handler(struct vlapic *vlapic, bool *retu)">vlapic_icrlo_write_handler</a>() and propagates its return value and the *retu flag so an IPI exit can be returned to userland, and the timer ICR/DCR cases reprogram the callout. Writes to read-only registers (version, APR, PPR, ISR, TMR, IRR, CCR) fall through to the default case and are ignored.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vlapic.h.html#L36"><code>sys/amd64/vmm/io/vlapic.h:36</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="../vmm_lapic.c.html#fn-196" data-pop="int lapic_mmio_write(struct vcpu *vcpu, uint64_t gpa, uint64_t wval, int size, void *arg)">lapic_mmio_write</a> <code>sys/amd64/vmm/vmm_lapic.c</code></li><li><a href="../vmm_lapic.c.html#fn-177" data-pop="int lapic_wrmsr(struct vcpu *vcpu, u_int msr, uint64_t val, bool *retu)">lapic_wrmsr</a> <code>sys/amd64/vmm/vmm_lapic.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">13</span></div>
+          <ul><li><a href="vlapic.c.html#fn-231" data-pop="void vlapic_dcr_write_handler(struct vlapic *vlapic)">vlapic_dcr_write_handler</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="vlapic.c.html#fn-109" data-pop="void vlapic_dfr_write_handler(struct vlapic *vlapic)">vlapic_dfr_write_handler</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="vlapic.c.html#fn-257" data-pop="void vlapic_esr_write_handler(struct vlapic *vlapic)">vlapic_esr_write_handler</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="vlapic.c.html#fn-315" data-pop="static __inline uint32_t * vlapic_get_lvtptr(struct vlapic *vlapic, uint32_t offset)">vlapic_get_lvtptr</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="vlapic.c.p2.html#fn-1033" data-pop="int vlapic_icrlo_write_handler(struct vlapic *vlapic, bool *retu)">vlapic_icrlo_write_handler</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="vlapic.c.p2.html#fn-779" data-pop="void vlapic_icrtmr_write_handler(struct vlapic *vlapic)">vlapic_icrtmr_write_handler</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="vlapic.c.html#fn-151" data-pop="void vlapic_id_write_handler(struct vlapic *vlapic)">vlapic_id_write_handler</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="vlapic.c.html#fn-133" data-pop="void vlapic_ldr_write_handler(struct vlapic *vlapic)">vlapic_ldr_write_handler</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="vlapic.c.html#fn-380" data-pop="void vlapic_lvt_write_handler(struct vlapic *vlapic, uint32_t offset)">vlapic_lvt_write_handler</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="vlapic.c.html#fn-569" data-pop="static void vlapic_process_eoi(struct vlapic *vlapic)">vlapic_process_eoi</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="vlapic.c.p3.html#fn-1217" data-pop="void vlapic_self_ipi_handler(struct vlapic *vlapic, uint64_t val)">vlapic_self_ipi_handler</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="vlapic.c.p2.html#fn-909" data-pop="static void vlapic_set_tpr(struct vlapic *vlapic, uint8_t val)">vlapic_set_tpr</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="vlapic.c.p3.html#fn-1299" data-pop="void vlapic_svr_write_handler(struct vlapic *vlapic)">vlapic_svr_write_handler</a> <code>sys/amd64/vmm/io/vlapic.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1564">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vlapic_reset</h3>
+          <div class="function-sig"><code>static void vlapic_reset(struct <a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a> *<a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1564">line 1564</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="vlapic.c.p3.html#fn-1564" title="vlapic_reset" data-pop="function vlapic_reset&#10;sys/amd64/vmm/io/vlapic.c:1564&#10;static void vlapic_reset(struct vlapic *vlapic)">vlapic_reset</a>() restores the lapic to the state it has after an INIT or at power-on: the whole register page is zeroed, then the mode-dependent ID, the version register (encoding <a class="ref sym-ref" href="vlapic.c.html#L61" title="VLAPIC_VERSION" data-pop="macro VLAPIC_VERSION&#10;sys/amd64/vmm/io/vlapic.c:61&#10;#define VLAPIC_VERSION (0x14)">VLAPIC_VERSION</a> and the maximum LVT index), the flat-model DFR default of all-ones, the SVR with its default spurious vector, masked LVTs, edge-triggered TMR state and a zero timer divisor are established. vlapic-&gt;svr_last is synced to the new SVR so that <a class="ref sym-ref" href="vlapic.c.p3.html#fn-1299" title="vlapic_svr_write_handler" data-pop="function vlapic_svr_write_handler&#10;sys/amd64/vmm/io/vlapic.c:1299&#10;void vlapic_svr_write_handler(struct vlapic *vlapic)">vlapic_svr_write_handler</a>() does not see a spurious enable transition later. This is called from <a class="ref sym-ref" href="vlapic.c.p3.html#fn-1586" title="vlapic_init" data-pop="function vlapic_init&#10;sys/amd64/vmm/io/vlapic.c:1586&#10;void vlapic_init(struct vlapic *vlapic)">vlapic_init</a>() and from <a class="ref sym-ref" href="vlapic.c.p2.html#fn-1155" title="vlapic_handle_init" data-pop="function vlapic_handle_init&#10;sys/amd64/vmm/io/vlapic.c:1155&#10;static void vlapic_handle_init(struct vcpu *vcpu, void *arg)">vlapic_handle_init</a>() during an INIT IPI.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vlapic.c.html#L84"><code>sys/amd64/vmm/io/vlapic.c:84</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="vlapic.c.p2.html#fn-1155" data-pop="static void vlapic_handle_init(struct vcpu *vcpu, void *arg)">vlapic_handle_init</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="vlapic.c.p3.html#fn-1586" data-pop="void vlapic_init(struct vlapic *vlapic)">vlapic_init</a> <code>sys/amd64/vmm/io/vlapic.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../../../lib/libc/aarch64/string/bzero.c.html#fn-10" data-pop="void bzero(void *b, size_t len)">bzero</a> <code>lib/libc/aarch64/string/bzero.c</code></li><li><a href="vlapic.c.html#fn-231" data-pop="void vlapic_dcr_write_handler(struct vlapic *vlapic)">vlapic_dcr_write_handler</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="vlapic.c.html#fn-87" data-pop="static __inline uint32_t vlapic_get_id(struct vlapic *vlapic)">vlapic_get_id</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="vlapic.c.html#fn-414" data-pop="static void vlapic_mask_lvts(struct vlapic *vlapic)">vlapic_mask_lvts</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="vlapic.c.p3.html#fn-1763" data-pop="void vlapic_reset_tmr(struct vlapic *vlapic)">vlapic_reset_tmr</a> <code>sys/amd64/vmm/io/vlapic.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1586">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vlapic_init</h3>
+          <div class="function-sig"><code>void vlapic_init(struct <a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a> *<a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L1586">line 1586</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="vlapic.c.p3.html#fn-1586" title="vlapic_init" data-pop="function vlapic_init&#10;sys/amd64/vmm/io/vlapic.c:1586&#10;void vlapic_init(struct vlapic *vlapic)">vlapic_init</a>() completes the initialization of a vlapic after the VMM module has allocated it and filled in vm, vcpu, vcpuid and <a class="ref sym-ref" href="../intel/vmx.h.html#L102" title="apic_page" data-pop="struct apic_page&#10;sys/amd64/vmm/intel/vmx.h:102&#10;struct apic_page { ... }&#10;Layout: sizeof 4096 B, align 4, 1 fields">apic_page</a> (the assertions check exactly that). It creates vlapic-&gt;timer_mtx as a spin mutex, because in x2APIC mode the timer state can be touched from the MSR emulation path inside a critical section where sleeping is not allowed, and initializes the one-shot callout. The emulated IA32_APIC_BASE MSR starts at <a class="ref sym-ref" href="../../../x86/include/apicreg.h.html#L294" title="DEFAULT_APIC_BASE" data-pop="macro DEFAULT_APIC_BASE&#10;sys/x86/include/apicreg.h:294&#10;#define DEFAULT_APIC_BASE 0xfee00000">DEFAULT_APIC_BASE</a> with the enabled bit set, plus the BSP bit for vcpuid 0, and the IPI-exit capability defaults to off before <a class="ref sym-ref" href="vlapic.c.p3.html#fn-1564" title="vlapic_reset" data-pop="function vlapic_reset&#10;sys/amd64/vmm/io/vlapic.c:1564&#10;static void vlapic_reset(struct vlapic *vlapic)">vlapic_reset</a>() brings the register file to its power-on state.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vlapic_priv.h.html#L184"><code>sys/amd64/vmm/io/vlapic_priv.h:184</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="../amd/svm.c.p5.html#fn-2588" data-pop="static struct vlapic * svm_vlapic_init(void *vcpui)">svm_vlapic_init</a> <code>sys/amd64/vmm/amd/svm.c</code></li><li><a href="../intel/vmx.c.p7.html#fn-4115" data-pop="static struct vlapic * vmx_vlapic_init(void *vcpui)">vmx_vlapic_init</a> <code>sys/amd64/vmm/intel/vmx.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../../kern/kern_mutex.c.html#fn-1154" data-pop="void _mtx_init(volatile uintptr_t *c, const char *name, const char *type, int opts)">_mtx_init</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../kern/kern_timeout.c.p3.html#fn-1350" data-pop="void callout_init(struct callout *c, int mpsafe)">callout_init</a> <code>sys/kern/kern_timeout.c</code></li><li><a href="../../../../lib/libstdthreads/mtx.c.html#fn-43" data-pop="int mtx_init(mtx_t *mtx, int type)">mtx_init</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="vlapic.c.p3.html#fn-1564" data-pop="static void vlapic_reset(struct vlapic *vlapic)">vlapic_reset</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="../../../dev/vmm/vmm_vm.c.html#fn-347" data-pop="uint16_t vm_get_maxcpus(struct vm *vm)">vm_get_maxcpus</a> <code>sys/dev/vmm/vmm_vm.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1616">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vlapic_cleanup</h3>
+          <div class="function-sig"><code>void vlapic_cleanup(struct <a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a> *<a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L1616">line 1616</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="vlapic.c.p3.html#fn-1616" title="vlapic_cleanup" data-pop="function vlapic_cleanup&#10;sys/amd64/vmm/io/vlapic.c:1616&#10;void vlapic_cleanup(struct vlapic *vlapic)">vlapic_cleanup</a>() tears down the timer: <a class="ref sym-ref" href="../../../sys/callout.h.html#L84" title="callout_drain" data-pop="macro callout_drain&#10;sys/sys/callout.h:84&#10;#define callout_drain(c) _callout_stop_safe(c, CS_DRAIN)">callout_drain</a>() waits for any in-flight <a class="ref sym-ref" href="vlapic.c.p2.html#fn-718" title="vlapic_callout_handler" data-pop="function vlapic_callout_handler&#10;sys/amd64/vmm/io/vlapic.c:718&#10;static void vlapic_callout_handler(void *arg)">vlapic_callout_handler</a>() to complete before the object is freed, and only then is the spin mutex destroyed. Calling this while the callout could still run would leave a dangling vlapic pointer in the softclock thread.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vlapic_priv.h.html#L185"><code>sys/amd64/vmm/io/vlapic_priv.h:185</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="../amd/svm.c.p5.html#fn-2607" data-pop="static void svm_vlapic_cleanup(struct vlapic *vlapic)">svm_vlapic_cleanup</a> <code>sys/amd64/vmm/amd/svm.c</code></li><li><a href="../intel/vmx.c.p7.html#fn-4157" data-pop="static void vmx_vlapic_cleanup(struct vlapic *vlapic)">vmx_vlapic_cleanup</a> <code>sys/amd64/vmm/intel/vmx.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../../kern/kern_timeout.c.p2.html#fn-1105" data-pop="int _callout_stop_safe(struct callout *c, int flags)">_callout_stop_safe</a> <code>sys/kern/kern_timeout.c</code></li><li><a href="../../../kern/kern_mutex.c.html#fn-1201" data-pop="void _mtx_destroy(volatile uintptr_t *c)">_mtx_destroy</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../../stand/kshim/bsd_kernel.c.html#fn-527" data-pop="void callout_drain(struct callout *c)">callout_drain</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../../../../lib/libstdthreads/mtx.c.html#fn-36" data-pop="void mtx_destroy(mtx_t *mtx)">mtx_destroy</a> <code>lib/libstdthreads/mtx.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1624">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vlapic_get_apicbase</h3>
+          <div class="function-sig"><code>uint64_t vlapic_get_apicbase(struct <a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a> *<a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L1624">line 1624</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="vlapic.c.p3.html#fn-1624" title="vlapic_get_apicbase" data-pop="function vlapic_get_apicbase&#10;sys/amd64/vmm/io/vlapic.c:1624&#10;uint64_t vlapic_get_apicbase(struct vlapic *vlapic)">vlapic_get_apicbase</a>() returns the emulated IA32_APIC_BASE MSR value; <a class="ref sym-ref" href="../vmm_lapic.c.html#fn-157" title="lapic_rdmsr" data-pop="function lapic_rdmsr&#10;sys/amd64/vmm/vmm_lapic.c:157&#10;int lapic_rdmsr(struct vcpu *vcpu, u_int msr, uint64_t *rval, bool *retu)">lapic_rdmsr</a>() in <a class="ref file-ref" href="../vmm_lapic.c.html">sys/amd64/vmm/vmm_lapic.c</a> exposes it to the guest.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vlapic.h.html#L78"><code>sys/amd64/vmm/io/vlapic.h:78</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../vmm_lapic.c.html#fn-157" data-pop="int lapic_rdmsr(struct vcpu *vcpu, u_int msr, uint64_t *rval, bool *retu)">lapic_rdmsr</a> <code>sys/amd64/vmm/vmm_lapic.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1631">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vlapic_set_apicbase</h3>
+          <div class="function-sig"><code>int vlapic_set_apicbase(struct <a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a> *<a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a>, uint64_t new)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L1631">line 1631</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="vlapic.c.p3.html#fn-1631" title="vlapic_set_apicbase" data-pop="function vlapic_set_apicbase&#10;sys/amd64/vmm/io/vlapic.c:1631&#10;int vlapic_set_apicbase(struct vlapic *vlapic, uint64_t new)">vlapic_set_apicbase</a>() implements guest writes to IA32_APIC_BASE. Only an identical value is accepted; any change (for example attempting to disable the APIC or move its base) is logged and reported with -1 so the caller can surface it to userland. The x2APIC mode bit is not changed here, it is set by <a class="ref sym-ref" href="vlapic.c.p3.html#fn-1644" title="vlapic_set_x2apic_state" data-pop="function vlapic_set_x2apic_state&#10;sys/amd64/vmm/io/vlapic.c:1644&#10;void vlapic_set_x2apic_state(struct vcpu *vcpu, enum x2apic_state state)">vlapic_set_x2apic_state</a>() during vCPU setup.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vlapic.h.html#L79"><code>sys/amd64/vmm/io/vlapic.h:79</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../vmm_lapic.c.html#fn-177" data-pop="int lapic_wrmsr(struct vcpu *vcpu, u_int msr, uint64_t val, bool *retu)">lapic_wrmsr</a> <code>sys/amd64/vmm/vmm_lapic.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1644">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vlapic_set_x2apic_state</h3>
+          <div class="function-sig"><code>void vlapic_set_x2apic_state(struct <a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L35" title="vcpu" data-pop="struct vcpu&#10;sys/dev/vmm/vmm_vm.h:35&#10;struct vcpu { ... }">vcpu</a> *<a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L35" title="vcpu" data-pop="struct vcpu&#10;sys/dev/vmm/vmm_vm.h:35&#10;struct vcpu { ... }">vcpu</a>, enum <a class="ref sym-ref" href="../../include/vmm.h.html#L109" title="x2apic_state" data-pop="enum x2apic_state&#10;sys/amd64/include/vmm.h:109&#10;enum x2apic_state { ... }">x2apic_state</a> <a class="ref sym-ref" href="../../../netgraph/ng_pppoe.c.html#L229" title="state" data-pop="enum state&#10;sys/netgraph/ng_pppoe.c:229&#10;enum state { ... }">state</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L1644">line 1644</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="vlapic.c.p3.html#fn-1644" title="vlapic_set_x2apic_state" data-pop="function vlapic_set_x2apic_state&#10;sys/amd64/vmm/io/vlapic.c:1644&#10;void vlapic_set_x2apic_state(struct vcpu *vcpu, enum x2apic_state state)">vlapic_set_x2apic_state</a>() switches a vCPU between xAPIC and x2APIC mode by setting or clearing <a class="ref sym-ref" href="../../../x86/include/specialreg.h.html#L879" title="APICBASE_X2APIC" data-pop="macro APICBASE_X2APIC&#10;sys/x86/include/specialreg.h:879&#10;#define APICBASE_X2APIC 0x00000400">APICBASE_X2APIC</a> in the emulated APIC_BASE MSR and then resetting the registers whose meaning depends on the mode: the ID takes the new encoding, and in x2APIC mode the LDR becomes the computed flat logical destination with the DFR forced to zero, while in xAPIC mode the LDR is cleared and the DFR returns to its all-ones flat-model default. As the XXX comment notes this is only safe because the mode can be changed at vCPU initialization time, before the guest is running. When entering the enabled x2APIC state the VMM module's enable_x2apic_mode hook is invoked so it can reprogram the VMCS (for example <a class="ref sym-ref" href="../intel/vmx.c.p7.html#fn-3968" title="vmx_enable_x2apic_mode_vid" data-pop="function vmx_enable_x2apic_mode_vid&#10;sys/amd64/vmm/intel/vmx.c:3968&#10;static void vmx_enable_x2apic_mode_vid(struct vlapic *vlapic)">vmx_enable_x2apic_mode_vid</a>() switching on <a class="ref sym-ref" href="../intel/vmx_controls.h.html#L67" title="PROCBASED2_VIRTUALIZE_X2APIC_MODE" data-pop="macro PROCBASED2_VIRTUALIZE_X2APIC_MODE&#10;sys/amd64/vmm/intel/vmx_controls.h:67&#10;#define PROCBASED2_VIRTUALIZE_X2APIC_MODE (1 &lt;&lt; 4)">PROCBASED2_VIRTUALIZE_X2APIC_MODE</a>).</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vlapic.h.html#L80"><code>sys/amd64/vmm/io/vlapic.h:80</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../vmm.c.p3.html#fn-1707" data-pop="int vm_set_x2apic_state(struct vcpu *vcpu, enum x2apic_state state)">vm_set_x2apic_state</a> <code>sys/amd64/vmm/vmm.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="vlapic.c.html#fn-87" data-pop="static __inline uint32_t vlapic_get_id(struct vlapic *vlapic)">vlapic_get_id</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="../vmm.c.p3.html#fn-1606" data-pop="struct vlapic * vm_lapic(struct vcpu *vcpu)">vm_lapic</a> <code>sys/amd64/vmm/vmm.c</code></li><li><a href="vlapic.c.html#fn-97" data-pop="static uint32_t x2apic_ldr(struct vlapic *vlapic)">x2apic_ldr</a> <code>sys/amd64/vmm/io/vlapic.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1679">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vlapic_deliver_intr</h3>
+          <div class="function-sig"><code>void vlapic_deliver_intr(struct <a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a> *<a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a>, bool level, uint32_t dest, bool phys, int delmode, int <a class="ref sym-ref" href="../../../powerpc/include/pcb.h.html#L76" title="vec" data-pop="struct vec&#10;sys/powerpc/include/pcb.h:76&#10;struct vec { ... }&#10;Layout: sizeof 528 B, align 4, 4 fields">vec</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L1679">line 1679</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="vlapic.c.p3.html#fn-1679" title="vlapic_deliver_intr" data-pop="function vlapic_deliver_intr&#10;sys/amd64/vmm/io/vlapic.c:1679&#10;void vlapic_deliver_intr(struct vm *vm, bool level, uint32_t dest, bool phys, int delmode, int vec)">vlapic_deliver_intr</a>() is the delivery entry point for interrupts that originate outside the lapic, principally the ioapic and MSI paths (<a class="ref sym-ref" href="../vmm_lapic.c.html#fn-94" title="lapic_intr_msi" data-pop="function lapic_intr_msi&#10;sys/amd64/vmm/vmm_lapic.c:94&#10;int lapic_intr_msi(struct vm *vm, uint64_t addr, uint64_t msg)">lapic_intr_msi</a>() in <a class="ref file-ref" href="../vmm_lapic.c.html">sys/amd64/vmm/vmm_lapic.c</a> calls it). Only fixed, lowest-priority and ExtINT delivery modes are supported; anything else is logged and dropped. Because there is no virtual interrupt redirection hardware, the destination is always interpreted in the legacy xAPIC format (x2apic_dest is false). ExtINT is injected with <a class="ref sym-ref" href="../vmm.c.p3.html#fn-1563" title="vm_inject_extint" data-pop="function vm_inject_extint&#10;sys/amd64/vmm/vmm.c:1563&#10;int vm_inject_extint(struct vcpu *vcpu)">vm_inject_extint</a>(), while fixed and lowest-priority interrupts go through <a class="ref sym-ref" href="../vmm_lapic.c.html#fn-52" title="lapic_set_intr" data-pop="function lapic_set_intr&#10;sys/amd64/vmm/vmm_lapic.c:52&#10;int lapic_set_intr(struct vcpu *vcpu, int vector, bool level)">lapic_set_intr</a>() for each target vCPU.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vlapic.h.html#L83"><code>sys/amd64/vmm/io/vlapic.h:83</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="../vmm_lapic.c.html#fn-94" data-pop="int lapic_intr_msi(struct vm *vm, uint64_t addr, uint64_t msg)">lapic_intr_msi</a> <code>sys/amd64/vmm/vmm_lapic.c</code></li><li><a href="vioapic.c.html#fn-100" data-pop="static void vioapic_send_intr(struct vioapic *vioapic, int pin)">vioapic_send_intr</a> <code>sys/amd64/vmm/io/vioapic.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../../sys/libkern.h.html#fn-142" data-pop="static __inline __pure2 int ffsl(long mask)">ffsl</a> <code>sys/sys/libkern.h</code></li><li><a href="../vmm_lapic.c.html#fn-52" data-pop="int lapic_set_intr(struct vcpu *vcpu, int vector, bool level)">lapic_set_intr</a> <code>sys/amd64/vmm/vmm_lapic.c</code></li><li><a href="vlapic.c.p2.html#fn-813" data-pop="static void vlapic_calcdest(struct vm *vm, cpuset_t *dmask, uint32_t dest, bool phys, bool lowprio, bool x2apic_dest)">vlapic_calcdest</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="../vmm.c.p3.html#fn-1563" data-pop="int vm_inject_extint(struct vcpu *vcpu)">vm_inject_extint</a> <code>sys/amd64/vmm/vmm.c</code></li><li><a href="../../../dev/vmm/vmm_vm.h.html#fn-196" data-pop="static inline struct vcpu * vm_vcpu(struct vm *vm, int vcpuid)">vm_vcpu</a> <code>sys/dev/vmm/vmm_vm.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1713">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vlapic_post_intr</h3>
+          <div class="function-sig"><code>void vlapic_post_intr(struct <a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a> *<a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a>, int hostcpu, int ipinum)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L1713">line 1713</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="vlapic.c.p3.html#fn-1713" title="vlapic_post_intr" data-pop="function vlapic_post_intr&#10;sys/amd64/vmm/io/vlapic.c:1713&#10;void vlapic_post_intr(struct vlapic *vlapic, int hostcpu, int ipinum)">vlapic_post_intr</a>() asks the host to interrupt the CPU currently running a given vCPU. If the VMM module supplied a post_intr hook (<a class="ref sym-ref" href="../intel/vmx.c.p7.html#fn-4014" title="vmx_post_intr" data-pop="function vmx_post_intr&#10;sys/amd64/vmm/intel/vmx.c:4014&#10;static void vmx_post_intr(struct vlapic *vlapic, int hostcpu)">vmx_post_intr</a>(), which sends the posted-interrupt IPI vector) the hardware-assisted path avoids a VM exit; otherwise it falls back to a plain <a class="ref sym-ref" href="../../../x86/x86/mp_x86.c.p3.html#fn-1421" title="ipi_cpu" data-pop="function ipi_cpu&#10;sys/x86/x86/mp_x86.c:1421&#10;void ipi_cpu(int cpu, u_int ipi)">ipi_cpu</a>() to 'hostcpu' with 'ipinum'.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vlapic.h.html#L71"><code>sys/amd64/vmm/io/vlapic.h:71</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../vmm.c.p3.html#fn-1720" data-pop="void vcpu_notify_lapic(struct vcpu *vcpu)">vcpu_notify_lapic</a> <code>sys/amd64/vmm/vmm.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../arm/arm/mp_machdep.c.html#fn-351" data-pop="void ipi_cpu(int cpu, u_int ipi)">ipi_cpu</a> <code>sys/arm/arm/mp_machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1731">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vlapic_enabled</h3>
+          <div class="function-sig"><code>bool vlapic_enabled(struct <a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a> *<a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L1731">line 1731</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="vlapic.c.p3.html#fn-1731" title="vlapic_enabled" data-pop="function vlapic_enabled&#10;sys/amd64/vmm/io/vlapic.c:1731&#10;bool vlapic_enabled(struct vlapic *vlapic)">vlapic_enabled</a>() reports whether the lapic can deliver interrupts at all, which requires both the global enable bit in the emulated APIC_BASE MSR and the software enable bit in the SVR. <a class="ref sym-ref" href="vlapic.c.p2.html#fn-669" title="vlapic_trigger_lvt" data-pop="function vlapic_trigger_lvt&#10;sys/amd64/vmm/io/vlapic.c:669&#10;int vlapic_trigger_lvt(struct vlapic *vlapic, int vector)">vlapic_trigger_lvt</a>() uses it to decide whether the LINT pins should behave as INTR/NMI instead.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vlapic.h.html#L81"><code>sys/amd64/vmm/io/vlapic.h:81</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="vlapic.c.p4.html#fn-1849" data-pop="int vlapic_snapshot(struct vm *vm, struct vm_snapshot_meta *meta)">vlapic_snapshot</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="vlapic.c.p2.html#fn-669" data-pop="int vlapic_trigger_lvt(struct vlapic *vlapic, int vector)">vlapic_trigger_lvt</a> <code>sys/amd64/vmm/io/vlapic.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1743">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vlapic_set_tmr</h3>
+          <div class="function-sig"><code>static void vlapic_set_tmr(struct <a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a> *<a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a>, int vector, bool level)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1743">line 1743</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="vlapic.c.p3.html#fn-1743" title="vlapic_set_tmr" data-pop="function vlapic_set_tmr&#10;sys/amd64/vmm/io/vlapic.c:1743&#10;static void vlapic_set_tmr(struct vlapic *vlapic, int vector, bool level)">vlapic_set_tmr</a>() sets or clears the trigger mode bit for 'vector' in the TMR array: a set bit means the interrupt is level-triggered, a cleared bit means edge-triggered. If the VMM module provides a set_tmr hook (<a class="ref sym-ref" href="../intel/vmx.c.p7.html#fn-3900" title="vmx_set_tmr" data-pop="function vmx_set_tmr&#10;sys/amd64/vmm/intel/vmx.c:3900&#10;static void vmx_set_tmr(struct vlapic *vlapic, int vector, bool level)">vmx_set_tmr</a>() maintains the EOI-exit bitmap in the VMCS) it is called afterwards so the hardware assist stays consistent with the software state.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="vlapic.c.p3.html#fn-1763" data-pop="void vlapic_reset_tmr(struct vlapic *vlapic)">vlapic_reset_tmr</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="vlapic.c.p3.html#fn-1784" data-pop="void vlapic_set_tmr_level(struct vlapic *vlapic, uint32_t dest, bool phys, int delmode, int vector)">vlapic_set_tmr_level</a> <code>sys/amd64/vmm/io/vlapic.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1763">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vlapic_reset_tmr</h3>
+          <div class="function-sig"><code>void vlapic_reset_tmr(struct <a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a> *<a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L1763">line 1763</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="vlapic.c.p3.html#fn-1763" title="vlapic_reset_tmr" data-pop="function vlapic_reset_tmr&#10;sys/amd64/vmm/io/vlapic.c:1763&#10;void vlapic_reset_tmr(struct vlapic *vlapic)">vlapic_reset_tmr</a>() returns every vector to edge-triggered. When a reset_tmr hook exists (<a class="ref sym-ref" href="../intel/vmx.c.p7.html#fn-3925" title="vmx_reset_tmr" data-pop="function vmx_reset_tmr&#10;sys/amd64/vmm/intel/vmx.c:3925&#10;static void vmx_reset_tmr(struct vlapic *vlapic)">vmx_reset_tmr</a>()) the software TMR array is zeroed in one pass by stepping through the 16-byte register slots and the hook does the hardware side; otherwise each of the 256 vectors is cleared individually through <a class="ref sym-ref" href="vlapic.c.p3.html#fn-1743" title="vlapic_set_tmr" data-pop="function vlapic_set_tmr&#10;sys/amd64/vmm/io/vlapic.c:1743&#10;static void vlapic_set_tmr(struct vlapic *vlapic, int vector, bool level)">vlapic_set_tmr</a>(). Called from <a class="ref sym-ref" href="vlapic.c.p3.html#fn-1564" title="vlapic_reset" data-pop="function vlapic_reset&#10;sys/amd64/vmm/io/vlapic.c:1564&#10;static void vlapic_reset(struct vlapic *vlapic)">vlapic_reset</a>().</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vlapic.h.html#L87"><code>sys/amd64/vmm/io/vlapic.h:87</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="vioapic.c.html#fn-247" data-pop="static void vioapic_update_tmr(struct vcpu *vcpu, void *arg)">vioapic_update_tmr</a> <code>sys/amd64/vmm/io/vioapic.c</code></li><li><a href="vlapic.c.p3.html#fn-1564" data-pop="static void vlapic_reset(struct vlapic *vlapic)">vlapic_reset</a> <code>sys/amd64/vmm/io/vlapic.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="vlapic.c.p3.html#fn-1743" data-pop="static void vlapic_set_tmr(struct vlapic *vlapic, int vector, bool level)">vlapic_set_tmr</a> <code>sys/amd64/vmm/io/vlapic.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1784">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vlapic_set_tmr_level</h3>
+          <div class="function-sig"><code>void vlapic_set_tmr_level(struct <a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a> *<a class="ref sym-ref" href="vlapic_priv.h.html#L146" title="vlapic" data-pop="struct vlapic&#10;sys/amd64/vmm/io/vlapic_priv.h:146&#10;struct vlapic { ... }">vlapic</a>, uint32_t dest, bool phys, int delmode, int vector)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L1784">line 1784</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="vlapic.c.p3.html#fn-1784" title="vlapic_set_tmr_level" data-pop="function vlapic_set_tmr_level&#10;sys/amd64/vmm/io/vlapic.c:1784&#10;void vlapic_set_tmr_level(struct vlapic *vlapic, uint32_t dest, bool phys, int delmode, int vector)">vlapic_set_tmr_level</a>() marks a vector as level-triggered on the vCPU that the (dest, phys) tuple addresses. Level triggering is only meaningful for fixed and lowest-priority delivery modes, so other modes are ignored with a trace message. The destination is resolved with <a class="ref sym-ref" href="vlapic.c.p2.html#fn-813" title="vlapic_calcdest" data-pop="function vlapic_calcdest&#10;sys/amd64/vmm/io/vlapic.c:813&#10;static void vlapic_calcdest(struct vm *vm, cpuset_t *dmask, uint32_t dest, bool phys, bool lowprio, bool x2apic_dest)">vlapic_calcdest</a>() and the update is applied only if this vCPU is in the resulting set, which is how the ioapic tells a vCPU that a level-triggered source has been asserted.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vlapic.h.html#L94"><code>sys/amd64/vmm/io/vlapic.h:94</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="vioapic.c.html#fn-247" data-pop="static void vioapic_update_tmr(struct vcpu *vcpu, void *arg)">vioapic_update_tmr</a> <code>sys/amd64/vmm/io/vioapic.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="vlapic.c.p2.html#fn-813" data-pop="static void vlapic_calcdest(struct vm *vm, cpuset_t *dmask, uint32_t dest, bool phys, bool lowprio, bool x2apic_dest)">vlapic_calcdest</a> <code>sys/amd64/vmm/io/vlapic.c</code></li><li><a href="vlapic.c.p3.html#fn-1743" data-pop="static void vlapic_set_tmr(struct vlapic *vlapic, int vector, bool level)">vlapic_set_tmr</a> <code>sys/amd64/vmm/io/vlapic.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">18 of 59 functions on lines 1,201–1,800</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="vlapic.c.p2.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="vlapic.c.html?view=functions">1</a><a class="pager-num" href="vlapic.c.p2.html?view=functions">2</a><span class="pager-num current" aria-current="page">3</span><a class="pager-num" href="vlapic.c.p4.html?view=functions">4</a>
+    <a class="pager-btn" href="vlapic.c.p4.html?view=functions" rel="next">Next →</a>
+  </div>
+</nav>
+

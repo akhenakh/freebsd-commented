@@ -1,0 +1,127 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-54">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mmdrop</h3>
+          <div class="function-sig"><code>static inline void mmdrop(struct <a class="ref sym-ref" href="mm_types.h.html#L42" title="mm_struct" data-pop="struct mm_struct&#10;sys/compat/linuxkpi/common/include/linux/mm_types.h:42&#10;struct mm_struct { ... }&#10;Layout: sizeof 56 B, align 8, 5 fields">mm_struct</a> *mm)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L54">line 54</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Release one reference to the <a class="ref sym-ref" href="mm_types.h.html#L42" title="mm_struct" data-pop="struct mm_struct&#10;sys/compat/linuxkpi/common/include/linux/mm_types.h:42&#10;struct mm_struct { ... }&#10;Layout: sizeof 56 B, align 8, 5 fields">mm_struct</a> object itself, as opposed to one user of the address space. <a class="ref sym-ref" href="../asm/atomic.h.html#L52" title="atomic_dec_and_test" data-pop="macro atomic_dec_and_test&#10;sys/compat/linuxkpi/common/include/asm/atomic.h:52&#10;#define atomic_dec_and_test(v) (atomic_sub_return(1, (v)) == 0)">atomic_dec_and_test</a>() decrements mm-&gt;mm_count and returns true when the result is zero, and <a class="ref sym-ref" href="../../../../../sys/cdefs.h.html#L358" title="__predict_false" data-pop="macro __predict_false&#10;sys/sys/cdefs.h:358&#10;#define __predict_false(exp) __builtin_expect((exp), 0)">__predict_false</a>() (<a class="ref file-ref" href="../../../../../sys/cdefs.h.html">sys/sys/cdefs.h</a>) marks that path as unlikely so the common case stays a single atomic decrement. When the count does reach zero the structure is handed to <a class="ref sym-ref" href="../../src/linux_current.c.html#fn-164" title="linux_mm_dtor" data-pop="function linux_mm_dtor&#10;sys/compat/linuxkpi/common/src/linux_current.c:164&#10;void linux_mm_dtor(struct mm_struct *mm)">linux_mm_dtor</a>() and returned to the lkpimm zone. Callers must already hold a mm_count reference, taken with <a class="ref sym-ref" href="mm_types.h.html#fn-74" title="mmgrab" data-pop="function mmgrab&#10;sys/compat/linuxkpi/common/include/linux/mm_types.h:74&#10;static inline void mmgrab(struct mm_struct *mm)">mmgrab</a>() or by owning the pointer; the only synchronisation is the atomic operation itself.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="mm_types.h.html#fn-67" data-pop="static inline void mmput(struct mm_struct *mm)">mmput</a> <code>sys/compat/linuxkpi/common/include/linux/mm_types.h</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../asm/atomic.h.html#fn-64" data-pop="static inline int atomic_sub_return(int i, atomic_t *v)">atomic_sub_return</a> <code>sys/compat/linuxkpi/common/include/asm/atomic.h</code></li><li><a href="../../src/linux_current.c.html#fn-164" data-pop="void linux_mm_dtor(struct mm_struct *mm)">linux_mm_dtor</a> <code>sys/compat/linuxkpi/common/src/linux_current.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-61">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mmget_not_zero</h3>
+          <div class="function-sig"><code>static inline bool mmget_not_zero(struct <a class="ref sym-ref" href="mm_types.h.html#L42" title="mm_struct" data-pop="struct mm_struct&#10;sys/compat/linuxkpi/common/include/linux/mm_types.h:42&#10;struct mm_struct { ... }&#10;Layout: sizeof 56 B, align 8, 5 fields">mm_struct</a> *mm)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L61">line 61</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Try to take a user reference on an address space that is still alive. <a class="ref sym-ref" href="../asm/atomic.h.html#L55" title="atomic_inc_not_zero" data-pop="macro atomic_inc_not_zero&#10;sys/compat/linuxkpi/common/include/asm/atomic.h:55&#10;#define atomic_inc_not_zero(v) atomic_add_unless((v), 1, 0)">atomic_inc_not_zero</a>() expands to <a class="ref sym-ref" href="../asm/atomic.h.html#fn-106" title="atomic_add_unless" data-pop="function atomic_add_unless&#10;sys/compat/linuxkpi/common/include/asm/atomic.h:106&#10;static inline int atomic_add_unless(atomic_t *v, int a, int u)">atomic_add_unless</a>() and increments mm-&gt;mm_users only when the current value is non-zero, returning false when the count is already zero, which means the address space is being torn down. This is the race-free way to grab a reference: a plain <a class="ref sym-ref" href="../../../../../dev/drm2/drm_atomic.h.html#L48" title="atomic_inc" data-pop="macro atomic_inc&#10;sys/dev/drm2/drm_atomic.h:48&#10;#define atomic_inc(p) atomic_add(1, p)">atomic_inc</a>() could resurrect a count that a concurrent <a class="ref sym-ref" href="mm_types.h.html#fn-67" title="mmput" data-pop="function mmput&#10;sys/compat/linuxkpi/common/include/linux/mm_types.h:67&#10;static inline void mmput(struct mm_struct *mm)">mmput</a>() has already driven to zero. <a class="ref sym-ref" href="../../src/linux_current.c.html#fn-57" title="find_other_mm" data-pop="function find_other_mm&#10;sys/compat/linuxkpi/common/src/linux_current.c:57&#10;static struct mm_struct * find_other_mm(struct proc *p)">find_other_mm</a>() in <a class="ref file-ref" href="../../src/linux_current.c.html">sys/compat/linuxkpi/common/src/linux_current.c</a> uses the same primitive to share an existing <a class="ref sym-ref" href="mm_types.h.html#L42" title="mm_struct" data-pop="struct mm_struct&#10;sys/compat/linuxkpi/common/include/linux/mm_types.h:42&#10;struct mm_struct { ... }&#10;Layout: sizeof 56 B, align 8, 5 fields">mm_struct</a> between threads of one FreeBSD process.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../../../../../ofed/drivers/infiniband/core/ib_uverbs_main.c.html#fn-761" data-pop="void uverbs_user_mmap_disassociate(struct ib_uverbs_file *ufile)">uverbs_user_mmap_disassociate</a> <code>sys/ofed/drivers/infiniband/core/ib_uverbs_main.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../asm/atomic.h.html#fn-106" data-pop="static inline int atomic_add_unless(atomic_t *v, int a, int u)">atomic_add_unless</a> <code>sys/compat/linuxkpi/common/include/asm/atomic.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-67">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mmput</h3>
+          <div class="function-sig"><code>static inline void mmput(struct <a class="ref sym-ref" href="mm_types.h.html#L42" title="mm_struct" data-pop="struct mm_struct&#10;sys/compat/linuxkpi/common/include/linux/mm_types.h:42&#10;struct mm_struct { ... }&#10;Layout: sizeof 56 B, align 8, 5 fields">mm_struct</a> *mm)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L67">line 67</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Drop one user reference to the address space. When mm_users falls to zero the structure reference is dropped as well via <a class="ref sym-ref" href="mm_types.h.html#fn-54" title="mmdrop" data-pop="function mmdrop&#10;sys/compat/linuxkpi/common/include/linux/mm_types.h:54&#10;static inline void mmdrop(struct mm_struct *mm)">mmdrop</a>(), mirroring the upstream Linux rule that the last user of an mm also releases the <a class="ref sym-ref" href="mm_types.h.html#L42" title="mm_struct" data-pop="struct mm_struct&#10;sys/compat/linuxkpi/common/include/linux/mm_types.h:42&#10;struct mm_struct { ... }&#10;Layout: sizeof 56 B, align 8, 5 fields">mm_struct</a>. Unlike upstream, nothing is torn down here: the real address space is the FreeBSD <a class="ref sym-ref" href="../../../../../vm/vm_map.h.html#L203" title="vm_map" data-pop="struct vm_map&#10;sys/vm/vm_map.h:203&#10;struct vm_map { ... }">vm_map</a> and this object is only a per-process handle. <a class="ref sym-ref" href="../../src/linux_current.c.html#fn-170" title="linux_free_current" data-pop="function linux_free_current&#10;sys/compat/linuxkpi/common/src/linux_current.c:170&#10;void linux_free_current(struct task_struct *ts)">linux_free_current</a>() in <a class="ref file-ref" href="../../src/linux_current.c.html">sys/compat/linuxkpi/common/src/linux_current.c</a> calls this for each thread task before returning the <a class="ref sym-ref" href="sched.h.html#L70" title="task_struct" data-pop="struct task_struct&#10;sys/compat/linuxkpi/common/include/linux/sched.h:70&#10;struct task_struct { ... }&#10;Layout: sizeof 168 B, align 8, 21 fields">task_struct</a> to the lkpicurr zone.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">8</span></div>
+          <ul><li><a href="../../../../../ofed/drivers/infiniband/core/ib_umem.c.html#fn-232" data-pop="static void ib_umem_account(struct work_struct *work)">ib_umem_account</a> <code>sys/ofed/drivers/infiniband/core/ib_umem.c</code></li><li><a href="../../../../../ofed/drivers/infiniband/core/ib_umem_odp.c.html#fn-243" data-pop="int ib_umem_odp_get(struct ib_ucontext *context, struct ib_umem *umem)">ib_umem_odp_get</a> <code>sys/ofed/drivers/infiniband/core/ib_umem_odp.c</code></li><li><a href="../../../../../ofed/drivers/infiniband/core/ib_umem_odp.c.html#fn-519" data-pop="int ib_umem_odp_map_dma_pages(struct ib_umem *umem, u64 user_virt, u64 bcnt, u64 access_mask, unsigned long current_seq)">ib_umem_odp_map_dma_pages</a> <code>sys/ofed/drivers/infiniband/core/ib_umem_odp.c</code></li><li><a href="../../../../../ofed/drivers/infiniband/core/ib_umem_odp.c.html#fn-348" data-pop="void ib_umem_odp_release(struct ib_umem *umem)">ib_umem_odp_release</a> <code>sys/ofed/drivers/infiniband/core/ib_umem_odp.c</code></li><li><a href="../../../../../ofed/drivers/infiniband/core/ib_umem.c.html#fn-247" data-pop="void ib_umem_release(struct ib_umem *umem)">ib_umem_release</a> <code>sys/ofed/drivers/infiniband/core/ib_umem.c</code></li><li><a href="../../src/linux_compat.c.html#fn-579" data-pop="static void linux_cdev_handle_free(struct vm_area_struct *vmap)">linux_cdev_handle_free</a> <code>sys/compat/linuxkpi/common/src/linux_compat.c</code></li><li><a href="../../src/linux_current.c.html#fn-170" data-pop="void linux_free_current(struct task_struct *ts)">linux_free_current</a> <code>sys/compat/linuxkpi/common/src/linux_current.c</code></li><li><a href="../../../../../ofed/drivers/infiniband/core/ib_uverbs_main.c.html#fn-761" data-pop="void uverbs_user_mmap_disassociate(struct ib_uverbs_file *ufile)">uverbs_user_mmap_disassociate</a> <code>sys/ofed/drivers/infiniband/core/ib_uverbs_main.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../asm/atomic.h.html#fn-64" data-pop="static inline int atomic_sub_return(int i, atomic_t *v)">atomic_sub_return</a> <code>sys/compat/linuxkpi/common/include/asm/atomic.h</code></li><li><a href="mm_types.h.html#fn-54" data-pop="static inline void mmdrop(struct mm_struct *mm)">mmdrop</a> <code>sys/compat/linuxkpi/common/include/linux/mm_types.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-74">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mmgrab</h3>
+          <div class="function-sig"><code>static inline void mmgrab(struct <a class="ref sym-ref" href="mm_types.h.html#L42" title="mm_struct" data-pop="struct mm_struct&#10;sys/compat/linuxkpi/common/include/linux/mm_types.h:42&#10;struct mm_struct { ... }&#10;Layout: sizeof 56 B, align 8, 5 fields">mm_struct</a> *mm)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L74">line 74</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Take a reference to the <a class="ref sym-ref" href="mm_types.h.html#L42" title="mm_struct" data-pop="struct mm_struct&#10;sys/compat/linuxkpi/common/include/linux/mm_types.h:42&#10;struct mm_struct { ... }&#10;Layout: sizeof 56 B, align 8, 5 fields">mm_struct</a> object without regard to whether any users remain. Upstream drivers use this to keep the structure alive while caching a pointer to it (for example in a work item); the matching release is <a class="ref sym-ref" href="mm_types.h.html#fn-54" title="mmdrop" data-pop="function mmdrop&#10;sys/compat/linuxkpi/common/include/linux/mm_types.h:54&#10;static inline void mmdrop(struct mm_struct *mm)">mmdrop</a>(). Because it never checks the count, it must only be called on an mm the caller already knows is alive.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../asm/atomic.h.html#fn-94" data-pop="static inline int atomic_inc(atomic_t *v)">atomic_inc</a> <code>sys/compat/linuxkpi/common/include/asm/atomic.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

@@ -1,0 +1,1288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../../../../../../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../../../../../../assets/chroma.css">
+<link rel="stylesheet" href="../../../../../../assets/chroma-light.css">
+<link rel="stylesheet" href="../../../../../../assets/style.css">
+</head>
+<body data-root="../../../../../../" data-search-src="../../../../../../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../../../../../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../../../../../../index.html">Home</a>
+      <a class="" href="../../../../../../boot.html">Boot Guide</a>
+      <a class="" href="../../../../../../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="active" href="../../../../../../files.html">Source Files</a>
+      <a class="" href="../../../../../../manpages.html">Man Pages</a>
+      <a class="" href="../../../../../../handbook.html">Developer Handbook</a>
+      <a class="" href="../../../../../../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../../../../../files.html">Source Files</a><span class="sep">/</span><a href="../../../../../../file/sys/">sys</a><span class="sep">/</span><a href="../../../../../../file/sys/cddl/">cddl</a><span class="sep">/</span><a href="../../../../../../file/sys/cddl/compat/">compat</a><span class="sep">/</span><a href="../../../../../../file/sys/cddl/compat/opensolaris/">opensolaris</a><span class="sep">/</span><a href="../../../../../../file/sys/cddl/compat/opensolaris/kern/">kern</a><span class="sep">/</span><span>opensolaris_taskq.c</span>
+</nav>
+
+<header class="file-head">
+  <div>
+    <h1 class="file-title">opensolaris_taskq.c</h1>
+    <div class="file-path"><code>sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c</code></div>
+    
+  </div>
+  <div class="file-stats">
+    <span class="badge annotated">Annotated</span>
+    <span class="pill">C</span>
+    <span class="pill">187 lines</span>
+    <span class="pill">4.7 KiB</span>
+    
+    <label class="arch-select file-arch-select" title="Kernel architecture used to compute inactive #if branches in this source viewer">
+      <span class="arch-select-label">inactive #if</span>
+      <select id="arch-select" aria-label="Preprocessor architecture for inactive #if branches">
+        <option value="amd64">amd64</option>
+        <option value="arm64">arm64</option>
+        <option value="riscv">riscv</option>
+      </select>
+    </label>
+    
+  </div>
+</header>
+
+
+
+
+
+
+<div class="tabs" role="tablist" aria-label="File views">
+  <button class="tab active" type="button" data-tab="annotated" role="tab" aria-selected="true">Side by side</button>
+  <button class="tab" type="button" data-tab="functions" role="tab" aria-selected="false">Functions <span class="tab-count">13</span></button>
+  
+  <button class="tab" type="button" data-tab="clang" role="tab" aria-selected="false">Clang facts</button>
+  <button class="tab" type="button" data-tab="source" role="tab" aria-selected="false">Source</button>
+  <button class="tab" type="button" data-tab="commented" role="tab" aria-selected="false">Commented code</button>
+</div>
+
+
+
+
+<div class="code-panel" id="view-annotated" data-view="annotated" role="tabpanel">
+  <div class="annotation-note">
+    <span><strong>AI-assisted annotations</strong>, aligned to the original source by line diff. Click any linked symbol, function or file reference to jump to its definition, call graph or man page; switch tabs for plain source or the full commented copy.</span>
+    <a class="btn btn-small" href="#source">Plain source view</a>
+  </div>
+  
+  <div class="annotation-version" data-version="Qwen4-35B-A3B">
+    
+    <div class="diff-view" role="table" aria-label="Source with side-by-side annotations">
+      
+      <div class="diff-row" id="S1">
+        <a class="diff-ln" href="#S1" aria-label="Link to line 1" title="Link to line 1">1</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*-</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2">
+        <a class="diff-ln" href="#S2" aria-label="Link to line 2" title="Link to line 2">2</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Copyright (c) 2009 Pawel Jakub Dawidek &lt;pjd@FreeBSD.org&gt;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3">
+        <a class="diff-ln" href="#S3" aria-label="Link to line 3" title="Link to line 3">3</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * All rights reserved.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4">
+        <a class="diff-ln" href="#S4" aria-label="Link to line 4" title="Link to line 4">4</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5">
+        <a class="diff-ln" href="#S5" aria-label="Link to line 5" title="Link to line 5">5</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Redistribution and use in source and binary forms, with or without</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S6">
+        <a class="diff-ln" href="#S6" aria-label="Link to line 6" title="Link to line 6">6</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * modification, are permitted provided that the following conditions</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S7">
+        <a class="diff-ln" href="#S7" aria-label="Link to line 7" title="Link to line 7">7</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * are met:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S8">
+        <a class="diff-ln" href="#S8" aria-label="Link to line 8" title="Link to line 8">8</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * 1. Redistributions of source code must retain the above copyright</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S9">
+        <a class="diff-ln" href="#S9" aria-label="Link to line 9" title="Link to line 9">9</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    notice, this list of conditions and the following disclaimer.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S10">
+        <a class="diff-ln" href="#S10" aria-label="Link to line 10" title="Link to line 10">10</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * 2. Redistributions in binary form must reproduce the above copyright</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S11">
+        <a class="diff-ln" href="#S11" aria-label="Link to line 11" title="Link to line 11">11</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    notice, this list of conditions and the following disclaimer in the</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S12">
+        <a class="diff-ln" href="#S12" aria-label="Link to line 12" title="Link to line 12">12</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    documentation and/or other materials provided with the distribution.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S13">
+        <a class="diff-ln" href="#S13" aria-label="Link to line 13" title="Link to line 13">13</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14">
+        <a class="diff-ln" href="#S14" aria-label="Link to line 14" title="Link to line 14">14</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * THIS SOFTWARE IS PROVIDED BY THE AUTHORS AND CONTRIBUTORS ``AS IS'' AND</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S15">
+        <a class="diff-ln" href="#S15" aria-label="Link to line 15" title="Link to line 15">15</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S16">
+        <a class="diff-ln" href="#S16" aria-label="Link to line 16" title="Link to line 16">16</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S17">
+        <a class="diff-ln" href="#S17" aria-label="Link to line 17" title="Link to line 17">17</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHORS OR CONTRIBUTORS BE LIABLE</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S18">
+        <a class="diff-ln" href="#S18" aria-label="Link to line 18" title="Link to line 18">18</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S19">
+        <a class="diff-ln" href="#S19" aria-label="Link to line 19" title="Link to line 19">19</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S20">
+        <a class="diff-ln" href="#S20" aria-label="Link to line 20" title="Link to line 20">20</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S21">
+        <a class="diff-ln" href="#S21" aria-label="Link to line 21" title="Link to line 21">21</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S22">
+        <a class="diff-ln" href="#S22" aria-label="Link to line 22" title="Link to line 22">22</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S23">
+        <a class="diff-ln" href="#S23" aria-label="Link to line 23" title="Link to line 23">23</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S24">
+        <a class="diff-ln" href="#S24" aria-label="Link to line 24" title="Link to line 24">24</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * SUCH DAMAGE.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S25">
+        <a class="diff-ln" href="#S25" aria-label="Link to line 25" title="Link to line 25">25</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S26">
+        <a class="diff-ln" href="#S26" aria-label="Link to line 26" title="Link to line 26">26</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S27">
+        <a class="diff-ln" href="#S27" aria-label="Link to line 27" title="Link to line 27">27</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../../../sys/param.h.html">sys/param.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>FreeBSD implementation of the OpenZFS/SPL taskq interface. This file is the compatibility shim that lets OpenZFS code written against the Solaris taskq API (<a class="ref file-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html">sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h</a>) run on FreeBSD by translating each taskq operation onto a native FreeBSD taskqueue (<a class="ref file-ref" href="../../../../kern/subr_taskqueue.c.html">sys/kern/subr_taskqueue.c</a>). Its responsibilities are: (1) creating and destroying <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L44" title="taskq_t" data-pop="typedef taskq_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:44&#10;typedef struct taskq taskq_t;&#10;Alias: taskq_t → struct taskq&#10;Canonical: struct taskq (sizeof 8 B, align 8 B)">taskq_t</a> objects backed by struct taskqueue plus its kernel threads; (2) dispatching work, either with a <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L52" title="taskq_ent_t" data-pop="typedef taskq_ent_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:52&#10;typedef struct taskq_ent { struct task tqent_task; task_func_t *tqent_func; void *tqent_arg; } taskq_ent_t;&#10;Canonical: struct taskq_ent (sizeof 48 B, align 8 B)">taskq_ent_t</a> allocated from the private <a class="ref sym-ref" href="opensolaris_taskq.c.html#L38" title="taskq_zone" data-pop="variable taskq_zone&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:38&#10;static uma_zone_t taskq_zone;">taskq_zone</a> UMA zone or with a caller-supplied <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L52" title="taskq_ent_t" data-pop="typedef taskq_ent_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:52&#10;typedef struct taskq_ent { struct task tqent_task; task_func_t *tqent_func; void *tqent_arg; } taskq_ent_t;&#10;Canonical: struct taskq_ent (sizeof 48 B, align 8 B)">taskq_ent_t</a>; (3) the wait/quiesce operations; and (4) the boot-time <a class="ref sym-ref" href="opensolaris_taskq.c.html#L40" title="system_taskq" data-pop="variable system_taskq&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:40&#10;taskq_t *system_taskq = NULL;">system_taskq</a> created by <a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-45" title="system_taskq_init" data-pop="function system_taskq_init&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:45&#10;static void system_taskq_init(void *arg)">system_taskq_init</a>(). Note the deliberate asymmetry with the Solaris implementation: there is no per-taskq thread pool management here beyond what taskqueue(9) provides, and no dynamic thread count adjustment.</p><p>Basic kernel parameters; supplies the <a class="ref sym-ref" href="../../../../sys/param.h.html#L325" title="MAX" data-pop="macro MAX&#10;sys/sys/param.h:325&#10;#define MAX(a,b) (((a)&gt;(b))?(a):(b))">MAX</a>() macro used by <a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-65" title="taskq_create_impl" data-pop="function taskq_create_impl&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:65&#10;static taskq_t * taskq_create_impl(const char *name, int nthreads, pri_t pri, proc_t *proc, uint_t flags)">taskq_create_impl</a>() when converting a <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L62" title="TASKQ_THREADS_CPU_PCT" data-pop="macro TASKQ_THREADS_CPU_PCT&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:62&#10;#define TASKQ_THREADS_CPU_PCT 0x0008 /* number of threads as % of ncpu */">TASKQ_THREADS_CPU_PCT</a> percentage into a thread count.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S28">
+        <a class="diff-ln" href="#S28" aria-label="Link to line 28" title="Link to line 28">28</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../../../sys/kernel.h.html">sys/kernel.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Kernel boot infrastructure; supplies the <a class="ref sym-ref" href="../../../../sys/kernel.h.html#L280" title="SYSINIT" data-pop="macro SYSINIT&#10;sys/sys/kernel.h:280&#10;#define SYSINIT(uniquifier, subsystem, order, func, ident) \">SYSINIT</a>() and <a class="ref sym-ref" href="../../../../sys/kernel.h.html#L297" title="SYSUNINIT" data-pop="macro SYSUNINIT&#10;sys/sys/kernel.h:297&#10;#define SYSUNINIT(uniquifier, subsystem, order, func, ident) \">SYSUNINIT</a>() macros used below to register <a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-45" title="system_taskq_init" data-pop="function system_taskq_init&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:45&#10;static void system_taskq_init(void *arg)">system_taskq_init</a>() and <a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-56" title="system_taskq_fini" data-pop="function system_taskq_fini&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:56&#10;static void system_taskq_fini(void *arg)">system_taskq_fini</a>() at SI_SUB_CONFIGURE.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S29">
+        <a class="diff-ln" href="#S29" aria-label="Link to line 29" title="Link to line 29">29</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/kmem.h.html">sys/kmem.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>OpenZFS SPL memory interface (<a class="ref file-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/kmem.h.html">sys/contrib/openzfs/include/os/freebsd/spl/sys/kmem.h</a>); provides <a class="ref sym-ref" href="../sys/kmem.h.html#L84" title="kmem_alloc" data-pop="macro kmem_alloc&#10;sys/cddl/compat/opensolaris/sys/kmem.h:84&#10;#define kmem_alloc(size, kmflags) zfs_kmem_alloc((size), (kmflags))">kmem_alloc</a>()/<a class="ref sym-ref" href="../../../../vm/vm_kern.c.html#fn-699" title="kmem_free" data-pop="function kmem_free&#10;sys/vm/vm_kern.c:699&#10;void kmem_free(void *addr, vm_size_t size)">kmem_free</a>() and the <a class="ref sym-ref" href="../../../../sys/malloc.h.html#L325" title="KM_SLEEP" data-pop="macro KM_SLEEP&#10;sys/sys/malloc.h:325&#10;#define KM_SLEEP M_WAITOK">KM_SLEEP</a> flag used to allocate and free the small <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L44" title="taskq_t" data-pop="typedef taskq_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:44&#10;typedef struct taskq taskq_t;&#10;Alias: taskq_t → struct taskq&#10;Canonical: struct taskq (sizeof 8 B, align 8 B)">taskq_t</a> wrapper structure.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S30">
+        <a class="diff-ln" href="#S30" aria-label="Link to line 30" title="Link to line 30">30</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../../../sys/lock.h.html">sys/lock.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Lock primitives; pulled in for the lock class and lock-related declarations that the mutex and taskqueue interfaces depend on.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S31">
+        <a class="diff-ln" href="#S31" aria-label="Link to line 31" title="Link to line 31">31</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../../../sys/mutex.h.html">sys/mutex.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Mutex interface (<a class="ref sym-ref" href="../../../../dev/random/fortuna.h.html#L35" title="mtx_t" data-pop="typedef mtx_t&#10;sys/dev/random/fortuna.h:35&#10;typedef struct mtx mtx_t;&#10;Alias: mtx_t → struct mtx&#10;Canonical: struct mtx">mtx_t</a>, <a class="ref sym-ref" href="../../../../sys/mutex.h.html#L51" title="MTX_DEF" data-pop="macro MTX_DEF&#10;sys/sys/mutex.h:51&#10;#define MTX_DEF 0x00000000 /* DEFAULT (sleep) lock */">MTX_DEF</a>, <a class="ref sym-ref" href="../../../../sys/mutex.h.html#L52" title="MTX_SPIN" data-pop="macro MTX_SPIN&#10;sys/sys/mutex.h:52&#10;#define MTX_SPIN 0x00000001 /* Spin lock (disables interrupts) */">MTX_SPIN</a>); needed because struct taskqueue embeds a mutex and taskqueue(9) operations are documented in terms of sleeping versus spin locks.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S32">
+        <a class="diff-ln" href="#S32" aria-label="Link to line 32" title="Link to line 32">32</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../../../sys/queue.h.html">sys/queue.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>BSD queue macros; used indirectly by the task and taskqueue list structures manipulated through <a class="ref file-ref" href="../../../../sys/taskqueue.h.html">sys/taskqueue.h</a>.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S33">
+        <a class="diff-ln" href="#S33" aria-label="Link to line 33" title="Link to line 33">33</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../../../sys/taskqueue.h.html">sys/taskqueue.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>FreeBSD taskqueue interface; supplies <a class="ref sym-ref" href="../../../../sys/taskqueue.h.html#L127" title="TASK_INIT" data-pop="macro TASK_INIT&#10;sys/sys/taskqueue.h:127&#10;#define TASK_INIT(t, p, f, c) TASK_INIT_FLAGS(t, p, f, c, 0)">TASK_INIT</a>(), <a class="ref sym-ref" href="../../../../kern/subr_taskqueue.c.html#fn-191" title="taskqueue_create" data-pop="function taskqueue_create&#10;sys/kern/subr_taskqueue.c:191&#10;struct taskqueue * taskqueue_create(const char *name, int mflags, taskqueue_enqueue_fn enqueue, void *context)">taskqueue_create</a>(), <a class="ref sym-ref" href="../../../../kern/subr_taskqueue.c.html#fn-799" title="taskqueue_start_threads_in_proc" data-pop="function taskqueue_start_threads_in_proc&#10;sys/kern/subr_taskqueue.c:799&#10;int taskqueue_start_threads_in_proc(struct taskqueue **tqp, int count, int pri, struct proc *proc, const char *name, ...)&#10;Attributes: UnexposedAttr">taskqueue_start_threads_in_proc</a>(), <a class="ref sym-ref" href="../../../../kern/subr_taskqueue.c.html#fn-230" title="taskqueue_free" data-pop="function taskqueue_free&#10;sys/kern/subr_taskqueue.c:230&#10;void taskqueue_free(struct taskqueue *queue)">taskqueue_free</a>(), <a class="ref sym-ref" href="../../../../kern/subr_taskqueue.c.html#fn-921" title="taskqueue_member" data-pop="function taskqueue_member&#10;sys/kern/subr_taskqueue.c:921&#10;int taskqueue_member(struct taskqueue *queue, struct thread *td)">taskqueue_member</a>(), <a class="ref sym-ref" href="../../../../kern/subr_taskqueue.c.html#fn-330" title="taskqueue_enqueue" data-pop="function taskqueue_enqueue&#10;sys/kern/subr_taskqueue.c:330&#10;int taskqueue_enqueue(struct taskqueue *queue, struct task *task)">taskqueue_enqueue</a>(), <a class="ref sym-ref" href="../../../../kern/subr_taskqueue.c.html#fn-680" title="taskqueue_quiesce" data-pop="function taskqueue_quiesce&#10;sys/kern/subr_taskqueue.c:680&#10;void taskqueue_quiesce(struct taskqueue *queue)">taskqueue_quiesce</a>() and <a class="ref sym-ref" href="../../../../kern/subr_taskqueue.c.html#fn-642" title="taskqueue_drain_all" data-pop="function taskqueue_drain_all&#10;sys/kern/subr_taskqueue.c:642&#10;void taskqueue_drain_all(struct taskqueue *queue)">taskqueue_drain_all</a>(), which implement every operation in this file.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S34">
+        <a class="diff-ln" href="#S34" aria-label="Link to line 34" title="Link to line 34">34</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html">sys/taskq.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>OpenZFS SPL taskq interface (<a class="ref file-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html">sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h</a>); defines the <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L44" title="taskq_t" data-pop="typedef taskq_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:44&#10;typedef struct taskq taskq_t;&#10;Alias: taskq_t → struct taskq&#10;Canonical: struct taskq (sizeof 8 B, align 8 B)">taskq_t</a>, <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L45" title="taskqid_t" data-pop="typedef taskqid_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:45&#10;typedef uintptr_t taskqid_t;&#10;Alias: taskqid_t → uintptr_t&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">taskqid_t</a>, <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L46" title="task_func_t" data-pop="typedef task_func_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:46&#10;typedef void (task_func_t)(void *);&#10;Canonical: void (void *) (sizeof 1 B, align 4 B)">task_func_t</a> and <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L52" title="taskq_ent_t" data-pop="typedef taskq_ent_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:52&#10;typedef struct taskq_ent { struct task tqent_task; task_func_t *tqent_func; void *tqent_arg; } taskq_ent_t;&#10;Canonical: struct taskq_ent (sizeof 48 B, align 8 B)">taskq_ent_t</a> types implemented here, plus the <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L62" title="TASKQ_THREADS_CPU_PCT" data-pop="macro TASKQ_THREADS_CPU_PCT&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:62&#10;#define TASKQ_THREADS_CPU_PCT 0x0008 /* number of threads as % of ncpu */">TASKQ_THREADS_CPU_PCT</a>, <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L69" title="TQ_SLEEP" data-pop="macro TQ_SLEEP&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:69&#10;#define TQ_SLEEP 0x00 /* Can block for memory */">TQ_SLEEP</a>, <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L71" title="TQ_NOQUEUE" data-pop="macro TQ_NOQUEUE&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:71&#10;#define TQ_NOQUEUE 0x02 /* Do not enqueue if can't dispatch */">TQ_NOQUEUE</a> and <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L73" title="TQ_FRONT" data-pop="macro TQ_FRONT&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:73&#10;#define TQ_FRONT 0x08 /* Put task at the front of the queue */">TQ_FRONT</a> dispatch flags.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S35">
+        <a class="diff-ln" href="#S35" aria-label="Link to line 35" title="Link to line 35">35</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S36">
+        <a class="diff-ln" href="#S36" aria-label="Link to line 36" title="Link to line 36">36</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../../../vm/uma.h.html">vm/uma.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Universal Memory Allocator interface; provides <a class="ref sym-ref" href="../../../../vm/uma_core.c.p6.html#fn-3337" title="uma_zcreate" data-pop="function uma_zcreate&#10;sys/vm/uma_core.c:3337&#10;uma_zone_t uma_zcreate(const char *name, size_t size, uma_ctor ctor, uma_dtor dtor, uma_init uminit, uma_fini fini, int align, uint32_t flags)">uma_zcreate</a>(), <a class="ref sym-ref" href="../../../../vm/uma.h.html#fn-366" title="uma_zalloc" data-pop="function uma_zalloc&#10;sys/vm/uma.h:366&#10;static __inline void * uma_zalloc(uma_zone_t zone, int flags)">uma_zalloc</a>() and <a class="ref sym-ref" href="../../../../vm/uma.h.html#fn-407" title="uma_zfree" data-pop="function uma_zfree&#10;sys/vm/uma.h:407&#10;static __inline void uma_zfree(uma_zone_t zone, void *item)">uma_zfree</a>() used to pool the <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L52" title="taskq_ent_t" data-pop="typedef taskq_ent_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:52&#10;typedef struct taskq_ent { struct task tqent_task; task_func_t *tqent_func; void *tqent_arg; } taskq_ent_t;&#10;Canonical: struct taskq_ent (sizeof 48 B, align 8 B)">taskq_ent_t</a> dispatch records, as described in zone(9).</p></div>
+      </div>
+      
+      <div class="diff-row" id="S37">
+        <a class="diff-ln" href="#S37" aria-label="Link to line 37" title="Link to line 37">37</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S38">
+        <a class="diff-ln" href="#S38" aria-label="Link to line 38" title="Link to line 38">38</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt"><a class="ref sym-ref" href="../../../../vm/uma.h.html#L50" data-pop="typedef uma_zone_t&#10;sys/vm/uma.h:50&#10;typedef struct uma_zone * uma_zone_t;&#10;Canonical: struct uma_zone * (sizeof 8 B, align 8 B)">uma_zone_t</a></span> <span class="bind-def" data-bind="v38:19:taskq_zone" data-bind-kind="def">taskq_zone</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p>Private UMA zone holding one <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L52" title="taskq_ent_t" data-pop="typedef taskq_ent_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:52&#10;typedef struct taskq_ent { struct task tqent_task; task_func_t *tqent_func; void *tqent_arg; } taskq_ent_t;&#10;Canonical: struct taskq_ent (sizeof 48 B, align 8 B)">taskq_ent_t</a> per outstanding <a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-122" title="taskq_dispatch" data-pop="function taskq_dispatch&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:122&#10;taskqid_t taskq_dispatch(taskq_t *tq, task_func_t func, void *arg, uint_t flags)">taskq_dispatch</a>() call. It is created with no ctor, dtor, init or fini callbacks and no alignment or flags, so items are simply zero-filled slab memory; <a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-112" title="taskq_run" data-pop="function taskq_run&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:112&#10;static void taskq_run(void *arg, int pending __unused)&#10;Attributes: __unused">taskq_run</a>() returns each entry to this zone after the work function completes.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S39">
+        <a class="diff-ln" href="#S39" aria-label="Link to line 39" title="Link to line 39">39</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S40">
+        <a class="diff-ln" href="#S40" aria-label="Link to line 40" title="Link to line 40">40</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L47" data-pop="typedef taskq_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:47&#10;typedef struct taskq { struct taskqueue *tq_queue; int tq_nthreads; } taskq_t;&#10;Canonical: struct taskq (sizeof 16 B, align 8 B)">taskq_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v40:10:system_taskq" data-bind-kind="def">system_taskq</span> <span class="o">=</span> <span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p>Global default taskq created at boot by <a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-45" title="system_taskq_init" data-pop="function system_taskq_init&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:45&#10;static void system_taskq_init(void *arg)">system_taskq_init</a>() and destroyed by <a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-56" title="system_taskq_fini" data-pop="function system_taskq_fini&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:56&#10;static void system_taskq_fini(void *arg)">system_taskq_fini</a>(). It is exported so that OpenZFS code with no more specific queue to use can dispatch to it; it runs <a class="ref sym-ref" href="../../../../kern/subr_smp.c.html#L103" title="mp_ncpus" data-pop="variable mp_ncpus&#10;sys/kern/subr_smp.c:103&#10;int mp_ncpus;">mp_ncpus</a> threads at minclsyspri.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S41">
+        <a class="diff-ln" href="#S41" aria-label="Link to line 41" title="Link to line 41">41</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S42">
+        <a class="diff-ln" href="#S42" aria-label="Link to line 42" title="Link to line 42">42</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">struct</span> <a class="ref sym-ref" href="../../../../sys/proc.h.html#L657" data-pop="struct proc&#10;sys/sys/proc.h:657&#10;struct proc { ... }">proc</a> <span class="o">*</span><span class="bind-def" data-bind="v42:14:system_proc" data-bind-kind="def">system_proc</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p>Default owning process for <a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-83" title="taskq_create" data-pop="function taskq_create&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:83&#10;taskq_t * taskq_create(const char *name, int nthreads, pri_t pri, int minalloc __unused, int maxalloc __unused, uint_t flags)&#10;Attributes: __unused">taskq_create</a>(). No assignment to this variable appears in this file, so unless another OpenZFS compatibility routine sets it the value is NULL, and <a class="ref sym-ref" href="../../../../kern/subr_taskqueue.c.html#fn-799" title="taskqueue_start_threads_in_proc" data-pop="function taskqueue_start_threads_in_proc&#10;sys/kern/subr_taskqueue.c:799&#10;int taskqueue_start_threads_in_proc(struct taskqueue **tqp, int count, int pri, struct proc *proc, const char *name, ...)&#10;Attributes: UnexposedAttr">taskqueue_start_threads_in_proc</a>() then passes NULL to <a class="ref sym-ref" href="../../../../kern/kern_kthread.c.html#fn-344" title="kthread_add" data-pop="function kthread_add&#10;sys/kern/kern_kthread.c:344&#10;int kthread_add(void (*func)(void *), void *arg, struct proc *p, struct thread **newtdp, int flags, int pages, const char *fmt, ...)&#10;Attributes: UnexposedAttr">kthread_add</a>(), which attaches the new kernel threads to the calling process.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S43">
+        <a class="diff-ln" href="#S43" aria-label="Link to line 43" title="Link to line 43">43</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S44">
+        <a class="diff-ln" href="#S44" aria-label="Link to line 44" title="Link to line 44">44</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Boot-time initializer registered with <a class="ref sym-ref" href="../../../../sys/kernel.h.html#L280" title="SYSINIT" data-pop="macro SYSINIT&#10;sys/sys/kernel.h:280&#10;#define SYSINIT(uniquifier, subsystem, order, func, ident) \">SYSINIT</a>() at SI_SUB_CONFIGURE. It creates the <a class="ref sym-ref" href="opensolaris_taskq.c.html#L38" title="taskq_zone" data-pop="variable taskq_zone&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:38&#10;static uma_zone_t taskq_zone;">taskq_zone</a> UMA zone used to pool dispatch records and then the <a class="ref sym-ref" href="opensolaris_taskq.c.html#L40" title="system_taskq" data-pop="variable system_taskq&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:40&#10;taskq_t *system_taskq = NULL;">system_taskq</a> itself with one thread per CPU at minimum system priority. Both are torn down again by <a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-56" title="system_taskq_fini" data-pop="function system_taskq_fini&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:56&#10;static void system_taskq_fini(void *arg)">system_taskq_fini</a>() at the same SYSINIT level, so any consumer that needs a taskq must run at a later SYSINIT stage than this one.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S45">
+        <a class="diff-ln" href="#S45" aria-label="Link to line 45" title="Link to line 45">45</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-45">system_taskq_init</a></span><span class="p">(</span><span class="kt">void</span> <span class="o">*</span><span class="bind-def" data-bind="v45:25:arg" data-bind-kind="def">arg</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S46">
+        <a class="diff-ln" href="#S46" aria-label="Link to line 46" title="Link to line 46">46</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S47">
+        <a class="diff-ln" href="#S47" aria-label="Link to line 47" title="Link to line 47">47</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S48">
+        <a class="diff-ln" href="#S48" aria-label="Link to line 48" title="Link to line 48">48</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="opensolaris_taskq.c.html#L38" data-pop="variable taskq_zone&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:38&#10;static uma_zone_t taskq_zone;" data-bind="v38:19:taskq_zone" data-bind-kind="use">taskq_zone</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../../../vm/uma_core.c.p6.html#fn-3337" data-pop="function uma_zcreate&#10;sys/vm/uma_core.c:3337&#10;uma_zone_t uma_zcreate(const char *name, size_t size, uma_ctor ctor, uma_dtor dtor, uma_init uminit, uma_fini fini, int align, uint32_t flags)">uma_zcreate</a></span><span class="p">(</span><span class="s">"taskq_zone"</span><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L63" data-pop="typedef taskq_ent_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:63&#10;typedef struct taskq_ent { union { struct task tqent_task; struct timeout_task tqent_timeout_task; }; task_func_t *tqent_func; void *tqent_arg; taskqid_t tqent_id; LIST_ENTRY(taskq_ent) tqent_hash; uint_t tqent_type; volatile uint_t tqen...&#10;Canonical: struct taskq_ent (sizeof 1 B, align 1 B)">taskq_ent_t</a></span><span class="p">),</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S49">
+        <a class="diff-ln" href="#S49" aria-label="Link to line 49" title="Link to line 49">49</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">,</span> <span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">,</span> <span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">,</span> <span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S50">
+        <a class="diff-ln" href="#S50" aria-label="Link to line 50" title="Link to line 50">50</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="opensolaris_taskq.c.html#L40" data-pop="variable system_taskq&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:40&#10;taskq_t *system_taskq = NULL;" data-bind="v40:10:system_taskq" data-bind-kind="use">system_taskq</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-83" data-pop="function taskq_create&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:83&#10;taskq_t * taskq_create(const char *name, int nthreads, pri_t pri, int minalloc __unused, int maxalloc __unused, uint_t flags)&#10;Attributes: __unused">taskq_create</a></span><span class="p">(</span><span class="s">"system_taskq"</span><span class="p">,</span> <a class="ref sym-ref" href="../../../../kern/subr_smp.c.html#L103" data-pop="variable mp_ncpus&#10;sys/kern/subr_smp.c:103&#10;int mp_ncpus;">mp_ncpus</a><span class="p">,</span> minclsyspri<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S51">
+        <a class="diff-ln" href="#S51" aria-label="Link to line 51" title="Link to line 51">51</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S52">
+        <a class="diff-ln" href="#S52" aria-label="Link to line 52" title="Link to line 52">52</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S53">
+        <a class="diff-ln" href="#S53" aria-label="Link to line 53" title="Link to line 53">53</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../../../sys/kernel.h.html#L280" data-pop="macro SYSINIT&#10;sys/sys/kernel.h:280&#10;#define SYSINIT(uniquifier, subsystem, order, func, ident) \">SYSINIT</a></span><span class="p">(</span>system_taskq_init<span class="p">,</span> <a class="ref sym-ref" href="../../../../sys/kernel.h.html#L146" data-pop="enum constant SI_SUB_CONFIGURE&#10;sys/sys/kernel.h:146&#10;int = 58720256 (0x3800000)" data-bind="const:sys/sys/kernel.h:146:SI_SUB_CONFIGURE" data-bind-kind="use">SI_SUB_CONFIGURE</a><span class="p">,</span> <a class="ref sym-ref" href="../../../../sys/kernel.h.html#L197" data-pop="enum constant SI_ORDER_ANY&#10;sys/sys/kernel.h:197&#10;int = 268435455 (0xfffffff)" data-bind="const:sys/sys/kernel.h:197:SI_ORDER_ANY" data-bind-kind="use">SI_ORDER_ANY</a><span class="p">,</span> system_taskq_init<span class="p">,</span> <span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S54">
+        <a class="diff-ln" href="#S54" aria-label="Link to line 54" title="Link to line 54">54</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S55">
+        <a class="diff-ln" href="#S55" aria-label="Link to line 55" title="Link to line 55">55</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Shutdown counterpart registered with <a class="ref sym-ref" href="../../../../sys/kernel.h.html#L297" title="SYSUNINIT" data-pop="macro SYSUNINIT&#10;sys/sys/kernel.h:297&#10;#define SYSUNINIT(uniquifier, subsystem, order, func, ident) \">SYSUNINIT</a>(). It destroys the system taskq first, which drains and terminates its threads, and only then destroys the UMA zone; the ordering matters because <a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-112" title="taskq_run" data-pop="function taskq_run&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:112&#10;static void taskq_run(void *arg, int pending __unused)&#10;Attributes: __unused">taskq_run</a>() may still be freeing entries back to <a class="ref sym-ref" href="opensolaris_taskq.c.html#L38" title="taskq_zone" data-pop="variable taskq_zone&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:38&#10;static uma_zone_t taskq_zone;">taskq_zone</a>.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S56">
+        <a class="diff-ln" href="#S56" aria-label="Link to line 56" title="Link to line 56">56</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-56">system_taskq_fini</a></span><span class="p">(</span><span class="kt">void</span> <span class="o">*</span><span class="bind-def" data-bind="v56:25:arg" data-bind-kind="def">arg</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S57">
+        <a class="diff-ln" href="#S57" aria-label="Link to line 57" title="Link to line 57">57</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S58">
+        <a class="diff-ln" href="#S58" aria-label="Link to line 58" title="Link to line 58">58</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S59">
+        <a class="diff-ln" href="#S59" aria-label="Link to line 59" title="Link to line 59">59</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-97" data-pop="function taskq_destroy&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:97&#10;void taskq_destroy(taskq_t *tq)">taskq_destroy</a></span><span class="p">(</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L40" data-pop="variable system_taskq&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:40&#10;taskq_t *system_taskq = NULL;" data-bind="v40:10:system_taskq" data-bind-kind="use">system_taskq</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S60">
+        <a class="diff-ln" href="#S60" aria-label="Link to line 60" title="Link to line 60">60</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../../vm/uma_core.c.p6.html#fn-3434" data-pop="function uma_zdestroy&#10;sys/vm/uma_core.c:3434&#10;void uma_zdestroy(uma_zone_t zone)">uma_zdestroy</a></span><span class="p">(</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L38" data-pop="variable taskq_zone&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:38&#10;static uma_zone_t taskq_zone;" data-bind="v38:19:taskq_zone" data-bind-kind="use">taskq_zone</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S61">
+        <a class="diff-ln" href="#S61" aria-label="Link to line 61" title="Link to line 61">61</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S62">
+        <a class="diff-ln" href="#S62" aria-label="Link to line 62" title="Link to line 62">62</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../../../sys/kernel.h.html#L297" data-pop="macro SYSUNINIT&#10;sys/sys/kernel.h:297&#10;#define SYSUNINIT(uniquifier, subsystem, order, func, ident) \">SYSUNINIT</a></span><span class="p">(</span>system_taskq_fini<span class="p">,</span> <a class="ref sym-ref" href="../../../../sys/kernel.h.html#L146" data-pop="enum constant SI_SUB_CONFIGURE&#10;sys/sys/kernel.h:146&#10;int = 58720256 (0x3800000)" data-bind="const:sys/sys/kernel.h:146:SI_SUB_CONFIGURE" data-bind-kind="use">SI_SUB_CONFIGURE</a><span class="p">,</span> <a class="ref sym-ref" href="../../../../sys/kernel.h.html#L197" data-pop="enum constant SI_ORDER_ANY&#10;sys/sys/kernel.h:197&#10;int = 268435455 (0xfffffff)" data-bind="const:sys/sys/kernel.h:197:SI_ORDER_ANY" data-bind-kind="use">SI_ORDER_ANY</a><span class="p">,</span> system_taskq_fini<span class="p">,</span> <span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S63">
+        <a class="diff-ln" href="#S63" aria-label="Link to line 63" title="Link to line 63">63</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S64">
+        <a class="diff-ln" href="#S64" aria-label="Link to line 64" title="Link to line 64">64</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L47" data-pop="typedef taskq_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:47&#10;typedef struct taskq { struct taskqueue *tq_queue; int tq_nthreads; } taskq_t;&#10;Canonical: struct taskq (sizeof 16 B, align 8 B)">taskq_t</a></span> <span class="o">*</span></code></pre></div>
+        <div class="diff-ann"><p>Common implementation behind <a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-83" title="taskq_create" data-pop="function taskq_create&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:83&#10;taskq_t * taskq_create(const char *name, int nthreads, pri_t pri, int minalloc __unused, int maxalloc __unused, uint_t flags)&#10;Attributes: __unused">taskq_create</a>() and <a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-90" title="taskq_create_proc" data-pop="function taskq_create_proc&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:90&#10;taskq_t * taskq_create_proc(const char *name, int nthreads, pri_t pri, int minalloc, int maxalloc, proc_t *proc, uint_t flags)">taskq_create_proc</a>(). It allocates the small <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L44" title="taskq_t" data-pop="typedef taskq_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:44&#10;typedef struct taskq taskq_t;&#10;Alias: taskq_t → struct taskq&#10;Canonical: struct taskq (sizeof 8 B, align 8 B)">taskq_t</a> wrapper with <a class="ref sym-ref" href="../sys/kmem.h.html#L84" title="kmem_alloc" data-pop="macro kmem_alloc&#10;sys/cddl/compat/opensolaris/sys/kmem.h:84&#10;#define kmem_alloc(size, kmflags) zfs_kmem_alloc((size), (kmflags))">kmem_alloc</a>(<a class="ref sym-ref" href="../../../../sys/malloc.h.html#L325" title="KM_SLEEP" data-pop="macro KM_SLEEP&#10;sys/sys/malloc.h:325&#10;#define KM_SLEEP M_WAITOK">KM_SLEEP</a>), creates a native taskqueue whose enqueue function is <a class="ref sym-ref" href="../../../../kern/subr_taskqueue.c.html#fn-875" title="taskqueue_thread_enqueue" data-pop="function taskqueue_thread_enqueue&#10;sys/kern/subr_taskqueue.c:875&#10;void taskqueue_thread_enqueue(void *context)">taskqueue_thread_enqueue</a>() and whose context is the address of the tq_queue field inside the wrapper (so the taskqueue threads can find their own queue), and starts nthreads kernel threads at priority pri in the given process. <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L62" title="TASKQ_THREADS_CPU_PCT" data-pop="macro TASKQ_THREADS_CPU_PCT&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:62&#10;#define TASKQ_THREADS_CPU_PCT 0x0008 /* number of threads as % of ncpu */">TASKQ_THREADS_CPU_PCT</a> is translated here into an absolute thread count as a percentage of <a class="ref sym-ref" href="../../../../kern/subr_smp.c.html#L103" title="mp_ncpus" data-pop="variable mp_ncpus&#10;sys/kern/subr_smp.c:103&#10;int mp_ncpus;">mp_ncpus</a>, clamped to at least one thread. The minalloc/maxalloc arguments of the Solaris API have no FreeBSD equivalent and are ignored, so the <a class="ref sym-ref" href="opensolaris_taskq.c.html#L38" title="taskq_zone" data-pop="variable taskq_zone&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:38&#10;static uma_zone_t taskq_zone;">taskq_zone</a> is the only bound on outstanding dispatches. The return value is cast through void * to <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L44" title="taskq_t" data-pop="typedef taskq_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:44&#10;typedef struct taskq taskq_t;&#10;Alias: taskq_t → struct taskq&#10;Canonical: struct taskq (sizeof 8 B, align 8 B)">taskq_t</a> * because the SPL type is opaque on FreeBSD.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S65">
+        <a class="diff-ln" href="#S65" aria-label="Link to line 65" title="Link to line 65">65</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-65">taskq_create_impl</a></span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v65:31:name" data-bind-kind="def">name</span><span class="p">,</span> <span class="kt">int</span> <span class="bind-def" data-bind="v65:41:nthreads" data-bind-kind="def">nthreads</span><span class="p">,</span> <span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/proc.h.html#L61" data-pop="typedef pri_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/proc.h:61&#10;typedef short pri_t;&#10;Alias: pri_t → short&#10;Canonical: short (sizeof 2 B, align 2 B)">pri_t</a></span> <span class="bind-def" data-bind="v65:57:pri" data-bind-kind="def">pri</span><span class="p">,</span> <span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/proc.h.html#L65" data-pop="typedef proc_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/proc.h:65&#10;typedef struct proc proc_t;&#10;Alias: proc_t → struct proc&#10;Canonical: struct proc (sizeof 1384 B, align 8 B)">proc_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v65:70:proc" data-bind-kind="def">proc</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S66">
+        <a class="diff-ln" href="#S66" aria-label="Link to line 66" title="Link to line 66">66</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="kt">uint_t</span> <span class="bind-def" data-bind="v66:12:flags" data-bind-kind="def">flags</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S67">
+        <a class="diff-ln" href="#S67" aria-label="Link to line 67" title="Link to line 67">67</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S68">
+        <a class="diff-ln" href="#S68" aria-label="Link to line 68" title="Link to line 68">68</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L47" data-pop="typedef taskq_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:47&#10;typedef struct taskq { struct taskqueue *tq_queue; int tq_nthreads; } taskq_t;&#10;Canonical: struct taskq (sizeof 16 B, align 8 B)">taskq_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v68:11:tq" data-bind-kind="def">tq</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S69">
+        <a class="diff-ln" href="#S69" aria-label="Link to line 69" title="Link to line 69">69</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S70">
+        <a class="diff-ln" href="#S70" aria-label="Link to line 70" title="Link to line 70">70</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L66" data-pop="variable flags&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:66&#10;uint_t flags" data-bind="v66:12:flags" data-bind-kind="use">flags</a> <span class="o">&amp;</span> <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L62" data-pop="macro TASKQ_THREADS_CPU_PCT&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:62&#10;#define TASKQ_THREADS_CPU_PCT 0x0008 /* number of threads as % of ncpu */">TASKQ_THREADS_CPU_PCT</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S71">
+        <a class="diff-ln" href="#S71" aria-label="Link to line 71" title="Link to line 71">71</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="opensolaris_taskq.c.html#L65" data-pop="variable nthreads&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:65&#10;int nthreads" data-bind="v65:41:nthreads" data-bind-kind="use">nthreads</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../../../sys/param.h.html#L325" data-pop="macro MAX&#10;sys/sys/param.h:325&#10;#define MAX(a,b) (((a)&gt;(b))?(a):(b))">MAX</a></span><span class="p">((</span><a class="ref sym-ref" href="../../../../kern/subr_smp.c.html#L103" data-pop="variable mp_ncpus&#10;sys/kern/subr_smp.c:103&#10;int mp_ncpus;">mp_ncpus</a> <span class="o">*</span> <a class="ref sym-ref" href="opensolaris_taskq.c.html#L65" data-pop="variable nthreads&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:65&#10;int nthreads" data-bind="v65:41:nthreads" data-bind-kind="use">nthreads</a><span class="p">)</span> <span class="o">/</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">1</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S72">
+        <a class="diff-ln" href="#S72" aria-label="Link to line 72" title="Link to line 72">72</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S73">
+        <a class="diff-ln" href="#S73" aria-label="Link to line 73" title="Link to line 73">73</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="opensolaris_taskq.c.html#L68" data-pop="variable tq&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:68&#10;taskq_t *tq;" data-bind="v68:11:tq" data-bind-kind="use">tq</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../sys/kmem.h.html#L84" data-pop="macro kmem_alloc&#10;sys/cddl/compat/opensolaris/sys/kmem.h:84&#10;#define kmem_alloc(size, kmflags) zfs_kmem_alloc((size), (kmflags))">kmem_alloc</a></span><span class="p">(</span><span class="k">sizeof</span><span class="p">(</span><span class="o">*</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L68" data-pop="variable tq&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:68&#10;taskq_t *tq;" data-bind="v68:11:tq" data-bind-kind="use">tq</a><span class="p">),</span> <a class="ref sym-ref" href="../../../../sys/malloc.h.html#L325" data-pop="macro KM_SLEEP&#10;sys/sys/malloc.h:325&#10;#define KM_SLEEP M_WAITOK">KM_SLEEP</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S74">
+        <a class="diff-ln" href="#S74" aria-label="Link to line 74" title="Link to line 74">74</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="opensolaris_taskq.c.html#L68" data-pop="variable tq&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:68&#10;taskq_t *tq;" data-bind="v68:11:tq" data-bind-kind="use">tq</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L45" data-pop="field tq_queue (struct taskq)&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:45&#10;struct taskqueue *&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:45:tq_queue" data-bind-kind="use">tq_queue</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../../../kern/subr_taskqueue.c.html#fn-191" data-pop="function taskqueue_create&#10;sys/kern/subr_taskqueue.c:191&#10;struct taskqueue * taskqueue_create(const char *name, int mflags, taskqueue_enqueue_fn enqueue, void *context)">taskqueue_create</a></span><span class="p">(</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L65" data-pop="variable name&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:65&#10;const char *name" data-bind="v65:31:name" data-bind-kind="use">name</a><span class="p">,</span> <a class="ref sym-ref" href="../../../../sys/malloc.h.html#L53" data-pop="macro M_WAITOK&#10;sys/sys/malloc.h:53&#10;#define M_WAITOK 0x0002 /* ok to block */">M_WAITOK</a><span class="p">,</span> taskqueue_thread_enqueue<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S75">
+        <a class="diff-ln" href="#S75" aria-label="Link to line 75" title="Link to line 75">75</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <span class="o">&amp;</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L68" data-pop="variable tq&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:68&#10;taskq_t *tq;" data-bind="v68:11:tq" data-bind-kind="use">tq</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L45" data-pop="field tq_queue (struct taskq)&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:45&#10;struct taskqueue *&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:45:tq_queue" data-bind-kind="use">tq_queue</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S76">
+        <a class="diff-ln" href="#S76" aria-label="Link to line 76" title="Link to line 76">76</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">(</span><span class="kt">void</span><span class="p">)</span> <span class="nf"><a class="ref sym-ref" href="../../../../kern/subr_taskqueue.c.html#fn-799" data-pop="function taskqueue_start_threads_in_proc&#10;sys/kern/subr_taskqueue.c:799&#10;int taskqueue_start_threads_in_proc(struct taskqueue **tqp, int count, int pri, struct proc *proc, const char *name, ...)&#10;Attributes: UnexposedAttr">taskqueue_start_threads_in_proc</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L68" data-pop="variable tq&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:68&#10;taskq_t *tq;" data-bind="v68:11:tq" data-bind-kind="use">tq</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L45" data-pop="field tq_queue (struct taskq)&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:45&#10;struct taskqueue *&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:45:tq_queue" data-bind-kind="use">tq_queue</a><span class="p">,</span> <a class="ref sym-ref" href="opensolaris_taskq.c.html#L65" data-pop="variable nthreads&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:65&#10;int nthreads" data-bind="v65:41:nthreads" data-bind-kind="use">nthreads</a><span class="p">,</span> <a class="ref sym-ref" href="opensolaris_taskq.c.html#L65" data-pop="variable pri&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:65&#10;pri_t pri" data-bind="v65:57:pri" data-bind-kind="use">pri</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S77">
+        <a class="diff-ln" href="#S77" aria-label="Link to line 77" title="Link to line 77">77</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <a class="ref sym-ref" href="opensolaris_taskq.c.html#L65" data-pop="variable proc&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:65&#10;proc_t *proc" data-bind="v65:70:proc" data-bind-kind="use">proc</a><span class="p">,</span> <span class="s">"%s"</span><span class="p">,</span> <a class="ref sym-ref" href="opensolaris_taskq.c.html#L65" data-pop="variable name&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:65&#10;const char *name" data-bind="v65:31:name" data-bind-kind="use">name</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S78">
+        <a class="diff-ln" href="#S78" aria-label="Link to line 78" title="Link to line 78">78</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S79">
+        <a class="diff-ln" href="#S79" aria-label="Link to line 79" title="Link to line 79">79</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">((</span><span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L47" data-pop="typedef taskq_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:47&#10;typedef struct taskq { struct taskqueue *tq_queue; int tq_nthreads; } taskq_t;&#10;Canonical: struct taskq (sizeof 16 B, align 8 B)">taskq_t</a></span> <span class="o">*</span><span class="p">)</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L68" data-pop="variable tq&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:68&#10;taskq_t *tq;" data-bind="v68:11:tq" data-bind-kind="use">tq</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S80">
+        <a class="diff-ln" href="#S80" aria-label="Link to line 80" title="Link to line 80">80</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S81">
+        <a class="diff-ln" href="#S81" aria-label="Link to line 81" title="Link to line 81">81</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S82">
+        <a class="diff-ln" href="#S82" aria-label="Link to line 82" title="Link to line 82">82</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L47" data-pop="typedef taskq_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:47&#10;typedef struct taskq { struct taskqueue *tq_queue; int tq_nthreads; } taskq_t;&#10;Canonical: struct taskq (sizeof 16 B, align 8 B)">taskq_t</a></span> <span class="o">*</span></code></pre></div>
+        <div class="diff-ann"><p>SPL <a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-83" title="taskq_create" data-pop="function taskq_create&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:83&#10;taskq_t * taskq_create(const char *name, int nthreads, pri_t pri, int minalloc __unused, int maxalloc __unused, uint_t flags)&#10;Attributes: __unused">taskq_create</a>(). Callers include arc_init(), arc_evict_thread_init(), dbuf_init(), dsl_pool_open_impl(), vdev_load() and <a class="ref sym-ref" href="../../../dev/dtrace/dtrace_load.c.html#fn-46" title="dtrace_load" data-pop="function dtrace_load&#10;sys/cddl/dev/dtrace/dtrace_load.c:46&#10;static void dtrace_load(void *dummy)">dtrace_load</a>(); the minalloc and maxalloc arguments are marked <a class="ref sym-ref" href="../../../../sys/cdefs.h.html#L150" title="__unused" data-pop="macro __unused&#10;sys/sys/cdefs.h:150&#10;#define __unused __attribute__((__unused__))">__unused</a> because FreeBSD taskqueues do not pre-populate or bound task entries the way the Solaris implementation does.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S83">
+        <a class="diff-ln" href="#S83" aria-label="Link to line 83" title="Link to line 83">83</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-83">taskq_create</a></span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v83:26:name" data-bind-kind="def">name</span><span class="p">,</span> <span class="kt">int</span> <span class="bind-def" data-bind="v83:36:nthreads" data-bind-kind="def">nthreads</span><span class="p">,</span> <span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/proc.h.html#L61" data-pop="typedef pri_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/proc.h:61&#10;typedef short pri_t;&#10;Alias: pri_t → short&#10;Canonical: short (sizeof 2 B, align 2 B)">pri_t</a></span> <span class="bind-def" data-bind="v83:52:pri" data-bind-kind="def">pri</span><span class="p">,</span> <span class="kt">int</span> <span class="bind-def" data-bind="v83:61:minalloc" data-bind-kind="def">minalloc</span> <a class="ref sym-ref" href="../../../../sys/cdefs.h.html#L150" data-pop="macro __unused&#10;sys/sys/cdefs.h:150&#10;#define __unused __attribute__((__unused__))">__unused</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S84">
+        <a class="diff-ln" href="#S84" aria-label="Link to line 84" title="Link to line 84">84</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="kt">int</span> <span class="bind-def" data-bind="v84:9:maxalloc" data-bind-kind="def">maxalloc</span> <a class="ref sym-ref" href="../../../../sys/cdefs.h.html#L150" data-pop="macro __unused&#10;sys/sys/cdefs.h:150&#10;#define __unused __attribute__((__unused__))">__unused</a><span class="p">,</span> <span class="kt">uint_t</span> <span class="bind-def" data-bind="v84:35:flags" data-bind-kind="def">flags</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S85">
+        <a class="diff-ln" href="#S85" aria-label="Link to line 85" title="Link to line 85">85</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S86">
+        <a class="diff-ln" href="#S86" aria-label="Link to line 86" title="Link to line 86">86</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-65" data-pop="function taskq_create_impl&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:65&#10;static taskq_t * taskq_create_impl(const char *name, int nthreads, pri_t pri, proc_t *proc, uint_t flags)">taskq_create_impl</a></span><span class="p">(</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L83" data-pop="variable name&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:83&#10;const char *name&#10;Attributes: __unused" data-bind="v83:26:name" data-bind-kind="use">name</a><span class="p">,</span> <a class="ref sym-ref" href="opensolaris_taskq.c.html#L83" data-pop="variable nthreads&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:83&#10;int nthreads&#10;Attributes: __unused" data-bind="v83:36:nthreads" data-bind-kind="use">nthreads</a><span class="p">,</span> <a class="ref sym-ref" href="opensolaris_taskq.c.html#L83" data-pop="variable pri&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:83&#10;pri_t pri&#10;Attributes: __unused" data-bind="v83:52:pri" data-bind-kind="use">pri</a><span class="p">,</span> <a class="ref sym-ref" href="opensolaris_taskq.c.html#L42" data-pop="variable system_proc&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:42&#10;struct proc *system_proc;" data-bind="v42:14:system_proc" data-bind-kind="use">system_proc</a><span class="p">,</span> <a class="ref sym-ref" href="opensolaris_taskq.c.html#L84" data-pop="variable flags&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:84&#10;uint_t flags" data-bind="v84:35:flags" data-bind-kind="use">flags</a><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S87">
+        <a class="diff-ln" href="#S87" aria-label="Link to line 87" title="Link to line 87">87</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S88">
+        <a class="diff-ln" href="#S88" aria-label="Link to line 88" title="Link to line 88">88</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S89">
+        <a class="diff-ln" href="#S89" aria-label="Link to line 89" title="Link to line 89">89</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L47" data-pop="typedef taskq_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:47&#10;typedef struct taskq { struct taskqueue *tq_queue; int tq_nthreads; } taskq_t;&#10;Canonical: struct taskq (sizeof 16 B, align 8 B)">taskq_t</a></span> <span class="o">*</span></code></pre></div>
+        <div class="diff-ann"><p>SPL <a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-90" title="taskq_create_proc" data-pop="function taskq_create_proc&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:90&#10;taskq_t * taskq_create_proc(const char *name, int nthreads, pri_t pri, int minalloc, int maxalloc, proc_t *proc, uint_t flags)">taskq_create_proc</a>(), used by spa_taskqs_init() to attach per-pool taskq threads to a specific process rather than to <a class="ref sym-ref" href="opensolaris_taskq.c.html#L42" title="system_proc" data-pop="variable system_proc&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:42&#10;struct proc *system_proc;">system_proc</a>. Otherwise identical to <a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-83" title="taskq_create" data-pop="function taskq_create&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:83&#10;taskq_t * taskq_create(const char *name, int nthreads, pri_t pri, int minalloc __unused, int maxalloc __unused, uint_t flags)&#10;Attributes: __unused">taskq_create</a>().</p></div>
+      </div>
+      
+      <div class="diff-row" id="S90">
+        <a class="diff-ln" href="#S90" aria-label="Link to line 90" title="Link to line 90">90</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-90">taskq_create_proc</a></span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v90:31:name" data-bind-kind="def">name</span><span class="p">,</span> <span class="kt">int</span> <span class="bind-def" data-bind="v90:41:nthreads" data-bind-kind="def">nthreads</span><span class="p">,</span> <span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/proc.h.html#L61" data-pop="typedef pri_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/proc.h:61&#10;typedef short pri_t;&#10;Alias: pri_t → short&#10;Canonical: short (sizeof 2 B, align 2 B)">pri_t</a></span> <span class="bind-def" data-bind="v90:57:pri" data-bind-kind="def">pri</span><span class="p">,</span> <span class="kt">int</span> <span class="bind-def" data-bind="v90:66:minalloc" data-bind-kind="def">minalloc</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S91">
+        <a class="diff-ln" href="#S91" aria-label="Link to line 91" title="Link to line 91">91</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="kt">int</span> <span class="bind-def" data-bind="v91:9:maxalloc" data-bind-kind="def">maxalloc</span><span class="p">,</span> <span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/proc.h.html#L65" data-pop="typedef proc_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/proc.h:65&#10;typedef struct proc proc_t;&#10;Alias: proc_t → struct proc&#10;Canonical: struct proc (sizeof 1384 B, align 8 B)">proc_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v91:27:proc" data-bind-kind="def">proc</span><span class="p">,</span> <span class="kt">uint_t</span> <span class="bind-def" data-bind="v91:40:flags" data-bind-kind="def">flags</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S92">
+        <a class="diff-ln" href="#S92" aria-label="Link to line 92" title="Link to line 92">92</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S93">
+        <a class="diff-ln" href="#S93" aria-label="Link to line 93" title="Link to line 93">93</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-65" data-pop="function taskq_create_impl&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:65&#10;static taskq_t * taskq_create_impl(const char *name, int nthreads, pri_t pri, proc_t *proc, uint_t flags)">taskq_create_impl</a></span><span class="p">(</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L90" data-pop="variable name&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:90&#10;const char *name" data-bind="v90:31:name" data-bind-kind="use">name</a><span class="p">,</span> <a class="ref sym-ref" href="opensolaris_taskq.c.html#L90" data-pop="variable nthreads&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:90&#10;int nthreads" data-bind="v90:41:nthreads" data-bind-kind="use">nthreads</a><span class="p">,</span> <a class="ref sym-ref" href="opensolaris_taskq.c.html#L90" data-pop="variable pri&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:90&#10;pri_t pri" data-bind="v90:57:pri" data-bind-kind="use">pri</a><span class="p">,</span> <a class="ref sym-ref" href="opensolaris_taskq.c.html#L91" data-pop="variable proc&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:91&#10;proc_t *proc" data-bind="v91:27:proc" data-bind-kind="use">proc</a><span class="p">,</span> <a class="ref sym-ref" href="opensolaris_taskq.c.html#L91" data-pop="variable flags&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:91&#10;uint_t flags" data-bind="v91:40:flags" data-bind-kind="use">flags</a><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S94">
+        <a class="diff-ln" href="#S94" aria-label="Link to line 94" title="Link to line 94">94</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S95">
+        <a class="diff-ln" href="#S95" aria-label="Link to line 95" title="Link to line 95">95</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S96">
+        <a class="diff-ln" href="#S96" aria-label="Link to line 96" title="Link to line 96">96</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>SPL <a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-97" title="taskq_destroy" data-pop="function taskq_destroy&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:97&#10;void taskq_destroy(taskq_t *tq)">taskq_destroy</a>(). <a class="ref sym-ref" href="../../../../kern/subr_taskqueue.c.html#fn-230" title="taskqueue_free" data-pop="function taskqueue_free&#10;sys/kern/subr_taskqueue.c:230&#10;void taskqueue_free(struct taskqueue *queue)">taskqueue_free</a>() clears the TQ_FLAGS_ACTIVE flag, wakes the taskqueue threads so they exit their loop, and asserts that no tasks are still running and no timeout tasks are armed; the wrapper is then freed. Callers must therefore guarantee that no task is in flight and that no further dispatch will occur, which is why callers such as arc_fini() and dsl_pool_close() quiesce or drain first.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S97">
+        <a class="diff-ln" href="#S97" aria-label="Link to line 97" title="Link to line 97">97</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-97">taskq_destroy</a></span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L47" data-pop="typedef taskq_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:47&#10;typedef struct taskq { struct taskqueue *tq_queue; int tq_nthreads; } taskq_t;&#10;Canonical: struct taskq (sizeof 16 B, align 8 B)">taskq_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v97:24:tq" data-bind-kind="def">tq</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S98">
+        <a class="diff-ln" href="#S98" aria-label="Link to line 98" title="Link to line 98">98</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S99">
+        <a class="diff-ln" href="#S99" aria-label="Link to line 99" title="Link to line 99">99</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S100">
+        <a class="diff-ln" href="#S100" aria-label="Link to line 100" title="Link to line 100">100</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../../kern/subr_taskqueue.c.html#fn-230" data-pop="function taskqueue_free&#10;sys/kern/subr_taskqueue.c:230&#10;void taskqueue_free(struct taskqueue *queue)">taskqueue_free</a></span><span class="p">(</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L97" data-pop="variable tq&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:97&#10;taskq_t *tq" data-bind="v97:24:tq" data-bind-kind="use">tq</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L45" data-pop="field tq_queue (struct taskq)&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:45&#10;struct taskqueue *&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:45:tq_queue" data-bind-kind="use">tq_queue</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S101">
+        <a class="diff-ln" href="#S101" aria-label="Link to line 101" title="Link to line 101">101</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../../vm/vm_kern.c.html#fn-699" data-pop="function kmem_free&#10;sys/vm/vm_kern.c:699&#10;void kmem_free(void *addr, vm_size_t size)">kmem_free</a></span><span class="p">(</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L97" data-pop="variable tq&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:97&#10;taskq_t *tq" data-bind="v97:24:tq" data-bind-kind="use">tq</a><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><span class="o">*</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L97" data-pop="variable tq&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:97&#10;taskq_t *tq" data-bind="v97:24:tq" data-bind-kind="use">tq</a><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S102">
+        <a class="diff-ln" href="#S102" aria-label="Link to line 102" title="Link to line 102">102</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S103">
+        <a class="diff-ln" href="#S103" aria-label="Link to line 103" title="Link to line 103">103</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S104">
+        <a class="diff-ln" href="#S104" aria-label="Link to line 104" title="Link to line 104">104</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>SPL <a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-105" title="taskq_member" data-pop="function taskq_member&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:105&#10;int taskq_member(taskq_t *tq, kthread_t *thread)">taskq_member</a>(), used by dsl_pool_sync_context() in <a class="ref file-ref" href="../../../../contrib/openzfs/module/zfs/dsl_pool.c.html">sys/contrib/openzfs/module/zfs/dsl_pool.c</a> to detect whether the current thread is one of the pool's sync taskq threads. It delegates to <a class="ref sym-ref" href="../../../../kern/subr_taskqueue.c.html#fn-921" title="taskqueue_member" data-pop="function taskqueue_member&#10;sys/kern/subr_taskqueue.c:921&#10;int taskqueue_member(struct taskqueue *queue, struct thread *td)">taskqueue_member</a>(), which walks the queue's thread array comparing against the given thread.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S105">
+        <a class="diff-ln" href="#S105" aria-label="Link to line 105" title="Link to line 105">105</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-105">taskq_member</a></span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L47" data-pop="typedef taskq_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:47&#10;typedef struct taskq { struct taskqueue *tq_queue; int tq_nthreads; } taskq_t;&#10;Canonical: struct taskq (sizeof 16 B, align 8 B)">taskq_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v105:23:tq" data-bind-kind="def">tq</span><span class="p">,</span> <span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/proc.h.html#L63" data-pop="typedef kthread_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/proc.h:63&#10;typedef struct thread kthread_t;&#10;Alias: kthread_t → struct thread&#10;Canonical: struct thread (sizeof 1840 B, align 16 B)">kthread_t</a></span> <span class="o">*</span><span class="kr"><span class="bind-def" data-bind="v105:38:thread" data-bind-kind="def">thread</span></span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S106">
+        <a class="diff-ln" href="#S106" aria-label="Link to line 106" title="Link to line 106">106</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S107">
+        <a class="diff-ln" href="#S107" aria-label="Link to line 107" title="Link to line 107">107</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S108">
+        <a class="diff-ln" href="#S108" aria-label="Link to line 108" title="Link to line 108">108</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../../../kern/subr_taskqueue.c.html#fn-921" data-pop="function taskqueue_member&#10;sys/kern/subr_taskqueue.c:921&#10;int taskqueue_member(struct taskqueue *queue, struct thread *td)">taskqueue_member</a></span><span class="p">(</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L105" data-pop="variable tq&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:105&#10;taskq_t *tq" data-bind="v105:23:tq" data-bind-kind="use">tq</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L45" data-pop="field tq_queue (struct taskq)&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:45&#10;struct taskqueue *&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:45:tq_queue" data-bind-kind="use">tq_queue</a><span class="p">,</span> <span class="kr"><a class="ref sym-ref" href="opensolaris_taskq.c.html#L105" data-pop="variable thread&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:105&#10;kthread_t *thread" data-bind="v105:38:thread" data-bind-kind="use">thread</a></span><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S109">
+        <a class="diff-ln" href="#S109" aria-label="Link to line 109" title="Link to line 109">109</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S110">
+        <a class="diff-ln" href="#S110" aria-label="Link to line 110" title="Link to line 110">110</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S111">
+        <a class="diff-ln" href="#S111" aria-label="Link to line 111" title="Link to line 111">111</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Task function installed by <a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-122" title="taskq_dispatch" data-pop="function taskq_dispatch&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:122&#10;taskqid_t taskq_dispatch(taskq_t *tq, task_func_t func, void *arg, uint_t flags)">taskq_dispatch</a>() for self-allocated entries. It invokes the requested work function and then returns the <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L52" title="taskq_ent_t" data-pop="typedef taskq_ent_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:52&#10;typedef struct taskq_ent { struct task tqent_task; task_func_t *tqent_func; void *tqent_arg; } taskq_ent_t;&#10;Canonical: struct taskq_ent (sizeof 48 B, align 8 B)">taskq_ent_t</a> to <a class="ref sym-ref" href="opensolaris_taskq.c.html#L38" title="taskq_zone" data-pop="variable taskq_zone&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:38&#10;static uma_zone_t taskq_zone;">taskq_zone</a>, so the entry's lifetime ends here and the caller must not touch it afterwards. The pending argument is unused because this shim does not distinguish repeated enqueues of the same task.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S112">
+        <a class="diff-ln" href="#S112" aria-label="Link to line 112" title="Link to line 112">112</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-112">taskq_run</a></span><span class="p">(</span><span class="kt">void</span> <span class="o">*</span><span class="bind-def" data-bind="v112:17:arg" data-bind-kind="def">arg</span><span class="p">,</span> <span class="kt">int</span> pending <span class="bind-def" data-bind="v112:34:__unused" data-bind-kind="def">__unused</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S113">
+        <a class="diff-ln" href="#S113" aria-label="Link to line 113" title="Link to line 113">113</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S114">
+        <a class="diff-ln" href="#S114" aria-label="Link to line 114" title="Link to line 114">114</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L63" data-pop="typedef taskq_ent_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:63&#10;typedef struct taskq_ent { union { struct task tqent_task; struct timeout_task tqent_timeout_task; }; task_func_t *tqent_func; void *tqent_arg; taskqid_t tqent_id; LIST_ENTRY(taskq_ent) tqent_hash; uint_t tqent_type; volatile uint_t tqen...&#10;Canonical: struct taskq_ent (sizeof 1 B, align 1 B)">taskq_ent_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v114:15:task" data-bind-kind="def">task</span> <span class="o">=</span> <a class="ref sym-ref" href="opensolaris_taskq.c.html#L112" data-pop="variable arg&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:112&#10;void *arg&#10;Attributes: __unused" data-bind="v112:17:arg" data-bind-kind="use">arg</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S115">
+        <a class="diff-ln" href="#S115" aria-label="Link to line 115" title="Link to line 115">115</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S116">
+        <a class="diff-ln" href="#S116" aria-label="Link to line 116" title="Link to line 116">116</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="opensolaris_taskq.c.html#L114" data-pop="variable task&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:114&#10;taskq_ent_t *task = arg;" data-bind="v114:15:task" data-bind-kind="use">task</a><span class="o">-&gt;</span><span class="nf"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L57" data-pop="field tqent_func (struct taskq_ent)&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:57&#10;task_func_t *&#10;Offset: +0x0000 (0 B)&#10;Canonical: void (*)(void *)" data-bind="field:sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:57:tqent_func" data-bind-kind="use">tqent_func</a></span><span class="p">(</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L114" data-pop="variable task&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:114&#10;taskq_ent_t *task = arg;" data-bind="v114:15:task" data-bind-kind="use">task</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L58" data-pop="field tqent_arg (struct taskq_ent)&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:58&#10;void *&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:58:tqent_arg" data-bind-kind="use">tqent_arg</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S117">
+        <a class="diff-ln" href="#S117" aria-label="Link to line 117" title="Link to line 117">117</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S118">
+        <a class="diff-ln" href="#S118" aria-label="Link to line 118" title="Link to line 118">118</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../../vm/uma.h.html#fn-407" data-pop="function uma_zfree&#10;sys/vm/uma.h:407&#10;static __inline void uma_zfree(uma_zone_t zone, void *item)">uma_zfree</a></span><span class="p">(</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L38" data-pop="variable taskq_zone&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:38&#10;static uma_zone_t taskq_zone;" data-bind="v38:19:taskq_zone" data-bind-kind="use">taskq_zone</a><span class="p">,</span> <a class="ref sym-ref" href="opensolaris_taskq.c.html#L114" data-pop="variable task&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:114&#10;taskq_ent_t *task = arg;" data-bind="v114:15:task" data-bind-kind="use">task</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S119">
+        <a class="diff-ln" href="#S119" aria-label="Link to line 119" title="Link to line 119">119</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S120">
+        <a class="diff-ln" href="#S120" aria-label="Link to line 120" title="Link to line 120">120</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S121">
+        <a class="diff-ln" href="#S121" aria-label="Link to line 121" title="Link to line 121">121</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L49" data-pop="typedef taskqid_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:49&#10;typedef uintptr_t taskqid_t;&#10;Alias: taskqid_t → uintptr_t&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">taskqid_t</a></span></code></pre></div>
+        <div class="diff-ann"><p>SPL <a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-122" title="taskq_dispatch" data-pop="function taskq_dispatch&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:122&#10;taskqid_t taskq_dispatch(taskq_t *tq, task_func_t func, void *arg, uint_t flags)">taskq_dispatch</a>(). It chooses <a class="ref sym-ref" href="../../../../sys/malloc.h.html#L53" title="M_WAITOK" data-pop="macro M_WAITOK&#10;sys/sys/malloc.h:53&#10;#define M_WAITOK 0x0002 /* ok to block */">M_WAITOK</a> only for the exact combination <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L69" title="TQ_SLEEP" data-pop="macro TQ_SLEEP&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:69&#10;#define TQ_SLEEP 0x00 /* Can block for memory */">TQ_SLEEP</a> without <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L71" title="TQ_NOQUEUE" data-pop="macro TQ_NOQUEUE&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:71&#10;#define TQ_NOQUEUE 0x02 /* Do not enqueue if can't dispatch */">TQ_NOQUEUE</a>, and <a class="ref sym-ref" href="../../../../sys/malloc.h.html#L52" title="M_NOWAIT" data-pop="macro M_NOWAIT&#10;sys/sys/malloc.h:52&#10;#define M_NOWAIT 0x0001 /* do not block */">M_NOWAIT</a> otherwise, so a caller that cannot tolerate failure must pass <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L69" title="TQ_SLEEP" data-pop="macro TQ_SLEEP&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:69&#10;#define TQ_SLEEP 0x00 /* Can block for memory */">TQ_SLEEP</a> alone. <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L73" title="TQ_FRONT" data-pop="macro TQ_FRONT&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:73&#10;#define TQ_FRONT 0x08 /* Put task at the front of the queue */">TQ_FRONT</a> is collapsed into a task priority of 1 versus 0, which <a class="ref sym-ref" href="../../../../kern/subr_taskqueue.c.html#fn-245" title="taskqueue_enqueue_locked" data-pop="function taskqueue_enqueue_locked&#10;sys/kern/subr_taskqueue.c:245&#10;static int taskqueue_enqueue_locked(struct taskqueue *queue, struct task *task, int flags)">taskqueue_enqueue_locked</a>() uses to insert the task ahead of ordinary work. The returned <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L45" title="taskqid_t" data-pop="typedef taskqid_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:45&#10;typedef uintptr_t taskqid_t;&#10;Alias: taskqid_t → uintptr_t&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">taskqid_t</a> is simply the <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L52" title="taskq_ent_t" data-pop="typedef taskq_ent_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:52&#10;typedef struct taskq_ent { struct task tqent_task; task_func_t *tqent_func; void *tqent_arg; } taskq_ent_t;&#10;Canonical: struct taskq_ent (sizeof 48 B, align 8 B)">taskq_ent_t</a> pointer cast to an integer, and 0 is returned both on allocation failure and as the <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L75" title="TASKQID_INVALID" data-pop="macro TASKQID_INVALID&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:75&#10;#define TASKQID_INVALID ((taskqid_t)0)">TASKQID_INVALID</a> sentinel that callers such as arc_prune_async() in <a class="ref file-ref" href="../../../../contrib/openzfs/module/zfs/arc.c.html">sys/contrib/openzfs/module/zfs/arc.c</a> test for.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S122">
+        <a class="diff-ln" href="#S122" aria-label="Link to line 122" title="Link to line 122">122</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-122">taskq_dispatch</a></span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L47" data-pop="typedef taskq_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:47&#10;typedef struct taskq { struct taskqueue *tq_queue; int tq_nthreads; } taskq_t;&#10;Canonical: struct taskq (sizeof 16 B, align 8 B)">taskq_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v122:25:tq" data-bind-kind="def">tq</span><span class="p">,</span> <span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L50" data-pop="typedef task_func_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:50&#10;typedef void (task_func_t)(void *);&#10;Canonical: void (void *) (sizeof 1 B, align 4 B)">task_func_t</a></span> <span class="bind-def" data-bind="v122:41:func" data-bind-kind="def">func</span><span class="p">,</span> <span class="kt">void</span> <span class="o">*</span><span class="bind-def" data-bind="v122:53:arg" data-bind-kind="def">arg</span><span class="p">,</span> <span class="kt">uint_t</span> <span class="bind-def" data-bind="v122:65:flags" data-bind-kind="def">flags</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S123">
+        <a class="diff-ln" href="#S123" aria-label="Link to line 123" title="Link to line 123">123</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S124">
+        <a class="diff-ln" href="#S124" aria-label="Link to line 124" title="Link to line 124">124</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L63" data-pop="typedef taskq_ent_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:63&#10;typedef struct taskq_ent { union { struct task tqent_task; struct timeout_task tqent_timeout_task; }; task_func_t *tqent_func; void *tqent_arg; taskqid_t tqent_id; LIST_ENTRY(taskq_ent) tqent_hash; uint_t tqent_type; volatile uint_t tqen...&#10;Canonical: struct taskq_ent (sizeof 1 B, align 1 B)">taskq_ent_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v124:15:task" data-bind-kind="def">task</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S125">
+        <a class="diff-ln" href="#S125" aria-label="Link to line 125" title="Link to line 125">125</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">int</span> <span class="bind-def" data-bind="v125:6:mflag" data-bind-kind="def">mflag</span><span class="p">,</span> <span class="bind-def" data-bind="v125:13:prio" data-bind-kind="def">prio</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S126">
+        <a class="diff-ln" href="#S126" aria-label="Link to line 126" title="Link to line 126">126</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S127">
+        <a class="diff-ln" href="#S127" aria-label="Link to line 127" title="Link to line 127">127</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L122" data-pop="variable flags&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:122&#10;uint_t flags" data-bind="v122:65:flags" data-bind-kind="use">flags</a> <span class="o">&amp;</span> <span class="p">(</span><a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L69" data-pop="macro TQ_SLEEP&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:69&#10;#define TQ_SLEEP 0x00 /* Can block for memory */">TQ_SLEEP</a> <span class="o">|</span> <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L71" data-pop="macro TQ_NOQUEUE&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:71&#10;#define TQ_NOQUEUE 0x02 /* Do not enqueue if can&#39;t dispatch */">TQ_NOQUEUE</a><span class="p">))</span> <span class="o">==</span> <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L69" data-pop="macro TQ_SLEEP&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:69&#10;#define TQ_SLEEP 0x00 /* Can block for memory */">TQ_SLEEP</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S128">
+        <a class="diff-ln" href="#S128" aria-label="Link to line 128" title="Link to line 128">128</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="opensolaris_taskq.c.html#L125" data-pop="variable mflag&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:125&#10;int mflag, prio;" data-bind="v125:6:mflag" data-bind-kind="use">mflag</a> <span class="o">=</span> <a class="ref sym-ref" href="../../../../sys/malloc.h.html#L53" data-pop="macro M_WAITOK&#10;sys/sys/malloc.h:53&#10;#define M_WAITOK 0x0002 /* ok to block */">M_WAITOK</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S129">
+        <a class="diff-ln" href="#S129" aria-label="Link to line 129" title="Link to line 129">129</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">else</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S130">
+        <a class="diff-ln" href="#S130" aria-label="Link to line 130" title="Link to line 130">130</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="opensolaris_taskq.c.html#L125" data-pop="variable mflag&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:125&#10;int mflag, prio;" data-bind="v125:6:mflag" data-bind-kind="use">mflag</a> <span class="o">=</span> <a class="ref sym-ref" href="../../../../sys/malloc.h.html#L52" data-pop="macro M_NOWAIT&#10;sys/sys/malloc.h:52&#10;#define M_NOWAIT 0x0001 /* do not block */">M_NOWAIT</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S131">
+        <a class="diff-ln" href="#S131" aria-label="Link to line 131" title="Link to line 131">131</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S132">
+        <a class="diff-ln" href="#S132" aria-label="Link to line 132" title="Link to line 132">132</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * If <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L73" title="TQ_FRONT" data-pop="macro TQ_FRONT&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:73&#10;#define TQ_FRONT 0x08 /* Put task at the front of the queue */">TQ_FRONT</a> is given, we want higher priority for this task, so it</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S133">
+        <a class="diff-ln" href="#S133" aria-label="Link to line 133" title="Link to line 133">133</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * can go at the front of the queue.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S134">
+        <a class="diff-ln" href="#S134" aria-label="Link to line 134" title="Link to line 134">134</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S135">
+        <a class="diff-ln" href="#S135" aria-label="Link to line 135" title="Link to line 135">135</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="opensolaris_taskq.c.html#L125" data-pop="variable prio&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:125&#10;int mflag, prio;" data-bind="v125:13:prio" data-bind-kind="use">prio</a> <span class="o">=</span> <span class="o">!!</span><span class="p">(</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L122" data-pop="variable flags&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:122&#10;uint_t flags" data-bind="v122:65:flags" data-bind-kind="use">flags</a> <span class="o">&amp;</span> <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L73" data-pop="macro TQ_FRONT&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:73&#10;#define TQ_FRONT 0x08 /* Put task at the front of the queue */">TQ_FRONT</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S136">
+        <a class="diff-ln" href="#S136" aria-label="Link to line 136" title="Link to line 136">136</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S137">
+        <a class="diff-ln" href="#S137" aria-label="Link to line 137" title="Link to line 137">137</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="opensolaris_taskq.c.html#L124" data-pop="variable task&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:124&#10;taskq_ent_t *task;" data-bind="v124:15:task" data-bind-kind="use">task</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../../../vm/uma.h.html#fn-366" data-pop="function uma_zalloc&#10;sys/vm/uma.h:366&#10;static __inline void * uma_zalloc(uma_zone_t zone, int flags)">uma_zalloc</a></span><span class="p">(</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L38" data-pop="variable taskq_zone&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:38&#10;static uma_zone_t taskq_zone;" data-bind="v38:19:taskq_zone" data-bind-kind="use">taskq_zone</a><span class="p">,</span> <a class="ref sym-ref" href="opensolaris_taskq.c.html#L125" data-pop="variable mflag&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:125&#10;int mflag, prio;" data-bind="v125:6:mflag" data-bind-kind="use">mflag</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S138">
+        <a class="diff-ln" href="#S138" aria-label="Link to line 138" title="Link to line 138">138</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L124" data-pop="variable task&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:124&#10;taskq_ent_t *task;" data-bind="v124:15:task" data-bind-kind="use">task</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S139">
+        <a class="diff-ln" href="#S139" aria-label="Link to line 139" title="Link to line 139">139</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S140">
+        <a class="diff-ln" href="#S140" aria-label="Link to line 140" title="Link to line 140">140</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S141">
+        <a class="diff-ln" href="#S141" aria-label="Link to line 141" title="Link to line 141">141</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="opensolaris_taskq.c.html#L124" data-pop="variable task&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:124&#10;taskq_ent_t *task;" data-bind="v124:15:task" data-bind-kind="use">task</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L57" data-pop="field tqent_func (struct taskq_ent)&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:57&#10;task_func_t *&#10;Offset: +0x0000 (0 B)&#10;Canonical: void (*)(void *)" data-bind="field:sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:57:tqent_func" data-bind-kind="use">tqent_func</a> <span class="o">=</span> <a class="ref sym-ref" href="opensolaris_taskq.c.html#L122" data-pop="variable func&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:122&#10;task_func_t func" data-bind="v122:41:func" data-bind-kind="use">func</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S142">
+        <a class="diff-ln" href="#S142" aria-label="Link to line 142" title="Link to line 142">142</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="opensolaris_taskq.c.html#L124" data-pop="variable task&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:124&#10;taskq_ent_t *task;" data-bind="v124:15:task" data-bind-kind="use">task</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L58" data-pop="field tqent_arg (struct taskq_ent)&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:58&#10;void *&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:58:tqent_arg" data-bind-kind="use">tqent_arg</a> <span class="o">=</span> <a class="ref sym-ref" href="opensolaris_taskq.c.html#L122" data-pop="variable arg&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:122&#10;void *arg" data-bind="v122:53:arg" data-bind-kind="use">arg</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S143">
+        <a class="diff-ln" href="#S143" aria-label="Link to line 143" title="Link to line 143">143</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S144">
+        <a class="diff-ln" href="#S144" aria-label="Link to line 144" title="Link to line 144">144</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../../sys/taskqueue.h.html#L127" data-pop="macro TASK_INIT&#10;sys/sys/taskqueue.h:127&#10;#define TASK_INIT(t, p, f, c) TASK_INIT_FLAGS(t, p, f, c, 0)">TASK_INIT</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L124" data-pop="variable task&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:124&#10;taskq_ent_t *task;" data-bind="v124:15:task" data-bind-kind="use">task</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L54" data-pop="field tqent_task (union taskq_ent::(anonymous))&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:54&#10;struct task&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:54:tqent_task" data-bind-kind="use">tqent_task</a><span class="p">,</span> <a class="ref sym-ref" href="opensolaris_taskq.c.html#L125" data-pop="variable prio&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:125&#10;int mflag, prio;" data-bind="v125:13:prio" data-bind-kind="use">prio</a><span class="p">,</span> taskq_run<span class="p">,</span> <a class="ref sym-ref" href="opensolaris_taskq.c.html#L124" data-pop="variable task&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:124&#10;taskq_ent_t *task;" data-bind="v124:15:task" data-bind-kind="use">task</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S145">
+        <a class="diff-ln" href="#S145" aria-label="Link to line 145" title="Link to line 145">145</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../../kern/subr_taskqueue.c.html#fn-330" data-pop="function taskqueue_enqueue&#10;sys/kern/subr_taskqueue.c:330&#10;int taskqueue_enqueue(struct taskqueue *queue, struct task *task)">taskqueue_enqueue</a></span><span class="p">(</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L122" data-pop="variable tq&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:122&#10;taskq_t *tq" data-bind="v122:25:tq" data-bind-kind="use">tq</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L45" data-pop="field tq_queue (struct taskq)&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:45&#10;struct taskqueue *&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:45:tq_queue" data-bind-kind="use">tq_queue</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L124" data-pop="variable task&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:124&#10;taskq_ent_t *task;" data-bind="v124:15:task" data-bind-kind="use">task</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L54" data-pop="field tqent_task (union taskq_ent::(anonymous))&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:54&#10;struct task&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:54:tqent_task" data-bind-kind="use">tqent_task</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S146">
+        <a class="diff-ln" href="#S146" aria-label="Link to line 146" title="Link to line 146">146</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S147">
+        <a class="diff-ln" href="#S147" aria-label="Link to line 147" title="Link to line 147">147</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">((</span><span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L49" data-pop="typedef taskqid_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:49&#10;typedef uintptr_t taskqid_t;&#10;Alias: taskqid_t → uintptr_t&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">taskqid_t</a></span><span class="p">)(</span><span class="kt">void</span> <span class="o">*</span><span class="p">)</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L124" data-pop="variable task&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:124&#10;taskq_ent_t *task;" data-bind="v124:15:task" data-bind-kind="use">task</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S148">
+        <a class="diff-ln" href="#S148" aria-label="Link to line 148" title="Link to line 148">148</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S149">
+        <a class="diff-ln" href="#S149" aria-label="Link to line 149" title="Link to line 149">149</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S150">
+        <a class="diff-ln" href="#S150" aria-label="Link to line 150" title="Link to line 150">150</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Task function installed by <a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-159" title="taskq_dispatch_ent" data-pop="function taskq_dispatch_ent&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:159&#10;void taskq_dispatch_ent(taskq_t *tq, task_func_t func, void *arg, u_int flags, taskq_ent_t *task)">taskq_dispatch_ent</a>() for caller-supplied entries. Unlike <a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-112" title="taskq_run" data-pop="function taskq_run&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:112&#10;static void taskq_run(void *arg, int pending __unused)&#10;Attributes: __unused">taskq_run</a>() it does not free anything: ownership of the <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L52" title="taskq_ent_t" data-pop="typedef taskq_ent_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:52&#10;typedef struct taskq_ent { struct task tqent_task; task_func_t *tqent_func; void *tqent_arg; } taskq_ent_t;&#10;Canonical: struct taskq_ent (sizeof 48 B, align 8 B)">taskq_ent_t</a> stays with the dispatcher, which typically embedded it in a larger structure and waits on it (for example arc_flush_async() and l2arc_remove_vdev() in <a class="ref file-ref" href="../../../../contrib/openzfs/module/zfs/arc.c.html">sys/contrib/openzfs/module/zfs/arc.c</a>).</p></div>
+      </div>
+      
+      <div class="diff-row" id="S151">
+        <a class="diff-ln" href="#S151" aria-label="Link to line 151" title="Link to line 151">151</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-151">taskq_run_ent</a></span><span class="p">(</span><span class="kt">void</span> <span class="o">*</span><span class="bind-def" data-bind="v151:21:arg" data-bind-kind="def">arg</span><span class="p">,</span> <span class="kt">int</span> pending <span class="bind-def" data-bind="v151:38:__unused" data-bind-kind="def">__unused</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S152">
+        <a class="diff-ln" href="#S152" aria-label="Link to line 152" title="Link to line 152">152</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S153">
+        <a class="diff-ln" href="#S153" aria-label="Link to line 153" title="Link to line 153">153</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L63" data-pop="typedef taskq_ent_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:63&#10;typedef struct taskq_ent { union { struct task tqent_task; struct timeout_task tqent_timeout_task; }; task_func_t *tqent_func; void *tqent_arg; taskqid_t tqent_id; LIST_ENTRY(taskq_ent) tqent_hash; uint_t tqent_type; volatile uint_t tqen...&#10;Canonical: struct taskq_ent (sizeof 1 B, align 1 B)">taskq_ent_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v153:15:task" data-bind-kind="def">task</span> <span class="o">=</span> <a class="ref sym-ref" href="opensolaris_taskq.c.html#L151" data-pop="variable arg&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:151&#10;void *arg&#10;Attributes: __unused" data-bind="v151:21:arg" data-bind-kind="use">arg</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S154">
+        <a class="diff-ln" href="#S154" aria-label="Link to line 154" title="Link to line 154">154</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S155">
+        <a class="diff-ln" href="#S155" aria-label="Link to line 155" title="Link to line 155">155</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="opensolaris_taskq.c.html#L153" data-pop="variable task&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:153&#10;taskq_ent_t *task = arg;" data-bind="v153:15:task" data-bind-kind="use">task</a><span class="o">-&gt;</span><span class="nf"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L57" data-pop="field tqent_func (struct taskq_ent)&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:57&#10;task_func_t *&#10;Offset: +0x0000 (0 B)&#10;Canonical: void (*)(void *)" data-bind="field:sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:57:tqent_func" data-bind-kind="use">tqent_func</a></span><span class="p">(</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L153" data-pop="variable task&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:153&#10;taskq_ent_t *task = arg;" data-bind="v153:15:task" data-bind-kind="use">task</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L58" data-pop="field tqent_arg (struct taskq_ent)&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:58&#10;void *&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:58:tqent_arg" data-bind-kind="use">tqent_arg</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S156">
+        <a class="diff-ln" href="#S156" aria-label="Link to line 156" title="Link to line 156">156</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S157">
+        <a class="diff-ln" href="#S157" aria-label="Link to line 157" title="Link to line 157">157</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S158">
+        <a class="diff-ln" href="#S158" aria-label="Link to line 158" title="Link to line 158">158</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>SPL <a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-159" title="taskq_dispatch_ent" data-pop="function taskq_dispatch_ent&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:159&#10;void taskq_dispatch_ent(taskq_t *tq, task_func_t func, void *arg, u_int flags, taskq_ent_t *task)">taskq_dispatch_ent</a>(). The caller provides the <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L52" title="taskq_ent_t" data-pop="typedef taskq_ent_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:52&#10;typedef struct taskq_ent { struct task tqent_task; task_func_t *tqent_func; void *tqent_arg; } taskq_ent_t;&#10;Canonical: struct taskq_ent (sizeof 48 B, align 8 B)">taskq_ent_t</a>, so no UMA allocation can fail and there is no error return; the entry is initialized with <a class="ref sym-ref" href="../../../../sys/taskqueue.h.html#L127" title="TASK_INIT" data-pop="macro TASK_INIT&#10;sys/sys/taskqueue.h:127&#10;#define TASK_INIT(t, p, f, c) TASK_INIT_FLAGS(t, p, f, c, 0)">TASK_INIT</a>() and enqueued. Because the entry is not freed here, the caller must not free or reuse it until the work function has run, which is normally arranged with <a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-178" title="taskq_wait" data-pop="function taskq_wait&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:178&#10;void taskq_wait(taskq_t *tq)">taskq_wait</a>() or by waiting on a completion field the work function sets.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S159">
+        <a class="diff-ln" href="#S159" aria-label="Link to line 159" title="Link to line 159">159</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-159">taskq_dispatch_ent</a></span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L47" data-pop="typedef taskq_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:47&#10;typedef struct taskq { struct taskqueue *tq_queue; int tq_nthreads; } taskq_t;&#10;Canonical: struct taskq (sizeof 16 B, align 8 B)">taskq_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v159:29:tq" data-bind-kind="def">tq</span><span class="p">,</span> <span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L50" data-pop="typedef task_func_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:50&#10;typedef void (task_func_t)(void *);&#10;Canonical: void (void *) (sizeof 1 B, align 4 B)">task_func_t</a></span> <span class="bind-def" data-bind="v159:45:func" data-bind-kind="def">func</span><span class="p">,</span> <span class="kt">void</span> <span class="o">*</span><span class="bind-def" data-bind="v159:57:arg" data-bind-kind="def">arg</span><span class="p">,</span> u_int <span class="bind-def" data-bind="v159:68:flags" data-bind-kind="def">flags</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S160">
+        <a class="diff-ln" href="#S160" aria-label="Link to line 160" title="Link to line 160">160</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L63" data-pop="typedef taskq_ent_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:63&#10;typedef struct taskq_ent { union { struct task tqent_task; struct timeout_task tqent_timeout_task; }; task_func_t *tqent_func; void *tqent_arg; taskqid_t tqent_id; LIST_ENTRY(taskq_ent) tqent_hash; uint_t tqent_type; volatile uint_t tqen...&#10;Canonical: struct taskq_ent (sizeof 1 B, align 1 B)">taskq_ent_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v160:18:task" data-bind-kind="def">task</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S161">
+        <a class="diff-ln" href="#S161" aria-label="Link to line 161" title="Link to line 161">161</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S162">
+        <a class="diff-ln" href="#S162" aria-label="Link to line 162" title="Link to line 162">162</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">int</span> <span class="bind-def" data-bind="v162:6:prio" data-bind-kind="def">prio</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S163">
+        <a class="diff-ln" href="#S163" aria-label="Link to line 163" title="Link to line 163">163</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S164">
+        <a class="diff-ln" href="#S164" aria-label="Link to line 164" title="Link to line 164">164</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S165">
+        <a class="diff-ln" href="#S165" aria-label="Link to line 165" title="Link to line 165">165</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * If <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L73" title="TQ_FRONT" data-pop="macro TQ_FRONT&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:73&#10;#define TQ_FRONT 0x08 /* Put task at the front of the queue */">TQ_FRONT</a> is given, we want higher priority for this task, so it</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S166">
+        <a class="diff-ln" href="#S166" aria-label="Link to line 166" title="Link to line 166">166</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * can go at the front of the queue.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S167">
+        <a class="diff-ln" href="#S167" aria-label="Link to line 167" title="Link to line 167">167</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S168">
+        <a class="diff-ln" href="#S168" aria-label="Link to line 168" title="Link to line 168">168</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="opensolaris_taskq.c.html#L162" data-pop="variable prio&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:162&#10;int prio;" data-bind="v162:6:prio" data-bind-kind="use">prio</a> <span class="o">=</span> <span class="o">!!</span><span class="p">(</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L159" data-pop="variable flags&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:159&#10;u_int flags" data-bind="v159:68:flags" data-bind-kind="use">flags</a> <span class="o">&amp;</span> <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/taskq.h.html#L73" data-pop="macro TQ_FRONT&#10;sys/cddl/contrib/opensolaris/uts/common/sys/taskq.h:73&#10;#define TQ_FRONT 0x08 /* Put task at the front of the queue */">TQ_FRONT</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S169">
+        <a class="diff-ln" href="#S169" aria-label="Link to line 169" title="Link to line 169">169</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S170">
+        <a class="diff-ln" href="#S170" aria-label="Link to line 170" title="Link to line 170">170</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="opensolaris_taskq.c.html#L160" data-pop="variable task&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:160&#10;taskq_ent_t *task" data-bind="v160:18:task" data-bind-kind="use">task</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L57" data-pop="field tqent_func (struct taskq_ent)&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:57&#10;task_func_t *&#10;Offset: +0x0000 (0 B)&#10;Canonical: void (*)(void *)" data-bind="field:sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:57:tqent_func" data-bind-kind="use">tqent_func</a> <span class="o">=</span> <a class="ref sym-ref" href="opensolaris_taskq.c.html#L159" data-pop="variable func&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:159&#10;task_func_t func" data-bind="v159:45:func" data-bind-kind="use">func</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S171">
+        <a class="diff-ln" href="#S171" aria-label="Link to line 171" title="Link to line 171">171</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="opensolaris_taskq.c.html#L160" data-pop="variable task&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:160&#10;taskq_ent_t *task" data-bind="v160:18:task" data-bind-kind="use">task</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L58" data-pop="field tqent_arg (struct taskq_ent)&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:58&#10;void *&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:58:tqent_arg" data-bind-kind="use">tqent_arg</a> <span class="o">=</span> <a class="ref sym-ref" href="opensolaris_taskq.c.html#L159" data-pop="variable arg&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:159&#10;void *arg" data-bind="v159:57:arg" data-bind-kind="use">arg</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S172">
+        <a class="diff-ln" href="#S172" aria-label="Link to line 172" title="Link to line 172">172</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S173">
+        <a class="diff-ln" href="#S173" aria-label="Link to line 173" title="Link to line 173">173</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../../sys/taskqueue.h.html#L127" data-pop="macro TASK_INIT&#10;sys/sys/taskqueue.h:127&#10;#define TASK_INIT(t, p, f, c) TASK_INIT_FLAGS(t, p, f, c, 0)">TASK_INIT</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L160" data-pop="variable task&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:160&#10;taskq_ent_t *task" data-bind="v160:18:task" data-bind-kind="use">task</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L54" data-pop="field tqent_task (union taskq_ent::(anonymous))&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:54&#10;struct task&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:54:tqent_task" data-bind-kind="use">tqent_task</a><span class="p">,</span> <a class="ref sym-ref" href="opensolaris_taskq.c.html#L162" data-pop="variable prio&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:162&#10;int prio;" data-bind="v162:6:prio" data-bind-kind="use">prio</a><span class="p">,</span> taskq_run_ent<span class="p">,</span> <a class="ref sym-ref" href="opensolaris_taskq.c.html#L160" data-pop="variable task&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:160&#10;taskq_ent_t *task" data-bind="v160:18:task" data-bind-kind="use">task</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S174">
+        <a class="diff-ln" href="#S174" aria-label="Link to line 174" title="Link to line 174">174</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../../kern/subr_taskqueue.c.html#fn-330" data-pop="function taskqueue_enqueue&#10;sys/kern/subr_taskqueue.c:330&#10;int taskqueue_enqueue(struct taskqueue *queue, struct task *task)">taskqueue_enqueue</a></span><span class="p">(</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L159" data-pop="variable tq&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:159&#10;taskq_t *tq" data-bind="v159:29:tq" data-bind-kind="use">tq</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L45" data-pop="field tq_queue (struct taskq)&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:45&#10;struct taskqueue *&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:45:tq_queue" data-bind-kind="use">tq_queue</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L160" data-pop="variable task&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:160&#10;taskq_ent_t *task" data-bind="v160:18:task" data-bind-kind="use">task</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L54" data-pop="field tqent_task (union taskq_ent::(anonymous))&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:54&#10;struct task&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:54:tqent_task" data-bind-kind="use">tqent_task</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S175">
+        <a class="diff-ln" href="#S175" aria-label="Link to line 175" title="Link to line 175">175</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S176">
+        <a class="diff-ln" href="#S176" aria-label="Link to line 176" title="Link to line 176">176</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S177">
+        <a class="diff-ln" href="#S177" aria-label="Link to line 177" title="Link to line 177">177</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>SPL <a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-178" title="taskq_wait" data-pop="function taskq_wait&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:178&#10;void taskq_wait(taskq_t *tq)">taskq_wait</a>(). <a class="ref sym-ref" href="../../../../kern/subr_taskqueue.c.html#fn-680" title="taskqueue_quiesce" data-pop="function taskqueue_quiesce&#10;sys/kern/subr_taskqueue.c:680&#10;void taskqueue_quiesce(struct taskqueue *queue)">taskqueue_quiesce</a>() repeatedly drains both the queued and the currently running tasks until neither reports any work, so this waits for tasks that were dispatched while waiting as well as the ones outstanding on entry. Callers such as arc_evict_state() and dsl_pool_sync() rely on this to know that all dispatched work has completed.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S178">
+        <a class="diff-ln" href="#S178" aria-label="Link to line 178" title="Link to line 178">178</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-178">taskq_wait</a></span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L47" data-pop="typedef taskq_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:47&#10;typedef struct taskq { struct taskqueue *tq_queue; int tq_nthreads; } taskq_t;&#10;Canonical: struct taskq (sizeof 16 B, align 8 B)">taskq_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v178:21:tq" data-bind-kind="def">tq</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S179">
+        <a class="diff-ln" href="#S179" aria-label="Link to line 179" title="Link to line 179">179</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S180">
+        <a class="diff-ln" href="#S180" aria-label="Link to line 180" title="Link to line 180">180</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../../kern/subr_taskqueue.c.html#fn-680" data-pop="function taskqueue_quiesce&#10;sys/kern/subr_taskqueue.c:680&#10;void taskqueue_quiesce(struct taskqueue *queue)">taskqueue_quiesce</a></span><span class="p">(</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L178" data-pop="variable tq&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:178&#10;taskq_t *tq" data-bind="v178:21:tq" data-bind-kind="use">tq</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L45" data-pop="field tq_queue (struct taskq)&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:45&#10;struct taskqueue *&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:45:tq_queue" data-bind-kind="use">tq_queue</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S181">
+        <a class="diff-ln" href="#S181" aria-label="Link to line 181" title="Link to line 181">181</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S182">
+        <a class="diff-ln" href="#S182" aria-label="Link to line 182" title="Link to line 182">182</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S183">
+        <a class="diff-ln" href="#S183" aria-label="Link to line 183" title="Link to line 183">183</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>SPL <a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-184" title="taskq_wait_id" data-pop="function taskq_wait_id&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:184&#10;void taskq_wait_id(taskq_t *tq, taskqid_t id)">taskq_wait_id</a>(). The id argument is ignored: FreeBSD taskqueues have no per-task completion identifier that this shim could wait on, so the implementation falls back to <a class="ref sym-ref" href="../../../../kern/subr_taskqueue.c.html#fn-642" title="taskqueue_drain_all" data-pop="function taskqueue_drain_all&#10;sys/kern/subr_taskqueue.c:642&#10;void taskqueue_drain_all(struct taskqueue *queue)">taskqueue_drain_all</a>(), which blocks until the whole queue is quiescent. This is coarser than the Solaris behaviour and can wait for unrelated tasks on the same taskq, so callers such as dsl_scan_sync() and zvol_create_minors() should not depend on it returning as soon as only the named task has finished.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S184">
+        <a class="diff-ln" href="#S184" aria-label="Link to line 184" title="Link to line 184">184</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="opensolaris_taskq.c.html#fn-184">taskq_wait_id</a></span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L47" data-pop="typedef taskq_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:47&#10;typedef struct taskq { struct taskqueue *tq_queue; int tq_nthreads; } taskq_t;&#10;Canonical: struct taskq (sizeof 16 B, align 8 B)">taskq_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v184:24:tq" data-bind-kind="def">tq</span><span class="p">,</span> <span class="kt"><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L49" data-pop="typedef taskqid_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:49&#10;typedef uintptr_t taskqid_t;&#10;Alias: taskqid_t → uintptr_t&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">taskqid_t</a></span> <span class="bind-def" data-bind="v184:38:id" data-bind-kind="def">id</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S185">
+        <a class="diff-ln" href="#S185" aria-label="Link to line 185" title="Link to line 185">185</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S186">
+        <a class="diff-ln" href="#S186" aria-label="Link to line 186" title="Link to line 186">186</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../../kern/subr_taskqueue.c.html#fn-642" data-pop="function taskqueue_drain_all&#10;sys/kern/subr_taskqueue.c:642&#10;void taskqueue_drain_all(struct taskqueue *queue)">taskqueue_drain_all</a></span><span class="p">(</span><a class="ref sym-ref" href="opensolaris_taskq.c.html#L184" data-pop="variable tq&#10;sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c:184&#10;taskq_t *tq" data-bind="v184:24:tq" data-bind-kind="use">tq</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../../../contrib/openzfs/include/os/freebsd/spl/sys/taskq.h.html#L45" data-pop="field tq_queue (struct taskq)&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:45&#10;struct taskqueue *&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/contrib/openzfs/include/os/freebsd/spl/sys/taskq.h:45:tq_queue" data-bind-kind="use">tq_queue</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S187">
+        <a class="diff-ln" href="#S187" aria-label="Link to line 187" title="Link to line 187">187</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+    </div>
+    
+  </div>
+  
+</div>
+
+
+
+
+
+<div class="code-panel" id="view-clang" data-view="clang" role="tabpanel" hidden data-frag="../../../../../../_frag/sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c.view-clang.html"></div>
+
+
+
+<div class="code-panel" id="view-functions" data-view="functions" role="tabpanel" hidden data-frag="../../../../../../_frag/sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c.view-functions.html"></div>
+
+
+
+<div class="code-panel" id="view-source" data-view="source" role="tabpanel" hidden data-frag="../../../../../../_frag/sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c.view-source.html"></div>
+<div class="code-panel" id="view-commented" data-view="commented" role="tabpanel" hidden data-frag="../../../../../../_frag/sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c.view-commented.html"></div>
+
+<script type="application/json" id="inactive-variants">{"amd64":[],"arm64":[],"riscv":[]}</script>
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../../../../../../assets/app.js" defer></script>
+</body>
+</html>

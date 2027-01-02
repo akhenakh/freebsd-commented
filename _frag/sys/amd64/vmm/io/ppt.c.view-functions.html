@@ -1,0 +1,738 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-129">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ppt_probe</h3>
+          <div class="function-sig"><code>static int ppt_probe(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L129">line 129</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>DEVICE_PROBE method. Returns 0 only for devices the administrator explicitly designated for passthrough, and <a class="ref sym-ref" href="../../../sys/bus.h.html#L841" title="BUS_PROBE_NOWILDCARD" data-pop="macro BUS_PROBE_NOWILDCARD&#10;sys/sys/bus.h:841&#10;#define BUS_PROBE_NOWILDCARD (-2000000000) /* No wildcard device matches */">BUS_PROBE_NOWILDCARD</a> otherwise. The distinction matters: <a class="ref sym-ref" href="../../../kern/subr_bus.c.p3.html#fn-1676" title="device_probe_child" data-pop="function device_probe_child&#10;sys/kern/subr_bus.c:1676&#10;int device_probe_child(device_t dev, device_t child)">device_probe_child</a>() in <a class="ref file-ref" href="../../../kern/subr_bus.c.html">sys/kern/subr_bus.c</a> converts a <a class="ref sym-ref" href="../../../sys/bus.h.html#L841" title="BUS_PROBE_NOWILDCARD" data-pop="macro BUS_PROBE_NOWILDCARD&#10;sys/sys/bus.h:841&#10;#define BUS_PROBE_NOWILDCARD (-2000000000) /* No wildcard device matches */">BUS_PROBE_NOWILDCARD</a> result into ENXIO unless the device was created with a fixed devclass, so a normal endpoint that did not name ppt as its driver is never claimed. The header type check rejects bridges and other non-endpoint functions, which cannot be safely assigned to a guest.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../kern/subr_bus.c.p4.html#fn-2217" data-pop="void * device_get_ivars(device_t dev)">device_get_ivars</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../vmm.c.p3.html#fn-1626" data-pop="bool vmm_is_pptdev(int bus, int slot, int func)">vmm_is_pptdev</a> <code>sys/amd64/vmm/vmm.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-160">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ppt_attach</h3>
+          <div class="function-sig"><code>static int ppt_attach(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L160">line 160</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>DEVICE_ATTACH method. Quiesces the device before the host gives up on it: the command register is read, the I/O, memory and bus-master enables are cleared, and the new value is written back so the device can no longer decode bus cycles or start DMA. The device is then removed from the host IOMMU domain; if that fails the original command register is restored and the attach fails, leaving the device exactly as it was. On success the device is added to <a class="ref sym-ref" href="ppt.c.html#L126" title="pptdev_list" data-pop="variable pptdev_list&#10;sys/amd64/vmm/io/ppt.c:126&#10;static TAILQ_HEAD(, pptdev) pptdev_list = TAILQ_HEAD_INITIALIZER(pptdev_list);">pptdev_list</a> and counted in <a class="ref sym-ref" href="ppt.c.html#L122" title="num_pptdevs" data-pop="variable num_pptdevs&#10;sys/amd64/vmm/io/ppt.c:122&#10;static int num_pptdevs;">num_pptdevs</a>, both under <a class="ref sym-ref" href="ppt.c.html#L72" title="ppt_mtx" data-pop="variable ppt_mtx&#10;sys/amd64/vmm/io/ppt.c:72&#10;static struct sx ppt_mtx;">ppt_mtx</a>. Note that ppt-&gt;vm is left NULL by the bus framework's zeroed softc, so the device starts out unassigned.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">10</span></div>
+          <ul><li><a href="../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../sys/sx.h.html#fn-157" data-pop="static __inline int __sx_xlock(struct sx *sx, struct thread *td, int opts, const char *file, int line)">__sx_xlock</a> <code>sys/sys/sx.h</code></li><li><a href="../../../sys/sx.h.html#fn-173" data-pop="static __inline void __sx_xunlock(struct sx *sx, struct thread *td, const char *file, int line)">__sx_xunlock</a> <code>sys/sys/sx.h</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li><li><a href="iommu.c.html#fn-346" data-pop="void * iommu_host_domain(void)">iommu_host_domain</a> <code>sys/amd64/vmm/io/iommu.c</code></li><li><a href="iommu.c.html#fn-360" data-pop="int iommu_remove_device(void *dom, device_t dev, uint16_t rid)">iommu_remove_device</a> <code>sys/amd64/vmm/io/iommu.c</code></li><li><a href="../../../dev/pci/pcivar.h.html#fn-664" data-pop="static __inline uint16_t pci_get_rid(device_t dev)">pci_get_rid</a> <code>sys/dev/pci/pcivar.h</code></li><li><a href="../../../dev/pci/pcivar.h.html#fn-402" data-pop="static __inline uint32_t pci_read_config(device_t dev, int reg, int width)">pci_read_config</a> <code>sys/dev/pci/pcivar.h</code></li><li><a href="../../../dev/pci/pcivar.h.html#fn-408" data-pop="static __inline void pci_write_config(device_t dev, int reg, uint32_t val, int width)">pci_write_config</a> <code>sys/dev/pci/pcivar.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-190">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ppt_detach</h3>
+          <div class="function-sig"><code>static int ppt_detach(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L190">line 190</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>DEVICE_DETACH method. Refuses to detach while a guest still owns the device (ppt-&gt;vm != NULL), returning EBUSY so that <a class="ref sym-ref" href="../../../kern/subr_bus.c.p5.html#fn-2692" title="device_detach" data-pop="function device_detach&#10;sys/kern/subr_bus.c:2692&#10;int device_detach(device_t dev)">device_detach</a>() in <a class="ref file-ref" href="../../../kern/subr_bus.c.html">sys/kern/subr_bus.c</a> leaves the driver attached. Otherwise the device is returned to the host IOMMU domain, if one exists, and removed from <a class="ref sym-ref" href="ppt.c.html#L126" title="pptdev_list" data-pop="variable pptdev_list&#10;sys/amd64/vmm/io/ppt.c:126&#10;static TAILQ_HEAD(, pptdev) pptdev_list = TAILQ_HEAD_INITIALIZER(pptdev_list);">pptdev_list</a>. The <a class="ref sym-ref" href="iommu.c.html#fn-346" title="iommu_host_domain" data-pop="function iommu_host_domain&#10;sys/amd64/vmm/io/iommu.c:346&#10;void * iommu_host_domain(void)">iommu_host_domain</a>() NULL check means the code also works on systems where the IOMMU layer never initialized.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">7</span></div>
+          <ul><li><a href="../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../sys/sx.h.html#fn-157" data-pop="static __inline int __sx_xlock(struct sx *sx, struct thread *td, int opts, const char *file, int line)">__sx_xlock</a> <code>sys/sys/sx.h</code></li><li><a href="../../../sys/sx.h.html#fn-173" data-pop="static __inline void __sx_xunlock(struct sx *sx, struct thread *td, const char *file, int line)">__sx_xunlock</a> <code>sys/sys/sx.h</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="iommu.c.html#fn-353" data-pop="int iommu_add_device(void *dom, device_t dev, uint16_t rid)">iommu_add_device</a> <code>sys/amd64/vmm/io/iommu.c</code></li><li><a href="iommu.c.html#fn-346" data-pop="void * iommu_host_domain(void)">iommu_host_domain</a> <code>sys/amd64/vmm/io/iommu.c</code></li><li><a href="../../../dev/pci/pcivar.h.html#fn-664" data-pop="static __inline uint16_t pci_get_rid(device_t dev)">pci_get_rid</a> <code>sys/dev/pci/pcivar.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-229">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ppt_find</h3>
+          <div class="function-sig"><code>static int ppt_find(struct <a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a> *<a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a>, int bus, int slot, int func, struct <a class="ref sym-ref" href="ppt.c.html#L90" title="pptdev" data-pop="struct pptdev&#10;sys/amd64/vmm/io/ppt.c:90&#10;struct pptdev { ... }&#10;Layout: sizeof 1552 B, align 8, 7 fields">pptdev</a> **pptp)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L229">line 229</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Internal lookup of a passthrough device by bus/slot/func. Requires <a class="ref sym-ref" href="ppt.c.html#L72" title="ppt_mtx" data-pop="variable ppt_mtx&#10;sys/amd64/vmm/io/ppt.c:72&#10;static struct sx ppt_mtx;">ppt_mtx</a> to be held (asserted) and returns the softc in *pptp. Passing vm == NULL asks for an unowned device, which is how <a class="ref sym-ref" href="ppt.c.html#fn-432" title="ppt_assign_device" data-pop="function ppt_assign_device&#10;sys/amd64/vmm/io/ppt.c:432&#10;int ppt_assign_device(struct vm *vm, int bus, int slot, int func)">ppt_assign_device</a>() finds a free device; passing a real vm requires that the device already belongs to that guest. Three outcomes are distinguished: ENOENT when no such device is attached, EBUSY when the device exists but belongs to a different guest (or, for the NULL case, to any guest), and success. If the device is mid-reset the function sleeps on <a class="ref sym-ref" href="ppt.c.html#L72" title="ppt_mtx" data-pop="variable ppt_mtx&#10;sys/amd64/vmm/io/ppt.c:72&#10;static struct sx ppt_mtx;">ppt_mtx</a> itself with <a class="ref sym-ref" href="../../../sys/sx.h.html#L268" title="sx_sleep" data-pop="macro sx_sleep&#10;sys/sys/sx.h:268&#10;#define sx_sleep(chan, sx, pri, wmesg, timo) \">sx_sleep</a>() and retries, because <a class="ref sym-ref" href="ppt.c.html#fn-490" title="ppt_reset_device" data-pop="function ppt_reset_device&#10;sys/amd64/vmm/io/ppt.c:490&#10;int ppt_reset_device(struct vm *vm, int bus, int slot, int func)">ppt_reset_device</a>() clears ppt-&gt;resetting and calls wakeup(ppt) on every exit path.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">8</span></div>
+          <ul><li><a href="ppt.c.html#fn-432" data-pop="int ppt_assign_device(struct vm *vm, int bus, int slot, int func)">ppt_assign_device</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="ppt.c.html#fn-957" data-pop="int ppt_disable_msix(struct vm *vm, int bus, int slot, int func)">ppt_disable_msix</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="ppt.c.html#fn-629" data-pop="int ppt_map_mmio(struct vm *vm, int bus, int slot, int func, vm_paddr_t gpa, size_t len, vm_paddr_t hpa)">ppt_map_mmio</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="ppt.c.html#fn-490" data-pop="int ppt_reset_device(struct vm *vm, int bus, int slot, int func)">ppt_reset_device</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="ppt.c.html#fn-726" data-pop="int ppt_setup_msi(struct vm *vm, int bus, int slot, int func, uint64_t addr, uint64_t msg, int numvec)">ppt_setup_msi</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="ppt.c.html#fn-827" data-pop="int ppt_setup_msix(struct vm *vm, int bus, int slot, int func, int idx, uint64_t addr, uint64_t msg, uint32_t vector_control)">ppt_setup_msix</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="ppt.c.html#fn-461" data-pop="int ppt_unassign_device(struct vm *vm, int bus, int slot, int func)">ppt_unassign_device</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="ppt.c.html#fn-668" data-pop="int ppt_unmap_mmio(struct vm *vm, int bus, int slot, int func, vm_paddr_t gpa, size_t len)">ppt_unmap_mmio</a> <code>sys/amd64/vmm/io/ppt.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../kern/kern_synch.c.html#fn-131" data-pop="int _sleep(const void *ident, struct lock_object *lock, int priority, const char *wmesg, sbintime_t sbt, sbintime_t pr, int flags)">_sleep</a> <code>sys/kern/kern_synch.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-266">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ppt_unmap_all_mmio</h3>
+          <div class="function-sig"><code>static void ppt_unmap_all_mmio(struct <a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a> *<a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a>, struct <a class="ref sym-ref" href="ppt.c.html#L90" title="pptdev" data-pop="struct pptdev&#10;sys/amd64/vmm/io/ppt.c:90&#10;struct pptdev { ... }&#10;Layout: sizeof 1552 B, align 8, 7 fields">pptdev</a> *ppt)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L266">line 266</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Tear down every MMIO segment recorded for a device by calling <a class="ref sym-ref" href="../vmm.c.html#fn-460" title="vm_unmap_mmio" data-pop="function vm_unmap_mmio&#10;sys/amd64/vmm/vmm.c:460&#10;int vm_unmap_mmio(struct vm *vm, vm_paddr_t gpa, size_t len)">vm_unmap_mmio</a>() on each non-empty slot and zeroing it. Called from <a class="ref sym-ref" href="ppt.c.html#fn-461" title="ppt_unassign_device" data-pop="function ppt_unassign_device&#10;sys/amd64/vmm/io/ppt.c:461&#10;int ppt_unassign_device(struct vm *vm, int bus, int slot, int func)">ppt_unassign_device</a>() before the device is reset and returned to the host, so that no guest mapping survives the handover. The return value of <a class="ref sym-ref" href="../vmm.c.html#fn-460" title="vm_unmap_mmio" data-pop="function vm_unmap_mmio&#10;sys/amd64/vmm/vmm.c:460&#10;int vm_unmap_mmio(struct vm *vm, vm_paddr_t gpa, size_t len)">vm_unmap_mmio</a>() is deliberately discarded because <a class="ref sym-ref" href="../vmm.c.html#fn-460" title="vm_unmap_mmio" data-pop="function vm_unmap_mmio&#10;sys/amd64/vmm/vmm.c:460&#10;int vm_unmap_mmio(struct vm *vm, vm_paddr_t gpa, size_t len)">vm_unmap_mmio</a>() in <a class="ref file-ref" href="../vmm.c.html">sys/amd64/vmm/vmm.c</a> always returns 0.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="ppt.c.html#fn-461" data-pop="int ppt_unassign_device(struct vm *vm, int bus, int slot, int func)">ppt_unassign_device</a> <code>sys/amd64/vmm/io/ppt.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../../lib/libc/aarch64/string/bzero.c.html#fn-10" data-pop="void bzero(void *b, size_t len)">bzero</a> <code>lib/libc/aarch64/string/bzero.c</code></li><li><a href="../vmm.c.html#fn-460" data-pop="int vm_unmap_mmio(struct vm *vm, vm_paddr_t gpa, size_t len)">vm_unmap_mmio</a> <code>sys/amd64/vmm/vmm.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-281">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ppt_teardown_msi</h3>
+          <div class="function-sig"><code>static void ppt_teardown_msi(struct <a class="ref sym-ref" href="ppt.c.html#L90" title="pptdev" data-pop="struct pptdev&#10;sys/amd64/vmm/io/ppt.c:90&#10;struct pptdev { ... }&#10;Layout: sizeof 1552 B, align 8, 7 fields">pptdev</a> *ppt)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L281">line 281</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Release all host-side MSI resources for a device: for each active vector, tear down the interrupt handler with <a class="ref sym-ref" href="../../../kern/subr_bus.c.p9.html#fn-4839" title="bus_teardown_intr" data-pop="function bus_teardown_intr&#10;sys/kern/subr_bus.c:4839&#10;int bus_teardown_intr(device_t dev, struct resource *r, void *cookie)">bus_teardown_intr</a>() and release the <a class="ref sym-ref" href="../../include/resource.h.html#L38" title="SYS_RES_IRQ" data-pop="macro SYS_RES_IRQ&#10;sys/amd64/include/resource.h:38&#10;#define SYS_RES_IRQ 1 /* interrupt lines */">SYS_RES_IRQ</a> resource, then clear the cached pointers. If startrid is 1 the MSI message addresses themselves were allocated with <a class="ref sym-ref" href="../../../dev/pci/pcivar.h.html#fn-587" title="pci_alloc_msi" data-pop="function pci_alloc_msi&#10;sys/dev/pci/pcivar.h:587&#10;static __inline int pci_alloc_msi(device_t dev, int *count)">pci_alloc_msi</a>() and must be given back with <a class="ref sym-ref" href="../../../dev/pci/pcivar.h.html#fn-623" title="pci_release_msi" data-pop="function pci_release_msi&#10;sys/dev/pci/pcivar.h:623&#10;static __inline int pci_release_msi(device_t dev)">pci_release_msi</a>(); startrid 0 means a shared legacy INTx line, which is not an MSI resource and is only released per-vector. num_msgs is reset to 0 so that a subsequent call is a no-op, which is what makes this function safe to call unconditionally from <a class="ref sym-ref" href="ppt.c.html#fn-726" title="ppt_setup_msi" data-pop="function ppt_setup_msi&#10;sys/amd64/vmm/io/ppt.c:726&#10;int ppt_setup_msi(struct vm *vm, int bus, int slot, int func, uint64_t addr, uint64_t msg, int numvec)">ppt_setup_msi</a>() and <a class="ref sym-ref" href="ppt.c.html#fn-490" title="ppt_reset_device" data-pop="function ppt_reset_device&#10;sys/amd64/vmm/io/ppt.c:490&#10;int ppt_reset_device(struct vm *vm, int bus, int slot, int func)">ppt_reset_device</a>().</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">3</span></div>
+          <ul><li><a href="ppt.c.html#fn-490" data-pop="int ppt_reset_device(struct vm *vm, int bus, int slot, int func)">ppt_reset_device</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="ppt.c.html#fn-726" data-pop="int ppt_setup_msi(struct vm *vm, int bus, int slot, int func, uint64_t addr, uint64_t msg, int numvec)">ppt_setup_msi</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="ppt.c.html#fn-461" data-pop="int ppt_unassign_device(struct vm *vm, int bus, int slot, int func)">ppt_unassign_device</a> <code>sys/amd64/vmm/io/ppt.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../../kern/subr_bus.c.p8.html#fn-4793" data-pop="int bus_release_resource(device_t dev, struct resource *r)">bus_release_resource</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p9.html#fn-4804" data-pop="int bus_release_resource_old(device_t dev, int type, int rid, struct resource *r)">bus_release_resource_old</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p9.html#fn-4839" data-pop="int bus_teardown_intr(device_t dev, struct resource *r, void *cookie)">bus_teardown_intr</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../dev/pci/pcivar.h.html#fn-623" data-pop="static __inline int pci_release_msi(device_t dev)">pci_release_msi</a> <code>sys/dev/pci/pcivar.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-312">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ppt_teardown_msix_intr</h3>
+          <div class="function-sig"><code>static void ppt_teardown_msix_intr(struct <a class="ref sym-ref" href="ppt.c.html#L90" title="pptdev" data-pop="struct pptdev&#10;sys/amd64/vmm/io/ppt.c:90&#10;struct pptdev { ... }&#10;Layout: sizeof 1552 B, align 8, 7 fields">pptdev</a> *ppt, int idx)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L312">line 312</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Release the host interrupt for a single MSI-X vector. Unlike <a class="ref sym-ref" href="ppt.c.html#fn-281" title="ppt_teardown_msi" data-pop="function ppt_teardown_msi&#10;sys/amd64/vmm/io/ppt.c:281&#10;static void ppt_teardown_msi(struct pptdev *ppt)">ppt_teardown_msi</a>() this does not touch the MSI-X enable or the <a class="ref sym-ref" href="../../../dev/pci/pcivar.h.html#fn-593" title="pci_alloc_msix" data-pop="function pci_alloc_msix&#10;sys/dev/pci/pcivar.h:593&#10;static __inline int pci_alloc_msix(device_t dev, int *count)">pci_alloc_msix</a>() allocation, because MSI-X vectors are allocated once for the whole table and individual vectors are masked and unmasked by the guest. Both the cookie and the resource are checked for NULL so that the function is idempotent, which <a class="ref sym-ref" href="ppt.c.html#fn-827" title="ppt_setup_msix" data-pop="function ppt_setup_msix&#10;sys/amd64/vmm/io/ppt.c:827&#10;int ppt_setup_msix(struct vm *vm, int bus, int slot, int func, int idx, uint64_t addr, uint64_t msg, uint32_t vector_control)">ppt_setup_msix</a>() relies on when reprogramming an already-active vector.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="ppt.c.html#fn-827" data-pop="int ppt_setup_msix(struct vm *vm, int bus, int slot, int func, int idx, uint64_t addr, uint64_t msg, uint32_t vector_control)">ppt_setup_msix</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="ppt.c.html#fn-333" data-pop="static void ppt_teardown_msix(struct pptdev *ppt)">ppt_teardown_msix</a> <code>sys/amd64/vmm/io/ppt.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../../kern/subr_bus.c.p8.html#fn-4793" data-pop="int bus_release_resource(device_t dev, struct resource *r)">bus_release_resource</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p9.html#fn-4804" data-pop="int bus_release_resource_old(device_t dev, int type, int rid, struct resource *r)">bus_release_resource_old</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p9.html#fn-4839" data-pop="int bus_teardown_intr(device_t dev, struct resource *r, void *cookie)">bus_teardown_intr</a> <code>sys/kern/subr_bus.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-333">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ppt_teardown_msix</h3>
+          <div class="function-sig"><code>static void ppt_teardown_msix(struct <a class="ref sym-ref" href="ppt.c.html#L90" title="pptdev" data-pop="struct pptdev&#10;sys/amd64/vmm/io/ppt.c:90&#10;struct pptdev { ... }&#10;Layout: sizeof 1552 B, align 8, 7 fields">pptdev</a> *ppt)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L333">line 333</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Full MSI-X teardown: per-vector interrupt release via <a class="ref sym-ref" href="ppt.c.html#fn-312" title="ppt_teardown_msix_intr" data-pop="function ppt_teardown_msix_intr&#10;sys/amd64/vmm/io/ppt.c:312&#10;static void ppt_teardown_msix_intr(struct pptdev *ppt, int idx)">ppt_teardown_msix_intr</a>(), free of the heap arrays, <a class="ref sym-ref" href="../../../dev/pci/pcivar.h.html#fn-623" title="pci_release_msi" data-pop="function pci_release_msi&#10;sys/dev/pci/pcivar.h:623&#10;static __inline int pci_release_msi(device_t dev)">pci_release_msi</a>() to disable MSI-X and release the allocated messages, and release of the <a class="ref sym-ref" href="../../include/resource.h.html#L40" title="SYS_RES_MEMORY" data-pop="macro SYS_RES_MEMORY&#10;sys/amd64/include/resource.h:40&#10;#define SYS_RES_MEMORY 3 /* i/o memory */">SYS_RES_MEMORY</a> resources that were reserved for the MSI-X table and, when it is in a different BAR, the Pending Bit Array. All cached pointers and rids are cleared and num_msgs set to 0, so the next <a class="ref sym-ref" href="ppt.c.html#fn-827" title="ppt_setup_msix" data-pop="function ppt_setup_msix&#10;sys/amd64/vmm/io/ppt.c:827&#10;int ppt_setup_msix(struct vm *vm, int bus, int slot, int func, int idx, uint64_t addr, uint64_t msg, uint32_t vector_control)">ppt_setup_msix</a>() call takes the first-time configuration path again.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">4</span></div>
+          <ul><li><a href="ppt.c.html#fn-957" data-pop="int ppt_disable_msix(struct vm *vm, int bus, int slot, int func)">ppt_disable_msix</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="ppt.c.html#fn-490" data-pop="int ppt_reset_device(struct vm *vm, int bus, int slot, int func)">ppt_reset_device</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="ppt.c.html#fn-827" data-pop="int ppt_setup_msix(struct vm *vm, int bus, int slot, int func, int idx, uint64_t addr, uint64_t msg, uint32_t vector_control)">ppt_setup_msix</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="ppt.c.html#fn-461" data-pop="int ppt_unassign_device(struct vm *vm, int bus, int slot, int func)">ppt_unassign_device</a> <code>sys/amd64/vmm/io/ppt.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../../kern/subr_bus.c.p8.html#fn-4793" data-pop="int bus_release_resource(device_t dev, struct resource *r)">bus_release_resource</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p9.html#fn-4804" data-pop="int bus_release_resource_old(device_t dev, int type, int rid, struct resource *r)">bus_release_resource_old</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/kern_malloc.c.p2.html#fn-958" data-pop="void free(void *addr, struct malloc_type *mtp)">free</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="../../../dev/pci/pcivar.h.html#fn-623" data-pop="static __inline int pci_release_msi(device_t dev)">pci_release_msi</a> <code>sys/dev/pci/pcivar.h</code></li><li><a href="ppt.c.html#fn-312" data-pop="static void ppt_teardown_msix_intr(struct pptdev *ppt, int idx)">ppt_teardown_msix_intr</a> <code>sys/amd64/vmm/io/ppt.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-368">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ppt_assigned_devices</h3>
+          <div class="function-sig"><code>int ppt_assigned_devices(struct <a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a> *<a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L368">line 368</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Count the passthrough devices currently owned by a guest. <a class="ref sym-ref" href="../vmm.c.html#fn-571" title="vm_assign_pptdev" data-pop="function vm_assign_pptdev&#10;sys/amd64/vmm/vmm.c:571&#10;int vm_assign_pptdev(struct vm *vm, int bus, int slot, int func)">vm_assign_pptdev</a>() and <a class="ref sym-ref" href="../vmm.c.html#fn-556" title="vm_unassign_pptdev" data-pop="function vm_unassign_pptdev&#10;sys/amd64/vmm/vmm.c:556&#10;int vm_unassign_pptdev(struct vm *vm, int bus, int slot, int func)">vm_unassign_pptdev</a>() in <a class="ref file-ref" href="../vmm.c.html">sys/amd64/vmm/vmm.c</a> use the result to decide whether this is the first or last device, and therefore whether a guest IOMMU domain must be created or destroyed and whether the guest GPA to HPA mappings must be (un)built. Callers are expected to hold <a class="ref sym-ref" href="ppt.c.html#L72" title="ppt_mtx" data-pop="variable ppt_mtx&#10;sys/amd64/vmm/io/ppt.c:72&#10;static struct sx ppt_mtx;">ppt_mtx</a>; the function itself does not take it.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="ppt.h.html#L42"><code>sys/amd64/vmm/io/ppt.h:42</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="../vmm.c.html#fn-571" data-pop="int vm_assign_pptdev(struct vm *vm, int bus, int slot, int func)">vm_assign_pptdev</a> <code>sys/amd64/vmm/vmm.c</code></li><li><a href="../vmm.c.html#fn-556" data-pop="int vm_unassign_pptdev(struct vm *vm, int bus, int slot, int func)">vm_unassign_pptdev</a> <code>sys/amd64/vmm/vmm.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-382">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ppt_is_mmio</h3>
+          <div class="function-sig"><code>bool ppt_is_mmio(struct <a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a> *<a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a>, vm_paddr_t gpa)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L382">line 382</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Answer whether a guest physical address falls inside a mapped passthrough MMIO window for this guest. This is the hook the hypervisor uses to distinguish a device MMIO access from a nested page fault on ordinary memory: <a class="ref sym-ref" href="../amd/svm.c.p3.html#fn-1349" title="svm_vmexit" data-pop="function svm_vmexit&#10;sys/amd64/vmm/amd/svm.c:1349&#10;static int svm_vmexit(struct svm_softc *svm_sc, struct svm_vcpu *vcpu, struct vm_exit *vmexit)">svm_vmexit</a>() in <a class="ref file-ref" href="../amd/svm.c.html">sys/amd64/vmm/amd/svm.c</a> and <a class="ref sym-ref" href="../intel/vmx.c.p4.html#fn-2380" title="vmx_exit_process" data-pop="function vmx_exit_process&#10;sys/amd64/vmm/intel/vmx.c:2380&#10;static int vmx_exit_process(struct vmx *vmx, struct vmx_vcpu *vcpu, struct vm_exit *vmexit)">vmx_exit_process</a>() in <a class="ref file-ref" href="../intel/vmx.c.html">sys/amd64/vmm/intel/vmx.c</a> both consult it on an EPT/NPT violation and, when it returns true, convert the exit into VM_EXITCODE_PAGING so that userland or the instruction emulator handles the access. Note that this function walks <a class="ref sym-ref" href="ppt.c.html#L126" title="pptdev_list" data-pop="variable pptdev_list&#10;sys/amd64/vmm/io/ppt.c:126&#10;static TAILQ_HEAD(, pptdev) pptdev_list = TAILQ_HEAD_INITIALIZER(pptdev_list);">pptdev_list</a> without taking <a class="ref sym-ref" href="ppt.c.html#L72" title="ppt_mtx" data-pop="variable ppt_mtx&#10;sys/amd64/vmm/io/ppt.c:72&#10;static struct sx ppt_mtx;">ppt_mtx</a>, so it is a best-effort read on the VM-exit path.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="ppt.h.html#L43"><code>sys/amd64/vmm/io/ppt.h:43</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="../amd/svm.c.p3.html#fn-1349" data-pop="static int svm_vmexit(struct svm_softc *svm_sc, struct svm_vcpu *vcpu, struct vm_exit *vmexit)">svm_vmexit</a> <code>sys/amd64/vmm/amd/svm.c</code></li><li><a href="../intel/vmx.c.p4.html#fn-2380" data-pop="static int vmx_exit_process(struct vmx *vmx, struct vmx_vcpu *vcpu, struct vm_exit *vmexit)">vmx_exit_process</a> <code>sys/amd64/vmm/intel/vmx.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-405">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ppt_pci_reset</h3>
+          <div class="function-sig"><code>static void ppt_pci_reset(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L405">line 405</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Reset helper used when assigning or unassigning a device. It first attempts a PCIe function level reset with a completion timeout derived from the device's own Max_Completion_Timeout, floored at 10 ms; if FLR is unsupported or fails it falls back to <a class="ref sym-ref" href="../../../dev/pci/pci.c.p13.html#fn-7415" title="pci_power_reset" data-pop="function pci_power_reset&#10;sys/dev/pci/pci.c:7415&#10;int pci_power_reset(device_t dev)">pci_power_reset</a>(). The force argument to <a class="ref sym-ref" href="../../../dev/pci/pci.c.p13.html#fn-7354" title="pcie_flr" data-pop="function pcie_flr&#10;sys/dev/pci/pci.c:7354&#10;bool pcie_flr(device_t dev, u_int max_delay, bool force)">pcie_flr</a>() means the call does not give up on a device that is slow to become ready. Callers must hold <a class="ref sym-ref" href="ppt.c.html#L72" title="ppt_mtx" data-pop="variable ppt_mtx&#10;sys/amd64/vmm/io/ppt.c:72&#10;static struct sx ppt_mtx;">ppt_mtx</a>.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="ppt.c.html#fn-432" data-pop="int ppt_assign_device(struct vm *vm, int bus, int slot, int func)">ppt_assign_device</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="ppt.c.html#fn-461" data-pop="int ppt_unassign_device(struct vm *vm, int bus, int slot, int func)">ppt_unassign_device</a> <code>sys/amd64/vmm/io/ppt.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../../sys/libkern.h.html#fn-92" data-pop="static __inline u_int max(u_int a, u_int b)">max</a> <code>sys/sys/libkern.h</code></li><li><a href="../../../dev/pci/pci.c.p13.html#fn-7415" data-pop="int pci_power_reset(device_t dev)">pci_power_reset</a> <code>sys/dev/pci/pci.c</code></li><li><a href="../../../dev/pci/pci.c.p13.html#fn-7354" data-pop="bool pcie_flr(device_t dev, u_int max_delay, bool force)">pcie_flr</a> <code>sys/dev/pci/pci.c</code></li><li><a href="../../../dev/pci/pci.c.p13.html#fn-7212" data-pop="int pcie_get_max_completion_timeout(device_t dev)">pcie_get_max_completion_timeout</a> <code>sys/dev/pci/pci.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-416">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ppt_bar_enables</h3>
+          <div class="function-sig"><code>static uint16_t ppt_bar_enables(struct <a class="ref sym-ref" href="ppt.c.html#L90" title="pptdev" data-pop="struct pptdev&#10;sys/amd64/vmm/io/ppt.c:90&#10;struct pptdev { ... }&#10;Layout: sizeof 1552 B, align 8, 7 fields">pptdev</a> *ppt)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L416">line 416</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Derive the command register decode-enable bits that match the BARs the device actually has: <a class="ref sym-ref" href="../../../dev/pci/pcireg.h.html#L87" title="PCIM_CMD_PORTEN" data-pop="macro PCIM_CMD_PORTEN&#10;sys/dev/pci/pcireg.h:87&#10;#define PCIM_CMD_PORTEN 0x0001">PCIM_CMD_PORTEN</a> if any BAR is an I/O BAR, <a class="ref sym-ref" href="../../../dev/pci/pcireg.h.html#L88" title="PCIM_CMD_MEMEN" data-pop="macro PCIM_CMD_MEMEN&#10;sys/dev/pci/pcireg.h:88&#10;#define PCIM_CMD_MEMEN 0x0002">PCIM_CMD_MEMEN</a> if any BAR is a memory BAR. This is used by <a class="ref sym-ref" href="ppt.c.html#fn-432" title="ppt_assign_device" data-pop="function ppt_assign_device&#10;sys/amd64/vmm/io/ppt.c:432&#10;int ppt_assign_device(struct vm *vm, int bus, int slot, int func)">ppt_assign_device</a>() so that bus mastering is enabled without blindly turning on decoding for aperture types the device does not implement.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="ppt.c.html#fn-432" data-pop="int ppt_assign_device(struct vm *vm, int bus, int slot, int func)">ppt_assign_device</a> <code>sys/amd64/vmm/io/ppt.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../dev/pci/pci.c.p6.html#fn-3318" data-pop="struct pci_map * pci_first_bar(device_t dev)">pci_first_bar</a> <code>sys/dev/pci/pci.c</code></li><li><a href="../../../dev/pci/pci.c.p6.html#fn-3327" data-pop="struct pci_map * pci_next_bar(struct pci_map *pm)">pci_next_bar</a> <code>sys/dev/pci/pci.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-432">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ppt_assign_device</h3>
+          <div class="function-sig"><code>int ppt_assign_device(struct <a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a> *<a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a>, int bus, int slot, int func)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L432">line 432</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Assign a device to a guest. Called from <a class="ref sym-ref" href="../vmm.c.html#fn-571" title="vm_assign_pptdev" data-pop="function vm_assign_pptdev&#10;sys/amd64/vmm/vmm.c:571&#10;int vm_assign_pptdev(struct vm *vm, int bus, int slot, int func)">vm_assign_pptdev</a>() in <a class="ref file-ref" href="../vmm.c.html">sys/amd64/vmm/vmm.c</a> after the guest IOMMU domain has been created. The sequence is: locate an unowned device with <a class="ref sym-ref" href="ppt.c.html#fn-229" title="ppt_find" data-pop="function ppt_find&#10;sys/amd64/vmm/io/ppt.c:229&#10;static int ppt_find(struct vm *vm, int bus, int slot, int func, struct pptdev **pptp)">ppt_find</a>(NULL, ...), save its configuration state, reset it so no stale guest or firmware state survives, restore the saved state, add it to the guest IOMMU domain, record ownership in ppt-&gt;vm, and finally enable bus mastering plus the BAR-appropriate decode enables. If the IOMMU add fails the function returns without setting ppt-&gt;vm, leaving the device unowned but already reset.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="ppt.h.html#L49"><code>sys/amd64/vmm/io/ppt.h:49</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../vmm.c.html#fn-571" data-pop="int vm_assign_pptdev(struct vm *vm, int bus, int slot, int func)">vm_assign_pptdev</a> <code>sys/amd64/vmm/vmm.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">13</span></div>
+          <ul><li><a href="../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../sys/sx.h.html#fn-157" data-pop="static __inline int __sx_xlock(struct sx *sx, struct thread *td, int opts, const char *file, int line)">__sx_xlock</a> <code>sys/sys/sx.h</code></li><li><a href="../../../sys/sx.h.html#fn-173" data-pop="static __inline void __sx_xunlock(struct sx *sx, struct thread *td, const char *file, int line)">__sx_xunlock</a> <code>sys/sys/sx.h</code></li><li><a href="iommu.c.html#fn-353" data-pop="int iommu_add_device(void *dom, device_t dev, uint16_t rid)">iommu_add_device</a> <code>sys/amd64/vmm/io/iommu.c</code></li><li><a href="../../../dev/pci/pcivar.h.html#fn-664" data-pop="static __inline uint16_t pci_get_rid(device_t dev)">pci_get_rid</a> <code>sys/dev/pci/pcivar.h</code></li><li><a href="../../../dev/pci/pcivar.h.html#fn-402" data-pop="static __inline uint32_t pci_read_config(device_t dev, int reg, int width)">pci_read_config</a> <code>sys/dev/pci/pcivar.h</code></li><li><a href="../../../dev/pci/pci.c.p12.html#fn-7115" data-pop="void pci_restore_state(device_t dev)">pci_restore_state</a> <code>sys/dev/pci/pci.c</code></li><li><a href="../../../dev/pci/pci.c.p12.html#fn-7106" data-pop="void pci_save_state(device_t dev)">pci_save_state</a> <code>sys/dev/pci/pci.c</code></li><li><a href="../../../dev/pci/pcivar.h.html#fn-408" data-pop="static __inline void pci_write_config(device_t dev, int reg, uint32_t val, int width)">pci_write_config</a> <code>sys/dev/pci/pcivar.h</code></li><li><a href="ppt.c.html#fn-416" data-pop="static uint16_t ppt_bar_enables(struct pptdev *ppt)">ppt_bar_enables</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="ppt.c.html#fn-229" data-pop="static int ppt_find(struct vm *vm, int bus, int slot, int func, struct pptdev **pptp)">ppt_find</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="ppt.c.html#fn-405" data-pop="static void ppt_pci_reset(device_t dev)">ppt_pci_reset</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="../vmm.c.p3.html#fn-1668" data-pop="void * vm_iommu_domain(struct vm *vm)">vm_iommu_domain</a> <code>sys/amd64/vmm/vmm.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-461">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ppt_unassign_device</h3>
+          <div class="function-sig"><code>int ppt_unassign_device(struct <a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a> *<a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a>, int bus, int slot, int func)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L461">line 461</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Unassign a device from a guest, the exact inverse of <a class="ref sym-ref" href="ppt.c.html#fn-432" title="ppt_assign_device" data-pop="function ppt_assign_device&#10;sys/amd64/vmm/io/ppt.c:432&#10;int ppt_assign_device(struct vm *vm, int bus, int slot, int func)">ppt_assign_device</a>(). Decoding and bus mastering are disabled first so the device stops touching memory, then the configuration state is saved, the device is reset and the state restored, all guest MMIO mappings are torn down, MSI and MSI-X host resources are released, and finally the device is removed from the guest IOMMU domain. ppt-&gt;vm is cleared last so that <a class="ref sym-ref" href="ppt.c.html#fn-698" title="pptintr" data-pop="function pptintr&#10;sys/amd64/vmm/io/ppt.c:698&#10;static int pptintr(void *arg)">pptintr</a>() stops injecting into the guest as soon as ownership is dropped. The error from <a class="ref sym-ref" href="iommu.c.html#fn-360" title="iommu_remove_device" data-pop="function iommu_remove_device&#10;sys/amd64/vmm/io/iommu.c:360&#10;int iommu_remove_device(void *dom, device_t dev, uint16_t rid)">iommu_remove_device</a>() is returned but ownership is cleared regardless, since a device that cannot be removed from the domain is still not usable by the guest.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="ppt.h.html#L50"><code>sys/amd64/vmm/io/ppt.h:50</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../vmm.c.html#fn-556" data-pop="int vm_unassign_pptdev(struct vm *vm, int bus, int slot, int func)">vm_unassign_pptdev</a> <code>sys/amd64/vmm/vmm.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">15</span></div>
+          <ul><li><a href="../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../sys/sx.h.html#fn-157" data-pop="static __inline int __sx_xlock(struct sx *sx, struct thread *td, int opts, const char *file, int line)">__sx_xlock</a> <code>sys/sys/sx.h</code></li><li><a href="../../../sys/sx.h.html#fn-173" data-pop="static __inline void __sx_xunlock(struct sx *sx, struct thread *td, const char *file, int line)">__sx_xunlock</a> <code>sys/sys/sx.h</code></li><li><a href="iommu.c.html#fn-360" data-pop="int iommu_remove_device(void *dom, device_t dev, uint16_t rid)">iommu_remove_device</a> <code>sys/amd64/vmm/io/iommu.c</code></li><li><a href="../../../dev/pci/pcivar.h.html#fn-664" data-pop="static __inline uint16_t pci_get_rid(device_t dev)">pci_get_rid</a> <code>sys/dev/pci/pcivar.h</code></li><li><a href="../../../dev/pci/pcivar.h.html#fn-402" data-pop="static __inline uint32_t pci_read_config(device_t dev, int reg, int width)">pci_read_config</a> <code>sys/dev/pci/pcivar.h</code></li><li><a href="../../../dev/pci/pci.c.p12.html#fn-7115" data-pop="void pci_restore_state(device_t dev)">pci_restore_state</a> <code>sys/dev/pci/pci.c</code></li><li><a href="../../../dev/pci/pci.c.p12.html#fn-7106" data-pop="void pci_save_state(device_t dev)">pci_save_state</a> <code>sys/dev/pci/pci.c</code></li><li><a href="../../../dev/pci/pcivar.h.html#fn-408" data-pop="static __inline void pci_write_config(device_t dev, int reg, uint32_t val, int width)">pci_write_config</a> <code>sys/dev/pci/pcivar.h</code></li><li><a href="ppt.c.html#fn-229" data-pop="static int ppt_find(struct vm *vm, int bus, int slot, int func, struct pptdev **pptp)">ppt_find</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="ppt.c.html#fn-405" data-pop="static void ppt_pci_reset(device_t dev)">ppt_pci_reset</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="ppt.c.html#fn-281" data-pop="static void ppt_teardown_msi(struct pptdev *ppt)">ppt_teardown_msi</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="ppt.c.html#fn-333" data-pop="static void ppt_teardown_msix(struct pptdev *ppt)">ppt_teardown_msix</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="ppt.c.html#fn-266" data-pop="static void ppt_unmap_all_mmio(struct vm *vm, struct pptdev *ppt)">ppt_unmap_all_mmio</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="../vmm.c.p3.html#fn-1668" data-pop="void * vm_iommu_domain(struct vm *vm)">vm_iommu_domain</a> <code>sys/amd64/vmm/vmm.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-490">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ppt_reset_device</h3>
+          <div class="function-sig"><code>int ppt_reset_device(struct <a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a> *<a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a>, int bus, int slot, int func)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L490">line 490</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Perform a guest-requested function level reset. This is the most intricate function in the file because it must reset hardware while holding no global lock for a long time. It reserves the device by setting ppt-&gt;resetting under <a class="ref sym-ref" href="ppt.c.html#L72" title="ppt_mtx" data-pop="variable ppt_mtx&#10;sys/amd64/vmm/io/ppt.c:72&#10;static struct sx ppt_mtx;">ppt_mtx</a> and then drops the lock, so that a guest cannot stall operations on other VMs during the FLR wait; <a class="ref sym-ref" href="ppt.c.html#fn-229" title="ppt_find" data-pop="function ppt_find&#10;sys/amd64/vmm/io/ppt.c:229&#10;static int ppt_find(struct vm *vm, int bus, int slot, int func, struct pptdev **pptp)">ppt_find</a>() blocks on that flag. The destructive preparation (disable INTx, gate decoding and DMA, tear down MSI and MSI-X) happens unlocked, then <a class="ref sym-ref" href="../../../dev/pci/pci.c.p13.html#fn-7354" title="pcie_flr" data-pop="function pcie_flr&#10;sys/dev/pci/pci.c:7354&#10;bool pcie_flr(device_t dev, u_int max_delay, bool force)">pcie_flr</a>() is issued, then the host-owned command register state is restored. Every exit path converges on the out label, which reacquires <a class="ref sym-ref" href="ppt.c.html#L72" title="ppt_mtx" data-pop="variable ppt_mtx&#10;sys/amd64/vmm/io/ppt.c:72&#10;static struct sx ppt_mtx;">ppt_mtx</a>, clears resetting and calls wakeup(ppt) to release any thread blocked in <a class="ref sym-ref" href="ppt.c.html#fn-229" title="ppt_find" data-pop="function ppt_find&#10;sys/amd64/vmm/io/ppt.c:229&#10;static int ppt_find(struct vm *vm, int bus, int slot, int func, struct pptdev **pptp)">ppt_find</a>().</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="ppt.h.html#L51"><code>sys/amd64/vmm/io/ppt.h:51</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../vmm.c.html#fn-595" data-pop="int vm_reset_pptdev(struct vm *vm, int bus, int slot, int func)">vm_reset_pptdev</a> <code>sys/amd64/vmm/vmm.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">16</span></div>
+          <ul><li><a href="../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../sys/sx.h.html#fn-157" data-pop="static __inline int __sx_xlock(struct sx *sx, struct thread *td, int opts, const char *file, int line)">__sx_xlock</a> <code>sys/sys/sx.h</code></li><li><a href="../../../sys/sx.h.html#fn-173" data-pop="static __inline void __sx_xunlock(struct sx *sx, struct thread *td, const char *file, int line)">__sx_xunlock</a> <code>sys/sys/sx.h</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../sys/libkern.h.html#fn-92" data-pop="static __inline u_int max(u_int a, u_int b)">max</a> <code>sys/sys/libkern.h</code></li><li><a href="../../../dev/pci/pcivar.h.html#fn-402" data-pop="static __inline uint32_t pci_read_config(device_t dev, int reg, int width)">pci_read_config</a> <code>sys/dev/pci/pcivar.h</code></li><li><a href="../../../dev/pci/pci.c.p12.html#fn-7115" data-pop="void pci_restore_state(device_t dev)">pci_restore_state</a> <code>sys/dev/pci/pci.c</code></li><li><a href="../../../dev/pci/pci.c.p12.html#fn-7106" data-pop="void pci_save_state(device_t dev)">pci_save_state</a> <code>sys/dev/pci/pci.c</code></li><li><a href="../../../dev/pci/pcivar.h.html#fn-408" data-pop="static __inline void pci_write_config(device_t dev, int reg, uint32_t val, int width)">pci_write_config</a> <code>sys/dev/pci/pcivar.h</code></li><li><a href="../../../dev/pci/pci.c.p13.html#fn-7354" data-pop="bool pcie_flr(device_t dev, u_int max_delay, bool force)">pcie_flr</a> <code>sys/dev/pci/pci.c</code></li><li><a href="../../../dev/pci/pci.c.p13.html#fn-7320" data-pop="bool pcie_flr_supported(device_t dev)">pcie_flr_supported</a> <code>sys/dev/pci/pci.c</code></li><li><a href="../../../dev/pci/pci.c.p13.html#fn-7212" data-pop="int pcie_get_max_completion_timeout(device_t dev)">pcie_get_max_completion_timeout</a> <code>sys/dev/pci/pci.c</code></li><li><a href="ppt.c.html#fn-229" data-pop="static int ppt_find(struct vm *vm, int bus, int slot, int func, struct pptdev **pptp)">ppt_find</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="ppt.c.html#fn-281" data-pop="static void ppt_teardown_msi(struct pptdev *ppt)">ppt_teardown_msi</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="ppt.c.html#fn-333" data-pop="static void ppt_teardown_msix(struct pptdev *ppt)">ppt_teardown_msix</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="../../../kern/kern_synch.c.html#fn-341" data-pop="void wakeup(const void *ident)">wakeup</a> <code>sys/kern/kern_synch.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-592">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ppt_unassign_all</h3>
+          <div class="function-sig"><code>int ppt_unassign_all(struct <a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a> *<a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L592">line 592</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Unassign every device owned by a guest. Called from <a class="ref sym-ref" href="../vmm.c.html#fn-399" title="vm_cleanup" data-pop="function vm_cleanup&#10;sys/amd64/vmm/vmm.c:399&#10;static void vm_cleanup(struct vm *vm, bool destroy)">vm_cleanup</a>() in <a class="ref file-ref" href="../vmm.c.html">sys/amd64/vmm/vmm.c</a> during both VM destruction and VM reset. It deliberately does not hold <a class="ref sym-ref" href="ppt.c.html#L72" title="ppt_mtx" data-pop="variable ppt_mtx&#10;sys/amd64/vmm/io/ppt.c:72&#10;static struct sx ppt_mtx;">ppt_mtx</a> across the loop; instead it re-derives bus/slot/func for each matching device and calls <a class="ref sym-ref" href="../vmm.c.html#fn-556" title="vm_unassign_pptdev" data-pop="function vm_unassign_pptdev&#10;sys/amd64/vmm/vmm.c:556&#10;int vm_unassign_pptdev(struct vm *vm, int bus, int slot, int func)">vm_unassign_pptdev</a>(), which takes the lock per device and also tears down the guest IOMMU mappings once the last device is gone. Errors are not propagated because cleanup must continue with the remaining devices.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="ppt.h.html#L32"><code>sys/amd64/vmm/io/ppt.h:32</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../vmm.c.html#fn-399" data-pop="static void vm_cleanup(struct vm *vm, bool destroy)">vm_cleanup</a> <code>sys/amd64/vmm/vmm.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../vmm.c.html#fn-556" data-pop="int vm_unassign_pptdev(struct vm *vm, int bus, int slot, int func)">vm_unassign_pptdev</a> <code>sys/amd64/vmm/vmm.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-612">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ppt_valid_bar_mapping</h3>
+          <div class="function-sig"><code>static bool ppt_valid_bar_mapping(struct <a class="ref sym-ref" href="ppt.c.html#L90" title="pptdev" data-pop="struct pptdev&#10;sys/amd64/vmm/io/ppt.c:90&#10;struct pptdev { ... }&#10;Layout: sizeof 1552 B, align 8, 7 fields">pptdev</a> *ppt, vm_paddr_t hpa, size_t len)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L612">line 612</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Check that a host physical address and length lie entirely within one memory BAR of the device. <a class="ref sym-ref" href="ppt.c.html#fn-629" title="ppt_map_mmio" data-pop="function ppt_map_mmio&#10;sys/amd64/vmm/io/ppt.c:629&#10;int ppt_map_mmio(struct vm *vm, int bus, int slot, int func, vm_paddr_t gpa, size_t len, vm_paddr_t hpa)">ppt_map_mmio</a>() uses this to reject mappings that would let a guest reach host memory or another device's aperture through a passthrough BAR. Only memory BARs are considered, since I/O BARs are handled through the I/O bitmap rather than MMIO mapping.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="ppt.c.html#fn-629" data-pop="int ppt_map_mmio(struct vm *vm, int bus, int slot, int func, vm_paddr_t gpa, size_t len, vm_paddr_t hpa)">ppt_map_mmio</a> <code>sys/amd64/vmm/io/ppt.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../dev/pci/pci.c.p6.html#fn-3318" data-pop="struct pci_map * pci_first_bar(device_t dev)">pci_first_bar</a> <code>sys/dev/pci/pci.c</code></li><li><a href="../../../dev/pci/pci.c.p6.html#fn-3327" data-pop="struct pci_map * pci_next_bar(struct pci_map *pm)">pci_next_bar</a> <code>sys/dev/pci/pci.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-629">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ppt_map_mmio</h3>
+          <div class="function-sig"><code>int ppt_map_mmio(struct <a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a> *<a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a>, int bus, int slot, int func, vm_paddr_t gpa, size_t len, vm_paddr_t hpa)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L629">line 629</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Map a guest physical range to a host physical range belonging to a passthrough device, backing the VMM_MAP_MMIO ioctl. The arguments are validated first: both addresses and the length must be page aligned, the length must be non-zero, and neither gpa + len nor hpa + len may wrap. The host address is then checked against the device BARs and a free slot is found in ppt-&gt;mmio[]; <a class="ref sym-ref" href="../vmm.c.html#fn-454" title="vm_map_mmio" data-pop="function vm_map_mmio&#10;sys/amd64/vmm/vmm.c:454&#10;int vm_map_mmio(struct vm *vm, vm_paddr_t gpa, size_t len, vm_paddr_t hpa)">vm_map_mmio</a>() is called only once a slot is available, and the slot is filled in only if that call succeeds. ENOSPC is returned when all <a class="ref sym-ref" href="ppt.c.html#L68" title="MAX_MMIOSEGS" data-pop="macro MAX_MMIOSEGS&#10;sys/amd64/vmm/io/ppt.c:68&#10;#define MAX_MMIOSEGS ((PCIR_MAX_BAR_0 + 1) + 1)">MAX_MMIOSEGS</a> slots are occupied, which is the expected outcome when the MSI-X table has already split a BAR into two segments.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="ppt.h.html#L33"><code>sys/amd64/vmm/io/ppt.h:33</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../vmm_dev_machdep.c.html#fn-178" data-pop="int vmmdev_machdep_ioctl(struct vm *vm, struct vcpu *vcpu, u_long cmd, caddr_t data, int fflag, struct thread *td)">vmmdev_machdep_ioctl</a> <code>sys/amd64/vmm/vmm_dev_machdep.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../sys/sx.h.html#fn-157" data-pop="static __inline int __sx_xlock(struct sx *sx, struct thread *td, int opts, const char *file, int line)">__sx_xlock</a> <code>sys/sys/sx.h</code></li><li><a href="../../../sys/sx.h.html#fn-173" data-pop="static __inline void __sx_xunlock(struct sx *sx, struct thread *td, const char *file, int line)">__sx_xunlock</a> <code>sys/sys/sx.h</code></li><li><a href="ppt.c.html#fn-229" data-pop="static int ppt_find(struct vm *vm, int bus, int slot, int func, struct pptdev **pptp)">ppt_find</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="ppt.c.html#fn-612" data-pop="static bool ppt_valid_bar_mapping(struct pptdev *ppt, vm_paddr_t hpa, size_t len)">ppt_valid_bar_mapping</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="../vmm.c.html#fn-454" data-pop="int vm_map_mmio(struct vm *vm, vm_paddr_t gpa, size_t len, vm_paddr_t hpa)">vm_map_mmio</a> <code>sys/amd64/vmm/vmm.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-668">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ppt_unmap_mmio</h3>
+          <div class="function-sig"><code>int ppt_unmap_mmio(struct <a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a> *<a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a>, int bus, int slot, int func, vm_paddr_t gpa, size_t len)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L668">line 668</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Remove a previously established MMIO mapping, backing the VMM_UNMAP_MMIO ioctl. The segment is matched on both gpa and len, so the caller must unmap with exactly the geometry it mapped with. <a class="ref sym-ref" href="../vmm.c.html#fn-460" title="vm_unmap_mmio" data-pop="function vm_unmap_mmio&#10;sys/amd64/vmm/vmm.c:460&#10;int vm_unmap_mmio(struct vm *vm, vm_paddr_t gpa, size_t len)">vm_unmap_mmio</a>() is called first and the slot is only cleared if it succeeds, preserving the mapping on failure. ENOENT is returned when no matching segment exists.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="ppt.h.html#L35"><code>sys/amd64/vmm/io/ppt.h:35</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../vmm_dev_machdep.c.html#fn-178" data-pop="int vmmdev_machdep_ioctl(struct vm *vm, struct vcpu *vcpu, u_long cmd, caddr_t data, int fflag, struct thread *td)">vmmdev_machdep_ioctl</a> <code>sys/amd64/vmm/vmm_dev_machdep.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../sys/sx.h.html#fn-157" data-pop="static __inline int __sx_xlock(struct sx *sx, struct thread *td, int opts, const char *file, int line)">__sx_xlock</a> <code>sys/sys/sx.h</code></li><li><a href="../../../sys/sx.h.html#fn-173" data-pop="static __inline void __sx_xunlock(struct sx *sx, struct thread *td, const char *file, int line)">__sx_xunlock</a> <code>sys/sys/sx.h</code></li><li><a href="ppt.c.html#fn-229" data-pop="static int ppt_find(struct vm *vm, int bus, int slot, int func, struct pptdev **pptp)">ppt_find</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="../vmm.c.html#fn-460" data-pop="int vm_unmap_mmio(struct vm *vm, vm_paddr_t gpa, size_t len)">vm_unmap_mmio</a> <code>sys/amd64/vmm/vmm.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-698">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">pptintr</h3>
+          <div class="function-sig"><code>static int pptintr(void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L698">line 698</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Interrupt filter installed with <a class="ref sym-ref" href="../../../kern/subr_bus.c.p9.html#fn-4816" title="bus_setup_intr" data-pop="function bus_setup_intr&#10;sys/kern/subr_bus.c:4816&#10;int bus_setup_intr(device_t dev, struct resource *r, int flags, driver_filter_t filter, driver_intr_t handler, void *arg, void **cookiep)">bus_setup_intr</a>() for both MSI and MSI-X vectors. It runs in interrupt context on whatever host CPU took the interrupt, and its only job is to translate the device message into an injection into the guest: <a class="ref sym-ref" href="../vmm_lapic.c.html#fn-94" title="lapic_intr_msi" data-pop="function lapic_intr_msi&#10;sys/amd64/vmm/vmm_lapic.c:94&#10;int lapic_intr_msi(struct vm *vm, uint64_t addr, uint64_t msg)">lapic_intr_msi</a>() is called with the guest physical address of the MSI target page and the message data word captured in the <a class="ref sym-ref" href="ppt.c.html#L78" title="pptintr_arg" data-pop="struct pptintr_arg&#10;sys/amd64/vmm/io/ppt.c:78&#10;struct pptintr_arg { ... }&#10;Layout: sizeof 24 B, align 8, 3 fields">pptintr_arg</a>. If the device has been unassigned (ppt-&gt;vm == NULL) the interrupt is dropped, which the XXX comment flags as an unexpected condition. The return value distinguishes the two cases set up by <a class="ref sym-ref" href="ppt.c.html#fn-726" title="ppt_setup_msi" data-pop="function ppt_setup_msi&#10;sys/amd64/vmm/io/ppt.c:726&#10;int ppt_setup_msi(struct vm *vm, int bus, int slot, int func, uint64_t addr, uint64_t msg, int numvec)">ppt_setup_msi</a>(): a dedicated MSI vector returns <a class="ref sym-ref" href="../../../sys/bus.h.html#L232" title="FILTER_HANDLED" data-pop="macro FILTER_HANDLED&#10;sys/sys/bus.h:232&#10;#define FILTER_HANDLED 0x02">FILTER_HANDLED</a>, while a shared legacy INTx line returns <a class="ref sym-ref" href="../../../sys/bus.h.html#L231" title="FILTER_STRAY" data-pop="macro FILTER_STRAY&#10;sys/sys/bus.h:231&#10;#define FILTER_STRAY 0x01">FILTER_STRAY</a> so that other filters on the same line still get a chance, since the interrupt may not have come from this device at all.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="ppt.c.html#L810"><code>sys/amd64/vmm/io/ppt.c:810</code> · ppt_setup_msi()</a><a class="man-link" href="ppt.c.html#L938"><code>sys/amd64/vmm/io/ppt.c:938</code> · ppt_setup_msix()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../vmm_lapic.c.html#fn-94" data-pop="int lapic_intr_msi(struct vm *vm, uint64_t addr, uint64_t msg)">lapic_intr_msi</a> <code>sys/amd64/vmm/vmm_lapic.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-726">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ppt_setup_msi</h3>
+          <div class="function-sig"><code>int ppt_setup_msi(struct <a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a> *<a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a>, int bus, int slot, int func, uint64_t addr, uint64_t <a class="ref sym-ref" href="../../../sys/msg.h.html#L104" title="msg" data-pop="struct msg&#10;sys/sys/msg.h:104&#10;struct msg { ... }&#10;Layout: sizeof 32 B, align 8, 5 fields">msg</a>, int numvec)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L726">line 726</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Set up or tear down MSI for a passthrough device, backing the VMM_SETUP_MSI ioctl. numvec == 0 disables MSI entirely; numvec &gt; 0 allocates that many vectors. The function first rejects the request if MSI-X is already active, since a device cannot use both mechanisms, then tears down any existing MSI configuration so that reprogramming is a clean rebuild. If the device has no MSI capability the code falls back to a single shared legacy INTx line with startrid 0 and <a class="ref sym-ref" href="../../../sys/rman.h.html#L44" title="RF_SHAREABLE" data-pop="macro RF_SHAREABLE&#10;sys/sys/rman.h:44&#10;#define RF_SHAREABLE 0x0004 /* resource permits contemporaneous sharing */">RF_SHAREABLE</a>, which is why <a class="ref sym-ref" href="ppt.c.html#fn-698" title="pptintr" data-pop="function pptintr&#10;sys/amd64/vmm/io/ppt.c:698&#10;static int pptintr(void *arg)">pptintr</a>() returns <a class="ref sym-ref" href="../../../sys/bus.h.html#L231" title="FILTER_STRAY" data-pop="macro FILTER_STRAY&#10;sys/sys/bus.h:231&#10;#define FILTER_STRAY 0x01">FILTER_STRAY</a> in that case. All the requested vectors must be obtainable: <a class="ref sym-ref" href="../../../dev/pci/pcivar.h.html#fn-587" title="pci_alloc_msi" data-pop="function pci_alloc_msi&#10;sys/dev/pci/pcivar.h:587&#10;static __inline int pci_alloc_msi(device_t dev, int *count)">pci_alloc_msi</a>() is asked for numvec messages and a partial allocation is released and reported as ENOSPC rather than silently truncated.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="ppt.h.html#L37"><code>sys/amd64/vmm/io/ppt.h:37</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../vmm_dev_machdep.c.html#fn-178" data-pop="int vmmdev_machdep_ioctl(struct vm *vm, struct vcpu *vcpu, u_long cmd, caddr_t data, int fflag, struct thread *td)">vmmdev_machdep_ioctl</a> <code>sys/amd64/vmm/vmm_dev_machdep.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">10</span></div>
+          <ul><li><a href="../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../sys/sx.h.html#fn-157" data-pop="static __inline int __sx_xlock(struct sx *sx, struct thread *td, int opts, const char *file, int line)">__sx_xlock</a> <code>sys/sys/sx.h</code></li><li><a href="../../../sys/sx.h.html#fn-173" data-pop="static __inline void __sx_xunlock(struct sx *sx, struct thread *td, const char *file, int line)">__sx_xunlock</a> <code>sys/sys/sx.h</code></li><li><a href="../../../../stand/kshim/bsd_kernel.c.html#fn-120" data-pop="struct resource * bus_alloc_resource_any(device_t dev, int type, int *rid, unsigned int flags)">bus_alloc_resource_any</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../../../kern/subr_bus.c.p9.html#fn-4816" data-pop="int bus_setup_intr(device_t dev, struct resource *r, int flags, driver_filter_t filter, driver_intr_t handler, void *arg, void **cookiep)">bus_setup_intr</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../dev/pci/pcivar.h.html#fn-587" data-pop="static __inline int pci_alloc_msi(device_t dev, int *count)">pci_alloc_msi</a> <code>sys/dev/pci/pcivar.h</code></li><li><a href="../../../dev/pci/pcivar.h.html#fn-629" data-pop="static __inline int pci_msi_count(device_t dev)">pci_msi_count</a> <code>sys/dev/pci/pcivar.h</code></li><li><a href="../../../dev/pci/pcivar.h.html#fn-623" data-pop="static __inline int pci_release_msi(device_t dev)">pci_release_msi</a> <code>sys/dev/pci/pcivar.h</code></li><li><a href="ppt.c.html#fn-229" data-pop="static int ppt_find(struct vm *vm, int bus, int slot, int func, struct pptdev **pptp)">ppt_find</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="ppt.c.html#fn-281" data-pop="static void ppt_teardown_msi(struct pptdev *ppt)">ppt_teardown_msi</a> <code>sys/amd64/vmm/io/ppt.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-827">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ppt_setup_msix</h3>
+          <div class="function-sig"><code>int ppt_setup_msix(struct <a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a> *<a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a>, int bus, int slot, int func, int idx, uint64_t addr, uint64_t <a class="ref sym-ref" href="../../../sys/msg.h.html#L104" title="msg" data-pop="struct msg&#10;sys/sys/msg.h:104&#10;struct msg { ... }&#10;Layout: sizeof 32 B, align 8, 5 fields">msg</a>, uint32_t vector_control)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L827">line 827</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Program one MSI-X vector, backing the VMM_SETUP_MSIX ioctl. The <a class="ref sym-ref" href="ppt.c.html#L828" title="vector_control" data-pop="variable vector_control&#10;sys/amd64/vmm/io/ppt.c:828&#10;uint32_t vector_control">vector_control</a> argument carries the guest's MSI-X vector control entry; when its address bits are zero the vector is unmasked and a host interrupt is allocated and attached, otherwise the vector is masked and any existing host interrupt is torn down. The first call for a device performs the one-time setup: it discovers the table size with <a class="ref sym-ref" href="../../../dev/pci/pcivar.h.html#fn-635" title="pci_msix_count" data-pop="function pci_msix_count&#10;sys/dev/pci/pcivar.h:635&#10;static __inline int pci_msix_count(device_t dev)">pci_msix_count</a>(), allocates the res/cookie/arg arrays, reserves the <a class="ref sym-ref" href="../../include/resource.h.html#L40" title="SYS_RES_MEMORY" data-pop="macro SYS_RES_MEMORY&#10;sys/amd64/include/resource.h:40&#10;#define SYS_RES_MEMORY 3 /* i/o memory */">SYS_RES_MEMORY</a> resources for the MSI-X table and, when the Pending Bit Array lives in a different BAR, for the PBA, and enables MSI-X with <a class="ref sym-ref" href="../../../dev/pci/pcivar.h.html#fn-593" title="pci_alloc_msix" data-pop="function pci_alloc_msix&#10;sys/dev/pci/pcivar.h:593&#10;static __inline int pci_alloc_msix(device_t dev, int *count)">pci_alloc_msix</a>(). Every failure in that first-time path calls <a class="ref sym-ref" href="ppt.c.html#fn-333" title="ppt_teardown_msix" data-pop="function ppt_teardown_msix&#10;sys/amd64/vmm/io/ppt.c:333&#10;static void ppt_teardown_msix(struct pptdev *ppt)">ppt_teardown_msix</a>() so that no partially built state survives.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="ppt.h.html#L39"><code>sys/amd64/vmm/io/ppt.h:39</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../vmm_dev_machdep.c.html#fn-178" data-pop="int vmmdev_machdep_ioctl(struct vm *vm, struct vcpu *vcpu, u_long cmd, caddr_t data, int fflag, struct thread *td)">vmmdev_machdep_ioctl</a> <code>sys/amd64/vmm/vmm_dev_machdep.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">14</span></div>
+          <ul><li><a href="../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../sys/sx.h.html#fn-157" data-pop="static __inline int __sx_xlock(struct sx *sx, struct thread *td, int opts, const char *file, int line)">__sx_xlock</a> <code>sys/sys/sx.h</code></li><li><a href="../../../sys/sx.h.html#fn-173" data-pop="static __inline void __sx_xunlock(struct sx *sx, struct thread *td, const char *file, int line)">__sx_xunlock</a> <code>sys/sys/sx.h</code></li><li><a href="../../../../stand/kshim/bsd_kernel.c.html#fn-120" data-pop="struct resource * bus_alloc_resource_any(device_t dev, int type, int *rid, unsigned int flags)">bus_alloc_resource_any</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../../../kern/subr_bus.c.p8.html#fn-4793" data-pop="int bus_release_resource(device_t dev, struct resource *r)">bus_release_resource</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p9.html#fn-4804" data-pop="int bus_release_resource_old(device_t dev, int type, int rid, struct resource *r)">bus_release_resource_old</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p9.html#fn-4816" data-pop="int bus_setup_intr(device_t dev, struct resource *r, int flags, driver_filter_t filter, driver_intr_t handler, void *arg, void **cookiep)">bus_setup_intr</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2217" data-pop="void * device_get_ivars(device_t dev)">device_get_ivars</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/kern_malloc.c.p2.html#fn-643" data-pop="void * (malloc)(size_t size, struct malloc_type *mtp, int flags)">malloc</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="../../../dev/pci/pcivar.h.html#fn-593" data-pop="static __inline int pci_alloc_msix(device_t dev, int *count)">pci_alloc_msix</a> <code>sys/dev/pci/pcivar.h</code></li><li><a href="../../../dev/pci/pcivar.h.html#fn-635" data-pop="static __inline int pci_msix_count(device_t dev)">pci_msix_count</a> <code>sys/dev/pci/pcivar.h</code></li><li><a href="ppt.c.html#fn-229" data-pop="static int ppt_find(struct vm *vm, int bus, int slot, int func, struct pptdev **pptp)">ppt_find</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="ppt.c.html#fn-333" data-pop="static void ppt_teardown_msix(struct pptdev *ppt)">ppt_teardown_msix</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="ppt.c.html#fn-312" data-pop="static void ppt_teardown_msix_intr(struct pptdev *ppt, int idx)">ppt_teardown_msix_intr</a> <code>sys/amd64/vmm/io/ppt.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-957">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ppt_disable_msix</h3>
+          <div class="function-sig"><code>int ppt_disable_msix(struct <a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a> *<a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" title="vm" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a>, int bus, int slot, int func)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L957">line 957</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Disable MSI-X for a device, backing the VMM_DISABLE_MSIX ioctl. It is the counterpart to the first-time path in <a class="ref sym-ref" href="ppt.c.html#fn-827" title="ppt_setup_msix" data-pop="function ppt_setup_msix&#10;sys/amd64/vmm/io/ppt.c:827&#10;int ppt_setup_msix(struct vm *vm, int bus, int slot, int func, int idx, uint64_t addr, uint64_t msg, uint32_t vector_control)">ppt_setup_msix</a>(): <a class="ref sym-ref" href="ppt.c.html#fn-333" title="ppt_teardown_msix" data-pop="function ppt_teardown_msix&#10;sys/amd64/vmm/io/ppt.c:333&#10;static void ppt_teardown_msix(struct pptdev *ppt)">ppt_teardown_msix</a>() releases every vector interrupt, frees the arrays, disables MSI-X in the device and releases the table and PBA memory resources, leaving num_msgs at 0 so that the next <a class="ref sym-ref" href="ppt.c.html#fn-827" title="ppt_setup_msix" data-pop="function ppt_setup_msix&#10;sys/amd64/vmm/io/ppt.c:827&#10;int ppt_setup_msix(struct vm *vm, int bus, int slot, int func, int idx, uint64_t addr, uint64_t msg, uint32_t vector_control)">ppt_setup_msix</a>() call rebuilds from scratch. Unlike the other entry points this one unlocks explicitly on both paths rather than using a common out label.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="ppt.h.html#L41"><code>sys/amd64/vmm/io/ppt.h:41</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../vmm_dev_machdep.c.html#fn-178" data-pop="int vmmdev_machdep_ioctl(struct vm *vm, struct vcpu *vcpu, u_long cmd, caddr_t data, int fflag, struct thread *td)">vmmdev_machdep_ioctl</a> <code>sys/amd64/vmm/vmm_dev_machdep.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../sys/sx.h.html#fn-157" data-pop="static __inline int __sx_xlock(struct sx *sx, struct thread *td, int opts, const char *file, int line)">__sx_xlock</a> <code>sys/sys/sx.h</code></li><li><a href="../../../sys/sx.h.html#fn-173" data-pop="static __inline void __sx_xunlock(struct sx *sx, struct thread *td, const char *file, int line)">__sx_xunlock</a> <code>sys/sys/sx.h</code></li><li><a href="ppt.c.html#fn-229" data-pop="static int ppt_find(struct vm *vm, int bus, int slot, int func, struct pptdev **pptp)">ppt_find</a> <code>sys/amd64/vmm/io/ppt.c</code></li><li><a href="ppt.c.html#fn-333" data-pop="static void ppt_teardown_msix(struct pptdev *ppt)">ppt_teardown_msix</a> <code>sys/amd64/vmm/io/ppt.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

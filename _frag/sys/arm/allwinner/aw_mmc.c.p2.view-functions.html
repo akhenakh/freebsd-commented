@@ -1,0 +1,373 @@
+
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">11 of 28 functions on lines 601–1,200</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="aw_mmc.c.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="aw_mmc.c.html?view=functions">1</a><span class="pager-num current" aria-current="page">2</span><a class="pager-num" href="aw_mmc.c.p3.html?view=functions">3</a>
+    <a class="pager-btn" href="aw_mmc.c.p3.html?view=functions" rel="next">Next →</a>
+  </div>
+</nav>
+
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-612">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">aw_dma_cb</h3>
+          <div class="function-sig"><code>static void aw_dma_cb(void *arg, <a class="ref sym-ref" href="../../sys/bus_dma.h.html#L137" title="bus_dma_segment_t" data-pop="typedef bus_dma_segment_t&#10;sys/sys/bus_dma.h:137&#10;typedef struct bus_dma_segment { bus_addr_t ds_addr; /* DMA address */ bus_size_t ds_len; /* length of transfer */ } bus_dma_segment_t;&#10;Canonical: struct bus_dma_segment (sizeof 1 B, align 1 B)">bus_dma_segment_t</a> *segs, int nsegs, int <a class="ref sym-ref" href="../../dev/mrsas/mrsas.h.html#L139" title="err" data-pop="enum err&#10;sys/dev/mrsas/mrsas.h:139&#10;enum err { ... }">err</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L612">line 612</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="../../kern/subr_bus_dma.c.html#fn-325" title="bus_dmamap_load" data-pop="function bus_dmamap_load&#10;sys/kern/subr_bus_dma.c:325&#10;int bus_dmamap_load(bus_dma_tag_t dmat, bus_dmamap_t map, void *buf, bus_size_t buflen, bus_dmamap_callback_t *callback, void *callback_arg, int flags)">bus_dmamap_load</a>() completion callback for the data buffer. It translates the bus_dma segment list into the hardware descriptor chain: one descriptor per segment, with the buffer address shifted by dma_desc_shift, the CH (chain) and OWN (owned by DMA) bits set, and the next-descriptor pointer computed from the descriptor ring's physical base. The first descriptor gets FD (first descriptor) and the last gets LD (last descriptor) plus ER (enable interrupt on completion), while DIC (disable interrupt on chain) is cleared on the last entry so the completion interrupt actually fires.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="aw_mmc.c.p2.html#L663"><code>sys/arm/allwinner/aw_mmc.c:663</code> · aw_mmc_prepare_dma()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-648">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">aw_mmc_prepare_dma</h3>
+          <div class="function-sig"><code>static int aw_mmc_prepare_dma(struct <a class="ref sym-ref" href="aw_mmc.c.html#L137" title="aw_mmc_softc" data-pop="struct aw_mmc_softc&#10;sys/arm/allwinner/aw_mmc.c:137&#10;struct aw_mmc_softc { ... }&#10;Layout: sizeof 528 B, align 8, 26 fields">aw_mmc_softc</a> *sc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L648">line 648</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Loads the data buffer into the DMA map and programs the IDMAC for the current command. It is called from <a class="ref sym-ref" href="aw_mmc.c.p2.html#fn-996" title="aw_mmc_request" data-pop="function aw_mmc_request&#10;sys/arm/allwinner/aw_mmc.c:996&#10;static int aw_mmc_request(device_t bus, device_t child, struct mmc_request *req)">aw_mmc_request</a>() with sc-&gt;aw_mtx held, so the load must not defer: the tag was created with <a class="ref sym-ref" href="../../sys/bus_dma.h.html#L86" title="BUS_DMA_ALLOCNOW" data-pop="macro BUS_DMA_ALLOCNOW&#10;sys/sys/bus_dma.h:86&#10;#define BUS_DMA_ALLOCNOW 0x02 /* perform resource allocation now */">BUS_DMA_ALLOCNOW</a> and the callback <a class="ref sym-ref" href="aw_mmc.c.p2.html#fn-612" title="aw_dma_cb" data-pop="function aw_dma_cb&#10;sys/arm/allwinner/aw_mmc.c:612&#10;static void aw_dma_cb(void *arg, bus_dma_segment_t *segs, int nsegs, int err)">aw_dma_cb</a>() runs synchronously. After the mapping it syncs the data buffer for the transfer direction, syncs the descriptor ring, enables and resets the DMA engine, selects the RX or TX completion interrupt, points <a class="ref sym-ref" href="aw_mmc.h.html#L57" title="AW_MMC_DLBA" data-pop="macro AW_MMC_DLBA&#10;sys/arm/allwinner/aw_mmc.h:57&#10;#define AW_MMC_DLBA 0x84 /* IDMAC Desc List Base Address Reg */">AW_MMC_DLBA</a> at the descriptor ring and sets the FIFO watermark.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="aw_mmc.c.p2.html#fn-996" data-pop="static int aw_mmc_request(device_t bus, device_t child, struct mmc_request *req)">aw_mmc_request</a> <code>sys/arm/allwinner/aw_mmc.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../kern/subr_bus_dma.c.html#fn-325" data-pop="int bus_dmamap_load(bus_dma_tag_t dmat, bus_dmamap_t map, void *buf, bus_size_t buflen, bus_dmamap_callback_t *callback, void *callback_arg, int flags)">bus_dmamap_load</a> <code>sys/kern/subr_bus_dma.c</code></li><li><a href="../arm/busdma_machdep.c.html#fn-1176" data-pop="void bus_dmamap_sync(bus_dma_tag_t dmat, bus_dmamap_t map, bus_dmasync_op_t op)">bus_dmamap_sync</a> <code>sys/arm/arm/busdma_machdep.c</code></li><li><a href="../../riscv/include/bus_dma.h.html#fn-77" data-pop="static inline void bus_dmamap_sync(bus_dma_tag_t dmat, bus_dmamap_t map, bus_dmasync_op_t op)">bus_dmamap_sync</a> <code>sys/riscv/include/bus_dma.h</code></li><li><a href="../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-709">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">aw_mmc_reset</h3>
+          <div class="function-sig"><code>static int aw_mmc_reset(struct <a class="ref sym-ref" href="aw_mmc.c.html#L137" title="aw_mmc_softc" data-pop="struct aw_mmc_softc&#10;sys/arm/allwinner/aw_mmc.c:137&#10;struct aw_mmc_softc { ... }&#10;Layout: sizeof 528 B, align 8, 26 fields">aw_mmc_softc</a> *sc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L709">line 709</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Soft reset of the controller: set <a class="ref sym-ref" href="aw_mmc.h.html#L79" title="AW_MMC_GCTL_RESET" data-pop="macro AW_MMC_GCTL_RESET&#10;sys/arm/allwinner/aw_mmc.h:79&#10;#define AW_MMC_GCTL_RESET \">AW_MMC_GCTL_RESET</a> and poll until the hardware clears it, using DELAY(100) between polls and <a class="ref sym-ref" href="aw_mmc.c.html#L81" title="AW_MMC_RESET_RETRY" data-pop="macro AW_MMC_RESET_RETRY&#10;sys/arm/allwinner/aw_mmc.c:81&#10;#define AW_MMC_RESET_RETRY 1000">AW_MMC_RESET_RETRY</a> attempts. Returns ETIMEDOUT if the bit never clears, which <a class="ref sym-ref" href="aw_mmc.c.html#fn-382" title="aw_mmc_attach" data-pop="function aw_mmc_attach&#10;sys/arm/allwinner/aw_mmc.c:382&#10;static int aw_mmc_attach(device_t dev)">aw_mmc_attach</a>() and <a class="ref sym-ref" href="aw_mmc.c.p2.html#fn-730" title="aw_mmc_init" data-pop="function aw_mmc_init&#10;sys/arm/allwinner/aw_mmc.c:730&#10;static int aw_mmc_init(struct aw_mmc_softc *sc)">aw_mmc_init</a>() propagate as an attach or power-up failure.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="aw_mmc.c.html#L184"><code>sys/arm/allwinner/aw_mmc.c:184</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">3</span></div>
+          <ul><li><a href="aw_mmc.c.html#fn-382" data-pop="static int aw_mmc_attach(device_t dev)">aw_mmc_attach</a> <code>sys/arm/allwinner/aw_mmc.c</code></li><li><a href="aw_mmc.c.p2.html#fn-730" data-pop="static int aw_mmc_init(struct aw_mmc_softc *sc)">aw_mmc_init</a> <code>sys/arm/allwinner/aw_mmc.c</code></li><li><a href="aw_mmc.c.p3.html#fn-1303" data-pop="static int aw_mmc_update_ios(device_t bus, device_t child)">aw_mmc_update_ios</a> <code>sys/arm/allwinner/aw_mmc.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../arm/generic_timer.c.html#fn-889" data-pop="void DELAY(int usec)">DELAY</a> <code>sys/arm/arm/generic_timer.c</code></li><li><a href="../../x86/x86/delay.c.html#fn-109" data-pop="void DELAY(int n)">DELAY</a> <code>sys/x86/x86/delay.c</code></li><li><a href="../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-730">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">aw_mmc_init</h3>
+          <div class="function-sig"><code>static int aw_mmc_init(struct <a class="ref sym-ref" href="aw_mmc.c.html#L137" title="aw_mmc_softc" data-pop="struct aw_mmc_softc&#10;sys/arm/allwinner/aw_mmc.c:137&#10;struct aw_mmc_softc { ... }&#10;Layout: sizeof 528 B, align 8, 26 fields">aw_mmc_softc</a> *sc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L730">line 730</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Full controller initialisation performed when the card is powered up (<a class="ref sym-ref" href="aw_mmc.c.p3.html#fn-1303" title="aw_mmc_update_ios" data-pop="function aw_mmc_update_ios&#10;sys/arm/allwinner/aw_mmc.c:1303&#10;static int aw_mmc_update_ios(device_t bus, device_t child)">aw_mmc_update_ios</a>() with power_up). It resets the block, sets the data and response timeout limits, unmasks all interrupts, clears any pending status, writes the vendor-specific debug and function-select values, clears IDST, and finally enables interrupts while clearing the FIFO access mode and the wait-for-memory-access bit so the CPU does not stall on FIFO accesses.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="aw_mmc.c.html#L185"><code>sys/arm/allwinner/aw_mmc.c:185</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="aw_mmc.c.p3.html#fn-1303" data-pop="static int aw_mmc_update_ios(device_t bus, device_t child)">aw_mmc_update_ios</a> <code>sys/arm/allwinner/aw_mmc.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="aw_mmc.c.p2.html#fn-709" data-pop="static int aw_mmc_reset(struct aw_mmc_softc *sc)">aw_mmc_reset</a> <code>sys/arm/allwinner/aw_mmc.c</code></li><li><a href="../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-769">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">aw_mmc_req_done</h3>
+          <div class="function-sig"><code>static void aw_mmc_req_done(struct <a class="ref sym-ref" href="aw_mmc.c.html#L137" title="aw_mmc_softc" data-pop="struct aw_mmc_softc&#10;sys/arm/allwinner/aw_mmc.c:137&#10;struct aw_mmc_softc { ... }&#10;Layout: sizeof 528 B, align 8, 26 fields">aw_mmc_softc</a> *sc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L769">line 769</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Completes the current request. Called with sc-&gt;aw_mtx held from <a class="ref sym-ref" href="aw_mmc.c.p2.html#fn-827" title="aw_mmc_req_ok" data-pop="function aw_mmc_req_ok&#10;sys/arm/allwinner/aw_mmc.c:827&#10;static void aw_mmc_req_ok(struct aw_mmc_softc *sc)">aw_mmc_req_ok</a>(), from the error paths of aw_mmc_intr() and from aw_mmc_timeout(). On a command error it resets the FIFO and DMA engines, waits for the reset bit to clear and reprograms the clock at 1 MHz before giving up. It then clears the per-request state, stops the timeout callout (unless the kernel is dumping, in which case the callout may already be gone) and hands the request back: <a class="ref sym-ref" href="../../cam/cam_xpt.c.p8.html#fn-4484" title="xpt_done" data-pop="function xpt_done&#10;sys/cam/cam_xpt.c:4484&#10;void xpt_done(union ccb *done_ccb)">xpt_done</a>() for the CAM path, or req-&gt;done() for the mmcbr path. Clearing sc-&gt;ccb / sc-&gt;aw_req before the completion callback is what allows a new request to be accepted.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="aw_mmc.c.p2.html#fn-827" data-pop="static void aw_mmc_req_ok(struct aw_mmc_softc *sc)">aw_mmc_req_ok</a> <code>sys/arm/allwinner/aw_mmc.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">8</span></div>
+          <ul><li><a href="../arm/generic_timer.c.html#fn-889" data-pop="void DELAY(int usec)">DELAY</a> <code>sys/arm/arm/generic_timer.c</code></li><li><a href="../../x86/x86/delay.c.html#fn-109" data-pop="void DELAY(int n)">DELAY</a> <code>sys/x86/x86/delay.c</code></li><li><a href="../../kern/kern_timeout.c.p2.html#fn-1105" data-pop="int _callout_stop_safe(struct callout *c, int flags)">_callout_stop_safe</a> <code>sys/kern/kern_timeout.c</code></li><li><a href="aw_mmc.c.p3.html#fn-1225" data-pop="static int aw_mmc_update_clock(struct aw_mmc_softc *sc, uint32_t clkon)">aw_mmc_update_clock</a> <code>sys/arm/allwinner/aw_mmc.c</code></li><li><a href="../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li><li><a href="../../../stand/kshim/bsd_kernel.c.html#fn-512" data-pop="void callout_stop(struct callout *c)">callout_stop</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../cam/cam_xpt.c.p8.html#fn-4484" data-pop="void xpt_done(union ccb *done_ccb)">xpt_done</a> <code>sys/cam/cam_xpt.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-827">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">aw_mmc_req_ok</h3>
+          <div class="function-sig"><code>static void aw_mmc_req_ok(struct <a class="ref sym-ref" href="aw_mmc.c.html#L137" title="aw_mmc_softc" data-pop="struct aw_mmc_softc&#10;sys/arm/allwinner/aw_mmc.c:137&#10;struct aw_mmc_softc { ... }&#10;Layout: sizeof 528 B, align 8, 26 fields">aw_mmc_softc</a> *sc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L827">line 827</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Normal completion path, reached from aw_mmc_intr() once all the interrupts the request waits for have arrived. It first waits up to about one second for the card to stop driving DAT0 busy, then collects the response words (four for a 136-bit R2 response, one otherwise) and finally checks that the whole buffer was transferred using the residual word count reported by the controller.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../arm/generic_timer.c.html#fn-889" data-pop="void DELAY(int usec)">DELAY</a> <code>sys/arm/arm/generic_timer.c</code></li><li><a href="../../x86/x86/delay.c.html#fn-109" data-pop="void DELAY(int n)">DELAY</a> <code>sys/x86/x86/delay.c</code></li><li><a href="aw_mmc.c.p2.html#fn-769" data-pop="static void aw_mmc_req_done(struct aw_mmc_softc *sc)">aw_mmc_req_done</a> <code>sys/arm/allwinner/aw_mmc.c</code></li><li><a href="../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-866">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">set_mmc_error</h3>
+          <div class="function-sig"><code>static inline void set_mmc_error(struct <a class="ref sym-ref" href="aw_mmc.c.html#L137" title="aw_mmc_softc" data-pop="struct aw_mmc_softc&#10;sys/arm/allwinner/aw_mmc.c:137&#10;struct aw_mmc_softc { ... }&#10;Layout: sizeof 528 B, align 8, 26 fields">aw_mmc_softc</a> *sc, int error_code)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L866">line 866</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Small helper that stores an MMC error code into whichever request structure the build uses, so the error paths in aw_mmc_intr() and aw_mmc_timeout() do not have to repeat the MMCCAM conditional.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-895">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">aw_mmc_print_error</h3>
+          <div class="function-sig"><code>static void aw_mmc_print_error(uint32_t <a class="ref sym-ref" href="../../dev/mrsas/mrsas.h.html#L139" title="err" data-pop="enum err&#10;sys/dev/mrsas/mrsas.h:139&#10;enum err { ... }">err</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L895">line 895</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Decodes the raw interrupt status register into a human-readable list of error bits for the debug log. It uses <a class="ref sym-ref" href="../../kern/subr_prf.c.html#fn-391" title="printf" data-pop="function printf&#10;sys/kern/subr_prf.c:391&#10;int printf(const char *fmt, ...)&#10;Attributes: UnexposedAttr">printf</a>() rather than <a class="ref sym-ref" href="../../kern/subr_bus.c.p4.html#fn-2006" title="device_printf" data-pop="function device_printf&#10;sys/kern/subr_bus.c:2006&#10;int device_printf(device_t dev, const char * fmt, ...)&#10;Attributes: UnexposedAttr">device_printf</a>() because it is also useful from contexts where the device name is not wanted.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="aw_mmc.c.html#L190"><code>sys/arm/allwinner/aw_mmc.c:190</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-996">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">aw_mmc_request</h3>
+          <div class="function-sig"><code>static int aw_mmc_request(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> bus, <a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> child, struct <a class="ref sym-ref" href="../../dev/mmc/mmcreg.h.html#L205" title="mmc_request" data-pop="struct mmc_request&#10;sys/dev/mmc/mmcreg.h:205&#10;struct mmc_request { ... }&#10;Layout: sizeof 40 B, align 8, 5 fields">mmc_request</a> *req)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L996">line 996</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Starts one MMC command. In the mmcbr build it is called by the MMC bridge with a struct <a class="ref sym-ref" href="../../dev/mmc/mmcreg.h.html#L205" title="mmc_request" data-pop="struct mmc_request&#10;sys/dev/mmc/mmcreg.h:205&#10;struct mmc_request { ... }&#10;Layout: sizeof 40 B, align 8, 5 fields">mmc_request</a>; in the MMCCAM build it is called by <a class="ref sym-ref" href="aw_mmc.c.html#fn-289" title="aw_mmc_cam_request" data-pop="function aw_mmc_cam_request&#10;sys/arm/allwinner/aw_mmc.c:289&#10;static int aw_mmc_cam_request(device_t dev, union ccb *ccb)">aw_mmc_cam_request</a>() with req == NULL and takes the command from sc-&gt;ccb. It builds the CMDR word from the command flags, programs the block size and byte count, selects the interrupts to wait for, arms the timeout callout and finally writes CMDR to launch the transfer. The function always returns 0 once the command is issued; errors are reported later through the command's error field.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="aw_mmc.c.html#L192"><code>sys/arm/allwinner/aw_mmc.c:192</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="aw_mmc.c.html#fn-289" data-pop="static int aw_mmc_cam_request(device_t dev, union ccb *ccb)">aw_mmc_cam_request</a> <code>sys/arm/allwinner/aw_mmc.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">10</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="aw_mmc.c.p2.html#fn-648" data-pop="static int aw_mmc_prepare_dma(struct aw_mmc_softc *sc)">aw_mmc_prepare_dma</a> <code>sys/arm/allwinner/aw_mmc.c</code></li><li><a href="../../../stand/kshim/bsd_kernel.c.html#fn-497" data-pop="void callout_reset(struct callout *c, int to_ticks, void (*func) (void *), void *arg)">callout_reset</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../../kern/kern_timeout.c.p2.html#fn-956" data-pop="int callout_reset_sbt_on(struct callout *c, sbintime_t sbt, sbintime_t prec, callout_func_t *ftn, void *arg, int cpu, int flags)">callout_reset_sbt_on</a> <code>sys/kern/kern_timeout.c</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../sys/libkern.h.html#fn-93" data-pop="static __inline u_int min(u_int a, u_int b)">min</a> <code>sys/sys/libkern.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1109">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">aw_mmc_read_ivar</h3>
+          <div class="function-sig"><code>static int aw_mmc_read_ivar(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> bus, <a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> child, int which, uintptr_t *result)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1109">line 1109</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>BUS_READ_IVAR implementation. The mmc child device reads its configuration from the parent controller through these ivars; the values come from sc-&gt;aw_host (populated by the MMC layer or by <a class="ref sym-ref" href="../../dev/mmc/mmc_fdt_helpers.c.html#fn-48" title="mmc_fdt_parse" data-pop="function mmc_fdt_parse&#10;sys/dev/mmc/mmc_fdt_helpers.c:48&#10;int mmc_fdt_parse(device_t dev, phandle_t node, struct mmc_helper *helper, struct mmc_host *host)">mmc_fdt_parse</a>()) and from the per-SoC <a class="ref sym-ref" href="aw_mmc.c.html#L85" title="aw_mmc_conf" data-pop="struct aw_mmc_conf&#10;sys/arm/allwinner/aw_mmc.c:85&#10;struct aw_mmc_conf { ... }&#10;Layout: sizeof 12 B, align 4, 6 fields">aw_mmc_conf</a>. Unknown ivars return EINVAL so the caller can fall back.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1173">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">aw_mmc_write_ivar</h3>
+          <div class="function-sig"><code>static int aw_mmc_write_ivar(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> bus, <a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> child, int which, uintptr_t value)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1173">line 1173</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>BUS_WRITE_IVAR implementation, the mirror of <a class="ref sym-ref" href="aw_mmc.c.p2.html#fn-1109" title="aw_mmc_read_ivar" data-pop="function aw_mmc_read_ivar&#10;sys/arm/allwinner/aw_mmc.c:1109&#10;static int aw_mmc_read_ivar(device_t bus, device_t child, int which, uintptr_t *result)">aw_mmc_read_ivar</a>(). It only accepts the fields the MMC layer is allowed to change (bus mode, width, chip select, clock, power mode, voltages, timing, host mode and OCR); the capability and limit ivars are explicitly read-only and return EINVAL.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">11 of 28 functions on lines 601–1,200</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="aw_mmc.c.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="aw_mmc.c.html?view=functions">1</a><span class="pager-num current" aria-current="page">2</span><a class="pager-num" href="aw_mmc.c.p3.html?view=functions">3</a>
+    <a class="pager-btn" href="aw_mmc.c.p3.html?view=functions" rel="next">Next →</a>
+  </div>
+</nav>
+

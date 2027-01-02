@@ -1,0 +1,489 @@
+
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">15 of 46 functions on lines 601–1,200</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="if_awg.c.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="if_awg.c.html?view=functions">1</a><span class="pager-num current" aria-current="page">2</span><a class="pager-num" href="if_awg.c.p3.html?view=functions">3</a><a class="pager-num" href="if_awg.c.p4.html?view=functions">4</a>
+    <a class="pager-btn" href="if_awg.c.p3.html?view=functions" rel="next">Next →</a>
+  </div>
+</nav>
+
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-602">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">awg_encap</h3>
+          <div class="function-sig"><code>static int awg_encap(struct <a class="ref sym-ref" href="if_awg.c.html#L191" title="awg_softc" data-pop="struct awg_softc&#10;sys/arm/allwinner/if_awg.c:191&#10;struct awg_softc { ... }&#10;Layout: sizeof 20768 B, align 8, 14 fields">awg_softc</a> *sc, struct <a class="ref sym-ref" href="../../sys/mbuf.h.html#L329" title="mbuf" data-pop="struct mbuf&#10;sys/sys/mbuf.h:329&#10;struct mbuf { ... }&#10;Layout: sizeof 256 B, align 8, 28 fields">mbuf</a> **mp)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L602">line 602</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Builds one or more TX descriptors for the mbuf chain at *mp and advances sc-&gt;tx.cur. It maps the chain with <a class="ref sym-ref" href="../../kern/subr_bus_dma.c.html#fn-402" title="bus_dmamap_load_mbuf_sg" data-pop="function bus_dmamap_load_mbuf_sg&#10;sys/kern/subr_bus_dma.c:402&#10;int bus_dmamap_load_mbuf_sg(bus_dma_tag_t dmat, bus_dmamap_t map, struct mbuf *m0, bus_dma_segment_t *segs, int *nsegs, int flags)">bus_dmamap_load_mbuf_sg</a>(); if the chain has more than <a class="ref sym-ref" href="if_awg.c.html#L90" title="TX_MAX_SEGS" data-pop="macro TX_MAX_SEGS&#10;sys/arm/allwinner/if_awg.c:90&#10;#define TX_MAX_SEGS 20">TX_MAX_SEGS</a> segments the load returns EFBIG and the chain is collapsed with <a class="ref sym-ref" href="../../kern/uipc_mbuf.c.p3.html#fn-1682" title="m_collapse" data-pop="function m_collapse&#10;sys/kern/uipc_mbuf.c:1682&#10;struct mbuf * m_collapse(struct mbuf *m0, int how, int maxfrags)">m_collapse</a>(), which may free the original mbuf and return a new one, hence the *mp round-trip. The function then fills descriptors for each segment, requests a completion interrupt on the last one once <a class="ref sym-ref" href="if_awg.c.html#L135" title="awg_tx_interval" data-pop="variable awg_tx_interval&#10;sys/arm/allwinner/if_awg.c:135&#10;static int awg_tx_interval = TX_INTERVAL_DEFAULT;">awg_tx_interval</a> descriptors have accumulated, and finally publishes the chain by setting <a class="ref sym-ref" href="if_awgreg.h.html#L126" title="TX_DESC_CTL" data-pop="macro TX_DESC_CTL&#10;sys/arm/allwinner/if_awgreg.h:126&#10;#define TX_DESC_CTL (1 &lt;&lt; 31)">TX_DESC_CTL</a> (the owner bit) in the first descriptor only after the whole chain is written, so the DMA engine can never see a partially built chain. On success the caller owns nothing: the mbuf is retained in sc-&gt;tx.buf_map[] until <a class="ref sym-ref" href="if_awg.c.p3.html#fn-1279" title="awg_txeof" data-pop="function awg_txeof&#10;sys/arm/allwinner/if_awg.c:1279&#10;static void awg_txeof(struct awg_softc *sc)">awg_txeof</a>() frees it. Returns 0, ENOMEM, ENOBUFS or the DMA error.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="if_awg.c.p2.html#fn-958" data-pop="static void awg_start_locked(struct awg_softc *sc)">awg_start_locked</a> <code>sys/arm/allwinner/if_awg.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">9</span></div>
+          <ul><li><a href="../../kern/subr_bus_dma.c.html#fn-402" data-pop="int bus_dmamap_load_mbuf_sg(bus_dma_tag_t dmat, bus_dmamap_t map, struct mbuf *m0, bus_dma_segment_t *segs, int *nsegs, int flags)">bus_dmamap_load_mbuf_sg</a> <code>sys/kern/subr_bus_dma.c</code></li><li><a href="../arm/busdma_machdep.c.html#fn-1176" data-pop="void bus_dmamap_sync(bus_dma_tag_t dmat, bus_dmamap_t map, bus_dmasync_op_t op)">bus_dmamap_sync</a> <code>sys/arm/arm/busdma_machdep.c</code></li><li><a href="../../riscv/include/bus_dma.h.html#fn-77" data-pop="static inline void bus_dmamap_sync(bus_dma_tag_t dmat, bus_dmamap_t map, bus_dmasync_op_t op)">bus_dmamap_sync</a> <code>sys/riscv/include/bus_dma.h</code></li><li><a href="../arm/busdma_machdep.c.html#fn-1077" data-pop="void bus_dmamap_unload(bus_dma_tag_t dmat, bus_dmamap_t map)">bus_dmamap_unload</a> <code>sys/arm/arm/busdma_machdep.c</code></li><li><a href="../../riscv/include/bus_dma.h.html#fn-68" data-pop="static inline void bus_dmamap_unload(bus_dma_tag_t dmat, bus_dmamap_t map)">bus_dmamap_unload</a> <code>sys/riscv/include/bus_dma.h</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../kern/uipc_mbuf.c.p3.html#fn-1682" data-pop="struct mbuf * m_collapse(struct mbuf *m0, int how, int maxfrags)">m_collapse</a> <code>sys/kern/uipc_mbuf.c</code></li><li><a href="../../kern/kern_mbuf.c.p3.html#fn-1603" data-pop="void m_freem(struct mbuf *mb)">m_freem</a> <code>sys/kern/kern_mbuf.c</code></li><li><a href="../../netpfil/ipfw/test/test_dn_sched.c.html#fn-9" data-pop="void m_freem(struct mbuf *m)">m_freem</a> <code>sys/netpfil/ipfw/test/test_dn_sched.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-707">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">awg_clean_txbuf</h3>
+          <div class="function-sig"><code>static void awg_clean_txbuf(struct <a class="ref sym-ref" href="if_awg.c.html#L191" title="awg_softc" data-pop="struct awg_softc&#10;sys/arm/allwinner/if_awg.c:191&#10;struct awg_softc { ... }&#10;Layout: sizeof 20768 B, align 8, 14 fields">awg_softc</a> *sc, int index)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L707">line 707</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Reclaims one TX descriptor: decrements sc-&gt;tx.queued, and if the slot still holds an mbuf, performs the POSTWRITE <a class="ref sym-ref" href="../arm/busdma_machdep.c.html#fn-1176" title="bus_dmamap_sync" data-pop="function bus_dmamap_sync&#10;sys/arm/arm/busdma_machdep.c:1176&#10;void bus_dmamap_sync(bus_dma_tag_t dmat, bus_dmamap_t map, bus_dmasync_op_t op)">bus_dmamap_sync</a>(), unloads the mapping and frees the mbuf. Called from <a class="ref sym-ref" href="if_awg.c.p3.html#fn-1279" title="awg_txeof" data-pop="function awg_txeof&#10;sys/arm/allwinner/if_awg.c:1279&#10;static void awg_txeof(struct awg_softc *sc)">awg_txeof</a>() for completed frames and from <a class="ref sym-ref" href="if_awg.c.p2.html#fn-1049" title="awg_stop" data-pop="function awg_stop&#10;sys/arm/allwinner/if_awg.c:1049&#10;static void awg_stop(struct awg_softc *sc)">awg_stop</a>() to discard frames that were never transmitted.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="if_awg.c.p2.html#fn-1049" data-pop="static void awg_stop(struct awg_softc *sc)">awg_stop</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="if_awg.c.p3.html#fn-1279" data-pop="static void awg_txeof(struct awg_softc *sc)">awg_txeof</a> <code>sys/arm/allwinner/if_awg.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../arm/busdma_machdep.c.html#fn-1176" data-pop="void bus_dmamap_sync(bus_dma_tag_t dmat, bus_dmamap_t map, bus_dmasync_op_t op)">bus_dmamap_sync</a> <code>sys/arm/arm/busdma_machdep.c</code></li><li><a href="../../riscv/include/bus_dma.h.html#fn-77" data-pop="static inline void bus_dmamap_sync(bus_dma_tag_t dmat, bus_dmamap_t map, bus_dmasync_op_t op)">bus_dmamap_sync</a> <code>sys/riscv/include/bus_dma.h</code></li><li><a href="../arm/busdma_machdep.c.html#fn-1077" data-pop="void bus_dmamap_unload(bus_dma_tag_t dmat, bus_dmamap_t map)">bus_dmamap_unload</a> <code>sys/arm/arm/busdma_machdep.c</code></li><li><a href="../../riscv/include/bus_dma.h.html#fn-68" data-pop="static inline void bus_dmamap_unload(bus_dma_tag_t dmat, bus_dmamap_t map)">bus_dmamap_unload</a> <code>sys/riscv/include/bus_dma.h</code></li><li><a href="../../kern/kern_mbuf.c.p3.html#fn-1603" data-pop="void m_freem(struct mbuf *mb)">m_freem</a> <code>sys/kern/kern_mbuf.c</code></li><li><a href="../../netpfil/ipfw/test/test_dn_sched.c.html#fn-9" data-pop="void m_freem(struct mbuf *m)">m_freem</a> <code>sys/netpfil/ipfw/test/test_dn_sched.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-724">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">awg_setup_rxdesc</h3>
+          <div class="function-sig"><code>static void awg_setup_rxdesc(struct <a class="ref sym-ref" href="if_awg.c.html#L191" title="awg_softc" data-pop="struct awg_softc&#10;sys/arm/allwinner/if_awg.c:191&#10;struct awg_softc { ... }&#10;Layout: sizeof 20768 B, align 8, 14 fields">awg_softc</a> *sc, int index, <a class="ref sym-ref" href="../include/_bus.h.html#L19" title="bus_addr_t" data-pop="typedef bus_addr_t&#10;sys/arm/include/_bus.h:19&#10;typedef u_long bus_addr_t;&#10;Alias: bus_addr_t → u_long → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">bus_addr_t</a> paddr)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L724">line 724</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Arms one RX descriptor with the physical address of its buffer, a size of MCLBYTES-1 (the maximum frame the buffer can hold) and <a class="ref sym-ref" href="if_awgreg.h.html#L139" title="RX_DESC_CTL" data-pop="macro RX_DESC_CTL&#10;sys/arm/allwinner/if_awgreg.h:139&#10;#define RX_DESC_CTL (1 &lt;&lt; 31)">RX_DESC_CTL</a>, which hands ownership to the DMA engine.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="if_awg.c.p2.html#fn-744" data-pop="static int awg_newbuf_rx(struct awg_softc *sc, int index)">awg_newbuf_rx</a> <code>sys/arm/allwinner/if_awg.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-737">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">awg_reuse_rxdesc</h3>
+          <div class="function-sig"><code>static void awg_reuse_rxdesc(struct <a class="ref sym-ref" href="if_awg.c.html#L191" title="awg_softc" data-pop="struct awg_softc&#10;sys/arm/allwinner/if_awg.c:191&#10;struct awg_softc { ... }&#10;Layout: sizeof 20768 B, align 8, 14 fields">awg_softc</a> *sc, int index)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L737">line 737</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Returns an RX descriptor to the hardware by re-setting <a class="ref sym-ref" href="if_awgreg.h.html#L139" title="RX_DESC_CTL" data-pop="macro RX_DESC_CTL&#10;sys/arm/allwinner/if_awgreg.h:139&#10;#define RX_DESC_CTL (1 &lt;&lt; 31)">RX_DESC_CTL</a> without changing its address or buffer. Used when a frame was received but discarded, or when <a class="ref sym-ref" href="if_awg.c.p2.html#fn-1049" title="awg_stop" data-pop="function awg_stop&#10;sys/arm/allwinner/if_awg.c:1049&#10;static void awg_stop(struct awg_softc *sc)">awg_stop</a>() re-arms descriptors that were never filled.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="if_awg.c.p2.html#fn-1189" data-pop="static int awg_rxintr(struct awg_softc *sc)">awg_rxintr</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="if_awg.c.p2.html#fn-1049" data-pop="static void awg_stop(struct awg_softc *sc)">awg_stop</a> <code>sys/arm/allwinner/if_awg.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-744">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">awg_newbuf_rx</h3>
+          <div class="function-sig"><code>static int awg_newbuf_rx(struct <a class="ref sym-ref" href="if_awg.c.html#L191" title="awg_softc" data-pop="struct awg_softc&#10;sys/arm/allwinner/if_awg.c:191&#10;struct awg_softc { ... }&#10;Layout: sizeof 20768 B, align 8, 14 fields">awg_softc</a> *sc, int index)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L744">line 744</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Allocates a fresh cluster mbuf and installs it into RX descriptor index, replacing whatever was there. The mbuf is sized to the full external cluster and advanced by <a class="ref sym-ref" href="../../dev/e1000/if_em.h.html#L247" title="ETHER_ALIGN" data-pop="macro ETHER_ALIGN&#10;sys/dev/e1000/if_em.h:247&#10;#define ETHER_ALIGN 2">ETHER_ALIGN</a> so the received Ethernet header lands on an aligned boundary. The spare <a class="ref sym-ref" href="../../sys/_bus_dma.h.html#L50" title="bus_dmamap_t" data-pop="typedef bus_dmamap_t&#10;sys/sys/_bus_dma.h:50&#10;typedef struct bus_dmamap *bus_dmamap_t;&#10;Canonical: struct bus_dmamap * (sizeof 8 B, align 8 B)">bus_dmamap_t</a> is loaded with the new buffer and then swapped into buf_map[], returning the old map to the spare pool; the old buffer is only unmapped after a POSTREAD sync. Returns ENOBUFS if the mbuf or the DMA map cannot be obtained, in which case the caller leaves the descriptor unowned and counts a queue drop.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="if_awg.c.p2.html#fn-1189" data-pop="static int awg_rxintr(struct awg_softc *sc)">awg_rxintr</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="if_awg.c.p2.html#fn-790" data-pop="static int awg_setup_dma(device_t dev)">awg_setup_dma</a> <code>sys/arm/allwinner/if_awg.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">10</span></div>
+          <ul><li><a href="if_awg.c.p2.html#fn-724" data-pop="static void awg_setup_rxdesc(struct awg_softc *sc, int index, bus_addr_t paddr)">awg_setup_rxdesc</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="../../kern/subr_bus_dma.c.html#fn-402" data-pop="int bus_dmamap_load_mbuf_sg(bus_dma_tag_t dmat, bus_dmamap_t map, struct mbuf *m0, bus_dma_segment_t *segs, int *nsegs, int flags)">bus_dmamap_load_mbuf_sg</a> <code>sys/kern/subr_bus_dma.c</code></li><li><a href="../arm/busdma_machdep.c.html#fn-1176" data-pop="void bus_dmamap_sync(bus_dma_tag_t dmat, bus_dmamap_t map, bus_dmasync_op_t op)">bus_dmamap_sync</a> <code>sys/arm/arm/busdma_machdep.c</code></li><li><a href="../../riscv/include/bus_dma.h.html#fn-77" data-pop="static inline void bus_dmamap_sync(bus_dma_tag_t dmat, bus_dmamap_t map, bus_dmasync_op_t op)">bus_dmamap_sync</a> <code>sys/riscv/include/bus_dma.h</code></li><li><a href="../arm/busdma_machdep.c.html#fn-1077" data-pop="void bus_dmamap_unload(bus_dma_tag_t dmat, bus_dmamap_t map)">bus_dmamap_unload</a> <code>sys/arm/arm/busdma_machdep.c</code></li><li><a href="../../riscv/include/bus_dma.h.html#fn-68" data-pop="static inline void bus_dmamap_unload(bus_dma_tag_t dmat, bus_dmamap_t map)">bus_dmamap_unload</a> <code>sys/riscv/include/bus_dma.h</code></li><li><a href="../../kern/uipc_mbuf.c.p2.html#fn-824" data-pop="void m_adj(struct mbuf *mp, int req_len)">m_adj</a> <code>sys/kern/uipc_mbuf.c</code></li><li><a href="../../kern/kern_mbuf.c.p3.html#fn-1603" data-pop="void m_freem(struct mbuf *mb)">m_freem</a> <code>sys/kern/kern_mbuf.c</code></li><li><a href="../../netpfil/ipfw/test/test_dn_sched.c.html#fn-9" data-pop="void m_freem(struct mbuf *m)">m_freem</a> <code>sys/netpfil/ipfw/test/test_dn_sched.c</code></li><li><a href="../../sys/mbuf.h.p2.html#fn-1053" data-pop="static __inline struct mbuf * m_getcl(int how, short type, int flags)">m_getcl</a> <code>sys/sys/mbuf.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-782">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">awg_dmamap_cb</h3>
+          <div class="function-sig"><code>static void awg_dmamap_cb(void *arg, <a class="ref sym-ref" href="../../sys/bus_dma.h.html#L137" title="bus_dma_segment_t" data-pop="typedef bus_dma_segment_t&#10;sys/sys/bus_dma.h:137&#10;typedef struct bus_dma_segment { bus_addr_t ds_addr; /* DMA address */ bus_size_t ds_len; /* length of transfer */ } bus_dma_segment_t;&#10;Canonical: struct bus_dma_segment (sizeof 1 B, align 1 B)">bus_dma_segment_t</a> *segs, int nseg, int error)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L782">line 782</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="../../kern/subr_bus_dma.c.html#fn-325" title="bus_dmamap_load" data-pop="function bus_dmamap_load&#10;sys/kern/subr_bus_dma.c:325&#10;int bus_dmamap_load(bus_dma_tag_t dmat, bus_dmamap_t map, void *buf, bus_size_t buflen, bus_dmamap_callback_t *callback, void *callback_arg, int flags)">bus_dmamap_load</a>() completion callback used for the descriptor rings. It records the single physical address of the ring in *arg; on error it leaves the caller's value untouched so the failure is visible to <a class="ref sym-ref" href="if_awg.c.p2.html#fn-790" title="awg_setup_dma" data-pop="function awg_setup_dma&#10;sys/arm/allwinner/if_awg.c:790&#10;static int awg_setup_dma(device_t dev)">awg_setup_dma</a>().</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="if_awg.c.p2.html#L822"><code>sys/arm/allwinner/if_awg.c:822</code> · awg_setup_dma()</a><a class="man-link" href="if_awg.c.p2.html#L884"><code>sys/arm/allwinner/if_awg.c:884</code> · awg_setup_dma()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-790">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">awg_setup_dma</h3>
+          <div class="function-sig"><code>static int awg_setup_dma(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L790">line 790</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Builds both DMA rings. For each of TX and RX it creates a <a class="ref sym-ref" href="../../sys/_bus_dma.h.html#L43" title="bus_dma_tag_t" data-pop="typedef bus_dma_tag_t&#10;sys/sys/_bus_dma.h:43&#10;typedef struct bus_dma_tag *bus_dma_tag_t;&#10;Canonical: struct bus_dma_tag * (sizeof 8 B, align 8 B)">bus_dma_tag_t</a>, allocates the descriptor ring with <a class="ref sym-ref" href="../arm/busdma_machdep.c.html#fn-653" title="bus_dmamem_alloc" data-pop="function bus_dmamem_alloc&#10;sys/arm/arm/busdma_machdep.c:653&#10;int bus_dmamem_alloc(bus_dma_tag_t dmat, void **vaddr, int flags, bus_dmamap_t *mapp)">bus_dmamem_alloc</a>() (COHERENT|WAITOK|ZERO so the CPU and DMA see the same memory without explicit syncs for the ring itself), loads it to obtain desc_ring_paddr, and chains the descriptors by writing each next field with the physical address of the following descriptor. It then creates a buffer tag (TX allows <a class="ref sym-ref" href="if_awg.c.html#L90" title="TX_MAX_SEGS" data-pop="macro TX_MAX_SEGS&#10;sys/arm/allwinner/if_awg.c:90&#10;#define TX_MAX_SEGS 20">TX_MAX_SEGS</a> segments per mbuf, RX exactly one MCLBYTES buffer), creates one <a class="ref sym-ref" href="../../sys/_bus_dma.h.html#L50" title="bus_dmamap_t" data-pop="typedef bus_dmamap_t&#10;sys/sys/_bus_dma.h:50&#10;typedef struct bus_dmamap *bus_dmamap_t;&#10;Canonical: struct bus_dmamap * (sizeof 8 B, align 8 B)">bus_dmamap_t</a> per descriptor, primes every RX descriptor with <a class="ref sym-ref" href="if_awg.c.p2.html#fn-744" title="awg_newbuf_rx" data-pop="function awg_newbuf_rx&#10;sys/arm/allwinner/if_awg.c:744&#10;static int awg_newbuf_rx(struct awg_softc *sc, int index)">awg_newbuf_rx</a>(), syncs the RX ring for the device and finally writes the two ring base addresses to <a class="ref sym-ref" href="if_awgreg.h.html#L72" title="EMAC_TX_DMA_LIST" data-pop="macro EMAC_TX_DMA_LIST&#10;sys/arm/allwinner/if_awgreg.h:72&#10;#define EMAC_TX_DMA_LIST 0x20">EMAC_TX_DMA_LIST</a> and <a class="ref sym-ref" href="if_awgreg.h.html#L83" title="EMAC_RX_DMA_LIST" data-pop="macro EMAC_RX_DMA_LIST&#10;sys/arm/allwinner/if_awgreg.h:83&#10;#define EMAC_RX_DMA_LIST 0x34">EMAC_RX_DMA_LIST</a>. Failures are reported with <a class="ref sym-ref" href="../../kern/subr_bus.c.p4.html#fn-2006" title="device_printf" data-pop="function device_printf&#10;sys/kern/subr_bus.c:2006&#10;int device_printf(device_t dev, const char * fmt, ...)&#10;Attributes: UnexposedAttr">device_printf</a>() and returned to <a class="ref sym-ref" href="if_awg.c.p4.html#fn-1920" title="awg_attach" data-pop="function awg_attach&#10;sys/arm/allwinner/if_awg.c:1920&#10;static int awg_attach(device_t dev)">awg_attach</a>(); note that partially created tags and maps are not torn down on the error paths.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="if_awg.c.p4.html#fn-1920" data-pop="static int awg_attach(device_t dev)">awg_attach</a> <code>sys/arm/allwinner/if_awg.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">13</span></div>
+          <ul><li><a href="if_awg.c.p2.html#fn-744" data-pop="static int awg_newbuf_rx(struct awg_softc *sc, int index)">awg_newbuf_rx</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="../arm/busdma_machdep.c.html#fn-361" data-pop="int bus_dma_tag_create(bus_dma_tag_t parent, bus_size_t alignment, bus_addr_t boundary, bus_addr_t lowaddr, bus_addr_t highaddr, bus_dma_filter_t *filter, void *filterarg, bus_size_t maxsize, int nsegments, bus_size_t maxsegsz, int flags, bus_dma_lock_t *lockfunc, void *lockfuncarg, bus_dma_tag_t *d...">bus_dma_tag_create</a> <code>sys/arm/arm/busdma_machdep.c</code></li><li><a href="../../riscv/riscv/busdma_machdep.c.html#fn-115" data-pop="int bus_dma_tag_create(bus_dma_tag_t parent, bus_size_t alignment, bus_addr_t boundary, bus_addr_t lowaddr, bus_addr_t highaddr, bus_dma_filter_t *filter, void *filterarg, bus_size_t maxsize, int nsegments, bus_size_t maxsegsz, int flags, bus_dma_lock_t *lockfunc, void *lockfuncarg, bus_dma_tag_t *d...">bus_dma_tag_create</a> <code>sys/riscv/riscv/busdma_machdep.c</code></li><li><a href="../arm/busdma_machdep.c.html#fn-591" data-pop="int bus_dmamap_create(bus_dma_tag_t dmat, int flags, bus_dmamap_t *mapp)">bus_dmamap_create</a> <code>sys/arm/arm/busdma_machdep.c</code></li><li><a href="../../riscv/include/bus_dma.h.html#fn-15" data-pop="static inline int bus_dmamap_create(bus_dma_tag_t dmat, int flags, bus_dmamap_t *mapp)">bus_dmamap_create</a> <code>sys/riscv/include/bus_dma.h</code></li><li><a href="../../kern/subr_bus_dma.c.html#fn-325" data-pop="int bus_dmamap_load(bus_dma_tag_t dmat, bus_dmamap_t map, void *buf, bus_size_t buflen, bus_dmamap_callback_t *callback, void *callback_arg, int flags)">bus_dmamap_load</a> <code>sys/kern/subr_bus_dma.c</code></li><li><a href="../arm/busdma_machdep.c.html#fn-1176" data-pop="void bus_dmamap_sync(bus_dma_tag_t dmat, bus_dmamap_t map, bus_dmasync_op_t op)">bus_dmamap_sync</a> <code>sys/arm/arm/busdma_machdep.c</code></li><li><a href="../../riscv/include/bus_dma.h.html#fn-77" data-pop="static inline void bus_dmamap_sync(bus_dma_tag_t dmat, bus_dmamap_t map, bus_dmasync_op_t op)">bus_dmamap_sync</a> <code>sys/riscv/include/bus_dma.h</code></li><li><a href="../arm/busdma_machdep.c.html#fn-653" data-pop="int bus_dmamem_alloc(bus_dma_tag_t dmat, void **vaddr, int flags, bus_dmamap_t *mapp)">bus_dmamem_alloc</a> <code>sys/arm/arm/busdma_machdep.c</code></li><li><a href="../../riscv/include/bus_dma.h.html#fn-42" data-pop="static inline int bus_dmamem_alloc(bus_dma_tag_t dmat, void** vaddr, int flags, bus_dmamap_t *mapp)">bus_dmamem_alloc</a> <code>sys/riscv/include/bus_dma.h</code></li><li><a href="../../kern/subr_bus.c.p9.html#fn-5084" data-pop="bus_dma_tag_t bus_get_dma_tag(device_t dev)">bus_get_dma_tag</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-942">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">awg_dma_start_tx</h3>
+          <div class="function-sig"><code>static void awg_dma_start_tx(struct <a class="ref sym-ref" href="if_awg.c.html#L191" title="awg_softc" data-pop="struct awg_softc&#10;sys/arm/allwinner/if_awg.c:191&#10;struct awg_softc { ... }&#10;Layout: sizeof 20768 B, align 8, 14 fields">awg_softc</a> *sc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L942">line 942</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Sets <a class="ref sym-ref" href="if_awgreg.h.html#L63" title="TX_DMA_START" data-pop="macro TX_DMA_START&#10;sys/arm/allwinner/if_awgreg.h:63&#10;#define TX_DMA_START (1 &lt;&lt; 31)">TX_DMA_START</a> in <a class="ref sym-ref" href="if_awgreg.h.html#L62" title="EMAC_TX_CTL_1" data-pop="macro EMAC_TX_CTL_1&#10;sys/arm/allwinner/if_awgreg.h:62&#10;#define EMAC_TX_CTL_1 0x14">EMAC_TX_CTL_1</a>, which tells the TX DMA engine to begin fetching descriptors from the ring head. Called only from <a class="ref sym-ref" href="if_awg.c.p2.html#fn-958" title="awg_start_locked" data-pop="function awg_start_locked&#10;sys/arm/allwinner/if_awg.c:958&#10;static void awg_start_locked(struct awg_softc *sc)">awg_start_locked</a>() and only when at least one mbuf was queued, so the engine is not kicked for an empty ring.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="if_awg.c.p2.html#fn-958" data-pop="static void awg_start_locked(struct awg_softc *sc)">awg_start_locked</a> <code>sys/arm/allwinner/if_awg.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-958">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">awg_start_locked</h3>
+          <div class="function-sig"><code>static void awg_start_locked(struct <a class="ref sym-ref" href="if_awg.c.html#L191" title="awg_softc" data-pop="struct awg_softc&#10;sys/arm/allwinner/if_awg.c:191&#10;struct awg_softc { ... }&#10;Layout: sizeof 20768 B, align 8, 14 fields">awg_softc</a> *sc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L958">line 958</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Transmit path. Drains the interface send queue with <a class="ref sym-ref" href="../../net/if.c.p9.html#fn-5111" title="if_dequeue" data-pop="function if_dequeue&#10;sys/net/if.c:5111&#10;struct mbuf * if_dequeue(if_t ifp)">if_dequeue</a>(), encapsulates each mbuf with <a class="ref sym-ref" href="if_awg.c.p2.html#fn-602" title="awg_encap" data-pop="function awg_encap&#10;sys/arm/allwinner/if_awg.c:602&#10;static int awg_encap(struct awg_softc *sc, struct mbuf **mp)">awg_encap</a>() and hands a copy to bpf. It bails out immediately if the link is down or if the interface is not <a class="ref sym-ref" href="../../net/if.h.html#L145" title="IFF_DRV_RUNNING" data-pop="macro IFF_DRV_RUNNING&#10;sys/net/if.h:145&#10;#define IFF_DRV_RUNNING 0x40 /* (d) resources allocated */">IFF_DRV_RUNNING</a> or is already <a class="ref sym-ref" href="../../net/if.h.html#L149" title="IFF_DRV_OACTIVE" data-pop="macro IFF_DRV_OACTIVE&#10;sys/net/if.h:149&#10;#define IFF_DRV_OACTIVE 0x400 /* (d) tx hardware queue is full */">IFF_DRV_OACTIVE</a>. On a failure the mbuf is pushed back onto the send queue with <a class="ref sym-ref" href="../../net/if.c.p9.html#fn-5120" title="if_sendq_prepend" data-pop="function if_sendq_prepend&#10;sys/net/if.c:5120&#10;int if_sendq_prepend(if_t ifp, struct mbuf *m)">if_sendq_prepend</a>() and, in the ENOBUFS case, <a class="ref sym-ref" href="../../net/if.h.html#L149" title="IFF_DRV_OACTIVE" data-pop="macro IFF_DRV_OACTIVE&#10;sys/net/if.h:149&#10;#define IFF_DRV_OACTIVE 0x400 /* (d) tx hardware queue is full */">IFF_DRV_OACTIVE</a> is set so the stack stops queueing until <a class="ref sym-ref" href="if_awg.c.p3.html#fn-1279" title="awg_txeof" data-pop="function awg_txeof&#10;sys/arm/allwinner/if_awg.c:1279&#10;static void awg_txeof(struct awg_softc *sc)">awg_txeof</a>() clears it. If any packets were queued the descriptor ring is synced for the device and the TX DMA is started.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="if_awg.c.html#L217"><code>sys/arm/allwinner/if_awg.c:217</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">4</span></div>
+          <ul><li><a href="if_awg.c.p3.html#fn-1317" data-pop="static void awg_intr(void *arg)">awg_intr</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="if_awg.c.p3.html#fn-1344" data-pop="static int awg_poll(if_t ifp, enum poll_cmd cmd, int count)">awg_poll</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="if_awg.c.p2.html#fn-1000" data-pop="static void awg_start(if_t ifp)">awg_start</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="if_awg.c.p4.html#fn-1878" data-pop="static void awg_tick(void *softc)">awg_tick</a> <code>sys/arm/allwinner/if_awg.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">10</span></div>
+          <ul><li><a href="if_awg.c.p2.html#fn-942" data-pop="static void awg_dma_start_tx(struct awg_softc *sc)">awg_dma_start_tx</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="if_awg.c.p2.html#fn-602" data-pop="static int awg_encap(struct awg_softc *sc, struct mbuf **mp)">awg_encap</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="../../net/bpf.c.p5.html#fn-2432" data-pop="void bpf_mtap_if(if_t ifp, struct mbuf *m)">bpf_mtap_if</a> <code>sys/net/bpf.c</code></li><li><a href="../../net/bpf.c.p6.html#fn-3177" data-pop="void bpf_mtap_if(if_t ifp, struct mbuf *m)">bpf_mtap_if</a> <code>sys/net/bpf.c</code></li><li><a href="../arm/busdma_machdep.c.html#fn-1176" data-pop="void bus_dmamap_sync(bus_dma_tag_t dmat, bus_dmamap_t map, bus_dmasync_op_t op)">bus_dmamap_sync</a> <code>sys/arm/arm/busdma_machdep.c</code></li><li><a href="../../riscv/include/bus_dma.h.html#fn-77" data-pop="static inline void bus_dmamap_sync(bus_dma_tag_t dmat, bus_dmamap_t map, bus_dmasync_op_t op)">bus_dmamap_sync</a> <code>sys/riscv/include/bus_dma.h</code></li><li><a href="../../net/if.c.p9.html#fn-5111" data-pop="struct mbuf * if_dequeue(if_t ifp)">if_dequeue</a> <code>sys/net/if.c</code></li><li><a href="../../net/if.c.p8.html#fn-4603" data-pop="int if_getdrvflags(const if_t ifp)">if_getdrvflags</a> <code>sys/net/if.c</code></li><li><a href="../../net/if.c.p9.html#fn-5120" data-pop="int if_sendq_prepend(if_t ifp, struct mbuf *m)">if_sendq_prepend</a> <code>sys/net/if.c</code></li><li><a href="../../net/if.c.p8.html#fn-4594" data-pop="int if_setdrvflagbits(if_t ifp, int set_flags, int clear_flags)">if_setdrvflagbits</a> <code>sys/net/if.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1000">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">awg_start</h3>
+          <div class="function-sig"><code>static void awg_start(<a class="ref sym-ref" href="../../net/if.h.html#L668" title="if_t" data-pop="typedef if_t&#10;sys/net/if.h:668&#10;typedef struct ifnet *if_t;&#10;Canonical: struct ifnet * (sizeof 8 B, align 8 B)">if_t</a> ifp)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1000">line 1000</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="../../net/if.c.p8.html#fn-4294" title="if_start" data-pop="function if_start&#10;sys/net/if.c:4294&#10;void if_start(struct ifnet *ifp)">if_start</a> entry point installed with <a class="ref sym-ref" href="../../net/if.c.p9.html#fn-5227" title="if_setstartfn" data-pop="function if_setstartfn&#10;sys/net/if.c:5227&#10;void if_setstartfn(if_t ifp, if_start_fn_t start_fn)">if_setstartfn</a>(). It only takes sc-&gt;mtx and calls <a class="ref sym-ref" href="if_awg.c.p2.html#fn-958" title="awg_start_locked" data-pop="function awg_start_locked&#10;sys/arm/allwinner/if_awg.c:958&#10;static void awg_start_locked(struct awg_softc *sc)">awg_start_locked</a>(), which does the real work; the stack may call <a class="ref sym-ref" href="../../net/if.c.p8.html#fn-4294" title="if_start" data-pop="function if_start&#10;sys/net/if.c:4294&#10;void if_start(struct ifnet *ifp)">if_start</a>() from any context, including one that already holds the interface lock.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="if_awg.c.p4.html#L1969"><code>sys/arm/allwinner/if_awg.c:1969</code> · awg_attach()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="if_awg.c.p2.html#fn-958" data-pop="static void awg_start_locked(struct awg_softc *sc)">awg_start_locked</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="../../net/if.c.p9.html#fn-5004" data-pop="void * if_getsoftc(const if_t ifp)">if_getsoftc</a> <code>sys/net/if.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1012">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">awg_init_locked</h3>
+          <div class="function-sig"><code>static void awg_init_locked(struct <a class="ref sym-ref" href="if_awg.c.html#L191" title="awg_softc" data-pop="struct awg_softc&#10;sys/arm/allwinner/if_awg.c:191&#10;struct awg_softc { ... }&#10;Layout: sizeof 20768 B, align 8, 14 fields">awg_softc</a> *sc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1012">line 1012</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Brings the interface up: programs the address filter, the core DMA settings, enables the MAC and the DMA engines, marks the interface <a class="ref sym-ref" href="../../net/if.h.html#L145" title="IFF_DRV_RUNNING" data-pop="macro IFF_DRV_RUNNING&#10;sys/net/if.h:145&#10;#define IFF_DRV_RUNNING 0x40 /* (d) resources allocated */">IFF_DRV_RUNNING</a> (clearing <a class="ref sym-ref" href="../../net/if.h.html#L149" title="IFF_DRV_OACTIVE" data-pop="macro IFF_DRV_OACTIVE&#10;sys/net/if.h:149&#10;#define IFF_DRV_OACTIVE 0x400 /* (d) tx hardware queue is full */">IFF_DRV_OACTIVE</a>), then calls <a class="ref sym-ref" href="../../dev/mii/mii.c.html#fn-546" title="mii_mediachg" data-pop="function mii_mediachg&#10;sys/dev/mii/mii.c:546&#10;int mii_mediachg(struct mii_data *mii)">mii_mediachg</a>() to let the PHY negotiate and <a class="ref sym-ref" href="if_awg.c.html#fn-289" title="awg_miibus_statchg" data-pop="function awg_miibus_statchg&#10;sys/arm/allwinner/if_awg.c:289&#10;static void awg_miibus_statchg(device_t dev)">awg_miibus_statchg</a>() push the result into the MAC. Finally it arms the one-second stat_ch callout that drives <a class="ref sym-ref" href="if_awg.c.p4.html#fn-1878" title="awg_tick" data-pop="function awg_tick&#10;sys/arm/allwinner/if_awg.c:1878&#10;static void awg_tick(void *softc)">awg_tick</a>(). Returns immediately if the interface is already running, so it is safe to call repeatedly from <a class="ref sym-ref" href="if_awg.c.p2.html#fn-1103" title="awg_ioctl" data-pop="function awg_ioctl&#10;sys/arm/allwinner/if_awg.c:1103&#10;static int awg_ioctl(if_t ifp, u_long cmd, caddr_t data)">awg_ioctl</a>().</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="if_awg.c.p2.html#fn-1037" data-pop="static void awg_init(void *softc)">awg_init</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="if_awg.c.p2.html#fn-1103" data-pop="static int awg_ioctl(if_t ifp, u_long cmd, caddr_t data)">awg_ioctl</a> <code>sys/arm/allwinner/if_awg.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">10</span></div>
+          <ul><li><a href="if_awg.c.html#fn-472" data-pop="static void awg_enable_mac(struct awg_softc *sc, bool enable)">awg_enable_mac</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="if_awg.c.html#fn-551" data-pop="static void awg_init_dma(struct awg_softc *sc)">awg_init_dma</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="if_awg.c.html#fn-458" data-pop="static void awg_setup_core(struct awg_softc *sc)">awg_setup_core</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="if_awg.c.html#fn-421" data-pop="static void awg_setup_rxfilter(struct awg_softc *sc)">awg_setup_rxfilter</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="../../../stand/kshim/bsd_kernel.c.html#fn-497" data-pop="void callout_reset(struct callout *c, int to_ticks, void (*func) (void *), void *arg)">callout_reset</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../../kern/kern_timeout.c.p2.html#fn-956" data-pop="int callout_reset_sbt_on(struct callout *c, sbintime_t sbt, sbintime_t prec, callout_func_t *ftn, void *arg, int cpu, int flags)">callout_reset_sbt_on</a> <code>sys/kern/kern_timeout.c</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../net/if.c.p8.html#fn-4603" data-pop="int if_getdrvflags(const if_t ifp)">if_getdrvflags</a> <code>sys/net/if.c</code></li><li><a href="../../net/if.c.p8.html#fn-4594" data-pop="int if_setdrvflagbits(if_t ifp, int set_flags, int clear_flags)">if_setdrvflagbits</a> <code>sys/net/if.c</code></li><li><a href="../../dev/mii/mii.c.html#fn-546" data-pop="int mii_mediachg(struct mii_data *mii)">mii_mediachg</a> <code>sys/dev/mii/mii.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1037">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">awg_init</h3>
+          <div class="function-sig"><code>static void awg_init(void *<a class="ref sym-ref" href="../../dev/adlink/adlink.c.html#L102" title="softc" data-pop="struct softc&#10;sys/dev/adlink/adlink.c:102&#10;struct softc { ... }&#10;Layout: sizeof 104 B, align 8, 11 fields">softc</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1037">line 1037</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="../../net/if.c.p9.html#fn-5075" title="if_init" data-pop="function if_init&#10;sys/net/if.c:5075&#10;void if_init(if_t ifp, void *ctx)">if_init</a> entry point installed with <a class="ref sym-ref" href="../../net/if.c.p9.html#fn-5191" title="if_setinitfn" data-pop="function if_setinitfn&#10;sys/net/if.c:5191&#10;void if_setinitfn(if_t ifp, if_init_fn_t init_fn)">if_setinitfn</a>(). The network stack calls it (for example from <a class="ref sym-ref" href="../../net/if_ethersubr.c.p2.html#fn-1146" title="ether_ioctl" data-pop="function ether_ioctl&#10;sys/net/if_ethersubr.c:1146&#10;int ether_ioctl(struct ifnet *ifp, u_long command, caddr_t data)">ether_ioctl</a>() on SIOCSIFADDR) with the softc as its argument; it takes sc-&gt;mtx and calls <a class="ref sym-ref" href="if_awg.c.p2.html#fn-1012" title="awg_init_locked" data-pop="function awg_init_locked&#10;sys/arm/allwinner/if_awg.c:1012&#10;static void awg_init_locked(struct awg_softc *sc)">awg_init_locked</a>().</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="if_awg.c.p4.html#L1971"><code>sys/arm/allwinner/if_awg.c:1971</code> · awg_attach()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="if_awg.c.p2.html#fn-1012" data-pop="static void awg_init_locked(struct awg_softc *sc)">awg_init_locked</a> <code>sys/arm/allwinner/if_awg.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1049">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">awg_stop</h3>
+          <div class="function-sig"><code>static void awg_stop(struct <a class="ref sym-ref" href="if_awg.c.html#L191" title="awg_softc" data-pop="struct awg_softc&#10;sys/arm/allwinner/if_awg.c:191&#10;struct awg_softc { ... }&#10;Layout: sizeof 20768 B, align 8, 14 fields">awg_softc</a> *sc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1049">line 1049</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Tears the interface down. It stops the stat callout, quiesces the DMA and disables the MAC, clears sc-&gt;link, then reclaims completed TX buffers with <a class="ref sym-ref" href="if_awg.c.p3.html#fn-1279" title="awg_txeof" data-pop="function awg_txeof&#10;sys/arm/allwinner/if_awg.c:1279&#10;static void awg_txeof(struct awg_softc *sc)">awg_txeof</a>() and discards the rest. On the RX side it re-arms any descriptor the hardware still owns so the ring is consistent for the next start. Finally it clears <a class="ref sym-ref" href="../../net/if.h.html#L145" title="IFF_DRV_RUNNING" data-pop="macro IFF_DRV_RUNNING&#10;sys/net/if.h:145&#10;#define IFF_DRV_RUNNING 0x40 /* (d) resources allocated */">IFF_DRV_RUNNING</a> and <a class="ref sym-ref" href="../../net/if.h.html#L149" title="IFF_DRV_OACTIVE" data-pop="macro IFF_DRV_OACTIVE&#10;sys/net/if.h:149&#10;#define IFF_DRV_OACTIVE 0x400 /* (d) tx hardware queue is full */">IFF_DRV_OACTIVE</a>. Requires sc-&gt;mtx.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="if_awg.c.p2.html#fn-1103" data-pop="static int awg_ioctl(if_t ifp, u_long cmd, caddr_t data)">awg_ioctl</a> <code>sys/arm/allwinner/if_awg.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">10</span></div>
+          <ul><li><a href="../../kern/kern_timeout.c.p2.html#fn-1105" data-pop="int _callout_stop_safe(struct callout *c, int flags)">_callout_stop_safe</a> <code>sys/kern/kern_timeout.c</code></li><li><a href="if_awg.c.p2.html#fn-707" data-pop="static void awg_clean_txbuf(struct awg_softc *sc, int index)">awg_clean_txbuf</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="if_awg.c.html#fn-472" data-pop="static void awg_enable_mac(struct awg_softc *sc, bool enable)">awg_enable_mac</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="if_awg.c.p2.html#fn-737" data-pop="static void awg_reuse_rxdesc(struct awg_softc *sc, int index)">awg_reuse_rxdesc</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="if_awg.c.html#fn-577" data-pop="static void awg_stop_dma(struct awg_softc *sc)">awg_stop_dma</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="if_awg.c.p3.html#fn-1279" data-pop="static void awg_txeof(struct awg_softc *sc)">awg_txeof</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="../arm/busdma_machdep.c.html#fn-1176" data-pop="void bus_dmamap_sync(bus_dma_tag_t dmat, bus_dmamap_t map, bus_dmasync_op_t op)">bus_dmamap_sync</a> <code>sys/arm/arm/busdma_machdep.c</code></li><li><a href="../../riscv/include/bus_dma.h.html#fn-77" data-pop="static inline void bus_dmamap_sync(bus_dma_tag_t dmat, bus_dmamap_t map, bus_dmasync_op_t op)">bus_dmamap_sync</a> <code>sys/riscv/include/bus_dma.h</code></li><li><a href="../../../stand/kshim/bsd_kernel.c.html#fn-512" data-pop="void callout_stop(struct callout *c)">callout_stop</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../../net/if.c.p8.html#fn-4594" data-pop="int if_setdrvflagbits(if_t ifp, int set_flags, int clear_flags)">if_setdrvflagbits</a> <code>sys/net/if.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1103">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">awg_ioctl</h3>
+          <div class="function-sig"><code>static int awg_ioctl(<a class="ref sym-ref" href="../../net/if.h.html#L668" title="if_t" data-pop="typedef if_t&#10;sys/net/if.h:668&#10;typedef struct ifnet *if_t;&#10;Canonical: struct ifnet * (sizeof 8 B, align 8 B)">if_t</a> ifp, u_long <a class="ref sym-ref" href="../../dev/iwx/if_iwxreg.h.p5.html#L2713" title="cmd" data-pop="struct cmd&#10;sys/dev/iwx/if_iwxreg.h:2713&#10;struct cmd { ... }&#10;Attributes: packed&#10;Layout: sizeof 2 B, align 1, 2 fields">cmd</a>, caddr_t data)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1103">line 1103</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Interface ioctl handler installed with <a class="ref sym-ref" href="../../net/if.c.p9.html#fn-5209" title="if_setioctlfn" data-pop="function if_setioctlfn&#10;sys/net/if.c:5209&#10;void if_setioctlfn(if_t ifp, if_ioctl_fn_t ioctl_fn)">if_setioctlfn</a>(). SIOCSIFFLAGS brings the interface up or down and, when already running, reprograms the address filter if <a class="ref sym-ref" href="../../net/if.h.html#L147" title="IFF_PROMISC" data-pop="macro IFF_PROMISC&#10;sys/net/if.h:147&#10;#define IFF_PROMISC 0x100 /* (n) receive all packets */">IFF_PROMISC</a> or <a class="ref sym-ref" href="../../net/if.h.html#L148" title="IFF_ALLMULTI" data-pop="macro IFF_ALLMULTI&#10;sys/net/if.h:148&#10;#define IFF_ALLMULTI 0x200 /* (n) receive all multicast packets */">IFF_ALLMULTI</a> changed; sc-&gt;if_flags remembers the last flags seen so the diff can be computed. SIOCADDMULTI/SIOCDELMULTI only need to refresh the filter when the interface is running. Media ioctls are forwarded to <a class="ref sym-ref" href="../../net/if_media.c.html#fn-207" title="ifmedia_ioctl" data-pop="function ifmedia_ioctl&#10;sys/net/if_media.c:207&#10;int ifmedia_ioctl(struct ifnet *ifp, struct ifreq *ifr, struct ifmedia *ifm, u_long cmd)">ifmedia_ioctl</a>() on the miibus media word. SIOCSIFCAP handles <a class="ref sym-ref" href="../../net/if.h.html#L272" title="IFCAP_POLLING" data-pop="macro IFCAP_POLLING&#10;sys/net/if.h:272&#10;#define IFCAP_POLLING IFCAP_BIT(IFCAP_B_POLLING)">IFCAP_POLLING</a> (registering or deregistering <a class="ref sym-ref" href="if_awg.c.p3.html#fn-1344" title="awg_poll" data-pop="function awg_poll&#10;sys/arm/allwinner/if_awg.c:1344&#10;static int awg_poll(if_t ifp, enum poll_cmd cmd, int count)">awg_poll</a> and masking or unmasking DMA interrupts) plus the VLAN_MTU, RXCSUM and TXCSUM capabilities, advertising CSUM_IP/CSUM_UDP/CSUM_TCP as hardware assist when TX checksum offload is enabled. Everything else falls through to <a class="ref sym-ref" href="../../net/if_ethersubr.c.p2.html#fn-1146" title="ether_ioctl" data-pop="function ether_ioctl&#10;sys/net/if_ethersubr.c:1146&#10;int ether_ioctl(struct ifnet *ifp, u_long command, caddr_t data)">ether_ioctl</a>().</p><p><a class="ref sym-ref" href="if_awg.c.p2.html#fn-1103" title="awg_ioctl" data-pop="function awg_ioctl&#10;sys/arm/allwinner/if_awg.c:1103&#10;static int awg_ioctl(if_t ifp, u_long cmd, caddr_t data)">awg_ioctl</a>() is the <a class="ref sym-ref" href="../../net/if.c.p9.html#fn-5102" title="if_ioctl" data-pop="function if_ioctl&#10;sys/net/if.c:5102&#10;int if_ioctl(if_t ifp, u_long cmd, void *data)">if_ioctl</a> entry point installed by <a class="ref sym-ref" href="if_awg.c.p4.html#fn-1920" title="awg_attach" data-pop="function awg_attach&#10;sys/arm/allwinner/if_awg.c:1920&#10;static int awg_attach(device_t dev)">awg_attach</a>() via <a class="ref sym-ref" href="../../net/if.c.p9.html#fn-5209" title="if_setioctlfn" data-pop="function if_setioctlfn&#10;sys/net/if.c:5209&#10;void if_setioctlfn(if_t ifp, if_ioctl_fn_t ioctl_fn)">if_setioctlfn</a>(); it is reached from <a class="ref sym-ref" href="../../net/if.c.p5.html#fn-2637" title="ifhwioctl" data-pop="function ifhwioctl&#10;sys/net/if.c:2637&#10;int ifhwioctl(u_long cmd, struct ifnet *ifp, caddr_t data, struct thread *td)">ifhwioctl</a>() in <a class="ref file-ref" href="../../net/if.c.html">sys/net/if.c</a> for interface ioctls that the generic layer does not handle itself. It dispatches on the ioctl command, taking sc-&gt;mtx (<a class="ref sym-ref" href="if_awg.c.html#L74" title="AWG_LOCK" data-pop="macro AWG_LOCK&#10;sys/arm/allwinner/if_awg.c:74&#10;#define AWG_LOCK(sc) mtx_lock(&amp;(sc)-&gt;mtx)">AWG_LOCK</a>) around every path that touches hardware state, and returns a standard errno. The <a class="ref sym-ref" href="../../dev/mii/miivar.h.html#L60" title="mii_data" data-pop="struct mii_data&#10;sys/dev/mii/miivar.h:60&#10;struct mii_data { ... }">mii_data</a> softc is fetched unconditionally because the media ioctls need it, and ifr is the caller's struct ifreq.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="if_awg.c.p4.html#L1970"><code>sys/arm/allwinner/if_awg.c:1970</code> · awg_attach()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">21</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="if_awg.c.html#fn-544" data-pop="static void awg_disable_dma_intr(struct awg_softc *sc)">awg_disable_dma_intr</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="if_awg.c.html#fn-537" data-pop="static void awg_enable_dma_intr(struct awg_softc *sc)">awg_enable_dma_intr</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="if_awg.c.p2.html#fn-1012" data-pop="static void awg_init_locked(struct awg_softc *sc)">awg_init_locked</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="if_awg.c.html#fn-421" data-pop="static void awg_setup_rxfilter(struct awg_softc *sc)">awg_setup_rxfilter</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="if_awg.c.p2.html#fn-1049" data-pop="static void awg_stop(struct awg_softc *sc)">awg_stop</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../net/if_ethersubr.c.p2.html#fn-1146" data-pop="int ether_ioctl(struct ifnet *ifp, u_long command, caddr_t data)">ether_ioctl</a> <code>sys/net/if_ethersubr.c</code></li><li><a href="../../kern/kern_poll.c.html#fn-525" data-pop="int ether_poll_deregister(if_t ifp)">ether_poll_deregister</a> <code>sys/kern/kern_poll.c</code></li><li><a href="../../kern/kern_poll.c.html#fn-478" data-pop="int ether_poll_register(poll_handler_t *h, if_t ifp)">ether_poll_register</a> <code>sys/kern/kern_poll.c</code></li><li><a href="../../net/if.c.p8.html#fn-4503" data-pop="int if_getcapenable(const if_t ifp)">if_getcapenable</a> <code>sys/net/if.c</code></li><li><a href="../../net/if.c.p8.html#fn-4603" data-pop="int if_getdrvflags(const if_t ifp)">if_getdrvflags</a> <code>sys/net/if.c</code></li><li><a href="../../net/if.c.p8.html#fn-4631" data-pop="int if_getflags(const if_t ifp)">if_getflags</a> <code>sys/net/if.c</code></li><li><a href="../../net/if.c.p9.html#fn-5004" data-pop="void * if_getsoftc(const if_t ifp)">if_getsoftc</a> <code>sys/net/if.c</code></li><li><a href="../../net/if.c.p8.html#fn-4424" data-pop="int if_setcapenablebit(if_t ifp, int setcap, int clearcap)">if_setcapenablebit</a> <code>sys/net/if.c</code></li><li><a href="../../net/if.c.p8.html#fn-4644" data-pop="int if_sethwassistbits(if_t ifp, int toset, int toclear)">if_sethwassistbits</a> <code>sys/net/if.c</code></li><li><a href="../../net/if.c.p8.html#fn-4496" data-pop="int if_togglecapenable(if_t ifp, int togglecap)">if_togglecapenable</a> <code>sys/net/if.c</code></li><li><a href="../../net/if_media.c.html#fn-207" data-pop="int ifmedia_ioctl(struct ifnet *ifp, struct ifreq *ifr, struct ifmedia *ifm, u_long cmd)">ifmedia_ioctl</a> <code>sys/net/if_media.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1189">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">awg_rxintr</h3>
+          <div class="function-sig"><code>static int awg_rxintr(struct <a class="ref sym-ref" href="if_awg.c.html#L191" title="awg_softc" data-pop="struct awg_softc&#10;sys/arm/allwinner/if_awg.c:191&#10;struct awg_softc { ... }&#10;Layout: sizeof 20768 B, align 8, 14 fields">awg_softc</a> *sc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1189">line 1189</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Receive path. Walks the RX ring from sc-&gt;rx.cur, stopping at the first descriptor the DMA engine still owns (<a class="ref sym-ref" href="if_awgreg.h.html#L139" title="RX_DESC_CTL" data-pop="macro RX_DESC_CTL&#10;sys/arm/allwinner/if_awgreg.h:139&#10;#define RX_DESC_CTL (1 &lt;&lt; 31)">RX_DESC_CTL</a> set). For each completed frame it takes the buffer mbuf, immediately refills the descriptor with <a class="ref sym-ref" href="if_awg.c.p2.html#fn-744" title="awg_newbuf_rx" data-pop="function awg_newbuf_rx&#10;sys/arm/allwinner/if_awg.c:744&#10;static int awg_newbuf_rx(struct awg_softc *sc, int index)">awg_newbuf_rx</a>() so the ring stays primed, fills in rcvif/len and, when <a class="ref sym-ref" href="../../net/if.h.html#L266" title="IFCAP_RXCSUM" data-pop="macro IFCAP_RXCSUM&#10;sys/net/if.h:266&#10;#define IFCAP_RXCSUM IFCAP_BIT(IFCAP_B_RXCSUM)">IFCAP_RXCSUM</a> is enabled and the frame is IPv4, translates the hardware checksum status bits into CSUM_IP_CHECKED/CSUM_IP_VALID/CSUM_DATA_VALID. Frames are chained on m_nextpkt and handed to <a class="ref sym-ref" href="../../net/if.c.p9.html#fn-5081" title="if_input" data-pop="function if_input&#10;sys/net/if.c:5081&#10;void if_input(if_t ifp, struct mbuf* sendmp)">if_input</a>() in batches of <a class="ref sym-ref" href="if_awg.c.html#L139" title="awg_rx_batch" data-pop="variable awg_rx_batch&#10;sys/arm/allwinner/if_awg.c:139&#10;static int awg_rx_batch = RX_BATCH_DEFAULT;">awg_rx_batch</a>. Returns the number of packets received, which <a class="ref sym-ref" href="if_awg.c.p3.html#fn-1344" title="awg_poll" data-pop="function awg_poll&#10;sys/arm/allwinner/if_awg.c:1344&#10;static int awg_poll(if_t ifp, enum poll_cmd cmd, int count)">awg_poll</a>() reports back to the polling framework.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="if_awg.c.p3.html#fn-1317" data-pop="static void awg_intr(void *arg)">awg_intr</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="if_awg.c.p3.html#fn-1344" data-pop="static int awg_poll(if_t ifp, enum poll_cmd cmd, int count)">awg_poll</a> <code>sys/arm/allwinner/if_awg.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">11</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="if_awg.c.p2.html#fn-744" data-pop="static int awg_newbuf_rx(struct awg_softc *sc, int index)">awg_newbuf_rx</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="if_awg.c.p2.html#fn-737" data-pop="static void awg_reuse_rxdesc(struct awg_softc *sc, int index)">awg_reuse_rxdesc</a> <code>sys/arm/allwinner/if_awg.c</code></li><li><a href="../arm/busdma_machdep.c.html#fn-1176" data-pop="void bus_dmamap_sync(bus_dma_tag_t dmat, bus_dmamap_t map, bus_dmasync_op_t op)">bus_dmamap_sync</a> <code>sys/arm/arm/busdma_machdep.c</code></li><li><a href="../../riscv/include/bus_dma.h.html#fn-77" data-pop="static inline void bus_dmamap_sync(bus_dma_tag_t dmat, bus_dmamap_t map, bus_dmasync_op_t op)">bus_dmamap_sync</a> <code>sys/riscv/include/bus_dma.h</code></li><li><a href="../../net/if.c.p8.html#fn-4503" data-pop="int if_getcapenable(const if_t ifp)">if_getcapenable</a> <code>sys/net/if.c</code></li><li><a href="../../net/if.c.p3.html#fn-1708" data-pop="void if_inc_counter(struct ifnet *ifp, ift_counter cnt, int64_t inc)">if_inc_counter</a> <code>sys/net/if.c</code></li><li><a href="../../net/if.c.p9.html#fn-5081" data-pop="void if_input(if_t ifp, struct mbuf* sendmp)">if_input</a> <code>sys/net/if.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">15 of 46 functions on lines 601–1,200</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="if_awg.c.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="if_awg.c.html?view=functions">1</a><span class="pager-num current" aria-current="page">2</span><a class="pager-num" href="if_awg.c.p3.html?view=functions">3</a><a class="pager-num" href="if_awg.c.p4.html?view=functions">4</a>
+    <a class="pager-btn" href="if_awg.c.p3.html?view=functions" rel="next">Next →</a>
+  </div>
+</nav>
+

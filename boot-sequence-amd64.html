@@ -1,0 +1,3540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Follow the boot sequence · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="assets/chroma.css">
+<link rel="stylesheet" href="assets/chroma-light.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-root="" data-search-src="data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="index.html">Home</a>
+      <a class="" href="boot.html">Boot Guide</a>
+      <a class="active" href="boot-sequence.html">Follow Boot Sequence</a>
+      <a class="" href="files.html">Source Files</a>
+      <a class="" href="manpages.html">Man Pages</a>
+      <a class="" href="handbook.html">Developer Handbook</a>
+      <a class="" href="help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<div class="trace-console-page">
+<header class="page-head trace-head">
+  <div class="eyebrow">Path 01b · Captured boot trace · amd64 · ttyu0</div>
+  <h1>Follow the boot sequence</h1>
+  <p class="page-lede">A real serial-console boot of FreeBSD 15.2-RELEASE <code>amd64</code> in QEMU, presented like the console itself. Every line is collapsed by default; click a line to reveal its explanation and the source functions or files that produce it. No simulated or hand-written boot messages.</p>
+  <nav class="arch-switch" aria-label="Boot trace architecture">
+    
+      <a class="arch-tab" href="boot-sequence-arm64.html">arm64</a>
+    
+      <a class="arch-tab active" href="boot-sequence-amd64.html" aria-current="page">amd64</a>
+    
+      <a class="arch-tab" href="boot-sequence.html">riscv</a>
+    
+  </nav>
+  <div class="page-meta">
+    <span class="pill">152 tty lines</span>
+    <span class="pill">150 code references</span>
+    <span class="pill">5 boot stages</span>
+    <span class="pill">amd64 · FreeBSD 15.2-RELEASE</span>
+  </div>
+</header>
+
+<section class="trace-metadata" aria-label="Capture details">
+  <div class="trace-meta-grid">
+    <div><span class="trace-meta-label">Capture date</span><strong>2026-12-30</strong></div>
+    <div><span class="trace-meta-label">Kernel</span><code>FreeBSD 15.2-RELEASE releng/15.2-n286809-188a89823921 GENERIC amd64</code></div>
+    <div><span class="trace-meta-label">Image</span><code>FreeBSD-15.2-RELEASE-amd64-ufs.qcow2.xz (VM-IMAGES/15.2-RELEASE/amd64/Latest)</code></div>
+    <div><span class="trace-meta-label">Firmware</span><span>EDK II UEFI firmware (/usr/share/edk2/x64/OVMF_CODE.4m.fd)</span></div>
+    <div><span class="trace-meta-label">Reference files</span><strong>70</strong> <span class="muted">(149 references into browsable source)</span></div>
+    <div><span class="trace-meta-label">Raw tty log</span><a class="link" href="assets/boot-trace-amd64.log">Download captured log</a></div>
+  </div>
+  <details class="trace-command">
+    <summary>QEMU invocation used for the capture</summary>
+    <pre><code>qemu-system-x86_64 -M q35 -m 2048 -smp 2 -drive if=pflash,format=raw,readonly=on,file=/usr/share/edk2/x64/OVMF_CODE.4m.fd -drive if=pflash,format=raw,file=ovmf_vars.fd -drive file=FreeBSD-15.2-RELEASE-amd64-ufs.qcow2,if=virtio,format=qcow2,snapshot=on -netdev user,id=n0 -device virtio-net-pci,netdev=n0 -device virtio-rng-pci -no-reboot -nographic -monitor none -serial stdio</code></pre>
+  </details>
+</section>
+
+<nav class="trace-stage-nav" aria-label="Boot trace stages">
+  
+  <a class="trace-stage-chip trace-stage-chip-uefi" href="#stage-uefi"><span class="trace-stage-chip-num">1</span><span>UEFI firmware</span></a>
+  
+  <a class="trace-stage-chip trace-stage-chip-loader" href="#stage-loader"><span class="trace-stage-chip-num">2</span><span>EFI loader</span></a>
+  
+  <a class="trace-stage-chip trace-stage-chip-early" href="#stage-early"><span class="trace-stage-chip-num">3</span><span>Kernel early</span></a>
+  
+  <a class="trace-stage-chip trace-stage-chip-devices" href="#stage-devices"><span class="trace-stage-chip-num">4</span><span>Newbus devices</span></a>
+  
+  <a class="trace-stage-chip trace-stage-chip-root" href="#stage-root"><span class="trace-stage-chip-num">5</span><span>Root mount &amp; login</span></a>
+  
+</nav>
+
+
+<section class="trace-stage trace-stage-uefi" id="stage-uefi">
+  <div class="trace-stage-head">
+    <div class="trace-stage-num">1</div>
+    <div>
+      <div class="eyebrow">UEFI firmware · lines 1–2</div>
+      <h2>EDK II UEFI firmware</h2>
+      <p>External EDK II UEFI firmware on QEMU q35 runs the boot manager BdsDxe and starts the virtio-disk ESP boot entry. Not part of the FreeBSD source tree.</p>
+    </div>
+  </div>
+  <ol class="trace-lines">
+    
+    <li class="trace-line" id="trace-L1">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 1">
+          <span class="trace-line-no">#1</span>
+          <code class="trace-text">BdsDxe: loading Boot0002 &#34;UEFI Misc Device&#34; from PciRoot(0x0)/Pci(0x4,0x0)</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">EDK II BdsDxe boot manager loads Boot0002 &#34;UEFI Misc Device&#34; from the virtio PCI disk path (ESP with FreeBSD EFI loader).</p>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L2">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 2">
+          <span class="trace-line-no">#2</span>
+          <code class="trace-text">BdsDxe: starting Boot0002 &#34;UEFI Misc Device&#34; from PciRoot(0x0)/Pci(0x4,0x0)</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">EDK II starts Boot0002 from the virtio disk, loading \EFI\BOOT\BOOTX64.EFI.</p>
+          
+        </div>
+      </details>
+    </li>
+    
+  </ol>
+</section>
+
+<section class="trace-stage trace-stage-loader" id="stage-loader">
+  <div class="trace-stage-head">
+    <div class="trace-stage-num">2</div>
+    <div>
+      <div class="eyebrow">EFI loader · lines 3–45</div>
+      <h2>FreeBSD/amd64 EFI loader</h2>
+      <p>The FreeBSD/amd64 EFI loader reads its environment and config, finds the UFS root partition, loads the kernel ELF, builds EFI framebuffer metadata, sets up the staging trampoline and jumps to the kernel entry.</p>
+    </div>
+  </div>
+  <ol class="trace-lines">
+    
+    <li class="trace-line" id="trace-L3">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 3">
+          <span class="trace-line-no">#3</span>
+          <code class="trace-text">Consoles: EFI console</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Loader prints active console: EFI console.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/common/console.c.html#L140" title="stand/common/console.c:140"><span class="trace-ref-fn">cons_probe()</span><code class="trace-ref-path">stand/common/console.c:140</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L4">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 4">
+          <span class="trace-line-no">#4</span>
+          <code class="trace-text">    Reading loader env vars from /efi/freebsd/loader.env</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Loader reads EFI FreeBSD env vars from /efi/freebsd/loader.env.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/main.c.p2.html#L1124" title="stand/efi/loader/main.c:1124"><span class="trace-ref-fn">read_loader_env()</span><code class="trace-ref-path">stand/efi/loader/main.c:1124</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L5">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 5">
+          <span class="trace-line-no">#5</span>
+          <code class="trace-text">Setting currdev to disk0p2:</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Loader maps ESP partition disk0p2 as the current device.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/main.c.html#L216" title="stand/efi/loader/main.c:216"><span class="trace-ref-fn">set_currdev_devdesc()</span><code class="trace-ref-path">stand/efi/loader/main.c:216</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L6">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 6">
+          <span class="trace-line-no">#6</span>
+          <code class="trace-text">FreeBSD/amd64 EFI loader, Revision 3.0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">FreeBSD/amd64 EFI loader banner (Revision 3.0).</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/main.c.p3.html#L1359" title="stand/efi/loader/main.c:1359"><span class="trace-ref-fn">main()</span><code class="trace-ref-path">stand/efi/loader/main.c:1359</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L7">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 7">
+          <span class="trace-line-no">#7</span>
+          <code class="trace-text">   Command line arguments: loader.efi</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Command line args passed by UEFI (loader.efi).</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/main.c.p3.html#L1360" title="stand/efi/loader/main.c:1360"><span class="trace-ref-fn">main()</span><code class="trace-ref-path">stand/efi/loader/main.c:1360</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L8">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 8">
+          <span class="trace-line-no">#8</span>
+          <code class="trace-text">   Image base: 0x7d861000</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Loader image load base address 0x7d861000.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/main.c.p3.html#L1365" title="stand/efi/loader/main.c:1365"><span class="trace-ref-fn">main()</span><code class="trace-ref-path">stand/efi/loader/main.c:1365</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L9">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 9">
+          <span class="trace-line-no">#9</span>
+          <code class="trace-text">   EFI version: 2.70</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">UEFI specification version 2.70.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/main.c.p3.html#L1366" title="stand/efi/loader/main.c:1366"><span class="trace-ref-fn">main()</span><code class="trace-ref-path">stand/efi/loader/main.c:1366</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L10">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 10">
+          <span class="trace-line-no">#10</span>
+          <code class="trace-text">   EFI Firmware: EDK II (rev 1.00)</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">UEFI firmware vendor/revision: EDK II 1.00.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/main.c.p3.html#L1368" title="stand/efi/loader/main.c:1368"><span class="trace-ref-fn">main()</span><code class="trace-ref-path">stand/efi/loader/main.c:1368</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L11">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 11">
+          <span class="trace-line-no">#11</span>
+          <code class="trace-text">   Console: efi (0x20000000)</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Console: EFI console flags 0x20000000.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/main.c.p3.html#L1370" title="stand/efi/loader/main.c:1370"><span class="trace-ref-fn">main()</span><code class="trace-ref-path">stand/efi/loader/main.c:1370</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L12">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 12">
+          <span class="trace-line-no">#12</span>
+          <code class="trace-text">   Load Path: \EFI\BOOT\BOOTX64.EFI</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">UEFI device path of the loaded BOOTX64.EFI.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/main.c.p3.html#L1375" title="stand/efi/loader/main.c:1375"><span class="trace-ref-fn">main()</span><code class="trace-ref-path">stand/efi/loader/main.c:1375</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L13">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 13">
+          <span class="trace-line-no">#13</span>
+          <code class="trace-text">   Load Device: PciRoot(0x0)/Pci(0x4,0x0)/HD(2,GPT,CC4EE798-F553-11F1-1D08-61407E6AF4DA)</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Device path of the EFI system partition.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/main.c.p3.html#L1385" title="stand/efi/loader/main.c:1385"><span class="trace-ref-fn">main()</span><code class="trace-ref-path">stand/efi/loader/main.c:1385</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L14">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 14">
+          <span class="trace-line-no">#14</span>
+          <code class="trace-text">   BootCurrent: 0002</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">UEFI BootCurrent = Boot0002.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/main.c.p3.html#L1400" title="stand/efi/loader/main.c:1400"><span class="trace-ref-fn">main()</span><code class="trace-ref-path">stand/efi/loader/main.c:1400</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L15">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 15">
+          <span class="trace-line-no">#15</span>
+          <code class="trace-text">   BootOrder: 0000 0001 0002[*] 0003 0004 0005 0006 0007</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">UEFI BootOrder list; Boot0002 selected.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/main.c.p3.html#L1409" title="stand/efi/loader/main.c:1409"><span class="trace-ref-fn">main()</span><code class="trace-ref-path">stand/efi/loader/main.c:1409</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L16">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 16">
+          <span class="trace-line-no">#16</span>
+          <code class="trace-text">   BootInfo Path: PciRoot(0x0)/Pci(0x4,0x0)</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">BootInfo device path for Boot0002.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/main.c.html#L412" title="stand/efi/loader/main.c:412"><span class="trace-ref-fn">main()</span><code class="trace-ref-path">stand/efi/loader/main.c:412</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L17">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 17">
+          <span class="trace-line-no">#17</span>
+          <code class="trace-text">Ignoring Boot0002: Only one DP found</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Only one DP in the boot entry; loader ignores BootInfo path and probes ESP.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/main.c.html#L427" title="stand/efi/loader/main.c:427"><span class="trace-ref-fn">main()</span><code class="trace-ref-path">stand/efi/loader/main.c:427</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L18">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 18">
+          <span class="trace-line-no">#18</span>
+          <code class="trace-text">Trying ESP: PciRoot(0x0)/Pci(0x4,0x0)/HD(2,GPT,CC4EE798-F553-11F1-1D08-61407E6AF4DA)</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Loader tries ESP partition disk0p2.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/main.c.p2.html#L609" title="stand/efi/loader/main.c:609"><span class="trace-ref-fn">find_currdev()</span><code class="trace-ref-path">stand/efi/loader/main.c:609</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L19">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 19">
+          <span class="trace-line-no">#19</span>
+          <code class="trace-text">Setting currdev to disk0p2:</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Loader sets currdev disk0p2.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/main.c.html#L216" title="stand/efi/loader/main.c:216"><span class="trace-ref-fn">set_currdev_devdesc()</span><code class="trace-ref-path">stand/efi/loader/main.c:216</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L20">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 20">
+          <span class="trace-line-no">#20</span>
+          <code class="trace-text">|Trying: PciRoot(0x0)/Pci(0x4,0x0)/HD(1,GPT,CC4EE784-F553-11F1-067B-FF9D86F8DCED)</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Loader tries partition disk0p1.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/main.c.p2.html#L629" title="stand/efi/loader/main.c:629"><span class="trace-ref-fn">find_currdev()</span><code class="trace-ref-path">stand/efi/loader/main.c:629</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L21">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 21">
+          <span class="trace-line-no">#21</span>
+          <code class="trace-text">Setting currdev to disk0p1:</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Loader sets currdev disk0p1.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/main.c.html#L216" title="stand/efi/loader/main.c:216"><span class="trace-ref-fn">set_currdev_devdesc()</span><code class="trace-ref-path">stand/efi/loader/main.c:216</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L22">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 22">
+          <span class="trace-line-no">#22</span>
+          <code class="trace-text">/Trying: PciRoot(0x0)/Pci(0x4,0x0)/HD(3,GPT,CC4EE798-F553-11F1-17A5-D14FFF7C5968)</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Loader tries partition disk0p3.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/main.c.p2.html#L629" title="stand/efi/loader/main.c:629"><span class="trace-ref-fn">find_currdev()</span><code class="trace-ref-path">stand/efi/loader/main.c:629</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L23">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 23">
+          <span class="trace-line-no">#23</span>
+          <code class="trace-text">Setting currdev to disk0p3:</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Loader sets currdev disk0p3.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/main.c.html#L216" title="stand/efi/loader/main.c:216"><span class="trace-ref-fn">set_currdev_devdesc()</span><code class="trace-ref-path">stand/efi/loader/main.c:216</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L24">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 24">
+          <span class="trace-line-no">#24</span>
+          <code class="trace-text">-Trying: PciRoot(0x0)/Pci(0x4,0x0)/HD(4,GPT,CC4EE798-F553-11F1-0432-F1D3B03B0818)</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Loader tries partition disk0p4.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/main.c.p2.html#L629" title="stand/efi/loader/main.c:629"><span class="trace-ref-fn">find_currdev()</span><code class="trace-ref-path">stand/efi/loader/main.c:629</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L25">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 25">
+          <span class="trace-line-no">#25</span>
+          <code class="trace-text">Setting currdev to disk0p4:</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Loader sets currdev disk0p4 (UFS root partition).</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/main.c.html#L216" title="stand/efi/loader/main.c:216"><span class="trace-ref-fn">set_currdev_devdesc()</span><code class="trace-ref-path">stand/efi/loader/main.c:216</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L26">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 26">
+          <span class="trace-line-no">#26</span>
+          <code class="trace-text">Loading /boot/defaults/loader.conf</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Spinner progress while loading /boot/defaults/loader.conf.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/lua/config.lua.html#L634" title="stand/lua/config.lua:634"><span class="trace-ref-fn">config.readConf()</span><code class="trace-ref-path">stand/lua/config.lua:634</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L27">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 27">
+          <span class="trace-line-no">#27</span>
+          <code class="trace-text">Loading /boot/defaults/loader.conf</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Loader reads /boot/defaults/loader.conf.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/lua/config.lua.html#L634" title="stand/lua/config.lua:634"><span class="trace-ref-fn">config.readConf()</span><code class="trace-ref-path">stand/lua/config.lua:634</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L28">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 28">
+          <span class="trace-line-no">#28</span>
+          <code class="trace-text">Loading /boot/device.hints</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Loader reads /boot/device.hints.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/lua/config.lua.html#L634" title="stand/lua/config.lua:634"><span class="trace-ref-fn">config.readConf()</span><code class="trace-ref-path">stand/lua/config.lua:634</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L29">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 29">
+          <span class="trace-line-no">#29</span>
+          <code class="trace-text">Loading /boot/loader.conf</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Loader reads /boot/loader.conf.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/lua/config.lua.html#L634" title="stand/lua/config.lua:634"><span class="trace-ref-fn">config.readConf()</span><code class="trace-ref-path">stand/lua/config.lua:634</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L30">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 30">
+          <span class="trace-line-no">#30</span>
+          <code class="trace-text">Loading /boot/loader.conf.local</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Loader attempts /boot/loader.conf.local.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/lua/config.lua.html#L634" title="stand/lua/config.lua:634"><span class="trace-ref-fn">config.readConf()</span><code class="trace-ref-path">stand/lua/config.lua:634</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L31">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 31">
+          <span class="trace-line-no">#31</span>
+          <code class="trace-text">[loader splash screen and Beastie menu drawn on console; ANSI graphics omitted]</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Loader splash/Beastie graphics drawn on console (ANSI graphics collapsed).</p>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L32">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 32">
+          <span class="trace-line-no">#32</span>
+          <code class="trace-text">Loading /boot/kernel/kernel text=0x18dc68 text=0xe79d1c text=0x453723 data=0x180&#43;0xe80 data=0x19c180&#43;0x463e80 0x8&#43;0x19c308 0x8&#43;0x1c1c56</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Loader loads kernel ELF and prints segment sizes/load addresses.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/common/load_elf.c.html#L651" title="stand/common/load_elf.c:651"><span class="trace-ref-fn">loadimage()</span><code class="trace-ref-path">stand/common/load_elf.c:651</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L33">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 33">
+          <span class="trace-line-no">#33</span>
+          <code class="trace-text">Loading configured modules...</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Loader loads configured preloaded modules.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/lua/config.lua.html#L860" title="stand/lua/config.lua:860"><span class="trace-ref-fn">config.loadelf()</span><code class="trace-ref-path">stand/lua/config.lua:860</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L34">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 34">
+          <span class="trace-line-no">#34</span>
+          <code class="trace-text">can&#39;t find &#39;/etc/hostid&#39;</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">No /etc/hostid file found on this VM image.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/common/module.c.p2.html#L679" title="stand/common/module.c:679"><span class="trace-ref-fn">file_loadraw()</span><code class="trace-ref-path">stand/common/module.c:679</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L35">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 35">
+          <span class="trace-line-no">#35</span>
+          <code class="trace-text">can&#39;t find &#39;/boot/entropy&#39;</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">No /boot/entropy cache found on this VM image.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/common/module.c.p2.html#L679" title="stand/common/module.c:679"><span class="trace-ref-fn">file_loadraw()</span><code class="trace-ref-path">stand/common/module.c:679</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L36">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 36">
+          <span class="trace-line-no">#36</span>
+          <code class="trace-text">not copying staging tramp 0x7d147000 PT4 0x7d13e000</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Loader builds the amd64 staging trampoline page tables (PT4) and reports whether the staging trampoline was copied.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/arch/amd64/elf64_freebsd.c.html#L174" title="stand/efi/loader/arch/amd64/elf64_freebsd.c:174"><span class="trace-ref-fn">elf64_exec()</span><code class="trace-ref-path">stand/efi/loader/arch/amd64/elf64_freebsd.c:174</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L37">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 37">
+          <span class="trace-line-no">#37</span>
+          <code class="trace-text">Start @ 0xffffffff8038e000 ...</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Loader jumps to the kernel ELF entry address 0xffffffff8038e000.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/arch/amd64/elf64_freebsd.c.html#L177" title="stand/efi/loader/arch/amd64/elf64_freebsd.c:177"><span class="trace-ref-fn">elf64_exec()</span><code class="trace-ref-path">stand/efi/loader/arch/amd64/elf64_freebsd.c:177</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L38">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 38">
+          <span class="trace-line-no">#38</span>
+          <code class="trace-text">Loading splash ok</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Loader prepares splash module metadata.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/common/gfx_fb.c.p6.html#L3329" title="stand/common/gfx_fb.c:3329"><span class="trace-ref-fn">build_splash_module()</span><code class="trace-ref-path">stand/common/gfx_fb.c:3329</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L39">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 39">
+          <span class="trace-line-no">#39</span>
+          <code class="trace-text">/Loading shutdown splash ok</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Loader prepares shutdown splash module metadata.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/common/gfx_fb.c.p6.html#L3334" title="stand/common/gfx_fb.c:3334"><span class="trace-ref-fn">build_splash_module()</span><code class="trace-ref-path">stand/common/gfx_fb.c:3334</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L40">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 40">
+          <span class="trace-line-no">#40</span>
+          <code class="trace-text">EFI framebuffer information:</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Loader passes the UEFI GOP framebuffer description to the kernel.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/bootinfo.c.html#L198" title="stand/efi/loader/bootinfo.c:198"><span class="trace-ref-fn">bi_load_efi_data()</span><code class="trace-ref-path">stand/efi/loader/bootinfo.c:198</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L41">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 41">
+          <span class="trace-line-no">#41</span>
+          <code class="trace-text">addr, size     0x80000000, 0x3e8000</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">EFI framebuffer base address 0x80000000 and size 0x3e8000.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/bootinfo.c.html#L199" title="stand/efi/loader/bootinfo.c:199"><span class="trace-ref-fn">bi_load_efi_data()</span><code class="trace-ref-path">stand/efi/loader/bootinfo.c:199</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L42">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 42">
+          <span class="trace-line-no">#42</span>
+          <code class="trace-text">dimensions     1280 x 800</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">EFI framebuffer dimensions 1280x800.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/bootinfo.c.html#L201" title="stand/efi/loader/bootinfo.c:201"><span class="trace-ref-fn">bi_load_efi_data()</span><code class="trace-ref-path">stand/efi/loader/bootinfo.c:201</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L43">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 43">
+          <span class="trace-line-no">#43</span>
+          <code class="trace-text">stride         1280</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">EFI framebuffer stride 1280 pixels.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/bootinfo.c.html#L203" title="stand/efi/loader/bootinfo.c:203"><span class="trace-ref-fn">bi_load_efi_data()</span><code class="trace-ref-path">stand/efi/loader/bootinfo.c:203</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L44">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 44">
+          <span class="trace-line-no">#44</span>
+          <code class="trace-text">masks          0x00ff0000, 0x0000ff00, 0x000000ff, 0xff000000</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">EFI framebuffer channel masks (BGRA/32-bit).</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/bootinfo.c.html#L204" title="stand/efi/loader/bootinfo.c:204"><span class="trace-ref-fn">bi_load_efi_data()</span><code class="trace-ref-path">stand/efi/loader/bootinfo.c:204</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L45">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 45">
+          <span class="trace-line-no">#45</span>
+          <code class="trace-text">staging 0x73c00000</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Loader reports final staging memory address 0x73c00000 before exiting boot services.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/stand/efi/loader/bootinfo.c.html#L219" title="stand/efi/loader/bootinfo.c:219"><span class="trace-ref-fn">bi_load_efi_data()</span><code class="trace-ref-path">stand/efi/loader/bootinfo.c:219</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+  </ol>
+</section>
+
+<section class="trace-stage trace-stage-early" id="stage-early">
+  <div class="trace-stage-head">
+    <div class="trace-stage-num">3</div>
+    <div>
+      <div class="eyebrow">Kernel early · lines 46–71</div>
+      <h2>Kernel banner, CPU and memory bring-up</h2>
+      <p>Kernel starts, identifies the emulated QEMU Virtual CPU (K8-class), sizes physical/available RAM, brings up LAPIC/IOAPIC and SMP CPUs, and initializes the random subsystem.</p>
+    </div>
+  </div>
+  <ol class="trace-lines">
+    
+    <li class="trace-line" id="trace-L46">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 46">
+          <span class="trace-line-no">#46</span>
+          <code class="trace-text">---&lt;&lt;BOOT&gt;&gt;---</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Kernel boot tag from message buffer, marking start of kernel console output.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/kern/subr_prf.c.html#L1078" title="sys/kern/subr_prf.c:1078"><span class="trace-ref-fn">msgbufinit()</span><code class="trace-ref-path">sys/kern/subr_prf.c:1078</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L47">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 47">
+          <span class="trace-line-no">#47</span>
+          <code class="trace-text">Copyright (c) 1992-2025 The FreeBSD Project.</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Kernel copyright notice via announce SYSINIT.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/sys/copyright.h.html#L38" title="sys/sys/copyright.h:38"><span class="trace-ref-fn">copyright[]</span><code class="trace-ref-path">sys/sys/copyright.h:38</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L48">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 48">
+          <span class="trace-line-no">#48</span>
+          <code class="trace-text">Copyright (c) 1979, 1980, 1983, 1986, 1988, 1989, 1991, 1992, 1993, 1994</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Copyright continuation (UC Regents).</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/sys/copyright.h.html#L38" title="sys/sys/copyright.h:38"><span class="trace-ref-fn">copyright[]</span><code class="trace-ref-path">sys/sys/copyright.h:38</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L49">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 49">
+          <span class="trace-line-no">#49</span>
+          <code class="trace-text">	The Regents of the University of California. All rights reserved.</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Copyright continuation.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/sys/copyright.h.html#L38" title="sys/sys/copyright.h:38"><span class="trace-ref-fn">copyright[]</span><code class="trace-ref-path">sys/sys/copyright.h:38</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L50">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 50">
+          <span class="trace-line-no">#50</span>
+          <code class="trace-text">FreeBSD is a registered trademark of The FreeBSD Foundation.</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Copyright end (FreeBSD trademark).</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/sys/copyright.h.html#L38" title="sys/sys/copyright.h:38"><span class="trace-ref-fn">copyright[]</span><code class="trace-ref-path">sys/sys/copyright.h:38</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L51">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 51">
+          <span class="trace-line-no">#51</span>
+          <code class="trace-text">FreeBSD 15.2-RELEASE releng/15.2-n286809-188a89823921 GENERIC amd64</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Kernel version banner: FreeBSD 15.2-RELEASE GENERIC amd64.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/kern/init_main.c.html#L367" title="sys/kern/init_main.c:367"><span class="trace-ref-fn">print_version()</span><code class="trace-ref-path">sys/kern/init_main.c:367</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L52">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 52">
+          <span class="trace-line-no">#52</span>
+          <code class="trace-text">FreeBSD clang version 21.1.8 (https://github.com/llvm/llvm-project.git llvmorg-21.1.8-0-g2078da43e25a)</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Compiler version embedded at build time (clang 21.1.8).</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/kern/init_main.c.html#L368" title="sys/kern/init_main.c:368"><span class="trace-ref-fn">print_version()</span><code class="trace-ref-path">sys/kern/init_main.c:368</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L53">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 53">
+          <span class="trace-line-no">#53</span>
+          <code class="trace-text">VT(efifb): resolution 1280x800</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">VT initializes on the EFI framebuffer (efifb) at 1280x800.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/vt/vt_core.c.html#L292" title="sys/dev/vt/vt_core.c:292"><span class="trace-ref-fn">vt_update_static()</span><code class="trace-ref-path">sys/dev/vt/vt_core.c:292</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L54">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 54">
+          <span class="trace-line-no">#54</span>
+          <code class="trace-text">CPU: QEMU Virtual CPU version 2.5&#43; (4691.43-MHz K8-class CPU)</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">CPU identification: QEMU Virtual CPU 2.5&#43; (K8-class, 4.69 GHz).</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/x86/x86/identcpu.c.html#L251" title="sys/x86/x86/identcpu.c:251"><span class="trace-ref-fn">printcpuinfo()</span><code class="trace-ref-path">sys/x86/x86/identcpu.c:251</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L55">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 55">
+          <span class="trace-line-no">#55</span>
+          <code class="trace-text">  Origin=&#34;AuthenticAMD&#34;  Id=0x60fb1  Family=0xf  Model=0x6b  Stepping=1</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">CPUID vendor/model: AuthenticAMD family 0xf model 0x6b stepping 1.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/x86/x86/identcpu.c.p2.html#L758" title="sys/x86/x86/identcpu.c:758"><span class="trace-ref-fn">printcpuinfo()</span><code class="trace-ref-path">sys/x86/x86/identcpu.c:758</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L56">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 56">
+          <span class="trace-line-no">#56</span>
+          <code class="trace-text">  Features=0x1783fbfd&lt;FPU,DE,PSE,TSC,MSR,PAE,MCE,CX8,APIC,SEP,MTRR,PGE,MCA,CMOV,PAT,PSE36,MMX,FXSR,SSE,SSE2,HTT&gt;</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">CPU feature bits (FPU, DE, PSE, TSC, MSR, PAE, APIC, CMOV, SSE/SSE2, etc.).</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/x86/x86/identcpu.c.p2.html#L797" title="sys/x86/x86/identcpu.c:797"><span class="trace-ref-fn">printcpuinfo()</span><code class="trace-ref-path">sys/x86/x86/identcpu.c:797</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L57">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 57">
+          <span class="trace-line-no">#57</span>
+          <code class="trace-text">  Features2=0x80002001&lt;SSE3,CX16,HV&gt;</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Extended feature bits (SSE3, CX16, hypervisor).</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/x86/x86/identcpu.c.p2.html#L834" title="sys/x86/x86/identcpu.c:834"><span class="trace-ref-fn">printcpuinfo()</span><code class="trace-ref-path">sys/x86/x86/identcpu.c:834</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L58">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 58">
+          <span class="trace-line-no">#58</span>
+          <code class="trace-text">  AMD Features=0x20100800&lt;SYSCALL,NX,LM&gt;</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">AMD feature bits (SYSCALL, NX, long mode).</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/x86/x86/identcpu.c.p2.html#L872" title="sys/x86/x86/identcpu.c:872"><span class="trace-ref-fn">printcpuinfo()</span><code class="trace-ref-path">sys/x86/x86/identcpu.c:872</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L59">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 59">
+          <span class="trace-line-no">#59</span>
+          <code class="trace-text">  AMD Features2=0x7&lt;LAHF,CMP,SVM&gt;</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">AMD extended feature bits (LAHF, CMP, SVM).</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/x86/x86/identcpu.c.p2.html#L910" title="sys/x86/x86/identcpu.c:910"><span class="trace-ref-fn">printcpuinfo()</span><code class="trace-ref-path">sys/x86/x86/identcpu.c:910</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L60">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 60">
+          <span class="trace-line-no">#60</span>
+          <code class="trace-text">  SVM: NAsids=16</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">SVM reports 16 ASIDs; virtualization capability is detected under QEMU TCG.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/x86/x86/identcpu.c.p4.html#L2395" title="sys/x86/x86/identcpu.c:2395"><span class="trace-ref-fn">printcpuinfo()</span><code class="trace-ref-path">sys/x86/x86/identcpu.c:2395</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L61">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 61">
+          <span class="trace-line-no">#61</span>
+          <code class="trace-text">Hypervisor: Origin = &#34;TCGTCGTCGTCG&#34;</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Hypervisor vendor origin &#34;TCGTCGTCGTCG&#34; (QEMU TCG hypervisor CPUID leaf).</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/x86/x86/identcpu.c.p5.html#L2689" title="sys/x86/x86/identcpu.c:2689"><span class="trace-ref-fn">printcpuinfo()</span><code class="trace-ref-path">sys/x86/x86/identcpu.c:2689</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L62">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 62">
+          <span class="trace-line-no">#62</span>
+          <code class="trace-text">real memory  = 2147483648 (2048 MB)</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Physical memory total 2048 MB.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/amd64/amd64/machdep.c.html#L309" title="sys/amd64/amd64/machdep.c:309"><span class="trace-ref-fn">cpu_startup()</span><code class="trace-ref-path">sys/amd64/amd64/machdep.c:309</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L63">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 63">
+          <span class="trace-line-no">#63</span>
+          <code class="trace-text">avail memory = 2042417152 (1947 MB)</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Available memory after kernel reservations 1947 MB.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/amd64/amd64/machdep.c.html#L333" title="sys/amd64/amd64/machdep.c:333"><span class="trace-ref-fn">cpu_startup()</span><code class="trace-ref-path">sys/amd64/amd64/machdep.c:333</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L64">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 64">
+          <span class="trace-line-no">#64</span>
+          <code class="trace-text">Event timer &#34;LAPIC&#34; quality 100</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Local APIC timer registered as LAPIC event timer.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/x86/x86/local_apic.c.p2.html#L624" title="sys/x86/x86/local_apic.c:624"><span class="trace-ref-fn">lapic_et_init()</span><code class="trace-ref-path">sys/x86/x86/local_apic.c:624</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L65">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 65">
+          <span class="trace-line-no">#65</span>
+          <code class="trace-text">ACPI APIC Table: &lt;BOCHS  BXPC    &gt;</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">ACPI MADT APIC table from QEMU/SeaBIOS (BOCHS BXPC).</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/x86/acpica/madt.c.html#L248" title="sys/x86/acpica/madt.c:248"><span class="trace-ref-fn">madt_setup_local()</span><code class="trace-ref-path">sys/x86/acpica/madt.c:248</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L66">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 66">
+          <span class="trace-line-no">#66</span>
+          <code class="trace-text">FreeBSD/SMP: Multiprocessor System Detected: 2 CPUs</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">SMP detects 2 CPUs.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/kern/subr_smp.c.html#L202" title="sys/kern/subr_smp.c:202"><span class="trace-ref-fn">mp_start()</span><code class="trace-ref-path">sys/kern/subr_smp.c:202</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L67">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 67">
+          <span class="trace-line-no">#67</span>
+          <code class="trace-text">FreeBSD/SMP: 1 package(s) x 2 core(s)</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">SMP topology: 1 package with 2 physical cores.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/x86/x86/mp_x86.c.p2.html#L751" title="sys/x86/x86/mp_x86.c:751"><span class="trace-ref-fn">cpu_mp_announce()</span><code class="trace-ref-path">sys/x86/x86/mp_x86.c:751</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L68">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 68">
+          <span class="trace-line-no">#68</span>
+          <code class="trace-text">random: unblocking device.</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Random subsystem unblocks the entropy device.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/random/randomdev.c.html#L369" title="sys/dev/random/randomdev.c:369"><span class="trace-ref-fn">randomdev_unblock()</span><code class="trace-ref-path">sys/dev/random/randomdev.c:369</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L69">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 69">
+          <span class="trace-line-no">#69</span>
+          <code class="trace-text">ioapic0 &lt;Version 2.0&gt; irqs 0-23</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">IOAPIC0 version 2.0 with 24 IRQs attached.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/x86/x86/io_apic.c.html#L931" title="sys/x86/x86/io_apic.c:931"><span class="trace-ref-fn">ioapic_attach()</span><code class="trace-ref-path">sys/x86/x86/io_apic.c:931</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L70">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 70">
+          <span class="trace-line-no">#70</span>
+          <code class="trace-text">Launching APs: 1</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">SMP start launches one AP (CPU 1).</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/x86/x86/mp_x86.c.p2.html#L1113" title="sys/x86/x86/mp_x86.c:1113"><span class="trace-ref-fn">cpu_mp_start()</span><code class="trace-ref-path">sys/x86/x86/mp_x86.c:1113</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L71">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 71">
+          <span class="trace-line-no">#71</span>
+          <code class="trace-text">random: entropy device external interface</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Random device registers external entropy interface.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/random/randomdev.c.html#L403" title="sys/dev/random/randomdev.c:403"><span class="trace-ref-fn">randomdev_modevent()</span><code class="trace-ref-path">sys/dev/random/randomdev.c:403</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+  </ol>
+</section>
+
+<section class="trace-stage trace-stage-devices" id="stage-devices">
+  <div class="trace-stage-head">
+    <div class="trace-stage-num">4</div>
+    <div>
+      <div class="eyebrow">Newbus devices · lines 72–137</div>
+      <h2>ACPI, timers, PCI, virtio, AHCI and legacy devices</h2>
+      <p>ACPI enumerates the QEMU q35 machine; EFI RTC, SMBIOS, AES-NI, ACPI timer/HPET/RTC, PCI host bridge, VGA, virtio-net/entropy/block, AHCI SATA ports, ACPI system containers, AT keyboard/mouse, parallel port, UART and i8254 attach.</p>
+    </div>
+  </div>
+  <ol class="trace-lines">
+    
+    <li class="trace-line" id="trace-L72">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 72">
+          <span class="trace-line-no">#72</span>
+          <code class="trace-text">kbd1 at kbdmux0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Keyboard mux attaches virtual keyboard kbd1? (effected by atkbd0 later; here kbd1 at kbdmux0).</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/kbd/kbd.c.html#L466" title="sys/dev/kbd/kbd.c:466"><span class="trace-ref-fn">kbd_attach()</span><code class="trace-ref-path">sys/dev/kbd/kbd.c:466</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L73">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 73">
+          <span class="trace-line-no">#73</span>
+          <code class="trace-text">efirtc0: &lt;EFI Realtime Clock&gt;</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">EFI realtime clock driver attaches.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/efidev/efirtc.c.html#L78" title="sys/dev/efidev/efirtc.c:78"><span class="trace-ref-fn">efirtc_probe()</span><code class="trace-ref-path">sys/dev/efidev/efirtc.c:78</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L74">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 74">
+          <span class="trace-line-no">#74</span>
+          <code class="trace-text">efirtc0: registered as a time-of-day clock, resolution 1.000000s</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">EFI RTC registered as time-of-day clock with 1 s resolution.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/kern/subr_rtc.c.html#L242" title="sys/kern/subr_rtc.c:242"><span class="trace-ref-fn">clock_register_flags()</span><code class="trace-ref-path">sys/kern/subr_rtc.c:242</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L75">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 75">
+          <span class="trace-line-no">#75</span>
+          <code class="trace-text">smbios0: &lt;System Management BIOS&gt; at iomem 0x7fc69000-0x7fc6901e</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">SMBIOS device attaches at 0x7fc69000.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/smbios/smbios.c.html#L157" title="sys/dev/smbios/smbios.c:157"><span class="trace-ref-fn">smbios_identify()</span><code class="trace-ref-path">sys/dev/smbios/smbios.c:157</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L76">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 76">
+          <span class="trace-line-no">#76</span>
+          <code class="trace-text">smbios0: Entry point: v2.1 (32-bit), Version: 2.8, BCD Revision: 2.8</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">SMBIOS entry point v2.1, SMBIOS 2.8.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/smbios/smbios.c.html#L248" title="sys/dev/smbios/smbios.c:248"><span class="trace-ref-fn">smbios_attach()</span><code class="trace-ref-path">sys/dev/smbios/smbios.c:248</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L77">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 77">
+          <span class="trace-line-no">#77</span>
+          <code class="trace-text">aesni0: No AES or SHA support.</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">AES-NI driver checks CPU AES/SHA support; QEMU TCG CPU exposes no AES/SHA.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/crypto/aesni/aesni.c.html#L106" title="sys/crypto/aesni/aesni.c:106"><span class="trace-ref-fn">aesni_probe()</span><code class="trace-ref-path">sys/crypto/aesni/aesni.c:106</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L78">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 78">
+          <span class="trace-line-no">#78</span>
+          <code class="trace-text">acpi0: &lt;BOCHS BXPC&gt;</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">ACPI root device attaches with OEM description BOCHS BXPC.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/acpica/acpi.c.html#L472" title="sys/dev/acpica/acpi.c:472"><span class="trace-ref-fn">acpi_probe()</span><code class="trace-ref-path">sys/dev/acpica/acpi.c:472</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L79">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 79">
+          <span class="trace-line-no">#79</span>
+          <code class="trace-text">acpi0: Power Button (fixed)</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">ACPI fixed Power Button device.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/acpica/acpi.c.p5.html#L2564" title="sys/dev/acpica/acpi.c:2564"><span class="trace-ref-fn">acpi_attach()</span><code class="trace-ref-path">sys/dev/acpica/acpi.c:2564</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L80">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 80">
+          <span class="trace-line-no">#80</span>
+          <code class="trace-text">cpu0: &lt;ACPI CPU&gt; on acpi0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">ACPI CPU device cpu0 attaches.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/acpica/acpi_cpu.c.html#L294" title="sys/dev/acpica/acpi_cpu.c:294"><span class="trace-ref-fn">acpi_cpu_probe()</span><code class="trace-ref-path">sys/dev/acpica/acpi_cpu.c:294</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L81">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 81">
+          <span class="trace-line-no">#81</span>
+          <code class="trace-text">atrtc0: &lt;AT realtime clock&gt; port 0x70-0x77 irq 8 on acpi0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">AT realtime clock driver attaches at ports 0x70-0x77 IRQ8.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/x86/isa/atrtc.c.html#L466" title="sys/x86/isa/atrtc.c:466"><span class="trace-ref-fn">atrtc_probe()</span><code class="trace-ref-path">sys/x86/isa/atrtc.c:466</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L82">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 82">
+          <span class="trace-line-no">#82</span>
+          <code class="trace-text">atrtc0: registered as a time-of-day clock, resolution 1.000000s</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">AT RTC registered as time-of-day clock, 1 s resolution.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/kern/subr_rtc.c.html#L242" title="sys/kern/subr_rtc.c:242"><span class="trace-ref-fn">clock_register_flags()</span><code class="trace-ref-path">sys/kern/subr_rtc.c:242</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L83">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 83">
+          <span class="trace-line-no">#83</span>
+          <code class="trace-text">Event timer &#34;RTC&#34; frequency 32768 Hz quality 0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">AT RTC also registers an RTC event timer at 32768 Hz.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/x86/isa/atrtc.c.html#L508" title="sys/x86/isa/atrtc.c:508"><span class="trace-ref-fn">atrtc_attach()</span><code class="trace-ref-path">sys/x86/isa/atrtc.c:508</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L84">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 84">
+          <span class="trace-line-no">#84</span>
+          <code class="trace-text">hpet0: &lt;High Precision Event Timer&gt; iomem 0xfed00000-0xfed003ff on acpi0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">High Precision Event Timer (HPET) attaches at 0xfed00000.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/acpica/acpi_hpet.c.html#L462" title="sys/dev/acpica/acpi_hpet.c:462"><span class="trace-ref-fn">acpi_hpet_probe()</span><code class="trace-ref-path">sys/dev/acpica/acpi_hpet.c:462</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L85">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 85">
+          <span class="trace-line-no">#85</span>
+          <code class="trace-text">Timecounter &#34;HPET&#34; frequency 100000000 Hz quality 950</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">HPET timecounter registered at 100 MHz, quality 950.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/acpica/acpi_hpet.c.html#L586" title="sys/dev/acpica/acpi_hpet.c:586"><span class="trace-ref-fn">acpi_hpet_attach()</span><code class="trace-ref-path">sys/dev/acpica/acpi_hpet.c:586</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L86">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 86">
+          <span class="trace-line-no">#86</span>
+          <code class="trace-text">acpi_timer0: &lt;24-bit timer at 3.579545MHz&gt; port 0x608-0x60b on acpi0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">ACPI PM timer attaches as 24-bit 3.579545 MHz timer.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/acpica/acpi_timer.c.html#L162" title="sys/dev/acpica/acpi_timer.c:162"><span class="trace-ref-fn">acpi_timer_attach()</span><code class="trace-ref-path">sys/dev/acpica/acpi_timer.c:162</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L87">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 87">
+          <span class="trace-line-no">#87</span>
+          <code class="trace-text">Timecounter &#34;ACPI&#34; frequency 3579545 Hz quality 900</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">ACPI timecounter registered at 3.579545 MHz, quality 900.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/acpica/acpi_timer.c.html#L97" title="sys/dev/acpica/acpi_timer.c:97"><span class="trace-ref-fn">acpi_timer_timecounter</span><code class="trace-ref-path">sys/dev/acpica/acpi_timer.c:97</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L88">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 88">
+          <span class="trace-line-no">#88</span>
+          <code class="trace-text">pcib0: &lt;ACPI Host-PCI bridge&gt; port 0xcf8-0xcff on acpi0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">ACPI Host-PCI bridge attaches at 0xcf8-0xcff.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/acpica/acpi_pcib_acpi.c.html#L166" title="sys/dev/acpica/acpi_pcib_acpi.c:166"><span class="trace-ref-fn">acpi_pcib_probe()</span><code class="trace-ref-path">sys/dev/acpica/acpi_pcib_acpi.c:166</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L89">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 89">
+          <span class="trace-line-no">#89</span>
+          <code class="trace-text">pci0: &lt;ACPI PCI bus&gt; on pcib0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">ACPI PCI bus pci0 attaches under the host bridge.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/acpica/acpi_pci.c.html#L429" title="sys/dev/acpica/acpi_pci.c:429"><span class="trace-ref-fn">acpi_pci_probe()</span><code class="trace-ref-path">sys/dev/acpica/acpi_pci.c:429</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L90">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 90">
+          <span class="trace-line-no">#90</span>
+          <code class="trace-text">vgapci0: &lt;VGA-compatible display&gt; mem 0x80000000-0x80ffffff,0x81040000-0x81040fff at device 1.0 on pci0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">VGA-compatible display vgapci0 attaches at PCI device 1.0.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/pci/vga_pci.c.html#L359" title="sys/dev/pci/vga_pci.c:359"><span class="trace-ref-fn">vga_pci_probe()</span><code class="trace-ref-path">sys/dev/pci/vga_pci.c:359</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L91">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 91">
+          <span class="trace-line-no">#91</span>
+          <code class="trace-text">vgapci0: Boot video device</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">vgapci0 is selected as the boot video device.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/pci/vga_pci.c.html#L374" title="sys/dev/pci/vga_pci.c:374"><span class="trace-ref-fn">vga_pci_attach()</span><code class="trace-ref-path">sys/dev/pci/vga_pci.c:374</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L92">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 92">
+          <span class="trace-line-no">#92</span>
+          <code class="trace-text">virtio_pci0: &lt;VirtIO PCI (legacy) Network adapter&gt; port 0x60c0-0x60df mem 0x81041000-0x81041fff,0x8000000000-0x8000003fff irq 22 at device 2.0 on pci0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Legacy VirtIO PCI network adapter attaches at device 2.0.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/virtio/pci/virtio_pci_legacy.c.html#L209" title="sys/dev/virtio/pci/virtio_pci_legacy.c:209"><span class="trace-ref-fn">vtpci_legacy_probe()</span><code class="trace-ref-path">sys/dev/virtio/pci/virtio_pci_legacy.c:209</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L93">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 93">
+          <span class="trace-line-no">#93</span>
+          <code class="trace-text">vtnet0: &lt;VirtIO Networking Adapter&gt; on virtio_pci0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">VirtIO network driver vtnet attaches.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/virtio/network/if_vtnet.c.html#L393" title="sys/dev/virtio/network/if_vtnet.c:393"><span class="trace-ref-fn">vtnet PNP info</span><code class="trace-ref-path">sys/dev/virtio/network/if_vtnet.c:393</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L94">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 94">
+          <span class="trace-line-no">#94</span>
+          <code class="trace-text">vtnet0: Ethernet address: 52:54:00:12:34:56</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">vtnet0 Ethernet address 52:54:00:12:34:56.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/net/if_ethersubr.c.p2.html#L1017" title="sys/net/if_ethersubr.c:1017"><span class="trace-ref-fn">ether_ifattach()</span><code class="trace-ref-path">sys/net/if_ethersubr.c:1017</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L95">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 95">
+          <span class="trace-line-no">#95</span>
+          <code class="trace-text">vtnet0: netmap queues/slots: TX 1/256, RX 1/128</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">netmap reports vtnet0 queue/slot configuration.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/netmap/netmap.c.p7.html#L4135" title="sys/dev/netmap/netmap.c:4135"><span class="trace-ref-fn">netmap_attach()</span><code class="trace-ref-path">sys/dev/netmap/netmap.c:4135</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L96">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 96">
+          <span class="trace-line-no">#96</span>
+          <code class="trace-text">000.000070 [ 452] vtnet_netmap_attach       vtnet attached txq=1, txd=256 rxq=1, rxd=128</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">vtnet netmap attach log: txq=1 txd=256 rxq=1 rxd=128.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/netmap/if_vtnet_netmap.h.html#L450" title="sys/dev/netmap/if_vtnet_netmap.h:450"><span class="trace-ref-fn">vtnet_netmap_attach()</span><code class="trace-ref-path">sys/dev/netmap/if_vtnet_netmap.h:450</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L97">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 97">
+          <span class="trace-line-no">#97</span>
+          <code class="trace-text">virtio_pci1: &lt;VirtIO PCI (legacy) Entropy adapter&gt; port 0x60e0-0x60ff mem 0x81042000-0x81042fff,0x8000004000-0x8000007fff irq 23 at device 3.0 on pci0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Legacy VirtIO PCI entropy device attaches at PCI device 3.0.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/virtio/pci/virtio_pci_legacy.c.html#L209" title="sys/dev/virtio/pci/virtio_pci_legacy.c:209"><span class="trace-ref-fn">vtpci_legacy_probe()</span><code class="trace-ref-path">sys/dev/virtio/pci/virtio_pci_legacy.c:209</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L98">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 98">
+          <span class="trace-line-no">#98</span>
+          <code class="trace-text">virtio_pci2: &lt;VirtIO PCI (legacy) Block adapter&gt; port 0x6000-0x607f mem 0x81043000-0x81043fff,0x8000008000-0x800000bfff irq 20 at device 4.0 on pci0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Legacy VirtIO PCI block adapter attaches at device 4.0.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/virtio/pci/virtio_pci_legacy.c.html#L209" title="sys/dev/virtio/pci/virtio_pci_legacy.c:209"><span class="trace-ref-fn">vtpci_legacy_probe()</span><code class="trace-ref-path">sys/dev/virtio/pci/virtio_pci_legacy.c:209</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L99">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 99">
+          <span class="trace-line-no">#99</span>
+          <code class="trace-text">vtblk0: &lt;VirtIO Block Adapter&gt; on virtio_pci2</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">VirtIO block driver attaches vtblk0.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/virtio/block/virtio_blk.c.html#L284" title="sys/dev/virtio/block/virtio_blk.c:284"><span class="trace-ref-fn">virtio_blk PNP info</span><code class="trace-ref-path">sys/dev/virtio/block/virtio_blk.c:284</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L100">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 100">
+          <span class="trace-line-no">#100</span>
+          <code class="trace-text">vtblk0: 6176MB (12649728 512 byte sectors)</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">VirtIO block backend size 6176 MB (12,649,728 512-byte sectors).</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/virtio/block/virtio_blk.c.p2.html#L834" title="sys/dev/virtio/block/virtio_blk.c:834"><span class="trace-ref-fn">vtblk_attach()</span><code class="trace-ref-path">sys/dev/virtio/block/virtio_blk.c:834</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L101">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 101">
+          <span class="trace-line-no">#101</span>
+          <code class="trace-text">isab0: &lt;PCI-ISA bridge&gt; at device 31.0 on pci0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">PCI-ISA bridge isab0 attaches at PCI device 31.0.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/pci/isa_pci.c.html#L153" title="sys/dev/pci/isa_pci.c:153"><span class="trace-ref-fn">legacy_pci_isab_probe()</span><code class="trace-ref-path">sys/dev/pci/isa_pci.c:153</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L102">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 102">
+          <span class="trace-line-no">#102</span>
+          <code class="trace-text">isa0: &lt;ISA bus&gt; on isab0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">ISA bus isa0 attaches under the PCI-ISA bridge.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/isa/isa_common.c.html#L96" title="sys/isa/isa_common.c:96"><span class="trace-ref-fn">isa_probe()</span><code class="trace-ref-path">sys/isa/isa_common.c:96</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L103">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 103">
+          <span class="trace-line-no">#103</span>
+          <code class="trace-text">ahci0: &lt;Intel ICH9 AHCI SATA controller&gt; port 0x6100-0x611f mem 0x81044000-0x81044fff irq 16 at device 31.2 on pci0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Intel ICH9 AHCI SATA controller attaches at PCI device 31.2.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/ahci/ahci_pci.c.html#L438" title="sys/dev/ahci/ahci_pci.c:438"><span class="trace-ref-fn">ahci_pci_attach()</span><code class="trace-ref-path">sys/dev/ahci/ahci_pci.c:438</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L104">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 104">
+          <span class="trace-line-no">#104</span>
+          <code class="trace-text">ahci0: Failed to allocate MSI/MSI-x, falling back to INTx</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">AHCI cannot allocate MSI/MSI-X under QEMU q35 and falls back to INTx.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/ahci/ahci_pci.c.html#L661" title="sys/dev/ahci/ahci_pci.c:661"><span class="trace-ref-fn">ahci_pci_attach()</span><code class="trace-ref-path">sys/dev/ahci/ahci_pci.c:661</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L105">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 105">
+          <span class="trace-line-no">#105</span>
+          <code class="trace-text">ahci0: AHCI v1.00 with 6 1.5Gbps ports, Port Multiplier not supported</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">AHCI controller v1.00 with six 1.5 Gbps SATA ports.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/ahci/ahci.c.html#L307" title="sys/dev/ahci/ahci.c:307"><span class="trace-ref-fn">ahci_attach()</span><code class="trace-ref-path">sys/dev/ahci/ahci.c:307</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L106">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 106">
+          <span class="trace-line-no">#106</span>
+          <code class="trace-text">ahcich0: &lt;AHCI channel&gt; at channel 0 on ahci0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">AHCI channel ahcich0 attaches at SATA channel 0.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/ahci/ahci.c.p2.html#L770" title="sys/dev/ahci/ahci.c:770"><span class="trace-ref-fn">ahci_channel_probe()</span><code class="trace-ref-path">sys/dev/ahci/ahci.c:770</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L107">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 107">
+          <span class="trace-line-no">#107</span>
+          <code class="trace-text">ahcich1: &lt;AHCI channel&gt; at channel 1 on ahci0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">AHCI channel ahcich1 attaches at SATA channel 1.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/ahci/ahci.c.p2.html#L770" title="sys/dev/ahci/ahci.c:770"><span class="trace-ref-fn">ahci_channel_probe()</span><code class="trace-ref-path">sys/dev/ahci/ahci.c:770</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L108">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 108">
+          <span class="trace-line-no">#108</span>
+          <code class="trace-text">ahcich2: &lt;AHCI channel&gt; at channel 2 on ahci0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">AHCI channel ahcich2 attaches at SATA channel 2.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/ahci/ahci.c.p2.html#L770" title="sys/dev/ahci/ahci.c:770"><span class="trace-ref-fn">ahci_channel_probe()</span><code class="trace-ref-path">sys/dev/ahci/ahci.c:770</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L109">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 109">
+          <span class="trace-line-no">#109</span>
+          <code class="trace-text">ahcich3: &lt;AHCI channel&gt; at channel 3 on ahci0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">AHCI channel ahcich3 attaches at SATA channel 3.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/ahci/ahci.c.p2.html#L770" title="sys/dev/ahci/ahci.c:770"><span class="trace-ref-fn">ahci_channel_probe()</span><code class="trace-ref-path">sys/dev/ahci/ahci.c:770</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L110">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 110">
+          <span class="trace-line-no">#110</span>
+          <code class="trace-text">ahcich4: &lt;AHCI channel&gt; at channel 4 on ahci0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">AHCI channel ahcich4 attaches at SATA channel 4.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/ahci/ahci.c.p2.html#L770" title="sys/dev/ahci/ahci.c:770"><span class="trace-ref-fn">ahci_channel_probe()</span><code class="trace-ref-path">sys/dev/ahci/ahci.c:770</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L111">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 111">
+          <span class="trace-line-no">#111</span>
+          <code class="trace-text">ahcich5: &lt;AHCI channel&gt; at channel 5 on ahci0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">AHCI channel ahcich5 attaches at SATA channel 5.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/ahci/ahci.c.p2.html#L770" title="sys/dev/ahci/ahci.c:770"><span class="trace-ref-fn">ahci_channel_probe()</span><code class="trace-ref-path">sys/dev/ahci/ahci.c:770</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L112">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 112">
+          <span class="trace-line-no">#112</span>
+          <code class="trace-text">acpi_syscontainer0: &lt;System Container&gt; on acpi0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">ACPI System Container acpi_syscontainer0 attaches.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/acpica/acpi_container.c.html#L98" title="sys/dev/acpica/acpi_container.c:98"><span class="trace-ref-fn">acpi_container_probe()</span><code class="trace-ref-path">sys/dev/acpica/acpi_container.c:98</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L113">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 113">
+          <span class="trace-line-no">#113</span>
+          <code class="trace-text">acpi_syscontainer1: &lt;System Container&gt; port 0xcd8-0xce3 on acpi0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">ACPI System Container 1 exposes I/O port resource 0xcd8-0xce3.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/acpica/acpi_container.c.html#L98" title="sys/dev/acpica/acpi_container.c:98"><span class="trace-ref-fn">acpi_container_probe()</span><code class="trace-ref-path">sys/dev/acpica/acpi_container.c:98</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L114">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 114">
+          <span class="trace-line-no">#114</span>
+          <code class="trace-text">acpi_syscontainer2: &lt;System Container&gt; port 0x620-0x62f on acpi0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">ACPI System Container 2 exposes I/O ports 0x620-0x62f.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/acpica/acpi_container.c.html#L98" title="sys/dev/acpica/acpi_container.c:98"><span class="trace-ref-fn">acpi_container_probe()</span><code class="trace-ref-path">sys/dev/acpica/acpi_container.c:98</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L115">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 115">
+          <span class="trace-line-no">#115</span>
+          <code class="trace-text">acpi_syscontainer3: &lt;System Container&gt; port 0xcc0-0xcd7 on acpi0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">ACPI System Container 3 exposes I/O ports 0xcc0-0xcd7.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/acpica/acpi_container.c.html#L98" title="sys/dev/acpica/acpi_container.c:98"><span class="trace-ref-fn">acpi_container_probe()</span><code class="trace-ref-path">sys/dev/acpica/acpi_container.c:98</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L116">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 116">
+          <span class="trace-line-no">#116</span>
+          <code class="trace-text">atkbdc0: &lt;Keyboard controller (i8042)&gt; port 0x60,0x64 irq 1 on acpi0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">AT keyboard controller i8042 attaches at ports 0x60/0x64 IRQ1.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/atkbdc/atkbdc_isa.c.html#L114" title="sys/dev/atkbdc/atkbdc_isa.c:114"><span class="trace-ref-fn">atkbdc_isa_probe()</span><code class="trace-ref-path">sys/dev/atkbdc/atkbdc_isa.c:114</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L117">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 117">
+          <span class="trace-line-no">#117</span>
+          <code class="trace-text">atkbd0: &lt;AT Keyboard&gt; irq 1 on atkbdc0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">AT Keyboard atkbd0 attaches to the keyboard controller.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/atkbdc/atkbd_atkbdc.c.html#L89" title="sys/dev/atkbdc/atkbd_atkbdc.c:89"><span class="trace-ref-fn">atkbd_probe()</span><code class="trace-ref-path">sys/dev/atkbdc/atkbd_atkbdc.c:89</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L118">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 118">
+          <span class="trace-line-no">#118</span>
+          <code class="trace-text">kbd0 at atkbd0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Keyboard kbd0 attaches at atkbd0.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/kbd/kbd.c.html#L466" title="sys/dev/kbd/kbd.c:466"><span class="trace-ref-fn">kbd_attach()</span><code class="trace-ref-path">sys/dev/kbd/kbd.c:466</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L119">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 119">
+          <span class="trace-line-no">#119</span>
+          <code class="trace-text">atkbd0: [GIANT-LOCKED]</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">atkbd0 is marked GIANT-LOCKED by newbus.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/kern/subr_bus.c.p9.html#L4828" title="sys/kern/subr_bus.c:4828"><span class="trace-ref-fn">bus_print_child_giant_locked()</span><code class="trace-ref-path">sys/kern/subr_bus.c:4828</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L120">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 120">
+          <span class="trace-line-no">#120</span>
+          <code class="trace-text">psm0: &lt;PS/2 Mouse&gt; irq 12 on atkbdc0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">PS/2 mouse psm0 attaches at atkbdc0 IRQ12.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/atkbdc/psm.c.p3.html#L1418" title="sys/dev/atkbdc/psm.c:1418"><span class="trace-ref-fn">psm_probe()</span><code class="trace-ref-path">sys/dev/atkbdc/psm.c:1418</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L121">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 121">
+          <span class="trace-line-no">#121</span>
+          <code class="trace-text">psm0: [GIANT-LOCKED]</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">psm0 is marked GIANT-LOCKED by newbus.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/kern/subr_bus.c.p9.html#L4828" title="sys/kern/subr_bus.c:4828"><span class="trace-ref-fn">bus_print_child_giant_locked()</span><code class="trace-ref-path">sys/kern/subr_bus.c:4828</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L122">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 122">
+          <span class="trace-line-no">#122</span>
+          <code class="trace-text">WARNING: Device &#34;psm&#34; is Giant locked and may be deleted before FreeBSD 16.0.</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Kernel warns that psm device is Giant-locked (deprecated locking).</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/kern/kern_conf.c.p2.html#L666" title="sys/kern/kern_conf.c:666"><span class="trace-ref-fn">prep_cdevsw()</span><code class="trace-ref-path">sys/kern/kern_conf.c:666</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L123">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 123">
+          <span class="trace-line-no">#123</span>
+          <code class="trace-text">psm0: model IntelliMouse Explorer, device ID 4</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">PS/2 mouse psm0 identified as IntelliMouse Explorer, device ID 4.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/atkbdc/psm.c.p2.html#L985" title="sys/dev/atkbdc/psm.c:985"><span class="trace-ref-fn">psm_attach()</span><code class="trace-ref-path">sys/dev/atkbdc/psm.c:985</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L124">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 124">
+          <span class="trace-line-no">#124</span>
+          <code class="trace-text">ppc0: &lt;Parallel port&gt; port 0x378-0x37f irq 7 on acpi0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Parallel port ppc0 attaches at 0x378 IRQ7.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/ppc/ppc_acpi.c.html#L109" title="sys/dev/ppc/ppc_acpi.c:109"><span class="trace-ref-fn">ppc_probe()</span><code class="trace-ref-path">sys/dev/ppc/ppc_acpi.c:109</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L125">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 125">
+          <span class="trace-line-no">#125</span>
+          <code class="trace-text">ppc0: Generic chipset (NIBBLE-only) in COMPATIBLE mode</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">ppc0 detects a generic NIBBLE-only parallel chipset in compatible mode.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/ppc/ppc_acpi.c.html#L109" title="sys/dev/ppc/ppc_acpi.c:109"><span class="trace-ref-fn">ppc_probe()</span><code class="trace-ref-path">sys/dev/ppc/ppc_acpi.c:109</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L126">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 126">
+          <span class="trace-line-no">#126</span>
+          <code class="trace-text">ppbus0: &lt;Parallel port bus&gt; on ppc0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Parallel port bus ppbus0 attaches under ppc0.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/ppbus/ppbconf.c.html#L82" title="sys/dev/ppbus/ppbconf.c:82"><span class="trace-ref-fn">ppbus_probe()</span><code class="trace-ref-path">sys/dev/ppbus/ppbconf.c:82</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L127">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 127">
+          <span class="trace-line-no">#127</span>
+          <code class="trace-text">lpt0: &lt;Printer&gt; on ppbus0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Parallel printer lpt0 attaches on ppbus0.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/ppbus/lpt.c.html#L354" title="sys/dev/ppbus/lpt.c:354"><span class="trace-ref-fn">lpt_probe()</span><code class="trace-ref-path">sys/dev/ppbus/lpt.c:354</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L128">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 128">
+          <span class="trace-line-no">#128</span>
+          <code class="trace-text">lpt0: Interrupt-driven port</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">lpt0 uses interrupt-driven parallel output.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/ppbus/lpt.c.html#L396" title="sys/dev/ppbus/lpt.c:396"><span class="trace-ref-fn">lpt_attach()</span><code class="trace-ref-path">sys/dev/ppbus/lpt.c:396</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L129">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 129">
+          <span class="trace-line-no">#129</span>
+          <code class="trace-text">ppi0: &lt;Parallel I/O&gt; on ppbus0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Parallel I/O ppi0 attaches on ppbus0.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/ppbus/ppi.c.html#L150" title="sys/dev/ppbus/ppi.c:150"><span class="trace-ref-fn">ppi_probe()</span><code class="trace-ref-path">sys/dev/ppbus/ppi.c:150</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L130">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 130">
+          <span class="trace-line-no">#130</span>
+          <code class="trace-text">uart0: &lt;16550 or compatible&gt; port 0x3f8-0x3ff irq 4 flags 0x10 on acpi0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">16550-compatible NS8250 UART0 attaches at COM1 0x3f8 IRQ4.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/uart/uart_dev_ns8250.c.html#L988" title="sys/dev/uart/uart_dev_ns8250.c:988"><span class="trace-ref-fn">ns8250_bus_probe()</span><code class="trace-ref-path">sys/dev/uart/uart_dev_ns8250.c:988</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L131">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 131">
+          <span class="trace-line-no">#131</span>
+          <code class="trace-text">uart0: console (115200,n,8,1)</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">UART0 becomes system console at 115200 8N1.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/uart/uart_core.c.html#L667" title="sys/dev/uart/uart_core.c:667"><span class="trace-ref-fn">uart_bus_attach()</span><code class="trace-ref-path">sys/dev/uart/uart_core.c:667</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L132">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 132">
+          <span class="trace-line-no">#132</span>
+          <code class="trace-text">attimer0: &lt;AT timer&gt; at port 0x40 on isa0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">AT timer (i8254) attaches on ISA.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/x86/isa/clock.c.html#L554" title="sys/x86/isa/clock.c:554"><span class="trace-ref-fn">attimer_probe()</span><code class="trace-ref-path">sys/x86/isa/clock.c:554</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L133">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 133">
+          <span class="trace-line-no">#133</span>
+          <code class="trace-text">Timecounter &#34;i8254&#34; frequency 1193182 Hz quality 0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">i8254 timecounter registered at 1,193,182 Hz (quality 0).</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/x86/isa/clock.c.html#L582" title="sys/x86/isa/clock.c:582"><span class="trace-ref-fn">attimer_attach()</span><code class="trace-ref-path">sys/x86/isa/clock.c:582</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L134">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 134">
+          <span class="trace-line-no">#134</span>
+          <code class="trace-text">Event timer &#34;i8254&#34; frequency 1193182 Hz quality 100</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">i8254 event timer registered at 1,193,182 Hz (quality 100).</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/x86/isa/clock.c.html#L610" title="sys/x86/isa/clock.c:610"><span class="trace-ref-fn">attimer_attach()</span><code class="trace-ref-path">sys/x86/isa/clock.c:610</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L135">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 135">
+          <span class="trace-line-no">#135</span>
+          <code class="trace-text">attimer0: non-PNP ISA device will be removed from GENERIC in FreeBSD 16.</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">ISA warns that non-PnP ISA devices (attimer0) will be removed in FreeBSD 16.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/isa/isa_common.c.html#L573" title="sys/isa/isa_common.c:573"><span class="trace-ref-fn">isa_probe_device()</span><code class="trace-ref-path">sys/isa/isa_common.c:573</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L136">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 136">
+          <span class="trace-line-no">#136</span>
+          <code class="trace-text">Timecounters tick every 10.000 msec</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Timecounters start ticking every 10.000 ms.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/kern/kern_tc.c.p4.html#L2029" title="sys/kern/kern_tc.c:2029"><span class="trace-ref-fn">inittimecounter()</span><code class="trace-ref-path">sys/kern/kern_tc.c:2029</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L137">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 137">
+          <span class="trace-line-no">#137</span>
+          <code class="trace-text">usb_needs_explore_all: no devclass</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">USB discovery invoked with no USB devclass on this machine.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/usb/usb_hub.c.p4.html#L2324" title="sys/dev/usb/usb_hub.c:2324"><span class="trace-ref-fn">usb_needs_explore_all()</span><code class="trace-ref-path">sys/dev/usb/usb_hub.c:2324</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+  </ol>
+</section>
+
+<section class="trace-stage trace-stage-root" id="stage-root">
+  <div class="trace-stage-head">
+    <div class="trace-stage-num">5</div>
+    <div>
+      <div class="eyebrow">Root mount &amp; login · lines 138–152</div>
+      <h2>Root mount, SATA CD probe and serial login</h2>
+      <p>Kernel attempts to mount the UFS root filesystem, probes the emulated SATA CD-ROM, announces dual console (video primary, serial secondary), attaches ICH9 SMBus and VirtIO entropy, brings up loopback/vtnet0 links and reaches the ttyu0 login prompt. Because the VM switches to video-primary dual console, rc userland messages are not emitted on the serial port; the boot trace records the complete serial output through login.</p>
+    </div>
+  </div>
+  <ol class="trace-lines">
+    
+    <li class="trace-line" id="trace-L138">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 138">
+          <span class="trace-line-no">#138</span>
+          <code class="trace-text">Trying to mount root from ufs:/dev/gpt/rootfs [rw,noatime]...</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Kernel mounts root filesystem from UFS GPT rootfs, read-write noatime.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/kern/vfs_mountroot.c.html#L770" title="sys/kern/vfs_mountroot.c:770"><span class="trace-ref-fn">parse_mount()</span><code class="trace-ref-path">sys/kern/vfs_mountroot.c:770</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L139">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 139">
+          <span class="trace-line-no">#139</span>
+          <code class="trace-text">cd0 at ahcich2 bus 0 scbus2 target 0 lun 0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">CAM announces SCSI CD-ROM cd0 at ahcich2 bus 0 target 0 lun 0.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/cam/cam_xpt.c.p2.html#L1061" title="sys/cam/cam_xpt.c:1061"><span class="trace-ref-fn">xpt_announce_periph()</span><code class="trace-ref-path">sys/cam/cam_xpt.c:1061</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L140">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 140">
+          <span class="trace-line-no">#140</span>
+          <code class="trace-text">cd0: &lt;QEMU QEMU DVD-ROM 2.5&#43;&gt; Removable CD-ROM SCSI device</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">CAM identifies cd0 as QEMU QEMU DVD-ROM 2.5&#43; removable CD-ROM.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/cam/scsi/scsi_cd.c.p2.html#L687" title="sys/cam/scsi/scsi_cd.c:687"><span class="trace-ref-fn">cd_register()</span><code class="trace-ref-path">sys/cam/scsi/scsi_cd.c:687</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L141">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 141">
+          <span class="trace-line-no">#141</span>
+          <code class="trace-text">cd0: Serial Number QM00005</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">ACPI/cam CD serial number QM00005.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/cam/cam_xpt.c.p2.html#L1078" title="sys/cam/cam_xpt.c:1078"><span class="trace-ref-fn">xpt_announce_periph_sbuf()</span><code class="trace-ref-path">sys/cam/cam_xpt.c:1078</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L142">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 142">
+          <span class="trace-line-no">#142</span>
+          <code class="trace-text">cd0: 150.000MB/s transfers (SATA 1.x, UDMA5, ATAPI 12bytes, PIO 8192bytes)</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">SATA link reports 150 MB/s transfers (UDMA5/ATAPI).</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/cam/scsi/scsi_cd.c.p2.html#L687" title="sys/cam/scsi/scsi_cd.c:687"><span class="trace-ref-fn">cd_register()</span><code class="trace-ref-path">sys/cam/scsi/scsi_cd.c:687</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L143">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 143">
+          <span class="trace-line-no">#143</span>
+          <code class="trace-text">cd0: Attempt to query device size failed: NOT READY, Medium not present</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">CD-ROM media query reports NOT READY / Medium not present (no disc in QEMU DVD drive).</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/cam/scsi/scsi_all.c.p4.html#L2198" title="sys/cam/scsi/scsi_all.c:2198"><span class="trace-ref-fn">scsi_sense_desc</span><code class="trace-ref-path">sys/cam/scsi/scsi_all.c:2198</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L144">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 144">
+          <span class="trace-line-no">#144</span>
+          <code class="trace-text">Dual Console: Video Primary, Serial Secondary</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Kernel announces dual console: video primary, serial secondary.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/kern/init_main.c.html#L756" title="sys/kern/init_main.c:756"><span class="trace-ref-fn">mi_startup()</span><code class="trace-ref-path">sys/kern/init_main.c:756</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L145">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 145">
+          <span class="trace-line-no">#145</span>
+          <code class="trace-text">ichsmb0: &lt;Intel 82801I (ICH9) SMBus controller&gt; port 0x6080-0x60bf irq 16 at device 31.3 on pci0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Intel ICH9 SMBus controller ichsmb0 attaches at PCI device 31.3.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/ichsmb/ichsmb_pci.c.html#L143" title="sys/dev/ichsmb/ichsmb_pci.c:143"><span class="trace-ref-fn">ichsmb_pci_probe()</span><code class="trace-ref-path">sys/dev/ichsmb/ichsmb_pci.c:143</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L146">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 146">
+          <span class="trace-line-no">#146</span>
+          <code class="trace-text">smbus0: &lt;System Management Bus&gt; on ichsmb0</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">SMBus child smbus0 attaches under ichsmb0.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/smbus/smbus.c.html#L59" title="sys/dev/smbus/smbus.c:59"><span class="trace-ref-fn">smbus_probe()</span><code class="trace-ref-path">sys/dev/smbus/smbus.c:59</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L147">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 147">
+          <span class="trace-line-no">#147</span>
+          <code class="trace-text">vtrnd0: &lt;VirtIO Entropy Adapter&gt; on virtio_pci1</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">VirtIO entropy adapter vtrnd0 attaches on virtio_pci1.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/virtio/random/virtio_random.c.html#L116" title="sys/dev/virtio/random/virtio_random.c:116"><span class="trace-ref-fn">virtio_random PNP info</span><code class="trace-ref-path">sys/dev/virtio/random/virtio_random.c:116</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L148">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 148">
+          <span class="trace-line-no">#148</span>
+          <code class="trace-text">random: registering fast source VirtIO Entropy Adapter</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Random subsystem registers VirtIO entropy as a fast source.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/dev/random/random_harvestq.c.html#L925" title="sys/dev/random/random_harvestq.c:925"><span class="trace-ref-fn">random_source_register()</span><code class="trace-ref-path">sys/dev/random/random_harvestq.c:925</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L149">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 149">
+          <span class="trace-line-no">#149</span>
+          <code class="trace-text">lo0: link state changed to UP</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">Loopback lo0 link state changes to UP.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/net/if.c.p4.html#L2213" title="sys/net/if.c:2213"><span class="trace-ref-fn">do_link_state_change()</span><code class="trace-ref-path">sys/net/if.c:2213</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L150">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 150">
+          <span class="trace-line-no">#150</span>
+          <code class="trace-text">vtnet0: link state changed to UP</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">vtnet0 link state changes to UP.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/sys/net/if.c.p4.html#L2213" title="sys/net/if.c:2213"><span class="trace-ref-fn">do_link_state_change()</span><code class="trace-ref-path">sys/net/if.c:2213</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L151">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 151">
+          <span class="trace-line-no">#151</span>
+          <code class="trace-text">FreeBSD/amd64 (freebsd) (ttyu0)</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">getty presents the FreeBSD/amd64 (freebsd) login banner on ttyu0 (serial console).</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/libexec/getty/main.c.html#L302" title="libexec/getty/main.c:302"><span class="trace-ref-fn">main() issue file</span><code class="trace-ref-path">libexec/getty/main.c:302</code></a>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+    <li class="trace-line" id="trace-L152">
+      <details class="trace-line-details">
+        <summary class="trace-line-summary" title="Click to show details for log line 152">
+          <span class="trace-line-no">#152</span>
+          <code class="trace-text">login:</code>
+          <span class="trace-line-toggle" aria-hidden="true">▸</span>
+        </summary>
+        <div class="trace-detail">
+          <p class="trace-note">getty/login login prompt reached; capture ended after QEMU timeout. Because video console is primary, rc userland messages were not echoed on serial.</p>
+          
+          <div class="trace-refs">
+            
+              
+              <a class="trace-ref" href="file/libexec/getty/init.c.html#L43" title="libexec/getty/init.c:43"><span class="trace-ref-fn">loginmsg[]</span><code class="trace-ref-path">libexec/getty/init.c:43</code></a>
+              
+            
+              
+              <span class="trace-ref trace-ref-outside" title="usr.bin/login/login.c:97 (source outside browsable trees)"><span class="trace-ref-fn">DEFAULT_PROMPT</span><code class="trace-ref-path">usr.bin/login/login.c:97</code></span>
+              
+            
+          </div>
+          
+        </div>
+      </details>
+    </li>
+    
+  </ol>
+</section>
+
+
+<footer class="trace-footnote">
+  <p><strong>How to read this:</strong> firmware lines are external to the FreeBSD tree. FreeBSD EFI-loader, kernel, driver, <code>libexec/</code> and <code>sbin/</code> references open directly in the indexed source viewer at the exact line (the <code>stand/</code> boot-loader tree is included in the source browser); utility references outside the browsable roots (for example under <code>usr.bin/</code>) show their exact source path and line. The tty log was captured from QEMU’s <code>-nographic -serial stdio</code> console after booting the official FreeBSD 15.2-RELEASE amd64 VM image. Loader splash ANSI graphics and progress spinners are collapsed into readable transcript lines where noted. Click any line above to expand its explanation and references.</p>
+</footer>
+</div>
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

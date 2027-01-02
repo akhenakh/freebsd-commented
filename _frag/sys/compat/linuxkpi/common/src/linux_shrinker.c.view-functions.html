@@ -1,0 +1,307 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-41">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linuxkpi_shrinker_alloc</h3>
+          <div class="function-sig"><code>struct <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L40" title="shrinker" data-pop="struct shrinker&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:40&#10;struct shrinker { ... }&#10;Layout: sizeof 56 B, align 8, 7 fields">shrinker</a> * linuxkpi_shrinker_alloc(unsigned int flags, const char *fmt, ...)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L41">line 41</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Allocates a zeroed struct shrinker for a Linux driver, mirroring Linux <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L64" title="shrinker_alloc" data-pop="macro shrinker_alloc&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:64&#10;#define shrinker_alloc(flags, fmt, ...) \">shrinker_alloc</a>(). <a class="ref sym-ref" href="../include/linux/slab.h.html#L52" title="kzalloc" data-pop="macro kzalloc&#10;sys/compat/linuxkpi/common/include/linux/slab.h:52&#10;#define kzalloc(size, flags) kmalloc(size, (flags) | __GFP_ZERO)">kzalloc</a>() expands through <a class="ref file-ref" href="../include/linux/slab.h.html">sys/compat/linuxkpi/common/include/linux/slab.h</a> onto the FreeBSD allocator and zeroes the object, so no explicit memset is needed; NULL is returned on allocation failure and the caller is expected to propagate it. <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L55" title="SHRINKER_ALLOCATED" data-pop="macro SHRINKER_ALLOCATED&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:55&#10;#define SHRINKER_ALLOCATED BIT(1)">SHRINKER_ALLOCATED</a> records that the object was heap allocated (Linux uses that bit to decide whether <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L68" title="shrinker_free" data-pop="macro shrinker_free&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:68&#10;#define shrinker_free(shrinker) \">shrinker_free</a>() may free it), and seeks is seeded with <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L52" title="DEFAULT_SEEKS" data-pop="macro DEFAULT_SEEKS&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:52&#10;#define DEFAULT_SEEKS 2">DEFAULT_SEEKS</a>, the default reclaim aggressiveness hint. The fmt format string and varargs are accepted for API compatibility but are neither stored nor formatted, so no name is attached to the shrinker.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../include/linux/shrinker.h.html#L57"><code>sys/compat/linuxkpi/common/include/linux/shrinker.h:57</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../include/linux/slab.h.html#fn-152" data-pop="static inline void * kmalloc(size_t size, gfp_t flags)">kmalloc</a> <code>sys/compat/linuxkpi/common/include/linux/slab.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-56">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linuxkpi_register_shrinker</h3>
+          <div class="function-sig"><code>int linuxkpi_register_shrinker(struct <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L40" title="shrinker" data-pop="struct shrinker&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:40&#10;struct shrinker { ... }&#10;Layout: sizeof 56 B, align 8, 7 fields">shrinker</a> *s)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L56">line 56</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Publishes a shrinker so that the vm_lowmem pass will call it. The KASSERTs enforce the Linux contract that both callbacks are present before registration, which matters because <a class="ref sym-ref" href="linux_shrinker.c.html#fn-100" title="shrinker_shrink" data-pop="function shrinker_shrink&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:100&#10;static void shrinker_shrink(struct shrinker *s)">shrinker_shrink</a>() calls them unconditionally: a NULL callback would fault rather than be skipped. The insert and the <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L54" title="SHRINKER_REGISTERED" data-pop="macro SHRINKER_REGISTERED&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:54&#10;#define SHRINKER_REGISTERED BIT(0)">SHRINKER_REGISTERED</a> update happen atomically under <a class="ref sym-ref" href="../../../../sys/sx.h.html#L234" title="sx_xlock" data-pop="macro sx_xlock&#10;sys/sys/sx.h:234&#10;#define sx_xlock(sx) sx_xlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xlock</a>(&amp;<a class="ref sym-ref" href="linux_shrinker.c.html#L38" title="sx_shrinker" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;">sx_shrinker</a>), so a concurrent shrink pass either sees the shrinker fully linked or not at all. The function always returns 0, matching the success path of Linux <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L72" title="register_shrinker" data-pop="macro register_shrinker&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:72&#10;#define register_shrinker(s, ...) linuxkpi_register_shrinker(s)">register_shrinker</a>(); there is no failure mode here.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../include/linux/shrinker.h.html#L59"><code>sys/compat/linuxkpi/common/include/linux/shrinker.h:59</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../../../../dev/drm2/ttm/ttm_page_alloc_dma.c.html#fn-1042" data-pop="static void ttm_dma_pool_mm_shrink_init(struct ttm_pool_manager *manager)">ttm_dma_pool_mm_shrink_init</a> <code>sys/dev/drm2/ttm/ttm_page_alloc_dma.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../../sys/sx.h.html#fn-157" data-pop="static __inline int __sx_xlock(struct sx *sx, struct thread *td, int opts, const char *file, int line)">__sx_xlock</a> <code>sys/sys/sx.h</code></li><li><a href="../../../../sys/sx.h.html#fn-173" data-pop="static __inline void __sx_xunlock(struct sx *sx, struct thread *td, const char *file, int line)">__sx_xunlock</a> <code>sys/sys/sx.h</code></li><li><a href="../../../../../stand/kshim/bsd_kernel.c.html#fn-321" data-pop="void sx_xlock(struct sx *sx)">sx_xlock</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../../../../../stand/kshim/bsd_kernel.c.html#fn-327" data-pop="void sx_xunlock(struct sx *sx)">sx_xunlock</a> <code>stand/kshim/bsd_kernel.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-70">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linuxkpi_unregister_shrinker</h3>
+          <div class="function-sig"><code>void linuxkpi_unregister_shrinker(struct <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L40" title="shrinker" data-pop="struct shrinker&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:40&#10;struct shrinker { ... }&#10;Layout: sizeof 56 B, align 8, 7 fields">shrinker</a> *s)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L70">line 70</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Removes a shrinker from <a class="ref sym-ref" href="linux_shrinker.c.html#L37" title="lkpi_shrinkers" data-pop="variable lkpi_shrinkers&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:37&#10;TAILQ_HEAD(, shrinker) lkpi_shrinkers = TAILQ_HEAD_INITIALIZER(lkpi_shrinkers);">lkpi_shrinkers</a> and clears <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L54" title="SHRINKER_REGISTERED" data-pop="macro SHRINKER_REGISTERED&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:54&#10;#define SHRINKER_REGISTERED BIT(0)">SHRINKER_REGISTERED</a>, both under <a class="ref sym-ref" href="linux_shrinker.c.html#L38" title="sx_shrinker" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;">sx_shrinker</a>. This is the barrier that makes teardown safe: once <a class="ref sym-ref" href="../../../../sys/sx.h.html#L234" title="sx_xlock" data-pop="macro sx_xlock&#10;sys/sys/sx.h:234&#10;#define sx_xlock(sx) sx_xlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xlock</a>() returns, no shrink pass can still be inside this shrinker's count_objects()/scan_objects() callbacks, because <a class="ref sym-ref" href="linux_shrinker.c.html#fn-123" title="linuxkpi_vm_lowmem" data-pop="function linuxkpi_vm_lowmem&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:123&#10;static void linuxkpi_vm_lowmem(void *arg __unused, int flags __unused)&#10;Attributes: __unused">linuxkpi_vm_lowmem</a>() holds the same lock for its entire walk. Callers must not free the shrinker before this returns.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../include/linux/shrinker.h.html#L60"><code>sys/compat/linuxkpi/common/include/linux/shrinker.h:60</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="linux_shrinker.c.html#fn-80" data-pop="void linuxkpi_shrinker_free(struct shrinker *shrinker)">linuxkpi_shrinker_free</a> <code>sys/compat/linuxkpi/common/src/linux_shrinker.c</code></li><li><a href="../../../../dev/drm2/ttm/ttm_page_alloc_dma.c.html#fn-1049" data-pop="static void ttm_dma_pool_mm_shrink_fini(struct ttm_pool_manager *manager)">ttm_dma_pool_mm_shrink_fini</a> <code>sys/dev/drm2/ttm/ttm_page_alloc_dma.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../../sys/sx.h.html#fn-157" data-pop="static __inline int __sx_xlock(struct sx *sx, struct thread *td, int opts, const char *file, int line)">__sx_xlock</a> <code>sys/sys/sx.h</code></li><li><a href="../../../../sys/sx.h.html#fn-173" data-pop="static __inline void __sx_xunlock(struct sx *sx, struct thread *td, const char *file, int line)">__sx_xunlock</a> <code>sys/sys/sx.h</code></li><li><a href="../../../../../stand/kshim/bsd_kernel.c.html#fn-321" data-pop="void sx_xlock(struct sx *sx)">sx_xlock</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../../../../../stand/kshim/bsd_kernel.c.html#fn-327" data-pop="void sx_xunlock(struct sx *sx)">sx_xunlock</a> <code>stand/kshim/bsd_kernel.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-80">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linuxkpi_shrinker_free</h3>
+          <div class="function-sig"><code>void linuxkpi_shrinker_free(struct <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L40" title="shrinker" data-pop="struct shrinker&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:40&#10;struct shrinker { ... }&#10;Layout: sizeof 56 B, align 8, 7 fields">shrinker</a> *<a class="ref sym-ref" href="../include/linux/shrinker.h.html#L40" title="shrinker" data-pop="struct shrinker&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:40&#10;struct shrinker { ... }&#10;Layout: sizeof 56 B, align 8, 7 fields">shrinker</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L80">line 80</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Convenience teardown combining unregister and free, matching Linux <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L68" title="shrinker_free" data-pop="macro shrinker_free&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:68&#10;#define shrinker_free(shrinker) \">shrinker_free</a>(). The <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L54" title="SHRINKER_REGISTERED" data-pop="macro SHRINKER_REGISTERED&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:54&#10;#define SHRINKER_REGISTERED BIT(0)">SHRINKER_REGISTERED</a> test decides whether the object was ever published; <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L76" title="unregister_shrinker" data-pop="macro unregister_shrinker&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:76&#10;#define unregister_shrinker(s) linuxkpi_unregister_shrinker(s)">unregister_shrinker</a>() is the macro from <a class="ref file-ref" href="../include/linux/shrinker.h.html">sys/compat/linuxkpi/common/include/linux/shrinker.h</a> that expands to <a class="ref sym-ref" href="linux_shrinker.c.html#fn-70" title="linuxkpi_unregister_shrinker" data-pop="function linuxkpi_unregister_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:70&#10;void linuxkpi_unregister_shrinker(struct shrinker *s)">linuxkpi_unregister_shrinker</a>() here. <a class="ref sym-ref" href="../include/linux/slab.h.html#fn-182" title="kfree" data-pop="function kfree&#10;sys/compat/linuxkpi/common/include/linux/slab.h:182&#10;static inline void kfree(const void *ptr)">kfree</a>() then releases the memory obtained by <a class="ref sym-ref" href="linux_shrinker.c.html#fn-41" title="linuxkpi_shrinker_alloc" data-pop="function linuxkpi_shrinker_alloc&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:41&#10;struct shrinker * linuxkpi_shrinker_alloc(unsigned int flags, const char *fmt, ...)">linuxkpi_shrinker_alloc</a>().</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../include/linux/shrinker.h.html#L61"><code>sys/compat/linuxkpi/common/include/linux/shrinker.h:61</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../include/linux/slab.h.html#fn-182" data-pop="static inline void kfree(const void *ptr)">kfree</a> <code>sys/compat/linuxkpi/common/include/linux/slab.h</code></li><li><a href="linux_shrinker.c.html#fn-70" data-pop="void linuxkpi_unregister_shrinker(struct shrinker *s)">linuxkpi_unregister_shrinker</a> <code>sys/compat/linuxkpi/common/src/linux_shrinker.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-90">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linuxkpi_synchronize_shrinkers</h3>
+          <div class="function-sig"><code>void linuxkpi_synchronize_shrinkers(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L90">line 90</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Emulates Linux <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L77" title="synchronize_shrinkers" data-pop="macro synchronize_shrinkers&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:77&#10;#define synchronize_shrinkers() linuxkpi_synchronize_shrinkers()">synchronize_shrinkers</a>() as a pure lock/unlock pair on <a class="ref sym-ref" href="linux_shrinker.c.html#L38" title="sx_shrinker" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;">sx_shrinker</a>. Since <a class="ref sym-ref" href="linux_shrinker.c.html#fn-123" title="linuxkpi_vm_lowmem" data-pop="function linuxkpi_vm_lowmem&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:123&#10;static void linuxkpi_vm_lowmem(void *arg __unused, int flags __unused)&#10;Attributes: __unused">linuxkpi_vm_lowmem</a>() holds <a class="ref sym-ref" href="linux_shrinker.c.html#L38" title="sx_shrinker" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;">sx_shrinker</a> exclusively for the whole reclaim walk, successfully acquiring it here proves that every shrink pass running when this was called has finished, so the caller can safely tear down state its shrinkers touch. No work is done on the shrinker list itself.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../include/linux/shrinker.h.html#L62"><code>sys/compat/linuxkpi/common/include/linux/shrinker.h:62</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../../sys/sx.h.html#fn-157" data-pop="static __inline int __sx_xlock(struct sx *sx, struct thread *td, int opts, const char *file, int line)">__sx_xlock</a> <code>sys/sys/sx.h</code></li><li><a href="../../../../sys/sx.h.html#fn-173" data-pop="static __inline void __sx_xunlock(struct sx *sx, struct thread *td, const char *file, int line)">__sx_xunlock</a> <code>sys/sys/sx.h</code></li><li><a href="../../../../../stand/kshim/bsd_kernel.c.html#fn-321" data-pop="void sx_xlock(struct sx *sx)">sx_xlock</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../../../../../stand/kshim/bsd_kernel.c.html#fn-327" data-pop="void sx_xunlock(struct sx *sx)">sx_xunlock</a> <code>stand/kshim/bsd_kernel.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-100">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">shrinker_shrink</h3>
+          <div class="function-sig"><code>static void shrinker_shrink(struct <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L40" title="shrinker" data-pop="struct shrinker&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:40&#10;struct shrinker { ... }&#10;Layout: sizeof 56 B, align 8, 7 fields">shrinker</a> *s)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L100">line 100</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Drives one shrinker through a bounded reclaim pass. It first asks count_objects() how much could be reclaimed, then repeatedly calls scan_objects() with sc.nr_to_scan set to the batch size until the requested amount has been scanned or the callback reports <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L50" title="SHRINK_STOP" data-pop="macro SHRINK_STOP&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:50&#10;#define SHRINK_STOP (~0UL)">SHRINK_STOP</a>. Reached only from <a class="ref sym-ref" href="linux_shrinker.c.html#fn-123" title="linuxkpi_vm_lowmem" data-pop="function linuxkpi_vm_lowmem&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:123&#10;static void linuxkpi_vm_lowmem(void *arg __unused, int flags __unused)&#10;Attributes: __unused">linuxkpi_vm_lowmem</a>() with <a class="ref sym-ref" href="linux_shrinker.c.html#L38" title="sx_shrinker" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;">sx_shrinker</a> held exclusively, so the shrinker object and its private_data are stable for the duration of the call.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="linux_shrinker.c.html#fn-123" data-pop="static void linuxkpi_vm_lowmem(void *arg __unused, int flags __unused)">linuxkpi_vm_lowmem</a> <code>sys/compat/linuxkpi/common/src/linux_shrinker.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-123">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linuxkpi_vm_lowmem</h3>
+          <div class="function-sig"><code>static void linuxkpi_vm_lowmem(void *arg __unused, int flags __unused)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          <span class="pill attr-pill" title="Clang attribute">__unused</span>
+          <a class="pill pill-link" href="#L123">line 123</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Eventhandler invoked by the FreeBSD VM when it is under memory pressure; it walks every registered LinuxKPI shrinker and asks it to reclaim. The whole walk runs under <a class="ref sym-ref" href="../../../../sys/sx.h.html#L234" title="sx_xlock" data-pop="macro sx_xlock&#10;sys/sys/sx.h:234&#10;#define sx_xlock(sx) sx_xlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xlock</a>(&amp;<a class="ref sym-ref" href="linux_shrinker.c.html#L38" title="sx_shrinker" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;">sx_shrinker</a>), which both keeps the list stable and serialises reclaim passes against register, unregister and synchronize. Consequence for driver authors: count_objects() and scan_objects() execute in this sleepable context with <a class="ref sym-ref" href="linux_shrinker.c.html#L38" title="sx_shrinker" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;">sx_shrinker</a> held, so they must not block indefinitely nor take locks that other paths acquire before <a class="ref sym-ref" href="linux_shrinker.c.html#L38" title="sx_shrinker" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;">sx_shrinker</a>. Both eventhandler arguments are unused, hence <a class="ref sym-ref" href="../../../../sys/cdefs.h.html#L150" title="__unused" data-pop="macro __unused&#10;sys/sys/cdefs.h:150&#10;#define __unused __attribute__((__unused__))">__unused</a>.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../../sys/sx.h.html#fn-157" data-pop="static __inline int __sx_xlock(struct sx *sx, struct thread *td, int opts, const char *file, int line)">__sx_xlock</a> <code>sys/sys/sx.h</code></li><li><a href="../../../../sys/sx.h.html#fn-173" data-pop="static __inline void __sx_xunlock(struct sx *sx, struct thread *td, const char *file, int line)">__sx_xunlock</a> <code>sys/sys/sx.h</code></li><li><a href="linux_shrinker.c.html#fn-100" data-pop="static void shrinker_shrink(struct shrinker *s)">shrinker_shrink</a> <code>sys/compat/linuxkpi/common/src/linux_shrinker.c</code></li><li><a href="../../../../../stand/kshim/bsd_kernel.c.html#fn-321" data-pop="void sx_xlock(struct sx *sx)">sx_xlock</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../../../../../stand/kshim/bsd_kernel.c.html#fn-327" data-pop="void sx_xunlock(struct sx *sx)">sx_xunlock</a> <code>stand/kshim/bsd_kernel.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-137">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linuxkpi_sysinit_shrinker</h3>
+          <div class="function-sig"><code>static void linuxkpi_sysinit_shrinker(void *arg __unused)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          <span class="pill attr-pill" title="Clang attribute">__unused</span>
+          <a class="pill pill-link" href="#L137">line 137</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Boot-time setup installed with SYSINIT at SI_SUB_DRIVERS. It initialises <a class="ref sym-ref" href="linux_shrinker.c.html#L38" title="sx_shrinker" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;">sx_shrinker</a> with the description "lkpi-shrinker", which is what appears in WITNESS and lock-order-reversal reports, and hooks <a class="ref sym-ref" href="linux_shrinker.c.html#fn-123" title="linuxkpi_vm_lowmem" data-pop="function linuxkpi_vm_lowmem&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:123&#10;static void linuxkpi_vm_lowmem(void *arg __unused, int flags __unused)&#10;Attributes: __unused">linuxkpi_vm_lowmem</a>() into the vm_lowmem event list at <a class="ref sym-ref" href="../../../../sys/eventhandler.h.html#L181" title="EVENTHANDLER_PRI_FIRST" data-pop="macro EVENTHANDLER_PRI_FIRST&#10;sys/sys/eventhandler.h:181&#10;#define EVENTHANDLER_PRI_FIRST 0">EVENTHANDLER_PRI_FIRST</a> so Linux shrinkers get a chance to reclaim before other low-memory handlers run.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="linux_shrinker.c.html#L153"><code>sys/compat/linuxkpi/common/src/linux_shrinker.c:153</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../../kern/subr_eventhandler.c.html#fn-142" data-pop="eventhandler_tag eventhandler_register(struct eventhandler_list *list, const char *name, void *func, void *arg, int priority)">eventhandler_register</a> <code>sys/kern/subr_eventhandler.c</code></li><li><a href="../../../../kern/kern_sx.c.html#fn-233" data-pop="void sx_init_flags(struct sx *sx, const char *description, int opts)">sx_init_flags</a> <code>sys/kern/kern_sx.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-146">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linuxkpi_sysuninit_shrinker</h3>
+          <div class="function-sig"><code>static void linuxkpi_sysuninit_shrinker(void *arg __unused)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          <span class="pill attr-pill" title="Clang attribute">__unused</span>
+          <a class="pill pill-link" href="#L146">line 146</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Shutdown counterpart. Deregistering the vm_lowmem handler first guarantees no new reclaim pass can be entered, after which <a class="ref sym-ref" href="../../../../kern/kern_sx.c.html#fn-263" title="sx_destroy" data-pop="function sx_destroy&#10;sys/kern/kern_sx.c:263&#10;void sx_destroy(struct sx *sx)">sx_destroy</a>() is safe: it asserts that the lock is unlocked and not recursed (see <a class="ref file-ref" href="../../../../kern/kern_sx.c.html">sys/kern/kern_sx.c</a>).</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="linux_shrinker.c.html#L155"><code>sys/compat/linuxkpi/common/src/linux_shrinker.c:155</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../../../kern/subr_eventhandler.c.html#fn-233" data-pop="void eventhandler_deregister(struct eventhandler_list *list, eventhandler_tag tag)">eventhandler_deregister</a> <code>sys/kern/subr_eventhandler.c</code></li><li><a href="../../../../kern/subr_eventhandler.c.html#fn-267" data-pop="struct eventhandler_list * eventhandler_find_list(const char *name)">eventhandler_find_list</a> <code>sys/kern/subr_eventhandler.c</code></li><li><a href="../../../../kern/kern_sx.c.html#fn-263" data-pop="void sx_destroy(struct sx *sx)">sx_destroy</a> <code>sys/kern/kern_sx.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

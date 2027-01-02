@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sys/amd64/vmm/intel/vmx.c · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../../../../../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../../../../../assets/chroma.css">
+<link rel="stylesheet" href="../../../../../assets/chroma-light.css">
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body data-root="../../../../../" data-search-src="../../../../../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../../../../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../../../../../index.html">Home</a>
+      <a class="" href="../../../../../boot.html">Boot Guide</a>
+      <a class="" href="../../../../../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="active" href="../../../../../files.html">Source Files</a>
+      <a class="" href="../../../../../manpages.html">Man Pages</a>
+      <a class="" href="../../../../../handbook.html">Developer Handbook</a>
+      <a class="" href="../../../../../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../../../../files.html">Source Files</a><span class="sep">/</span><a href="../../../../../file/sys/">sys</a><span class="sep">/</span><a href="../../../../../file/sys/amd64/">amd64</a><span class="sep">/</span><a href="../../../../../file/sys/amd64/vmm/">vmm</a><span class="sep">/</span><a href="../../../../../file/sys/amd64/vmm/intel/">intel</a><span class="sep">/</span><span>vmx.c</span>
+</nav>
+
+<header class="file-head">
+  <div>
+    <h1 class="file-title">vmx.c</h1>
+    <div class="file-path"><code>sys/amd64/vmm/intel/vmx.c</code></div>
+    
+  </div>
+  <div class="file-stats">
+    <span class="badge annotated">Annotated</span>
+    <span class="pill">C</span>
+    <span class="pill">4,330 lines</span>
+    <span class="pill">114.9 KiB</span>
+    
+    <label class="arch-select file-arch-select" title="Kernel architecture used to compute inactive #if branches in this source viewer">
+      <span class="arch-select-label">inactive #if</span>
+      <select id="arch-select" aria-label="Preprocessor architecture for inactive #if branches">
+        <option value="amd64">amd64</option>
+        <option value="arm64">arm64</option>
+        <option value="riscv">riscv</option>
+      </select>
+    </label>
+    
+  </div>
+</header>
+
+
+
+
+
+
+<div class="tabs" role="tablist" aria-label="File views">
+  <button class="tab active" type="button" data-tab="annotated" role="tab" aria-selected="true">Side by side</button>
+  <button class="tab" type="button" data-tab="functions" role="tab" aria-selected="false">Functions <span class="tab-count">1</span></button>
+  
+  
+  <button class="tab" type="button" data-tab="source" role="tab" aria-selected="false">Source</button>
+  <button class="tab" type="button" data-tab="commented" role="tab" aria-selected="false">Commented code</button>
+</div>
+
+
+
+
+<div class="code-panel" id="view-annotated" data-view="annotated" role="tabpanel">
+  <div class="annotation-note">
+    <span><strong>AI-assisted annotations</strong>, aligned to the original source by line diff. Click any linked symbol, function or file reference to jump to its definition, call graph or man page; switch tabs for plain source or the full commented copy.</span>
+    <a class="btn btn-small" href="#source">Plain source view</a>
+  </div>
+  
+  <div class="annotation-version" data-version="Qwen4-35B-A3B">
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 4,201–4,330 of 4,330</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="vmx.c.p7.html?view=annotated" rel="prev">← Prev</a>
+    <a class="pager-num" href="vmx.c.html?view=annotated">1</a><a class="pager-num" href="vmx.c.p2.html?view=annotated">2</a><a class="pager-num" href="vmx.c.p3.html?view=annotated">3</a><a class="pager-num" href="vmx.c.p4.html?view=annotated">4</a><a class="pager-num" href="vmx.c.p5.html?view=annotated">5</a><a class="pager-num" href="vmx.c.p6.html?view=annotated">6</a><a class="pager-num" href="vmx.c.p7.html?view=annotated">7</a><span class="pager-num current" aria-current="page">8</span>
+    
+  </div>
+</nav>
+
+    <div class="diff-view" role="table" aria-label="Source with side-by-side annotations">
+      
+      <div class="diff-row inactive" id="S4201">
+        <a class="diff-ln" href="#S4201" aria-label="Link to line 4201" title="Link to line 4201">4201</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a> <span class="o">+=</span> <span class="nf"><a class="ref sym-ref" href="vmcs.c.html#fn-467" data-pop="function vmcs_snapshot_reg&#10;sys/amd64/vmm/intel/vmcs.c:467&#10;int vmcs_snapshot_reg(struct vmcs *vmcs, int running, int ident, struct vm_snapshot_meta *meta)">vmcs_snapshot_reg</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4168" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4168&#10;struct vmcs *vmcs;" data-bind="v4168:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable run&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:11:run" data-bind-kind="use">run</a><span class="p">,</span> VM_REG_GUEST_SS<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4202">
+        <a class="diff-ln" href="#S4202" aria-label="Link to line 4202" title="Link to line 4202">4202</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a> <span class="o">+=</span> <span class="nf"><a class="ref sym-ref" href="vmcs.c.html#fn-495" data-pop="function vmcs_snapshot_desc&#10;sys/amd64/vmm/intel/vmcs.c:495&#10;int vmcs_snapshot_desc(struct vmcs *vmcs, int running, int seg, struct vm_snapshot_meta *meta)">vmcs_snapshot_desc</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4168" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4168&#10;struct vmcs *vmcs;" data-bind="v4168:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable run&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:11:run" data-bind-kind="use">run</a><span class="p">,</span> VM_REG_GUEST_SS<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4203">
+        <a class="diff-ln" href="#S4203" aria-label="Link to line 4203" title="Link to line 4203">4203</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4204">
+        <a class="diff-ln" href="#S4204" aria-label="Link to line 4204" title="Link to line 4204">4204</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a> <span class="o">+=</span> <span class="nf"><a class="ref sym-ref" href="vmcs.c.html#fn-467" data-pop="function vmcs_snapshot_reg&#10;sys/amd64/vmm/intel/vmcs.c:467&#10;int vmcs_snapshot_reg(struct vmcs *vmcs, int running, int ident, struct vm_snapshot_meta *meta)">vmcs_snapshot_reg</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4168" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4168&#10;struct vmcs *vmcs;" data-bind="v4168:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable run&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:11:run" data-bind-kind="use">run</a><span class="p">,</span> VM_REG_GUEST_DS<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4205">
+        <a class="diff-ln" href="#S4205" aria-label="Link to line 4205" title="Link to line 4205">4205</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a> <span class="o">+=</span> <span class="nf"><a class="ref sym-ref" href="vmcs.c.html#fn-495" data-pop="function vmcs_snapshot_desc&#10;sys/amd64/vmm/intel/vmcs.c:495&#10;int vmcs_snapshot_desc(struct vmcs *vmcs, int running, int seg, struct vm_snapshot_meta *meta)">vmcs_snapshot_desc</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4168" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4168&#10;struct vmcs *vmcs;" data-bind="v4168:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable run&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:11:run" data-bind-kind="use">run</a><span class="p">,</span> VM_REG_GUEST_DS<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4206">
+        <a class="diff-ln" href="#S4206" aria-label="Link to line 4206" title="Link to line 4206">4206</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4207">
+        <a class="diff-ln" href="#S4207" aria-label="Link to line 4207" title="Link to line 4207">4207</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a> <span class="o">+=</span> <span class="nf"><a class="ref sym-ref" href="vmcs.c.html#fn-467" data-pop="function vmcs_snapshot_reg&#10;sys/amd64/vmm/intel/vmcs.c:467&#10;int vmcs_snapshot_reg(struct vmcs *vmcs, int running, int ident, struct vm_snapshot_meta *meta)">vmcs_snapshot_reg</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4168" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4168&#10;struct vmcs *vmcs;" data-bind="v4168:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable run&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:11:run" data-bind-kind="use">run</a><span class="p">,</span> VM_REG_GUEST_FS<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4208">
+        <a class="diff-ln" href="#S4208" aria-label="Link to line 4208" title="Link to line 4208">4208</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a> <span class="o">+=</span> <span class="nf"><a class="ref sym-ref" href="vmcs.c.html#fn-495" data-pop="function vmcs_snapshot_desc&#10;sys/amd64/vmm/intel/vmcs.c:495&#10;int vmcs_snapshot_desc(struct vmcs *vmcs, int running, int seg, struct vm_snapshot_meta *meta)">vmcs_snapshot_desc</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4168" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4168&#10;struct vmcs *vmcs;" data-bind="v4168:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable run&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:11:run" data-bind-kind="use">run</a><span class="p">,</span> VM_REG_GUEST_FS<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4209">
+        <a class="diff-ln" href="#S4209" aria-label="Link to line 4209" title="Link to line 4209">4209</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4210">
+        <a class="diff-ln" href="#S4210" aria-label="Link to line 4210" title="Link to line 4210">4210</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a> <span class="o">+=</span> <span class="nf"><a class="ref sym-ref" href="vmcs.c.html#fn-467" data-pop="function vmcs_snapshot_reg&#10;sys/amd64/vmm/intel/vmcs.c:467&#10;int vmcs_snapshot_reg(struct vmcs *vmcs, int running, int ident, struct vm_snapshot_meta *meta)">vmcs_snapshot_reg</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4168" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4168&#10;struct vmcs *vmcs;" data-bind="v4168:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable run&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:11:run" data-bind-kind="use">run</a><span class="p">,</span> VM_REG_GUEST_GS<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4211">
+        <a class="diff-ln" href="#S4211" aria-label="Link to line 4211" title="Link to line 4211">4211</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a> <span class="o">+=</span> <span class="nf"><a class="ref sym-ref" href="vmcs.c.html#fn-495" data-pop="function vmcs_snapshot_desc&#10;sys/amd64/vmm/intel/vmcs.c:495&#10;int vmcs_snapshot_desc(struct vmcs *vmcs, int running, int seg, struct vm_snapshot_meta *meta)">vmcs_snapshot_desc</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4168" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4168&#10;struct vmcs *vmcs;" data-bind="v4168:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable run&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:11:run" data-bind-kind="use">run</a><span class="p">,</span> VM_REG_GUEST_GS<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4212">
+        <a class="diff-ln" href="#S4212" aria-label="Link to line 4212" title="Link to line 4212">4212</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4213">
+        <a class="diff-ln" href="#S4213" aria-label="Link to line 4213" title="Link to line 4213">4213</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a> <span class="o">+=</span> <span class="nf"><a class="ref sym-ref" href="vmcs.c.html#fn-467" data-pop="function vmcs_snapshot_reg&#10;sys/amd64/vmm/intel/vmcs.c:467&#10;int vmcs_snapshot_reg(struct vmcs *vmcs, int running, int ident, struct vm_snapshot_meta *meta)">vmcs_snapshot_reg</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4168" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4168&#10;struct vmcs *vmcs;" data-bind="v4168:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable run&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:11:run" data-bind-kind="use">run</a><span class="p">,</span> VM_REG_GUEST_TR<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4214">
+        <a class="diff-ln" href="#S4214" aria-label="Link to line 4214" title="Link to line 4214">4214</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a> <span class="o">+=</span> <span class="nf"><a class="ref sym-ref" href="vmcs.c.html#fn-495" data-pop="function vmcs_snapshot_desc&#10;sys/amd64/vmm/intel/vmcs.c:495&#10;int vmcs_snapshot_desc(struct vmcs *vmcs, int running, int seg, struct vm_snapshot_meta *meta)">vmcs_snapshot_desc</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4168" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4168&#10;struct vmcs *vmcs;" data-bind="v4168:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable run&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:11:run" data-bind-kind="use">run</a><span class="p">,</span> VM_REG_GUEST_TR<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4215">
+        <a class="diff-ln" href="#S4215" aria-label="Link to line 4215" title="Link to line 4215">4215</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4216">
+        <a class="diff-ln" href="#S4216" aria-label="Link to line 4216" title="Link to line 4216">4216</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a> <span class="o">+=</span> <span class="nf"><a class="ref sym-ref" href="vmcs.c.html#fn-467" data-pop="function vmcs_snapshot_reg&#10;sys/amd64/vmm/intel/vmcs.c:467&#10;int vmcs_snapshot_reg(struct vmcs *vmcs, int running, int ident, struct vm_snapshot_meta *meta)">vmcs_snapshot_reg</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4168" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4168&#10;struct vmcs *vmcs;" data-bind="v4168:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable run&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:11:run" data-bind-kind="use">run</a><span class="p">,</span> VM_REG_GUEST_LDTR<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4217">
+        <a class="diff-ln" href="#S4217" aria-label="Link to line 4217" title="Link to line 4217">4217</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a> <span class="o">+=</span> <span class="nf"><a class="ref sym-ref" href="vmcs.c.html#fn-495" data-pop="function vmcs_snapshot_desc&#10;sys/amd64/vmm/intel/vmcs.c:495&#10;int vmcs_snapshot_desc(struct vmcs *vmcs, int running, int seg, struct vm_snapshot_meta *meta)">vmcs_snapshot_desc</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4168" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4168&#10;struct vmcs *vmcs;" data-bind="v4168:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable run&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:11:run" data-bind-kind="use">run</a><span class="p">,</span> VM_REG_GUEST_LDTR<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4218">
+        <a class="diff-ln" href="#S4218" aria-label="Link to line 4218" title="Link to line 4218">4218</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4219">
+        <a class="diff-ln" href="#S4219" aria-label="Link to line 4219" title="Link to line 4219">4219</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a> <span class="o">+=</span> <span class="nf"><a class="ref sym-ref" href="vmcs.c.html#fn-467" data-pop="function vmcs_snapshot_reg&#10;sys/amd64/vmm/intel/vmcs.c:467&#10;int vmcs_snapshot_reg(struct vmcs *vmcs, int running, int ident, struct vm_snapshot_meta *meta)">vmcs_snapshot_reg</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4168" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4168&#10;struct vmcs *vmcs;" data-bind="v4168:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable run&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:11:run" data-bind-kind="use">run</a><span class="p">,</span> VM_REG_GUEST_EFER<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4220">
+        <a class="diff-ln" href="#S4220" aria-label="Link to line 4220" title="Link to line 4220">4220</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4221">
+        <a class="diff-ln" href="#S4221" aria-label="Link to line 4221" title="Link to line 4221">4221</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a> <span class="o">+=</span> <span class="nf"><a class="ref sym-ref" href="vmcs.c.html#fn-495" data-pop="function vmcs_snapshot_desc&#10;sys/amd64/vmm/intel/vmcs.c:495&#10;int vmcs_snapshot_desc(struct vmcs *vmcs, int running, int seg, struct vm_snapshot_meta *meta)">vmcs_snapshot_desc</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4168" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4168&#10;struct vmcs *vmcs;" data-bind="v4168:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable run&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:11:run" data-bind-kind="use">run</a><span class="p">,</span> VM_REG_GUEST_IDTR<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4222">
+        <a class="diff-ln" href="#S4222" aria-label="Link to line 4222" title="Link to line 4222">4222</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a> <span class="o">+=</span> <span class="nf"><a class="ref sym-ref" href="vmcs.c.html#fn-495" data-pop="function vmcs_snapshot_desc&#10;sys/amd64/vmm/intel/vmcs.c:495&#10;int vmcs_snapshot_desc(struct vmcs *vmcs, int running, int seg, struct vm_snapshot_meta *meta)">vmcs_snapshot_desc</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4168" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4168&#10;struct vmcs *vmcs;" data-bind="v4168:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable run&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:11:run" data-bind-kind="use">run</a><span class="p">,</span> VM_REG_GUEST_GDTR<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4223">
+        <a class="diff-ln" href="#S4223" aria-label="Link to line 4223" title="Link to line 4223">4223</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4224">
+        <a class="diff-ln" href="#S4224" aria-label="Link to line 4224" title="Link to line 4224">4224</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Guest page tables */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4225">
+        <a class="diff-ln" href="#S4225" aria-label="Link to line 4225" title="Link to line 4225">4225</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a> <span class="o">+=</span> <span class="nf"><a class="ref sym-ref" href="vmcs.c.html#fn-467" data-pop="function vmcs_snapshot_reg&#10;sys/amd64/vmm/intel/vmcs.c:467&#10;int vmcs_snapshot_reg(struct vmcs *vmcs, int running, int ident, struct vm_snapshot_meta *meta)">vmcs_snapshot_reg</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4168" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4168&#10;struct vmcs *vmcs;" data-bind="v4168:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable run&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:11:run" data-bind-kind="use">run</a><span class="p">,</span> VM_REG_GUEST_PDPTE0<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4226">
+        <a class="diff-ln" href="#S4226" aria-label="Link to line 4226" title="Link to line 4226">4226</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a> <span class="o">+=</span> <span class="nf"><a class="ref sym-ref" href="vmcs.c.html#fn-467" data-pop="function vmcs_snapshot_reg&#10;sys/amd64/vmm/intel/vmcs.c:467&#10;int vmcs_snapshot_reg(struct vmcs *vmcs, int running, int ident, struct vm_snapshot_meta *meta)">vmcs_snapshot_reg</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4168" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4168&#10;struct vmcs *vmcs;" data-bind="v4168:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable run&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:11:run" data-bind-kind="use">run</a><span class="p">,</span> VM_REG_GUEST_PDPTE1<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4227">
+        <a class="diff-ln" href="#S4227" aria-label="Link to line 4227" title="Link to line 4227">4227</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a> <span class="o">+=</span> <span class="nf"><a class="ref sym-ref" href="vmcs.c.html#fn-467" data-pop="function vmcs_snapshot_reg&#10;sys/amd64/vmm/intel/vmcs.c:467&#10;int vmcs_snapshot_reg(struct vmcs *vmcs, int running, int ident, struct vm_snapshot_meta *meta)">vmcs_snapshot_reg</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4168" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4168&#10;struct vmcs *vmcs;" data-bind="v4168:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable run&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:11:run" data-bind-kind="use">run</a><span class="p">,</span> VM_REG_GUEST_PDPTE2<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4228">
+        <a class="diff-ln" href="#S4228" aria-label="Link to line 4228" title="Link to line 4228">4228</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a> <span class="o">+=</span> <span class="nf"><a class="ref sym-ref" href="vmcs.c.html#fn-467" data-pop="function vmcs_snapshot_reg&#10;sys/amd64/vmm/intel/vmcs.c:467&#10;int vmcs_snapshot_reg(struct vmcs *vmcs, int running, int ident, struct vm_snapshot_meta *meta)">vmcs_snapshot_reg</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4168" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4168&#10;struct vmcs *vmcs;" data-bind="v4168:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable run&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:11:run" data-bind-kind="use">run</a><span class="p">,</span> VM_REG_GUEST_PDPTE3<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4229">
+        <a class="diff-ln" href="#S4229" aria-label="Link to line 4229" title="Link to line 4229">4229</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4230">
+        <a class="diff-ln" href="#S4230" aria-label="Link to line 4230" title="Link to line 4230">4230</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Other guest state */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4231">
+        <a class="diff-ln" href="#S4231" aria-label="Link to line 4231" title="Link to line 4231">4231</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a> <span class="o">+=</span> <span class="nf"><a class="ref sym-ref" href="vmcs.c.html#fn-527" data-pop="function vmcs_snapshot_any&#10;sys/amd64/vmm/intel/vmcs.c:527&#10;int vmcs_snapshot_any(struct vmcs *vmcs, int running, int ident, struct vm_snapshot_meta *meta)">vmcs_snapshot_any</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4168" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4168&#10;struct vmcs *vmcs;" data-bind="v4168:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable run&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:11:run" data-bind-kind="use">run</a><span class="p">,</span> <a class="ref sym-ref" href="vmcs.h.html#L230" data-pop="macro VMCS_GUEST_IA32_SYSENTER_CS&#10;sys/amd64/vmm/intel/vmcs.h:230&#10;#define VMCS_GUEST_IA32_SYSENTER_CS 0x0000482A">VMCS_GUEST_IA32_SYSENTER_CS</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4232">
+        <a class="diff-ln" href="#S4232" aria-label="Link to line 4232" title="Link to line 4232">4232</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a> <span class="o">+=</span> <span class="nf"><a class="ref sym-ref" href="vmcs.c.html#fn-527" data-pop="function vmcs_snapshot_any&#10;sys/amd64/vmm/intel/vmcs.c:527&#10;int vmcs_snapshot_any(struct vmcs *vmcs, int running, int ident, struct vm_snapshot_meta *meta)">vmcs_snapshot_any</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4168" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4168&#10;struct vmcs *vmcs;" data-bind="v4168:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable run&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:11:run" data-bind-kind="use">run</a><span class="p">,</span> <a class="ref sym-ref" href="vmcs.h.html#L273" data-pop="macro VMCS_GUEST_IA32_SYSENTER_ESP&#10;sys/amd64/vmm/intel/vmcs.h:273&#10;#define VMCS_GUEST_IA32_SYSENTER_ESP 0x00006824">VMCS_GUEST_IA32_SYSENTER_ESP</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4233">
+        <a class="diff-ln" href="#S4233" aria-label="Link to line 4233" title="Link to line 4233">4233</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a> <span class="o">+=</span> <span class="nf"><a class="ref sym-ref" href="vmcs.c.html#fn-527" data-pop="function vmcs_snapshot_any&#10;sys/amd64/vmm/intel/vmcs.c:527&#10;int vmcs_snapshot_any(struct vmcs *vmcs, int running, int ident, struct vm_snapshot_meta *meta)">vmcs_snapshot_any</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4168" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4168&#10;struct vmcs *vmcs;" data-bind="v4168:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable run&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:11:run" data-bind-kind="use">run</a><span class="p">,</span> <a class="ref sym-ref" href="vmcs.h.html#L274" data-pop="macro VMCS_GUEST_IA32_SYSENTER_EIP&#10;sys/amd64/vmm/intel/vmcs.h:274&#10;#define VMCS_GUEST_IA32_SYSENTER_EIP 0x00006826">VMCS_GUEST_IA32_SYSENTER_EIP</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4234">
+        <a class="diff-ln" href="#S4234" aria-label="Link to line 4234" title="Link to line 4234">4234</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a> <span class="o">+=</span> <span class="nf"><a class="ref sym-ref" href="vmcs.c.html#fn-527" data-pop="function vmcs_snapshot_any&#10;sys/amd64/vmm/intel/vmcs.c:527&#10;int vmcs_snapshot_any(struct vmcs *vmcs, int running, int ident, struct vm_snapshot_meta *meta)">vmcs_snapshot_any</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4168" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4168&#10;struct vmcs *vmcs;" data-bind="v4168:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable run&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:11:run" data-bind-kind="use">run</a><span class="p">,</span> <a class="ref sym-ref" href="vmcs.h.html#L227" data-pop="macro VMCS_GUEST_INTERRUPTIBILITY&#10;sys/amd64/vmm/intel/vmcs.h:227&#10;#define VMCS_GUEST_INTERRUPTIBILITY 0x00004824">VMCS_GUEST_INTERRUPTIBILITY</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4235">
+        <a class="diff-ln" href="#S4235" aria-label="Link to line 4235" title="Link to line 4235">4235</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a> <span class="o">+=</span> <span class="nf"><a class="ref sym-ref" href="vmcs.c.html#fn-527" data-pop="function vmcs_snapshot_any&#10;sys/amd64/vmm/intel/vmcs.c:527&#10;int vmcs_snapshot_any(struct vmcs *vmcs, int running, int ident, struct vm_snapshot_meta *meta)">vmcs_snapshot_any</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4168" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4168&#10;struct vmcs *vmcs;" data-bind="v4168:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable run&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:11:run" data-bind-kind="use">run</a><span class="p">,</span> <a class="ref sym-ref" href="vmcs.h.html#L228" data-pop="macro VMCS_GUEST_ACTIVITY&#10;sys/amd64/vmm/intel/vmcs.h:228&#10;#define VMCS_GUEST_ACTIVITY 0x00004826">VMCS_GUEST_ACTIVITY</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4236">
+        <a class="diff-ln" href="#S4236" aria-label="Link to line 4236" title="Link to line 4236">4236</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a> <span class="o">+=</span> <span class="nf"><a class="ref sym-ref" href="vmcs.c.html#fn-527" data-pop="function vmcs_snapshot_any&#10;sys/amd64/vmm/intel/vmcs.c:527&#10;int vmcs_snapshot_any(struct vmcs *vmcs, int running, int ident, struct vm_snapshot_meta *meta)">vmcs_snapshot_any</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4168" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4168&#10;struct vmcs *vmcs;" data-bind="v4168:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable run&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:11:run" data-bind-kind="use">run</a><span class="p">,</span> <a class="ref sym-ref" href="vmcs.h.html#L188" data-pop="macro VMCS_ENTRY_CTLS&#10;sys/amd64/vmm/intel/vmcs.h:188&#10;#define VMCS_ENTRY_CTLS 0x00004012">VMCS_ENTRY_CTLS</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4237">
+        <a class="diff-ln" href="#S4237" aria-label="Link to line 4237" title="Link to line 4237">4237</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a> <span class="o">+=</span> <span class="nf"><a class="ref sym-ref" href="vmcs.c.html#fn-527" data-pop="function vmcs_snapshot_any&#10;sys/amd64/vmm/intel/vmcs.c:527&#10;int vmcs_snapshot_any(struct vmcs *vmcs, int running, int ident, struct vm_snapshot_meta *meta)">vmcs_snapshot_any</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4168" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4168&#10;struct vmcs *vmcs;" data-bind="v4168:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable run&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:11:run" data-bind-kind="use">run</a><span class="p">,</span> <a class="ref sym-ref" href="vmcs.h.html#L185" data-pop="macro VMCS_EXIT_CTLS&#10;sys/amd64/vmm/intel/vmcs.h:185&#10;#define VMCS_EXIT_CTLS 0x0000400C">VMCS_EXIT_CTLS</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4238">
+        <a class="diff-ln" href="#S4238" aria-label="Link to line 4238" title="Link to line 4238">4238</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4239">
+        <a class="diff-ln" href="#S4239" aria-label="Link to line 4239" title="Link to line 4239">4239</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">goto</span> done<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4240">
+        <a class="diff-ln" href="#S4240" aria-label="Link to line 4240" title="Link to line 4240">4240</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4241">
+        <a class="diff-ln" href="#S4241" aria-label="Link to line 4241" title="Link to line 4241">4241</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../include/vmm_snapshot.h.html#L102" data-pop="macro SNAPSHOT_BUF_OR_LEAVE&#10;sys/amd64/include/vmm_snapshot.h:102&#10;#define SNAPSHOT_BUF_OR_LEAVE(DATA, LEN, META, RES, LABEL) \">SNAPSHOT_BUF_OR_LEAVE</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4170" data-pop="variable vcpu&#10;sys/amd64/vmm/intel/vmx.c:4170&#10;struct vmx_vcpu *vcpu;" data-bind="v4170:19:vcpu" data-bind-kind="use">vcpu</a><span class="o">-&gt;</span>guest_msrs<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4242">
+        <a class="diff-ln" href="#S4242" aria-label="Link to line 4242" title="Link to line 4242">4242</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <span class="k">sizeof</span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4170" data-pop="variable vcpu&#10;sys/amd64/vmm/intel/vmx.c:4170&#10;struct vmx_vcpu *vcpu;" data-bind="v4170:19:vcpu" data-bind-kind="use">vcpu</a><span class="o">-&gt;</span>guest_msrs<span class="p">),</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a><span class="p">,</span> done<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4243">
+        <a class="diff-ln" href="#S4243" aria-label="Link to line 4243" title="Link to line 4243">4243</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4244">
+        <a class="diff-ln" href="#S4244" aria-label="Link to line 4244" title="Link to line 4244">4244</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../include/vmm_snapshot.h.html#L102" data-pop="macro SNAPSHOT_BUF_OR_LEAVE&#10;sys/amd64/include/vmm_snapshot.h:102&#10;#define SNAPSHOT_BUF_OR_LEAVE(DATA, LEN, META, RES, LABEL) \">SNAPSHOT_BUF_OR_LEAVE</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4170" data-pop="variable vcpu&#10;sys/amd64/vmm/intel/vmx.c:4170&#10;struct vmx_vcpu *vcpu;" data-bind="v4170:19:vcpu" data-bind-kind="use">vcpu</a><span class="o">-&gt;</span><a class="ref sym-ref" href="vmx.h.html#L108" data-pop="struct pir_desc&#10;sys/amd64/vmm/intel/vmx.h:108&#10;struct pir_desc { ... }&#10;Attributes: aligned&#10;Layout: sizeof 64 B, align 8, 3 fields">pir_desc</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4245">
+        <a class="diff-ln" href="#S4245" aria-label="Link to line 4245" title="Link to line 4245">4245</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <span class="k">sizeof</span><span class="p">(</span><span class="o">*</span><a class="ref sym-ref" href="vmx.c.p7.html#L4170" data-pop="variable vcpu&#10;sys/amd64/vmm/intel/vmx.c:4170&#10;struct vmx_vcpu *vcpu;" data-bind="v4170:19:vcpu" data-bind-kind="use">vcpu</a><span class="o">-&gt;</span><a class="ref sym-ref" href="vmx.h.html#L108" data-pop="struct pir_desc&#10;sys/amd64/vmm/intel/vmx.h:108&#10;struct pir_desc { ... }&#10;Attributes: aligned&#10;Layout: sizeof 64 B, align 8, 3 fields">pir_desc</a><span class="p">),</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a><span class="p">,</span> done<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4246">
+        <a class="diff-ln" href="#S4246" aria-label="Link to line 4246" title="Link to line 4246">4246</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4247">
+        <a class="diff-ln" href="#S4247" aria-label="Link to line 4247" title="Link to line 4247">4247</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../include/vmm_snapshot.h.html#L102" data-pop="macro SNAPSHOT_BUF_OR_LEAVE&#10;sys/amd64/include/vmm_snapshot.h:102&#10;#define SNAPSHOT_BUF_OR_LEAVE(DATA, LEN, META, RES, LABEL) \">SNAPSHOT_BUF_OR_LEAVE</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="vmx.c.p7.html#L4170" data-pop="variable vcpu&#10;sys/amd64/vmm/intel/vmx.c:4170&#10;struct vmx_vcpu *vcpu;" data-bind="v4170:19:vcpu" data-bind-kind="use">vcpu</a><span class="o">-&gt;</span>mtrr<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4248">
+        <a class="diff-ln" href="#S4248" aria-label="Link to line 4248" title="Link to line 4248">4248</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <span class="k">sizeof</span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4170" data-pop="variable vcpu&#10;sys/amd64/vmm/intel/vmx.c:4170&#10;struct vmx_vcpu *vcpu;" data-bind="v4170:19:vcpu" data-bind-kind="use">vcpu</a><span class="o">-&gt;</span>mtrr<span class="p">),</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a><span class="p">,</span> done<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4249">
+        <a class="diff-ln" href="#S4249" aria-label="Link to line 4249" title="Link to line 4249">4249</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4250">
+        <a class="diff-ln" href="#S4250" aria-label="Link to line 4250" title="Link to line 4250">4250</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p7.html#L4171" data-pop="variable vmxctx&#10;sys/amd64/vmm/intel/vmx.c:4171&#10;struct vmxctx *vmxctx;" data-bind="v4171:17:vmxctx" data-bind-kind="use">vmxctx</a> <span class="o">=</span> <span class="o">&amp;</span><a class="ref sym-ref" href="vmx.c.p7.html#L4170" data-pop="variable vcpu&#10;sys/amd64/vmm/intel/vmx.c:4170&#10;struct vmx_vcpu *vcpu;" data-bind="v4170:19:vcpu" data-bind-kind="use">vcpu</a><span class="o">-&gt;</span>ctx<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4251">
+        <a class="diff-ln" href="#S4251" aria-label="Link to line 4251" title="Link to line 4251">4251</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../include/vmm_snapshot.h.html#L111" data-pop="macro SNAPSHOT_VAR_OR_LEAVE&#10;sys/amd64/include/vmm_snapshot.h:111&#10;#define SNAPSHOT_VAR_OR_LEAVE(DATA, META, RES, LABEL) \">SNAPSHOT_VAR_OR_LEAVE</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4171" data-pop="variable vmxctx&#10;sys/amd64/vmm/intel/vmx.c:4171&#10;struct vmxctx *vmxctx;" data-bind="v4171:17:vmxctx" data-bind-kind="use">vmxctx</a><span class="o">-&gt;</span>guest_rdi<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a><span class="p">,</span> done<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4252">
+        <a class="diff-ln" href="#S4252" aria-label="Link to line 4252" title="Link to line 4252">4252</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../include/vmm_snapshot.h.html#L111" data-pop="macro SNAPSHOT_VAR_OR_LEAVE&#10;sys/amd64/include/vmm_snapshot.h:111&#10;#define SNAPSHOT_VAR_OR_LEAVE(DATA, META, RES, LABEL) \">SNAPSHOT_VAR_OR_LEAVE</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4171" data-pop="variable vmxctx&#10;sys/amd64/vmm/intel/vmx.c:4171&#10;struct vmxctx *vmxctx;" data-bind="v4171:17:vmxctx" data-bind-kind="use">vmxctx</a><span class="o">-&gt;</span>guest_rsi<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a><span class="p">,</span> done<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4253">
+        <a class="diff-ln" href="#S4253" aria-label="Link to line 4253" title="Link to line 4253">4253</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../include/vmm_snapshot.h.html#L111" data-pop="macro SNAPSHOT_VAR_OR_LEAVE&#10;sys/amd64/include/vmm_snapshot.h:111&#10;#define SNAPSHOT_VAR_OR_LEAVE(DATA, META, RES, LABEL) \">SNAPSHOT_VAR_OR_LEAVE</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4171" data-pop="variable vmxctx&#10;sys/amd64/vmm/intel/vmx.c:4171&#10;struct vmxctx *vmxctx;" data-bind="v4171:17:vmxctx" data-bind-kind="use">vmxctx</a><span class="o">-&gt;</span>guest_rdx<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a><span class="p">,</span> done<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4254">
+        <a class="diff-ln" href="#S4254" aria-label="Link to line 4254" title="Link to line 4254">4254</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../include/vmm_snapshot.h.html#L111" data-pop="macro SNAPSHOT_VAR_OR_LEAVE&#10;sys/amd64/include/vmm_snapshot.h:111&#10;#define SNAPSHOT_VAR_OR_LEAVE(DATA, META, RES, LABEL) \">SNAPSHOT_VAR_OR_LEAVE</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4171" data-pop="variable vmxctx&#10;sys/amd64/vmm/intel/vmx.c:4171&#10;struct vmxctx *vmxctx;" data-bind="v4171:17:vmxctx" data-bind-kind="use">vmxctx</a><span class="o">-&gt;</span>guest_rcx<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a><span class="p">,</span> done<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4255">
+        <a class="diff-ln" href="#S4255" aria-label="Link to line 4255" title="Link to line 4255">4255</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../include/vmm_snapshot.h.html#L111" data-pop="macro SNAPSHOT_VAR_OR_LEAVE&#10;sys/amd64/include/vmm_snapshot.h:111&#10;#define SNAPSHOT_VAR_OR_LEAVE(DATA, META, RES, LABEL) \">SNAPSHOT_VAR_OR_LEAVE</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4171" data-pop="variable vmxctx&#10;sys/amd64/vmm/intel/vmx.c:4171&#10;struct vmxctx *vmxctx;" data-bind="v4171:17:vmxctx" data-bind-kind="use">vmxctx</a><span class="o">-&gt;</span>guest_r8<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a><span class="p">,</span> done<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4256">
+        <a class="diff-ln" href="#S4256" aria-label="Link to line 4256" title="Link to line 4256">4256</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../include/vmm_snapshot.h.html#L111" data-pop="macro SNAPSHOT_VAR_OR_LEAVE&#10;sys/amd64/include/vmm_snapshot.h:111&#10;#define SNAPSHOT_VAR_OR_LEAVE(DATA, META, RES, LABEL) \">SNAPSHOT_VAR_OR_LEAVE</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4171" data-pop="variable vmxctx&#10;sys/amd64/vmm/intel/vmx.c:4171&#10;struct vmxctx *vmxctx;" data-bind="v4171:17:vmxctx" data-bind-kind="use">vmxctx</a><span class="o">-&gt;</span>guest_r9<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a><span class="p">,</span> done<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4257">
+        <a class="diff-ln" href="#S4257" aria-label="Link to line 4257" title="Link to line 4257">4257</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../include/vmm_snapshot.h.html#L111" data-pop="macro SNAPSHOT_VAR_OR_LEAVE&#10;sys/amd64/include/vmm_snapshot.h:111&#10;#define SNAPSHOT_VAR_OR_LEAVE(DATA, META, RES, LABEL) \">SNAPSHOT_VAR_OR_LEAVE</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4171" data-pop="variable vmxctx&#10;sys/amd64/vmm/intel/vmx.c:4171&#10;struct vmxctx *vmxctx;" data-bind="v4171:17:vmxctx" data-bind-kind="use">vmxctx</a><span class="o">-&gt;</span>guest_rax<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a><span class="p">,</span> done<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4258">
+        <a class="diff-ln" href="#S4258" aria-label="Link to line 4258" title="Link to line 4258">4258</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../include/vmm_snapshot.h.html#L111" data-pop="macro SNAPSHOT_VAR_OR_LEAVE&#10;sys/amd64/include/vmm_snapshot.h:111&#10;#define SNAPSHOT_VAR_OR_LEAVE(DATA, META, RES, LABEL) \">SNAPSHOT_VAR_OR_LEAVE</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4171" data-pop="variable vmxctx&#10;sys/amd64/vmm/intel/vmx.c:4171&#10;struct vmxctx *vmxctx;" data-bind="v4171:17:vmxctx" data-bind-kind="use">vmxctx</a><span class="o">-&gt;</span>guest_rbx<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a><span class="p">,</span> done<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4259">
+        <a class="diff-ln" href="#S4259" aria-label="Link to line 4259" title="Link to line 4259">4259</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../include/vmm_snapshot.h.html#L111" data-pop="macro SNAPSHOT_VAR_OR_LEAVE&#10;sys/amd64/include/vmm_snapshot.h:111&#10;#define SNAPSHOT_VAR_OR_LEAVE(DATA, META, RES, LABEL) \">SNAPSHOT_VAR_OR_LEAVE</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4171" data-pop="variable vmxctx&#10;sys/amd64/vmm/intel/vmx.c:4171&#10;struct vmxctx *vmxctx;" data-bind="v4171:17:vmxctx" data-bind-kind="use">vmxctx</a><span class="o">-&gt;</span>guest_rbp<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a><span class="p">,</span> done<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4260">
+        <a class="diff-ln" href="#S4260" aria-label="Link to line 4260" title="Link to line 4260">4260</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../include/vmm_snapshot.h.html#L111" data-pop="macro SNAPSHOT_VAR_OR_LEAVE&#10;sys/amd64/include/vmm_snapshot.h:111&#10;#define SNAPSHOT_VAR_OR_LEAVE(DATA, META, RES, LABEL) \">SNAPSHOT_VAR_OR_LEAVE</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4171" data-pop="variable vmxctx&#10;sys/amd64/vmm/intel/vmx.c:4171&#10;struct vmxctx *vmxctx;" data-bind="v4171:17:vmxctx" data-bind-kind="use">vmxctx</a><span class="o">-&gt;</span>guest_r10<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a><span class="p">,</span> done<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4261">
+        <a class="diff-ln" href="#S4261" aria-label="Link to line 4261" title="Link to line 4261">4261</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../include/vmm_snapshot.h.html#L111" data-pop="macro SNAPSHOT_VAR_OR_LEAVE&#10;sys/amd64/include/vmm_snapshot.h:111&#10;#define SNAPSHOT_VAR_OR_LEAVE(DATA, META, RES, LABEL) \">SNAPSHOT_VAR_OR_LEAVE</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4171" data-pop="variable vmxctx&#10;sys/amd64/vmm/intel/vmx.c:4171&#10;struct vmxctx *vmxctx;" data-bind="v4171:17:vmxctx" data-bind-kind="use">vmxctx</a><span class="o">-&gt;</span>guest_r11<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a><span class="p">,</span> done<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4262">
+        <a class="diff-ln" href="#S4262" aria-label="Link to line 4262" title="Link to line 4262">4262</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../include/vmm_snapshot.h.html#L111" data-pop="macro SNAPSHOT_VAR_OR_LEAVE&#10;sys/amd64/include/vmm_snapshot.h:111&#10;#define SNAPSHOT_VAR_OR_LEAVE(DATA, META, RES, LABEL) \">SNAPSHOT_VAR_OR_LEAVE</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4171" data-pop="variable vmxctx&#10;sys/amd64/vmm/intel/vmx.c:4171&#10;struct vmxctx *vmxctx;" data-bind="v4171:17:vmxctx" data-bind-kind="use">vmxctx</a><span class="o">-&gt;</span>guest_r12<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a><span class="p">,</span> done<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4263">
+        <a class="diff-ln" href="#S4263" aria-label="Link to line 4263" title="Link to line 4263">4263</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../include/vmm_snapshot.h.html#L111" data-pop="macro SNAPSHOT_VAR_OR_LEAVE&#10;sys/amd64/include/vmm_snapshot.h:111&#10;#define SNAPSHOT_VAR_OR_LEAVE(DATA, META, RES, LABEL) \">SNAPSHOT_VAR_OR_LEAVE</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4171" data-pop="variable vmxctx&#10;sys/amd64/vmm/intel/vmx.c:4171&#10;struct vmxctx *vmxctx;" data-bind="v4171:17:vmxctx" data-bind-kind="use">vmxctx</a><span class="o">-&gt;</span>guest_r13<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a><span class="p">,</span> done<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4264">
+        <a class="diff-ln" href="#S4264" aria-label="Link to line 4264" title="Link to line 4264">4264</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../include/vmm_snapshot.h.html#L111" data-pop="macro SNAPSHOT_VAR_OR_LEAVE&#10;sys/amd64/include/vmm_snapshot.h:111&#10;#define SNAPSHOT_VAR_OR_LEAVE(DATA, META, RES, LABEL) \">SNAPSHOT_VAR_OR_LEAVE</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4171" data-pop="variable vmxctx&#10;sys/amd64/vmm/intel/vmx.c:4171&#10;struct vmxctx *vmxctx;" data-bind="v4171:17:vmxctx" data-bind-kind="use">vmxctx</a><span class="o">-&gt;</span>guest_r14<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a><span class="p">,</span> done<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4265">
+        <a class="diff-ln" href="#S4265" aria-label="Link to line 4265" title="Link to line 4265">4265</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../include/vmm_snapshot.h.html#L111" data-pop="macro SNAPSHOT_VAR_OR_LEAVE&#10;sys/amd64/include/vmm_snapshot.h:111&#10;#define SNAPSHOT_VAR_OR_LEAVE(DATA, META, RES, LABEL) \">SNAPSHOT_VAR_OR_LEAVE</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4171" data-pop="variable vmxctx&#10;sys/amd64/vmm/intel/vmx.c:4171&#10;struct vmxctx *vmxctx;" data-bind="v4171:17:vmxctx" data-bind-kind="use">vmxctx</a><span class="o">-&gt;</span>guest_r15<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a><span class="p">,</span> done<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4266">
+        <a class="diff-ln" href="#S4266" aria-label="Link to line 4266" title="Link to line 4266">4266</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../include/vmm_snapshot.h.html#L111" data-pop="macro SNAPSHOT_VAR_OR_LEAVE&#10;sys/amd64/include/vmm_snapshot.h:111&#10;#define SNAPSHOT_VAR_OR_LEAVE(DATA, META, RES, LABEL) \">SNAPSHOT_VAR_OR_LEAVE</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4171" data-pop="variable vmxctx&#10;sys/amd64/vmm/intel/vmx.c:4171&#10;struct vmxctx *vmxctx;" data-bind="v4171:17:vmxctx" data-bind-kind="use">vmxctx</a><span class="o">-&gt;</span>guest_cr2<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a><span class="p">,</span> done<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4267">
+        <a class="diff-ln" href="#S4267" aria-label="Link to line 4267" title="Link to line 4267">4267</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../include/vmm_snapshot.h.html#L111" data-pop="macro SNAPSHOT_VAR_OR_LEAVE&#10;sys/amd64/include/vmm_snapshot.h:111&#10;#define SNAPSHOT_VAR_OR_LEAVE(DATA, META, RES, LABEL) \">SNAPSHOT_VAR_OR_LEAVE</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4171" data-pop="variable vmxctx&#10;sys/amd64/vmm/intel/vmx.c:4171&#10;struct vmxctx *vmxctx;" data-bind="v4171:17:vmxctx" data-bind-kind="use">vmxctx</a><span class="o">-&gt;</span>guest_dr0<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a><span class="p">,</span> done<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4268">
+        <a class="diff-ln" href="#S4268" aria-label="Link to line 4268" title="Link to line 4268">4268</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../include/vmm_snapshot.h.html#L111" data-pop="macro SNAPSHOT_VAR_OR_LEAVE&#10;sys/amd64/include/vmm_snapshot.h:111&#10;#define SNAPSHOT_VAR_OR_LEAVE(DATA, META, RES, LABEL) \">SNAPSHOT_VAR_OR_LEAVE</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4171" data-pop="variable vmxctx&#10;sys/amd64/vmm/intel/vmx.c:4171&#10;struct vmxctx *vmxctx;" data-bind="v4171:17:vmxctx" data-bind-kind="use">vmxctx</a><span class="o">-&gt;</span>guest_dr1<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a><span class="p">,</span> done<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4269">
+        <a class="diff-ln" href="#S4269" aria-label="Link to line 4269" title="Link to line 4269">4269</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../include/vmm_snapshot.h.html#L111" data-pop="macro SNAPSHOT_VAR_OR_LEAVE&#10;sys/amd64/include/vmm_snapshot.h:111&#10;#define SNAPSHOT_VAR_OR_LEAVE(DATA, META, RES, LABEL) \">SNAPSHOT_VAR_OR_LEAVE</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4171" data-pop="variable vmxctx&#10;sys/amd64/vmm/intel/vmx.c:4171&#10;struct vmxctx *vmxctx;" data-bind="v4171:17:vmxctx" data-bind-kind="use">vmxctx</a><span class="o">-&gt;</span>guest_dr2<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a><span class="p">,</span> done<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4270">
+        <a class="diff-ln" href="#S4270" aria-label="Link to line 4270" title="Link to line 4270">4270</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../include/vmm_snapshot.h.html#L111" data-pop="macro SNAPSHOT_VAR_OR_LEAVE&#10;sys/amd64/include/vmm_snapshot.h:111&#10;#define SNAPSHOT_VAR_OR_LEAVE(DATA, META, RES, LABEL) \">SNAPSHOT_VAR_OR_LEAVE</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4171" data-pop="variable vmxctx&#10;sys/amd64/vmm/intel/vmx.c:4171&#10;struct vmxctx *vmxctx;" data-bind="v4171:17:vmxctx" data-bind-kind="use">vmxctx</a><span class="o">-&gt;</span>guest_dr3<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a><span class="p">,</span> done<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4271">
+        <a class="diff-ln" href="#S4271" aria-label="Link to line 4271" title="Link to line 4271">4271</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../include/vmm_snapshot.h.html#L111" data-pop="macro SNAPSHOT_VAR_OR_LEAVE&#10;sys/amd64/include/vmm_snapshot.h:111&#10;#define SNAPSHOT_VAR_OR_LEAVE(DATA, META, RES, LABEL) \">SNAPSHOT_VAR_OR_LEAVE</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4171" data-pop="variable vmxctx&#10;sys/amd64/vmm/intel/vmx.c:4171&#10;struct vmxctx *vmxctx;" data-bind="v4171:17:vmxctx" data-bind-kind="use">vmxctx</a><span class="o">-&gt;</span>guest_dr6<span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4166" data-pop="variable meta&#10;sys/amd64/vmm/intel/vmx.c:4166&#10;struct vm_snapshot_meta *meta" data-bind="v4166:57:meta" data-bind-kind="use">meta</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a><span class="p">,</span> done<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4272">
+        <a class="diff-ln" href="#S4272" aria-label="Link to line 4272" title="Link to line 4272">4272</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4273">
+        <a class="diff-ln" href="#S4273" aria-label="Link to line 4273" title="Link to line 4273">4273</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nl">done</span><span class="p">:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4274">
+        <a class="diff-ln" href="#S4274" aria-label="Link to line 4274" title="Link to line 4274">4274</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="vmx.c.p7.html#L4172" data-pop="variable err&#10;sys/amd64/vmm/intel/vmx.c:4172&#10;int err, run, hostcpu;" data-bind="v4172:6:err" data-bind-kind="use">err</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4275">
+        <a class="diff-ln" href="#S4275" aria-label="Link to line 4275" title="Link to line 4275">4275</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4276">
+        <a class="diff-ln" href="#S4276" aria-label="Link to line 4276" title="Link to line 4276">4276</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation inactive" id="S4277">
+        <a class="diff-ln" href="#S4277" aria-label="Link to line 4277" title="Link to line 4277">4277</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Restore a vCPU's TSC offset from a snapshot by delegating to <a class="ref sym-ref" href="vmx.c.p3.html#fn-1414" title="vmx_set_tsc_offset" data-pop="function vmx_set_tsc_offset&#10;sys/amd64/vmm/intel/vmx.c:1414&#10;int vmx_set_tsc_offset(struct vmx_vcpu *vcpu, uint64_t offset)">vmx_set_tsc_offset</a>(). The VMCS is loaded and cleared around the write only when the vCPU is not currently running, since <a class="ref sym-ref" href="vmx_cpufunc.h.html#fn-118" title="vmwrite" data-pop="function vmwrite&#10;sys/amd64/vmm/intel/vmx_cpufunc.h:118&#10;static __inline int vmwrite(uint64_t reg, uint64_t val)">vmwrite</a>() requires a current VMCS.</p></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4278">
+        <a class="diff-ln" href="#S4278" aria-label="Link to line 4278" title="Link to line 4278">4278</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="vmx.c.p8.html#fn-4278">vmx_restore_tsc</a></span><span class="p">(</span><span class="kt">void</span> <span class="o">*</span><span class="bind-def" data-bind="v4278:23:vcpui" data-bind-kind="def">vcpui</span><span class="p">,</span> <span class="kt">uint64_t</span> <span class="bind-def" data-bind="v4278:39:offset" data-bind-kind="def">offset</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4279">
+        <a class="diff-ln" href="#S4279" aria-label="Link to line 4279" title="Link to line 4279">4279</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4280">
+        <a class="diff-ln" href="#S4280" aria-label="Link to line 4280" title="Link to line 4280">4280</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="vmx.h.html#L127" data-pop="struct vmx_vcpu&#10;sys/amd64/vmm/intel/vmx.h:127&#10;struct vmx_vcpu { ... }">vmx_vcpu</a> <span class="o">*</span><span class="bind-def" data-bind="v4280:19:vcpu" data-bind-kind="def">vcpu</span> <span class="o">=</span> <a class="ref sym-ref" href="vmx.c.p8.html#L4278" data-pop="variable vcpui&#10;sys/amd64/vmm/intel/vmx.c:4278&#10;void *vcpui" data-bind="v4278:23:vcpui" data-bind-kind="use">vcpui</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4281">
+        <a class="diff-ln" href="#S4281" aria-label="Link to line 4281" title="Link to line 4281">4281</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> vmcs <span class="o">*</span><span class="bind-def" data-bind="v4281:15:vmcs" data-bind-kind="def">vmcs</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4282">
+        <a class="diff-ln" href="#S4282" aria-label="Link to line 4282" title="Link to line 4282">4282</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> vmx <span class="o">*</span><span class="bind-def" data-bind="v4282:14:vmx" data-bind-kind="def">vmx</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4283">
+        <a class="diff-ln" href="#S4283" aria-label="Link to line 4283" title="Link to line 4283">4283</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">int</span> <span class="bind-def" data-bind="v4283:6:error" data-bind-kind="def">error</span><span class="p">,</span> <span class="bind-def" data-bind="v4283:13:running" data-bind-kind="def">running</span><span class="p">,</span> <span class="bind-def" data-bind="v4283:22:hostcpu" data-bind-kind="def">hostcpu</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4284">
+        <a class="diff-ln" href="#S4284" aria-label="Link to line 4284" title="Link to line 4284">4284</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4285">
+        <a class="diff-ln" href="#S4285" aria-label="Link to line 4285" title="Link to line 4285">4285</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p8.html#L4282" data-pop="variable vmx&#10;sys/amd64/vmm/intel/vmx.c:4282&#10;struct vmx *vmx;" data-bind="v4282:14:vmx" data-bind-kind="use">vmx</a> <span class="o">=</span> <a class="ref sym-ref" href="vmx.c.p8.html#L4280" data-pop="variable vcpu&#10;sys/amd64/vmm/intel/vmx.c:4280&#10;struct vmx_vcpu *vcpu = vcpui;" data-bind="v4280:19:vcpu" data-bind-kind="use">vcpu</a><span class="o">-&gt;</span><a class="ref sym-ref" href="vmx.c.p8.html#L4282" data-pop="variable vmx&#10;sys/amd64/vmm/intel/vmx.c:4282&#10;struct vmx *vmx;">vmx</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4286">
+        <a class="diff-ln" href="#S4286" aria-label="Link to line 4286" title="Link to line 4286">4286</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p8.html#L4281" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4281&#10;struct vmcs *vmcs;" data-bind="v4281:15:vmcs" data-bind-kind="use">vmcs</a> <span class="o">=</span> <a class="ref sym-ref" href="vmx.c.p8.html#L4280" data-pop="variable vcpu&#10;sys/amd64/vmm/intel/vmx.c:4280&#10;struct vmx_vcpu *vcpu = vcpui;" data-bind="v4280:19:vcpu" data-bind-kind="use">vcpu</a><span class="o">-&gt;</span><a class="ref sym-ref" href="vmx.c.p8.html#L4281" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4281&#10;struct vmcs *vmcs;">vmcs</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4287">
+        <a class="diff-ln" href="#S4287" aria-label="Link to line 4287" title="Link to line 4287">4287</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4288">
+        <a class="diff-ln" href="#S4288" aria-label="Link to line 4288" title="Link to line 4288">4288</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p8.html#L4283" data-pop="variable running&#10;sys/amd64/vmm/intel/vmx.c:4283&#10;int error, running, hostcpu;" data-bind="v4283:13:running" data-bind-kind="use">running</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#fn-84" data-pop="function vcpu_is_running&#10;sys/dev/vmm/vmm_vm.h:84&#10;static int __inline vcpu_is_running(struct vcpu *vcpu, int *hostcpu)">vcpu_is_running</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p8.html#L4280" data-pop="variable vcpu&#10;sys/amd64/vmm/intel/vmx.c:4280&#10;struct vmx_vcpu *vcpu = vcpui;" data-bind="v4280:19:vcpu" data-bind-kind="use">vcpu</a><span class="o">-&gt;</span><a class="ref sym-ref" href="vmx.c.p8.html#L4280" data-pop="variable vcpu&#10;sys/amd64/vmm/intel/vmx.c:4280&#10;struct vmx_vcpu *vcpu = vcpui;">vcpu</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="vmx.c.p8.html#L4283" data-pop="variable hostcpu&#10;sys/amd64/vmm/intel/vmx.c:4283&#10;int error, running, hostcpu;" data-bind="v4283:22:hostcpu" data-bind-kind="use">hostcpu</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4289">
+        <a class="diff-ln" href="#S4289" aria-label="Link to line 4289" title="Link to line 4289">4289</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="vmx.c.p8.html#L4283" data-pop="variable running&#10;sys/amd64/vmm/intel/vmx.c:4283&#10;int error, running, hostcpu;" data-bind="v4283:13:running" data-bind-kind="use">running</a> <span class="o">&amp;&amp;</span> <a class="ref sym-ref" href="vmx.c.p8.html#L4283" data-pop="variable hostcpu&#10;sys/amd64/vmm/intel/vmx.c:4283&#10;int error, running, hostcpu;" data-bind="v4283:22:hostcpu" data-bind-kind="use">hostcpu</a> <span class="o">!=</span> curcpu<span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4290">
+        <a class="diff-ln" href="#S4290" aria-label="Link to line 4290" title="Link to line 4290">4290</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../../../kern/subr_prf.c.html#fn-391" data-pop="function printf&#10;sys/kern/subr_prf.c:391&#10;int printf(const char *fmt, ...)&#10;Attributes: UnexposedAttr">printf</a></span><span class="p">(</span><span class="s">"%s: %s%d is running"</span><span class="p">,</span> __func__<span class="p">,</span> <span class="nf"><a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#fn-184" data-pop="function vm_name&#10;sys/dev/vmm/vmm_vm.h:184&#10;static inline const char * vm_name(struct vm *vm)">vm_name</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p8.html#L4282" data-pop="variable vmx&#10;sys/amd64/vmm/intel/vmx.c:4282&#10;struct vmx *vmx;" data-bind="v4282:14:vmx" data-bind-kind="use">vmx</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L128" data-pop="struct vm&#10;sys/dev/vmm/vmm_vm.h:128&#10;struct vm { ... }">vm</a><span class="p">),</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4291">
+        <a class="diff-ln" href="#S4291" aria-label="Link to line 4291" title="Link to line 4291">4291</a>
+        <div class="diff-code"><pre class="line-code"><code>		    <a class="ref sym-ref" href="vmx.c.p8.html#L4280" data-pop="variable vcpu&#10;sys/amd64/vmm/intel/vmx.c:4280&#10;struct vmx_vcpu *vcpu = vcpui;" data-bind="v4280:19:vcpu" data-bind-kind="use">vcpu</a><span class="o">-&gt;</span>vcpuid<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4292">
+        <a class="diff-ln" href="#S4292" aria-label="Link to line 4292" title="Link to line 4292">4292</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../../sys/errno.h.html#L72" data-pop="macro EINVAL&#10;sys/sys/errno.h:72&#10;#define EINVAL 22 /* Invalid argument */">EINVAL</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4293">
+        <a class="diff-ln" href="#S4293" aria-label="Link to line 4293" title="Link to line 4293">4293</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4294">
+        <a class="diff-ln" href="#S4294" aria-label="Link to line 4294" title="Link to line 4294">4294</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4295">
+        <a class="diff-ln" href="#S4295" aria-label="Link to line 4295" title="Link to line 4295">4295</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><span class="o">!</span><a class="ref sym-ref" href="vmx.c.p8.html#L4283" data-pop="variable running&#10;sys/amd64/vmm/intel/vmx.c:4283&#10;int error, running, hostcpu;" data-bind="v4283:13:running" data-bind-kind="use">running</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4296">
+        <a class="diff-ln" href="#S4296" aria-label="Link to line 4296" title="Link to line 4296">4296</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="vmx_cpufunc.h.html#fn-157" data-pop="function VMPTRLD&#10;sys/amd64/vmm/intel/vmx_cpufunc.h:157&#10;static void __inline VMPTRLD(struct vmcs *vmcs)">VMPTRLD</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p8.html#L4281" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4281&#10;struct vmcs *vmcs;" data-bind="v4281:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4297">
+        <a class="diff-ln" href="#S4297" aria-label="Link to line 4297" title="Link to line 4297">4297</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4298">
+        <a class="diff-ln" href="#S4298" aria-label="Link to line 4298" title="Link to line 4298">4298</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="vmx.c.p8.html#L4283" data-pop="variable error&#10;sys/amd64/vmm/intel/vmx.c:4283&#10;int error, running, hostcpu;" data-bind="v4283:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="vmx.c.p3.html#fn-1414" data-pop="function vmx_set_tsc_offset&#10;sys/amd64/vmm/intel/vmx.c:1414&#10;int vmx_set_tsc_offset(struct vmx_vcpu *vcpu, uint64_t offset)">vmx_set_tsc_offset</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p8.html#L4280" data-pop="variable vcpu&#10;sys/amd64/vmm/intel/vmx.c:4280&#10;struct vmx_vcpu *vcpu = vcpui;" data-bind="v4280:19:vcpu" data-bind-kind="use">vcpu</a><span class="p">,</span> <a class="ref sym-ref" href="vmx.c.p8.html#L4278" data-pop="variable offset&#10;sys/amd64/vmm/intel/vmx.c:4278&#10;uint64_t offset" data-bind="v4278:39:offset" data-bind-kind="use">offset</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4299">
+        <a class="diff-ln" href="#S4299" aria-label="Link to line 4299" title="Link to line 4299">4299</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4300">
+        <a class="diff-ln" href="#S4300" aria-label="Link to line 4300" title="Link to line 4300">4300</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><span class="o">!</span><a class="ref sym-ref" href="vmx.c.p8.html#L4283" data-pop="variable running&#10;sys/amd64/vmm/intel/vmx.c:4283&#10;int error, running, hostcpu;" data-bind="v4283:13:running" data-bind-kind="use">running</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4301">
+        <a class="diff-ln" href="#S4301" aria-label="Link to line 4301" title="Link to line 4301">4301</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="vmx_cpufunc.h.html#fn-145" data-pop="function VMCLEAR&#10;sys/amd64/vmm/intel/vmx_cpufunc.h:145&#10;static void __inline VMCLEAR(struct vmcs *vmcs)">VMCLEAR</a></span><span class="p">(</span><a class="ref sym-ref" href="vmx.c.p8.html#L4281" data-pop="variable vmcs&#10;sys/amd64/vmm/intel/vmx.c:4281&#10;struct vmcs *vmcs;" data-bind="v4281:15:vmcs" data-bind-kind="use">vmcs</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4302">
+        <a class="diff-ln" href="#S4302" aria-label="Link to line 4302" title="Link to line 4302">4302</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="vmx.c.p8.html#L4283" data-pop="variable error&#10;sys/amd64/vmm/intel/vmx.c:4283&#10;int error, running, hostcpu;" data-bind="v4283:6:error" data-bind-kind="use">error</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4303">
+        <a class="diff-ln" href="#S4303" aria-label="Link to line 4303" title="Link to line 4303">4303</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4304">
+        <a class="diff-ln" href="#S4304" aria-label="Link to line 4304" title="Link to line 4304">4304</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#endif</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4305">
+        <a class="diff-ln" href="#S4305" aria-label="Link to line 4305" title="Link to line 4305">4305</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S4306">
+        <a class="diff-ln" href="#S4306" aria-label="Link to line 4306" title="Link to line 4306">4306</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">const</span> <span class="k">struct</span> <a class="ref sym-ref" href="../../include/vmm.h.html#L201" data-pop="struct vmm_ops&#10;sys/amd64/include/vmm.h:201&#10;struct vmm_ops { ... }&#10;Layout: sizeof 168 B, align 8, 21 fields">vmm_ops</a> <span class="bind-def" data-bind="v4306:22:vmm_ops_intel" data-bind-kind="def">vmm_ops_intel</span> <span class="o">=</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>The operation table that binds the Intel VMX backend to the machine-independent vmm framework in <a class="ref file-ref" href="../vmm.c.html">sys/amd64/vmm/vmm.c</a>. Every field is a function implemented in this file; vmm.c calls through this table for module load/unload, VM and vCPU lifecycle, register and capability access, vmspace management and virtual LAPIC construction.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S4307">
+        <a class="diff-ln" href="#S4307" aria-label="Link to line 4307" title="Link to line 4307">4307</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">.</span>modinit	<span class="o">=</span> vmx_modinit<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4308">
+        <a class="diff-ln" href="#S4308" aria-label="Link to line 4308" title="Link to line 4308">4308</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">.</span>modcleanup	<span class="o">=</span> vmx_modcleanup<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4309">
+        <a class="diff-ln" href="#S4309" aria-label="Link to line 4309" title="Link to line 4309">4309</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">.</span>modsuspend	<span class="o">=</span> vmx_modsuspend<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4310">
+        <a class="diff-ln" href="#S4310" aria-label="Link to line 4310" title="Link to line 4310">4310</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">.</span>modresume	<span class="o">=</span> vmx_modresume<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4311">
+        <a class="diff-ln" href="#S4311" aria-label="Link to line 4311" title="Link to line 4311">4311</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">.</span>init		<span class="o">=</span> vmx_init<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4312">
+        <a class="diff-ln" href="#S4312" aria-label="Link to line 4312" title="Link to line 4312">4312</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">.</span>run		<span class="o">=</span> vmx_run<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4313">
+        <a class="diff-ln" href="#S4313" aria-label="Link to line 4313" title="Link to line 4313">4313</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">.</span>cleanup	<span class="o">=</span> vmx_cleanup<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4314">
+        <a class="diff-ln" href="#S4314" aria-label="Link to line 4314" title="Link to line 4314">4314</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">.</span>vcpu_init	<span class="o">=</span> vmx_vcpu_init<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4315">
+        <a class="diff-ln" href="#S4315" aria-label="Link to line 4315" title="Link to line 4315">4315</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">.</span>vcpu_cleanup	<span class="o">=</span> vmx_vcpu_cleanup<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4316">
+        <a class="diff-ln" href="#S4316" aria-label="Link to line 4316" title="Link to line 4316">4316</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">.</span>getreg		<span class="o">=</span> vmx_getreg<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4317">
+        <a class="diff-ln" href="#S4317" aria-label="Link to line 4317" title="Link to line 4317">4317</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">.</span>setreg		<span class="o">=</span> vmx_setreg<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4318">
+        <a class="diff-ln" href="#S4318" aria-label="Link to line 4318" title="Link to line 4318">4318</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">.</span>getdesc	<span class="o">=</span> vmx_getdesc<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4319">
+        <a class="diff-ln" href="#S4319" aria-label="Link to line 4319" title="Link to line 4319">4319</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">.</span>setdesc	<span class="o">=</span> vmx_setdesc<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4320">
+        <a class="diff-ln" href="#S4320" aria-label="Link to line 4320" title="Link to line 4320">4320</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">.</span>getcap		<span class="o">=</span> vmx_getcap<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4321">
+        <a class="diff-ln" href="#S4321" aria-label="Link to line 4321" title="Link to line 4321">4321</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">.</span>setcap		<span class="o">=</span> vmx_setcap<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4322">
+        <a class="diff-ln" href="#S4322" aria-label="Link to line 4322" title="Link to line 4322">4322</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">.</span>vmspace_alloc	<span class="o">=</span> vmx_vmspace_alloc<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4323">
+        <a class="diff-ln" href="#S4323" aria-label="Link to line 4323" title="Link to line 4323">4323</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">.</span>vmspace_free	<span class="o">=</span> vmx_vmspace_free<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4324">
+        <a class="diff-ln" href="#S4324" aria-label="Link to line 4324" title="Link to line 4324">4324</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">.</span>vlapic_init	<span class="o">=</span> vmx_vlapic_init<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4325">
+        <a class="diff-ln" href="#S4325" aria-label="Link to line 4325" title="Link to line 4325">4325</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">.</span>vlapic_cleanup	<span class="o">=</span> vmx_vlapic_cleanup<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4326">
+        <a class="diff-ln" href="#S4326" aria-label="Link to line 4326" title="Link to line 4326">4326</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#ifdef BHYVE_SNAPSHOT</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4327">
+        <a class="diff-ln" href="#S4327" aria-label="Link to line 4327" title="Link to line 4327">4327</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">.</span>vcpu_snapshot	<span class="o">=</span> vmx_vcpu_snapshot<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S4328">
+        <a class="diff-ln" href="#S4328" aria-label="Link to line 4328" title="Link to line 4328">4328</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">.</span>restore_tsc	<span class="o">=</span> vmx_restore_tsc<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4329">
+        <a class="diff-ln" href="#S4329" aria-label="Link to line 4329" title="Link to line 4329">4329</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#endif</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4330">
+        <a class="diff-ln" href="#S4330" aria-label="Link to line 4330" title="Link to line 4330">4330</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">};</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+    </div>
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 4,201–4,330 of 4,330</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="vmx.c.p7.html?view=annotated" rel="prev">← Prev</a>
+    <a class="pager-num" href="vmx.c.html?view=annotated">1</a><a class="pager-num" href="vmx.c.p2.html?view=annotated">2</a><a class="pager-num" href="vmx.c.p3.html?view=annotated">3</a><a class="pager-num" href="vmx.c.p4.html?view=annotated">4</a><a class="pager-num" href="vmx.c.p5.html?view=annotated">5</a><a class="pager-num" href="vmx.c.p6.html?view=annotated">6</a><a class="pager-num" href="vmx.c.p7.html?view=annotated">7</a><span class="pager-num current" aria-current="page">8</span>
+    
+  </div>
+</nav>
+
+  </div>
+  
+</div>
+
+
+
+
+
+
+
+<div class="code-panel" id="view-functions" data-view="functions" role="tabpanel" hidden data-frag="../../../../../_frag/sys/amd64/vmm/intel/vmx.c.p8.view-functions.html"></div>
+
+
+
+<div class="code-panel" id="view-source" data-view="source" role="tabpanel" hidden data-frag="../../../../../_frag/sys/amd64/vmm/intel/vmx.c.p8.view-source.html"></div>
+<div class="code-panel" id="view-commented" data-view="commented" role="tabpanel" hidden data-frag="../../../../../_frag/sys/amd64/vmm/intel/vmx.c.p8.view-commented.html"></div>
+
+<script type="application/json" id="inactive-variants">{"amd64":[[134,134],[144,144],[146,146],[150,150],[152,152],[156,156],[162,163],[167,167],[171,171],[175,175],[179,179],[183,183],[187,187],[191,191],[195,195],[199,200],[204,205],[209,210],[214,214],[219,219],[223,223],[226,226],[234,234],[237,237],[240,240],[243,243],[246,246],[249,249],[252,252],[255,255],[258,258],[261,261],[264,264],[267,267],[270,270],[273,273],[276,276],[279,279],[282,282],[285,285],[288,288],[291,291],[294,294],[297,297],[300,300],[303,303],[306,306],[321,321],[337,340],[342,453],[851,851],[854,854],[877,877],[880,880],[908,908],[911,911],[945,945],[948,948],[1007,1007],[1009,1009],[1011,1011],[1013,1013],[1015,1015],[1017,1017],[1272,1273],[1310,1310],[1385,1385],[1407,1407],[1426,1427],[1444,1444],[1448,1448],[1479,1480],[1488,1488],[1492,1492],[1532,1532],[1536,1536],[1557,1557],[1573,1573],[1585,1585],[1592,1592],[1599,1599],[1613,1613],[1693,1693],[2391,2391],[2401,2401],[2441,2441],[2500,2501],[2518,2520],[2552,2552],[2562,2563],[2576,2576],[2617,2617],[2627,2628],[2679,2679],[2729,2729],[2748,2749],[2754,2754],[2771,2771],[2776,2776],[2808,2808],[2849,2849],[2887,2887],[2897,2898],[2937,2937],[2941,2941],[3062,3062],[3082,3082],[3238,3238],[3385,3385],[3809,3809],[3843,3843],[3908,3908],[3931,3931],[3984,3984],[4001,4001],[4009,4009],[4165,4172],[4174,4177],[4179,4184],[4186,4192],[4195,4196],[4198,4199],[4201,4202],[4204,4205],[4207,4208],[4210,4211],[4213,4214],[4216,4217],[4219,4219],[4221,4222],[4225,4228],[4231,4239],[4241,4242],[4244,4245],[4247,4248],[4250,4271],[4273,4275],[4277,4283],[4285,4286],[4288,4293],[4295,4296],[4298,4298],[4300,4303],[4327,4328]],"arm64":[[134,134],[144,144],[146,146],[150,150],[152,152],[156,156],[162,163],[167,167],[171,171],[175,175],[179,179],[183,183],[187,187],[191,191],[195,195],[199,200],[204,205],[209,210],[214,214],[219,219],[223,223],[226,226],[321,321],[337,340],[342,453],[851,851],[854,854],[877,877],[880,880],[908,908],[911,911],[945,945],[948,948],[1007,1007],[1009,1009],[1011,1011],[1013,1013],[1015,1015],[1017,1017],[1272,1273],[1310,1310],[1385,1385],[1407,1407],[1426,1427],[1444,1444],[1448,1448],[1479,1480],[1488,1488],[1492,1492],[1532,1532],[1536,1536],[1557,1557],[1573,1573],[1585,1585],[1592,1592],[1599,1599],[1613,1613],[1693,1693],[2391,2391],[2401,2401],[2441,2441],[2500,2501],[2518,2520],[2552,2552],[2562,2562],[2576,2576],[2627,2628],[2679,2679],[2729,2729],[2748,2748],[2754,2754],[2897,2898],[2937,2937],[2941,2941],[3062,3062],[3082,3082],[3238,3238],[3385,3385],[3809,3809],[3843,3843],[3908,3908],[3931,3931],[3984,3984],[4001,4001],[4009,4009],[4165,4172],[4174,4177],[4179,4184],[4186,4192],[4195,4196],[4198,4199],[4201,4202],[4204,4205],[4207,4208],[4210,4211],[4213,4214],[4216,4217],[4219,4219],[4221,4222],[4225,4228],[4231,4239],[4241,4242],[4244,4245],[4247,4248],[4250,4271],[4273,4275],[4277,4283],[4285,4286],[4288,4293],[4295,4296],[4298,4298],[4300,4303],[4327,4328]],"riscv":[[134,134],[144,144],[146,146],[150,150],[152,152],[156,156],[162,163],[167,167],[171,171],[175,175],[179,179],[183,183],[187,187],[191,191],[195,195],[199,200],[204,205],[209,210],[214,214],[219,219],[223,223],[226,226],[321,321],[337,340],[342,453],[851,851],[854,854],[877,877],[880,880],[908,908],[911,911],[945,945],[948,948],[1007,1007],[1009,1009],[1011,1011],[1013,1013],[1015,1015],[1017,1017],[1272,1273],[1310,1310],[1385,1385],[1407,1407],[1426,1427],[1444,1444],[1448,1448],[1479,1480],[1488,1488],[1492,1492],[1532,1532],[1536,1536],[1557,1557],[1573,1573],[1585,1585],[1592,1592],[1599,1599],[1613,1613],[1693,1693],[2391,2391],[2401,2401],[2441,2441],[2500,2501],[2518,2520],[2552,2552],[2562,2562],[2576,2576],[2627,2628],[2679,2679],[2729,2729],[2748,2748],[2754,2754],[2897,2898],[2937,2937],[2941,2941],[3062,3062],[3082,3082],[3238,3238],[3385,3385],[3809,3809],[3843,3843],[3908,3908],[3931,3931],[3984,3984],[4001,4001],[4009,4009],[4165,4172],[4174,4177],[4179,4184],[4186,4192],[4195,4196],[4198,4199],[4201,4202],[4204,4205],[4207,4208],[4210,4211],[4213,4214],[4216,4217],[4219,4219],[4221,4222],[4225,4228],[4231,4239],[4241,4242],[4244,4245],[4247,4248],[4250,4271],[4273,4275],[4277,4283],[4285,4286],[4288,4293],[4295,4296],[4298,4298],[4300,4303],[4327,4328]]}</script>
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../../../../../assets/app.js" defer></script>
+</body>
+</html>

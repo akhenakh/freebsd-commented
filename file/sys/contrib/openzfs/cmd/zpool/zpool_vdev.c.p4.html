@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sys/contrib/openzfs/cmd/zpool/zpool_vdev.c · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../../../../../../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../../../../../../assets/chroma.css">
+<link rel="stylesheet" href="../../../../../../assets/chroma-light.css">
+<link rel="stylesheet" href="../../../../../../assets/style.css">
+</head>
+<body data-root="../../../../../../" data-search-src="../../../../../../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../../../../../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../../../../../../index.html">Home</a>
+      <a class="" href="../../../../../../boot.html">Boot Guide</a>
+      <a class="" href="../../../../../../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="active" href="../../../../../../files.html">Source Files</a>
+      <a class="" href="../../../../../../manpages.html">Man Pages</a>
+      <a class="" href="../../../../../../handbook.html">Developer Handbook</a>
+      <a class="" href="../../../../../../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../../../../../files.html">Source Files</a><span class="sep">/</span><a href="../../../../../../file/sys/">sys</a><span class="sep">/</span><a href="../../../../../../file/sys/contrib/">contrib</a><span class="sep">/</span><a href="../../../../../../file/sys/contrib/openzfs/">openzfs</a><span class="sep">/</span><a href="../../../../../../file/sys/contrib/openzfs/cmd/">cmd</a><span class="sep">/</span><a href="../../../../../../file/sys/contrib/openzfs/cmd/zpool/">zpool</a><span class="sep">/</span><span>zpool_vdev.c</span>
+</nav>
+
+<header class="file-head">
+  <div>
+    <h1 class="file-title">zpool_vdev.c</h1>
+    <div class="file-path"><code>sys/contrib/openzfs/cmd/zpool/zpool_vdev.c</code></div>
+    
+  </div>
+  <div class="file-stats">
+    <span class="badge annotated">Annotated</span>
+    <span class="pill">C</span>
+    <span class="pill">1,934 lines</span>
+    <span class="pill">51.0 KiB</span>
+    
+    <label class="arch-select file-arch-select" title="Kernel architecture used to compute inactive #if branches in this source viewer">
+      <span class="arch-select-label">inactive #if</span>
+      <select id="arch-select" aria-label="Preprocessor architecture for inactive #if branches">
+        <option value="amd64">amd64</option>
+        <option value="arm64">arm64</option>
+        <option value="riscv">riscv</option>
+      </select>
+    </label>
+    
+  </div>
+</header>
+
+
+
+
+
+
+<div class="tabs" role="tablist" aria-label="File views">
+  <button class="tab active" type="button" data-tab="annotated" role="tab" aria-selected="true">Side by side</button>
+  <button class="tab" type="button" data-tab="functions" role="tab" aria-selected="false">Functions <span class="tab-count">2</span></button>
+  <button class="tab" type="button" data-tab="types" role="tab" aria-selected="false">Struct layouts <span class="tab-count">0</span></button>
+  
+  <button class="tab" type="button" data-tab="source" role="tab" aria-selected="false">Source</button>
+  <button class="tab" type="button" data-tab="commented" role="tab" aria-selected="false">Commented code</button>
+</div>
+
+
+
+
+<div class="code-panel" id="view-annotated" data-view="annotated" role="tabpanel">
+  <div class="annotation-note">
+    <span><strong>AI-assisted annotations</strong>, aligned to the original source by line diff. Click any linked symbol, function or file reference to jump to its definition, call graph or man page; switch tabs for plain source or the full commented copy.</span>
+    <a class="btn btn-small" href="#source">Plain source view</a>
+  </div>
+  
+  <div class="annotation-version" data-version="Qwen4-35B-A3B">
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 1,801–1,934 of 1,934</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="zpool_vdev.c.p3.html?view=annotated" rel="prev">← Prev</a>
+    <a class="pager-num" href="zpool_vdev.c.html?view=annotated">1</a><a class="pager-num" href="zpool_vdev.c.p2.html?view=annotated">2</a><a class="pager-num" href="zpool_vdev.c.p3.html?view=annotated">3</a><span class="pager-num current" aria-current="page">4</span>
+    
+  </div>
+</nav>
+
+    <div class="diff-view" role="table" aria-label="Source with side-by-side annotations">
+      
+      <div class="diff-row" id="S1801">
+        <a class="diff-ln" href="#S1801" aria-label="Link to line 1801" title="Link to line 1801">1801</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="zpool_vdev.c.p3.html#L1797" data-pop="variable newroot&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1797&#10;nvlist_t *newroot = NULL, **child;" data-bind="v1797:12:newroot" data-bind-kind="use">newroot</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="zpool_vdev.c.p3.html#fn-1483" data-pop="function construct_spec&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1483&#10;static nvlist_t * construct_spec(nvlist_t *props, int argc, char **argv)">construct_spec</a></span><span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p3.html#L1794" data-pop="variable props&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1794&#10;nvlist_t *props" data-bind="v1794:65:props" data-bind-kind="use">props</a><span class="p">,</span> <a class="ref sym-ref" href="zpool_vdev.c.p3.html#L1795" data-pop="variable argc&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1795&#10;int argc" data-bind="v1795:29:argc" data-bind-kind="use">argc</a><span class="p">,</span> <a class="ref sym-ref" href="zpool_vdev.c.p3.html#L1795" data-pop="variable argv&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1795&#10;char **argv" data-bind="v1795:42:argv" data-bind-kind="use">argv</a><span class="p">))</span> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1802">
+        <a class="diff-ln" href="#S1802" aria-label="Link to line 1802" title="Link to line 1802">1802</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="p">(</span><span class="kt">void</span><span class="p">)</span> <span class="nf">fprintf</span><span class="p">(</span>stderr<span class="p">,</span> <span class="nf">gettext</span><span class="p">(</span><span class="s">"Unable to build a "</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1803">
+        <a class="diff-ln" href="#S1803" aria-label="Link to line 1803" title="Link to line 1803">1803</a>
+        <div class="diff-code"><pre class="line-code"><code>			    <span class="s">"pool from the specified devices</span><span class="se">\n</span><span class="s">"</span><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1804">
+        <a class="diff-ln" href="#S1804" aria-label="Link to line 1804" title="Link to line 1804">1804</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">return</span> <span class="p">(</span><span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1805">
+        <a class="diff-ln" href="#S1805" aria-label="Link to line 1805" title="Link to line 1805">1805</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1806">
+        <a class="diff-ln" href="#S1806" aria-label="Link to line 1806" title="Link to line 1806">1806</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1807">
+        <a class="diff-ln" href="#S1807" aria-label="Link to line 1807" title="Link to line 1807">1807</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><span class="o">!</span><a class="ref sym-ref" href="zpool_vdev.c.p3.html#L1795" data-pop="variable flags&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1795&#10;splitflags_t flags" data-bind="v1795:18:flags" data-bind-kind="use">flags</a><span class="p">.</span><a class="ref sym-ref" href="../../include/libzfs.h.html#L271" data-pop="field dryrun (struct splitflags)&#10;sys/contrib/openzfs/include/libzfs.h:271&#10;unsigned int&#10;Offset: +0x0000 bits 0-0" data-bind="field:sys/contrib/openzfs/include/libzfs.h:271:dryrun" data-bind-kind="use">dryrun</a> <span class="o">&amp;&amp;</span> <span class="nf"><a class="ref sym-ref" href="zpool_vdev.c.p2.html#fn-955" data-pop="function make_disks&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:955&#10;static int make_disks(zpool_handle_t *zhp, nvlist_t *nv, boolean_t replacing)">make_disks</a></span><span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p3.html#L1794" data-pop="variable zhp&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1794&#10;zpool_handle_t *zhp" data-bind="v1794:35:zhp" data-bind-kind="use">zhp</a><span class="p">,</span> <a class="ref sym-ref" href="zpool_vdev.c.p3.html#L1797" data-pop="variable newroot&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1797&#10;nvlist_t *newroot = NULL, **child;" data-bind="v1797:12:newroot" data-bind-kind="use">newroot</a><span class="p">,</span> <a class="ref sym-ref" href="../../include/os/freebsd/spl/sys/types.h.html#L99" data-pop="macro B_FALSE&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/types.h:99&#10;#define B_FALSE 0">B_FALSE</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1808">
+        <a class="diff-ln" href="#S1808" aria-label="Link to line 1808" title="Link to line 1808">1808</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="../../module/nvpair/nvpair.c.p2.html#fn-874" data-pop="function nvlist_free&#10;sys/contrib/openzfs/module/nvpair/nvpair.c:874&#10;void nvlist_free(nvlist_t *nvl)&#10;Attributes: default">nvlist_free</a></span><span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p3.html#L1797" data-pop="variable newroot&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1797&#10;nvlist_t *newroot = NULL, **child;" data-bind="v1797:12:newroot" data-bind-kind="use">newroot</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1809">
+        <a class="diff-ln" href="#S1809" aria-label="Link to line 1809" title="Link to line 1809">1809</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">return</span> <span class="p">(</span><span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1810">
+        <a class="diff-ln" href="#S1810" aria-label="Link to line 1810" title="Link to line 1810">1810</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1811">
+        <a class="diff-ln" href="#S1811" aria-label="Link to line 1811" title="Link to line 1811">1811</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1812">
+        <a class="diff-ln" href="#S1812" aria-label="Link to line 1812" title="Link to line 1812">1812</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="cm">/* avoid any tricks in the spec */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S1813">
+        <a class="diff-ln" href="#S1813" aria-label="Link to line 1813" title="Link to line 1813">1813</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../../lib/libspl/include/assert.h.html#L83" data-pop="macro verify&#10;sys/contrib/openzfs/lib/libspl/include/assert.h:83&#10;#define verify(cond) \">verify</a></span><span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../module/nvpair/nvpair.c.p4.html#fn-1864" data-pop="function nvlist_lookup_nvlist_array&#10;sys/contrib/openzfs/module/nvpair/nvpair.c:1864&#10;int nvlist_lookup_nvlist_array(nvlist_t *nvl, const char *name, nvlist_t ***a, uint_t *n)">nvlist_lookup_nvlist_array</a></span><span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p3.html#L1797" data-pop="variable newroot&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1797&#10;nvlist_t *newroot = NULL, **child;" data-bind="v1797:12:newroot" data-bind-kind="use">newroot</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"><p>Reject any argument that is itself a grouping keyword, so that a split cannot be given a nested specification such as 'mirror' or 'raidz' as a device.</p></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1814">
+        <a class="diff-ln" href="#S1814" aria-label="Link to line 1814" title="Link to line 1814">1814</a>
+        <div class="diff-code"><pre class="line-code"><code>		    <a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p2.html#L739" data-pop="macro ZPOOL_CONFIG_CHILDREN&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:739&#10;#define ZPOOL_CONFIG_CHILDREN &#34;children&#34;">ZPOOL_CONFIG_CHILDREN</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="zpool_vdev.c.p3.html#L1797" data-pop="variable child&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1797&#10;nvlist_t *newroot = NULL, **child;" data-bind="v1797:30:child" data-bind-kind="use">child</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="zpool_vdev.c.p3.html#L1798" data-pop="variable children&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1798&#10;uint_t c, children;" data-bind="v1798:12:children" data-bind-kind="use">children</a><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1815">
+        <a class="diff-ln" href="#S1815" aria-label="Link to line 1815" title="Link to line 1815">1815</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">for</span> <span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p3.html#L1798" data-pop="variable c&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1798&#10;uint_t c, children;" data-bind="v1798:9:c" data-bind-kind="use">c</a> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <a class="ref sym-ref" href="zpool_vdev.c.p3.html#L1798" data-pop="variable c&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1798&#10;uint_t c, children;" data-bind="v1798:9:c" data-bind-kind="use">c</a> <span class="o">&lt;</span> <a class="ref sym-ref" href="zpool_vdev.c.p3.html#L1798" data-pop="variable children&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1798&#10;uint_t c, children;" data-bind="v1798:12:children" data-bind-kind="use">children</a><span class="p">;</span> <a class="ref sym-ref" href="zpool_vdev.c.p3.html#L1798" data-pop="variable c&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1798&#10;uint_t c, children;" data-bind="v1798:9:c" data-bind-kind="use">c</a><span class="o">++</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1816">
+        <a class="diff-ln" href="#S1816" aria-label="Link to line 1816" title="Link to line 1816">1816</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v1816:16:path" data-bind-kind="def">path</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1817">
+        <a class="diff-ln" href="#S1817" aria-label="Link to line 1817" title="Link to line 1817">1817</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v1817:16:type" data-bind-kind="def">type</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1818">
+        <a class="diff-ln" href="#S1818" aria-label="Link to line 1818" title="Link to line 1818">1818</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="kt">int</span> <span class="bind-def" data-bind="v1818:8:min" data-bind-kind="def">min</span><span class="p">,</span> <span class="bind-def" data-bind="v1818:13:max" data-bind-kind="def">max</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1819">
+        <a class="diff-ln" href="#S1819" aria-label="Link to line 1819" title="Link to line 1819">1819</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1820">
+        <a class="diff-ln" href="#S1820" aria-label="Link to line 1820" title="Link to line 1820">1820</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="../../lib/libspl/include/assert.h.html#L83" data-pop="macro verify&#10;sys/contrib/openzfs/lib/libspl/include/assert.h:83&#10;#define verify(cond) \">verify</a></span><span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../module/nvpair/nvpair.c.p3.html#fn-1775" data-pop="function nvlist_lookup_string&#10;sys/contrib/openzfs/module/nvpair/nvpair.c:1775&#10;int nvlist_lookup_string(const nvlist_t *nvl, const char *name, const char **val)&#10;Attributes: default">nvlist_lookup_string</a></span><span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p3.html#L1797" data-pop="variable child&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1797&#10;nvlist_t *newroot = NULL, **child;" data-bind="v1797:30:child" data-bind-kind="use">child</a><span class="p">[</span><a class="ref sym-ref" href="zpool_vdev.c.p3.html#L1798" data-pop="variable c&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1798&#10;uint_t c, children;" data-bind="v1798:9:c" data-bind-kind="use">c</a><span class="p">],</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1821">
+        <a class="diff-ln" href="#S1821" aria-label="Link to line 1821" title="Link to line 1821">1821</a>
+        <div class="diff-code"><pre class="line-code"><code>			    <a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p2.html#L745" data-pop="macro ZPOOL_CONFIG_PATH&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:745&#10;#define ZPOOL_CONFIG_PATH &#34;path&#34;">ZPOOL_CONFIG_PATH</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1816" data-pop="variable path&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1816&#10;const char *path;" data-bind="v1816:16:path" data-bind-kind="use">path</a><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1822">
+        <a class="diff-ln" href="#S1822" aria-label="Link to line 1822" title="Link to line 1822">1822</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1817" data-pop="variable type&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1817&#10;const char *type;" data-bind="v1817:16:type" data-bind-kind="use">type</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="zpool_vdev.c.p3.html#fn-1263" data-pop="function is_grouping&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1263&#10;static const char * is_grouping(const char *type, int *mindev, int *maxdev)">is_grouping</a></span><span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1816" data-pop="variable path&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1816&#10;const char *path;" data-bind="v1816:16:path" data-bind-kind="use">path</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1818" data-pop="variable min&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1818&#10;int min, max;" data-bind="v1818:8:min" data-bind-kind="use">min</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1818" data-pop="variable max&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1818&#10;int min, max;" data-bind="v1818:13:max" data-bind-kind="use">max</a><span class="p">))</span> <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1823">
+        <a class="diff-ln" href="#S1823" aria-label="Link to line 1823" title="Link to line 1823">1823</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="p">(</span><span class="kt">void</span><span class="p">)</span> <span class="nf">fprintf</span><span class="p">(</span>stderr<span class="p">,</span> <span class="nf">gettext</span><span class="p">(</span><span class="s">"Cannot use "</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1824">
+        <a class="diff-ln" href="#S1824" aria-label="Link to line 1824" title="Link to line 1824">1824</a>
+        <div class="diff-code"><pre class="line-code"><code>				    <span class="s">"'%s' as a device for splitting</span><span class="se">\n</span><span class="s">"</span><span class="p">),</span> <a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1817" data-pop="variable type&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1817&#10;const char *type;" data-bind="v1817:16:type" data-bind-kind="use">type</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1825">
+        <a class="diff-ln" href="#S1825" aria-label="Link to line 1825" title="Link to line 1825">1825</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="nf"><a class="ref sym-ref" href="../../module/nvpair/nvpair.c.p2.html#fn-874" data-pop="function nvlist_free&#10;sys/contrib/openzfs/module/nvpair/nvpair.c:874&#10;void nvlist_free(nvlist_t *nvl)&#10;Attributes: default">nvlist_free</a></span><span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p3.html#L1797" data-pop="variable newroot&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1797&#10;nvlist_t *newroot = NULL, **child;" data-bind="v1797:12:newroot" data-bind-kind="use">newroot</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1826">
+        <a class="diff-ln" href="#S1826" aria-label="Link to line 1826" title="Link to line 1826">1826</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="k">return</span> <span class="p">(</span><span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1827">
+        <a class="diff-ln" href="#S1827" aria-label="Link to line 1827" title="Link to line 1827">1827</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1828">
+        <a class="diff-ln" href="#S1828" aria-label="Link to line 1828" title="Link to line 1828">1828</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1829">
+        <a class="diff-ln" href="#S1829" aria-label="Link to line 1829" title="Link to line 1829">1829</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1830">
+        <a class="diff-ln" href="#S1830" aria-label="Link to line 1830" title="Link to line 1830">1830</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1831">
+        <a class="diff-ln" href="#S1831" aria-label="Link to line 1831" title="Link to line 1831">1831</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../lib/libzfs/libzfs_pool.c.p7.html#fn-3959" data-pop="function zpool_vdev_split&#10;sys/contrib/openzfs/lib/libzfs/libzfs_pool.c:3959&#10;int zpool_vdev_split(zpool_handle_t *zhp, char *newname, nvlist_t **newroot, nvlist_t *props, splitflags_t flags)&#10;Attributes: default">zpool_vdev_split</a></span><span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p3.html#L1794" data-pop="variable zhp&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1794&#10;zpool_handle_t *zhp" data-bind="v1794:35:zhp" data-bind-kind="use">zhp</a><span class="p">,</span> <a class="ref sym-ref" href="zpool_vdev.c.p3.html#L1794" data-pop="variable newname&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1794&#10;char *newname" data-bind="v1794:46:newname" data-bind-kind="use">newname</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="zpool_vdev.c.p3.html#L1797" data-pop="variable newroot&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1797&#10;nvlist_t *newroot = NULL, **child;" data-bind="v1797:12:newroot" data-bind-kind="use">newroot</a><span class="p">,</span> <a class="ref sym-ref" href="zpool_vdev.c.p3.html#L1794" data-pop="variable props&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1794&#10;nvlist_t *props" data-bind="v1794:65:props" data-bind-kind="use">props</a><span class="p">,</span> <a class="ref sym-ref" href="zpool_vdev.c.p3.html#L1795" data-pop="variable flags&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1795&#10;splitflags_t flags" data-bind="v1795:18:flags" data-bind-kind="use">flags</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1832">
+        <a class="diff-ln" href="#S1832" aria-label="Link to line 1832" title="Link to line 1832">1832</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../../module/nvpair/nvpair.c.p2.html#fn-874" data-pop="function nvlist_free&#10;sys/contrib/openzfs/module/nvpair/nvpair.c:874&#10;void nvlist_free(nvlist_t *nvl)&#10;Attributes: default">nvlist_free</a></span><span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p3.html#L1797" data-pop="variable newroot&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1797&#10;nvlist_t *newroot = NULL, **child;" data-bind="v1797:12:newroot" data-bind-kind="use">newroot</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1833">
+        <a class="diff-ln" href="#S1833" aria-label="Link to line 1833" title="Link to line 1833">1833</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1834">
+        <a class="diff-ln" href="#S1834" aria-label="Link to line 1834" title="Link to line 1834">1834</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1835">
+        <a class="diff-ln" href="#S1835" aria-label="Link to line 1835" title="Link to line 1835">1835</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1836">
+        <a class="diff-ln" href="#S1836" aria-label="Link to line 1836" title="Link to line 1836">1836</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p3.html#L1797" data-pop="variable newroot&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1797&#10;nvlist_t *newroot = NULL, **child;" data-bind="v1797:12:newroot" data-bind-kind="use">newroot</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1837">
+        <a class="diff-ln" href="#S1837" aria-label="Link to line 1837" title="Link to line 1837">1837</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1838">
+        <a class="diff-ln" href="#S1838" aria-label="Link to line 1838" title="Link to line 1838">1838</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S1839">
+        <a class="diff-ln" href="#S1839" aria-label="Link to line 1839" title="Link to line 1839">1839</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Count the top-level vdevs that are neither logs nor devices with an explicit allocation bias, i.e. the general-purpose vdevs that hold normal file system data.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S1840">
+        <a class="diff-ln" href="#S1840" aria-label="Link to line 1840" title="Link to line 1840">1840</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="zpool_vdev.c.p4.html#fn-1840">num_normal_vdevs</a></span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../include/sys/nvpair.h.html#L92" data-pop="typedef nvlist_t&#10;sys/contrib/openzfs/include/sys/nvpair.h:92&#10;typedef struct nvlist { int32_t nvl_version; uint32_t nvl_nvflag; /* persistent flags */ uint64_t nvl_priv; /* ptr to private data if not packed */ uint32_t nvl_flag; int32_t nvl_pad; /* currently not used, for alignment */ } nvlist_t;&#10;Canonical: struct nvlist (sizeof 24 B, align 8 B)">nvlist_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v1840:28:nvroot" data-bind-kind="def">nvroot</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1841">
+        <a class="diff-ln" href="#S1841" aria-label="Link to line 1841" title="Link to line 1841">1841</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1842">
+        <a class="diff-ln" href="#S1842" aria-label="Link to line 1842" title="Link to line 1842">1842</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt"><a class="ref sym-ref" href="../../include/sys/nvpair.h.html#L92" data-pop="typedef nvlist_t&#10;sys/contrib/openzfs/include/sys/nvpair.h:92&#10;typedef struct nvlist { int32_t nvl_version; uint32_t nvl_nvflag; /* persistent flags */ uint64_t nvl_priv; /* ptr to private data if not packed */ uint32_t nvl_flag; int32_t nvl_pad; /* currently not used, for alignment */ } nvlist_t;&#10;Canonical: struct nvlist (sizeof 24 B, align 8 B)">nvlist_t</a></span> <span class="o">**</span><span class="bind-def" data-bind="v1842:13:top" data-bind-kind="def">top</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1843">
+        <a class="diff-ln" href="#S1843" aria-label="Link to line 1843" title="Link to line 1843">1843</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">uint_t</span> <span class="bind-def" data-bind="v1843:9:t" data-bind-kind="def">t</span><span class="p">,</span> <span class="bind-def" data-bind="v1843:12:toplevels" data-bind-kind="def">toplevels</span><span class="p">,</span> <span class="bind-def" data-bind="v1843:23:normal" data-bind-kind="def">normal</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1844">
+        <a class="diff-ln" href="#S1844" aria-label="Link to line 1844" title="Link to line 1844">1844</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1845">
+        <a class="diff-ln" href="#S1845" aria-label="Link to line 1845" title="Link to line 1845">1845</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../lib/libspl/include/assert.h.html#L83" data-pop="macro verify&#10;sys/contrib/openzfs/lib/libspl/include/assert.h:83&#10;#define verify(cond) \">verify</a></span><span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../module/nvpair/nvpair.c.p4.html#fn-1864" data-pop="function nvlist_lookup_nvlist_array&#10;sys/contrib/openzfs/module/nvpair/nvpair.c:1864&#10;int nvlist_lookup_nvlist_array(nvlist_t *nvl, const char *name, nvlist_t ***a, uint_t *n)">nvlist_lookup_nvlist_array</a></span><span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1840" data-pop="variable nvroot&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1840&#10;nvlist_t *nvroot" data-bind="v1840:28:nvroot" data-bind-kind="use">nvroot</a><span class="p">,</span> <a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p2.html#L739" data-pop="macro ZPOOL_CONFIG_CHILDREN&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:739&#10;#define ZPOOL_CONFIG_CHILDREN &#34;children&#34;">ZPOOL_CONFIG_CHILDREN</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1846">
+        <a class="diff-ln" href="#S1846" aria-label="Link to line 1846" title="Link to line 1846">1846</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <span class="o">&amp;</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1842" data-pop="variable top&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1842&#10;nvlist_t **top;" data-bind="v1842:13:top" data-bind-kind="use">top</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1843" data-pop="variable toplevels&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1843&#10;uint_t t, toplevels, normal = 0;" data-bind="v1843:12:toplevels" data-bind-kind="use">toplevels</a><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1847">
+        <a class="diff-ln" href="#S1847" aria-label="Link to line 1847" title="Link to line 1847">1847</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1848">
+        <a class="diff-ln" href="#S1848" aria-label="Link to line 1848" title="Link to line 1848">1848</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">for</span> <span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1843" data-pop="variable t&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1843&#10;uint_t t, toplevels, normal = 0;" data-bind="v1843:9:t" data-bind-kind="use">t</a> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1843" data-pop="variable t&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1843&#10;uint_t t, toplevels, normal = 0;" data-bind="v1843:9:t" data-bind-kind="use">t</a> <span class="o">&lt;</span> <a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1843" data-pop="variable toplevels&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1843&#10;uint_t t, toplevels, normal = 0;" data-bind="v1843:12:toplevels" data-bind-kind="use">toplevels</a><span class="p">;</span> <a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1843" data-pop="variable t&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1843&#10;uint_t t, toplevels, normal = 0;" data-bind="v1843:9:t" data-bind-kind="use">t</a><span class="o">++</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1849">
+        <a class="diff-ln" href="#S1849" aria-label="Link to line 1849" title="Link to line 1849">1849</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="kt">uint64_t</span> <span class="bind-def" data-bind="v1849:12:log" data-bind-kind="def">log</span> <span class="o">=</span> <a class="ref sym-ref" href="../../include/os/freebsd/spl/sys/types.h.html#L99" data-pop="macro B_FALSE&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/types.h:99&#10;#define B_FALSE 0">B_FALSE</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1850">
+        <a class="diff-ln" href="#S1850" aria-label="Link to line 1850" title="Link to line 1850">1850</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1851">
+        <a class="diff-ln" href="#S1851" aria-label="Link to line 1851" title="Link to line 1851">1851</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">(</span><span class="kt">void</span><span class="p">)</span> <span class="nf"><a class="ref sym-ref" href="../../module/nvpair/nvpair.c.p3.html#fn-1761" data-pop="function nvlist_lookup_uint64&#10;sys/contrib/openzfs/module/nvpair/nvpair.c:1761&#10;int nvlist_lookup_uint64(const nvlist_t *nvl, const char *name, uint64_t *val)&#10;Attributes: default">nvlist_lookup_uint64</a></span><span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1842" data-pop="variable top&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1842&#10;nvlist_t **top;" data-bind="v1842:13:top" data-bind-kind="use">top</a><span class="p">[</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1843" data-pop="variable t&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1843&#10;uint_t t, toplevels, normal = 0;" data-bind="v1843:9:t" data-bind-kind="use">t</a><span class="p">],</span> <a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p2.html#L834" data-pop="macro ZPOOL_CONFIG_IS_LOG&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:834&#10;#define ZPOOL_CONFIG_IS_LOG &#34;is_log&#34;">ZPOOL_CONFIG_IS_LOG</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1849" data-pop="variable log&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1849&#10;uint64_t log = B_FALSE;" data-bind="v1849:12:log" data-bind-kind="use">log</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1852">
+        <a class="diff-ln" href="#S1852" aria-label="Link to line 1852" title="Link to line 1852">1852</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1849" data-pop="variable log&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1849&#10;uint64_t log = B_FALSE;" data-bind="v1849:12:log" data-bind-kind="use">log</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1853">
+        <a class="diff-ln" href="#S1853" aria-label="Link to line 1853" title="Link to line 1853">1853</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">continue</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1854">
+        <a class="diff-ln" href="#S1854" aria-label="Link to line 1854" title="Link to line 1854">1854</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../module/nvpair/nvpair.c.p4.html#fn-2148" data-pop="function nvlist_exists&#10;sys/contrib/openzfs/module/nvpair/nvpair.c:2148&#10;boolean_t nvlist_exists(const nvlist_t *nvl, const char *name)&#10;Attributes: default">nvlist_exists</a></span><span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1842" data-pop="variable top&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1842&#10;nvlist_t **top;" data-bind="v1842:13:top" data-bind-kind="use">top</a><span class="p">[</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1843" data-pop="variable t&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1843&#10;uint_t t, toplevels, normal = 0;" data-bind="v1843:9:t" data-bind-kind="use">t</a><span class="p">],</span> <a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p2.html#L879" data-pop="macro ZPOOL_CONFIG_ALLOCATION_BIAS&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:879&#10;#define ZPOOL_CONFIG_ALLOCATION_BIAS &#34;alloc_bias&#34; /* not stored on disk */">ZPOOL_CONFIG_ALLOCATION_BIAS</a><span class="p">))</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1855">
+        <a class="diff-ln" href="#S1855" aria-label="Link to line 1855" title="Link to line 1855">1855</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">continue</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1856">
+        <a class="diff-ln" href="#S1856" aria-label="Link to line 1856" title="Link to line 1856">1856</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1857">
+        <a class="diff-ln" href="#S1857" aria-label="Link to line 1857" title="Link to line 1857">1857</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1843" data-pop="variable normal&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1843&#10;uint_t t, toplevels, normal = 0;" data-bind="v1843:23:normal" data-bind-kind="use">normal</a><span class="o">++</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1858">
+        <a class="diff-ln" href="#S1858" aria-label="Link to line 1858" title="Link to line 1858">1858</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1859">
+        <a class="diff-ln" href="#S1859" aria-label="Link to line 1859" title="Link to line 1859">1859</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1860">
+        <a class="diff-ln" href="#S1860" aria-label="Link to line 1860" title="Link to line 1860">1860</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1843" data-pop="variable normal&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1843&#10;uint_t t, toplevels, normal = 0;" data-bind="v1843:23:normal" data-bind-kind="use">normal</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1861">
+        <a class="diff-ln" href="#S1861" aria-label="Link to line 1861" title="Link to line 1861">1861</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1862">
+        <a class="diff-ln" href="#S1862" aria-label="Link to line 1862" title="Link to line 1862">1862</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1863">
+        <a class="diff-ln" href="#S1863" aria-label="Link to line 1863" title="Link to line 1863">1863</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1864">
+        <a class="diff-ln" href="#S1864" aria-label="Link to line 1864" title="Link to line 1864">1864</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Get and validate the contents of the given vdev specification.  This ensures</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1865">
+        <a class="diff-ln" href="#S1865" aria-label="Link to line 1865" title="Link to line 1865">1865</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * that the nvlist returned is well-formed, that all the devices exist, and that</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1866">
+        <a class="diff-ln" href="#S1866" aria-label="Link to line 1866" title="Link to line 1866">1866</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * they are not currently in use by any other known consumer.  The 'poolconfig'</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1867">
+        <a class="diff-ln" href="#S1867" aria-label="Link to line 1867" title="Link to line 1867">1867</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * parameter is the current configuration of the pool when adding devices</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1868">
+        <a class="diff-ln" href="#S1868" aria-label="Link to line 1868" title="Link to line 1868">1868</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * existing pool, and is used to perform additional checks, such as changing the</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1869">
+        <a class="diff-ln" href="#S1869" aria-label="Link to line 1869" title="Link to line 1869">1869</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * replication level of the pool.  It can be 'NULL' to indicate that this is a</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1870">
+        <a class="diff-ln" href="#S1870" aria-label="Link to line 1870" title="Link to line 1870">1870</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * new pool.  The 'force' flag controls whether devices should be forcefully</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1871">
+        <a class="diff-ln" href="#S1871" aria-label="Link to line 1871" title="Link to line 1871">1871</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * added, even if they appear in use.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1872">
+        <a class="diff-ln" href="#S1872" aria-label="Link to line 1872" title="Link to line 1872">1872</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S1873">
+        <a class="diff-ln" href="#S1873" aria-label="Link to line 1873" title="Link to line 1873">1873</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt"><a class="ref sym-ref" href="../../include/sys/nvpair.h.html#L92" data-pop="typedef nvlist_t&#10;sys/contrib/openzfs/include/sys/nvpair.h:92&#10;typedef struct nvlist { int32_t nvl_version; uint32_t nvl_nvflag; /* persistent flags */ uint64_t nvl_priv; /* ptr to private data if not packed */ uint32_t nvl_flag; int32_t nvl_pad; /* currently not used, for alignment */ } nvlist_t;&#10;Canonical: struct nvlist (sizeof 24 B, align 8 B)">nvlist_t</a></span> <span class="o">*</span></code></pre></div>
+        <div class="diff-ann"><p>The only entry point used by 'zpool create', 'zpool add' and 'zpool attach|replace' (see <a class="ref file-ref" href="zpool_main.c.html">sys/contrib/openzfs/cmd/zpool/zpool_main.c</a>). It records the -f flag in <a class="ref sym-ref" href="zpool_vdev.c.html#L88" title="is_force" data-pop="variable is_force&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:88&#10;boolean_t is_force;">is_force</a>, builds the specification with <a class="ref sym-ref" href="zpool_vdev.c.p3.html#fn-1483" title="construct_spec" data-pop="function construct_spec&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1483&#10;static nvlist_t * construct_spec(nvlist_t *props, int argc, char **argv)">construct_spec</a>(), fetches the current pool configuration when one exists, and then applies the in-use, replication and general-purpose-vdev checks before labelling any whole disks. Returns the new root nvlist on success, or NULL after reporting the reason; the caller owns the returned nvlist.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S1874">
+        <a class="diff-ln" href="#S1874" aria-label="Link to line 1874" title="Link to line 1874">1874</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="zpool_vdev.c.p4.html#fn-1874">make_root_vdev</a></span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../include/libzfs.h.html#L207" data-pop="typedef zpool_handle_t&#10;sys/contrib/openzfs/include/libzfs.h:207&#10;typedef struct zpool_handle zpool_handle_t;&#10;Alias: zpool_handle_t → struct zpool_handle&#10;Canonical: struct zpool_handle">zpool_handle_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v1874:32:zhp" data-bind-kind="def">zhp</span><span class="p">,</span> <span class="kt"><a class="ref sym-ref" href="../../include/sys/nvpair.h.html#L92" data-pop="typedef nvlist_t&#10;sys/contrib/openzfs/include/sys/nvpair.h:92&#10;typedef struct nvlist { int32_t nvl_version; uint32_t nvl_nvflag; /* persistent flags */ uint64_t nvl_priv; /* ptr to private data if not packed */ uint32_t nvl_flag; int32_t nvl_pad; /* currently not used, for alignment */ } nvlist_t;&#10;Canonical: struct nvlist (sizeof 24 B, align 8 B)">nvlist_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v1874:47:props" data-bind-kind="def">props</span><span class="p">,</span> <span class="kt">int</span> <span class="bind-def" data-bind="v1874:58:force" data-bind-kind="def">force</span><span class="p">,</span> <span class="kt">int</span> <span class="bind-def" data-bind="v1874:69:check_rep" data-bind-kind="def">check_rep</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1875">
+        <a class="diff-ln" href="#S1875" aria-label="Link to line 1875" title="Link to line 1875">1875</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="kt">boolean_t</span> <span class="bind-def" data-bind="v1875:15:replacing" data-bind-kind="def">replacing</span><span class="p">,</span> <span class="kt">boolean_t</span> <span class="bind-def" data-bind="v1875:36:dryrun" data-bind-kind="def">dryrun</span><span class="p">,</span> <span class="kt">int</span> <span class="bind-def" data-bind="v1875:48:argc" data-bind-kind="def">argc</span><span class="p">,</span> <span class="kt">char</span> <span class="o">**</span><span class="bind-def" data-bind="v1875:61:argv" data-bind-kind="def">argv</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1876">
+        <a class="diff-ln" href="#S1876" aria-label="Link to line 1876" title="Link to line 1876">1876</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1877">
+        <a class="diff-ln" href="#S1877" aria-label="Link to line 1877" title="Link to line 1877">1877</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt"><a class="ref sym-ref" href="../../include/sys/nvpair.h.html#L92" data-pop="typedef nvlist_t&#10;sys/contrib/openzfs/include/sys/nvpair.h:92&#10;typedef struct nvlist { int32_t nvl_version; uint32_t nvl_nvflag; /* persistent flags */ uint64_t nvl_priv; /* ptr to private data if not packed */ uint32_t nvl_flag; int32_t nvl_pad; /* currently not used, for alignment */ } nvlist_t;&#10;Canonical: struct nvlist (sizeof 24 B, align 8 B)">nvlist_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v1877:12:newroot" data-bind-kind="def">newroot</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1878">
+        <a class="diff-ln" href="#S1878" aria-label="Link to line 1878" title="Link to line 1878">1878</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt"><a class="ref sym-ref" href="../../include/sys/nvpair.h.html#L92" data-pop="typedef nvlist_t&#10;sys/contrib/openzfs/include/sys/nvpair.h:92&#10;typedef struct nvlist { int32_t nvl_version; uint32_t nvl_nvflag; /* persistent flags */ uint64_t nvl_priv; /* ptr to private data if not packed */ uint32_t nvl_flag; int32_t nvl_pad; /* currently not used, for alignment */ } nvlist_t;&#10;Canonical: struct nvlist (sizeof 24 B, align 8 B)">nvlist_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v1878:12:poolconfig" data-bind-kind="def">poolconfig</span> <span class="o">=</span> <span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1879">
+        <a class="diff-ln" href="#S1879" aria-label="Link to line 1879" title="Link to line 1879">1879</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="zpool_vdev.c.html#L88" data-pop="variable is_force&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:88&#10;boolean_t is_force;" data-bind="v88:11:is_force" data-bind-kind="use">is_force</a> <span class="o">=</span> <a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1874" data-pop="variable force&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1874&#10;int force" data-bind="v1874:58:force" data-bind-kind="use">force</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1880">
+        <a class="diff-ln" href="#S1880" aria-label="Link to line 1880" title="Link to line 1880">1880</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1881">
+        <a class="diff-ln" href="#S1881" aria-label="Link to line 1881" title="Link to line 1881">1881</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1882">
+        <a class="diff-ln" href="#S1882" aria-label="Link to line 1882" title="Link to line 1882">1882</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * Construct the vdev specification.  If this is successful, we know</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1883">
+        <a class="diff-ln" href="#S1883" aria-label="Link to line 1883" title="Link to line 1883">1883</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * that we have a valid specification, and that all devices can be</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1884">
+        <a class="diff-ln" href="#S1884" aria-label="Link to line 1884" title="Link to line 1884">1884</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * opened.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1885">
+        <a class="diff-ln" href="#S1885" aria-label="Link to line 1885" title="Link to line 1885">1885</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1886">
+        <a class="diff-ln" href="#S1886" aria-label="Link to line 1886" title="Link to line 1886">1886</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1877" data-pop="variable newroot&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1877&#10;nvlist_t *newroot;" data-bind="v1877:12:newroot" data-bind-kind="use">newroot</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="zpool_vdev.c.p3.html#fn-1483" data-pop="function construct_spec&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1483&#10;static nvlist_t * construct_spec(nvlist_t *props, int argc, char **argv)">construct_spec</a></span><span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1874" data-pop="variable props&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1874&#10;nvlist_t *props" data-bind="v1874:47:props" data-bind-kind="use">props</a><span class="p">,</span> <a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1875" data-pop="variable argc&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1875&#10;int argc" data-bind="v1875:48:argc" data-bind-kind="use">argc</a><span class="p">,</span> <a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1875" data-pop="variable argv&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1875&#10;char **argv" data-bind="v1875:61:argv" data-bind-kind="use">argv</a><span class="p">))</span> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1887">
+        <a class="diff-ln" href="#S1887" aria-label="Link to line 1887" title="Link to line 1887">1887</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1888">
+        <a class="diff-ln" href="#S1888" aria-label="Link to line 1888" title="Link to line 1888">1888</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1889">
+        <a class="diff-ln" href="#S1889" aria-label="Link to line 1889" title="Link to line 1889">1889</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1874" data-pop="variable zhp&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1874&#10;zpool_handle_t *zhp" data-bind="v1874:32:zhp" data-bind-kind="use">zhp</a> <span class="o">&amp;&amp;</span> <span class="p">((</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1878" data-pop="variable poolconfig&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1878&#10;nvlist_t *poolconfig = NULL;" data-bind="v1878:12:poolconfig" data-bind-kind="use">poolconfig</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../lib/libzfs/libzfs_config.c.html#fn-205" data-pop="function zpool_get_config&#10;sys/contrib/openzfs/lib/libzfs/libzfs_config.c:205&#10;nvlist_t * zpool_get_config(zpool_handle_t *zhp, nvlist_t **oldconfig)&#10;Attributes: default">zpool_get_config</a></span><span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1874" data-pop="variable zhp&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1874&#10;zpool_handle_t *zhp" data-bind="v1874:32:zhp" data-bind-kind="use">zhp</a><span class="p">,</span> <span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">))</span> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">))</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1890">
+        <a class="diff-ln" href="#S1890" aria-label="Link to line 1890" title="Link to line 1890">1890</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../../module/nvpair/nvpair.c.p2.html#fn-874" data-pop="function nvlist_free&#10;sys/contrib/openzfs/module/nvpair/nvpair.c:874&#10;void nvlist_free(nvlist_t *nvl)&#10;Attributes: default">nvlist_free</a></span><span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1877" data-pop="variable newroot&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1877&#10;nvlist_t *newroot;" data-bind="v1877:12:newroot" data-bind-kind="use">newroot</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1891">
+        <a class="diff-ln" href="#S1891" aria-label="Link to line 1891" title="Link to line 1891">1891</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1892">
+        <a class="diff-ln" href="#S1892" aria-label="Link to line 1892" title="Link to line 1892">1892</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1893">
+        <a class="diff-ln" href="#S1893" aria-label="Link to line 1893" title="Link to line 1893">1893</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1894">
+        <a class="diff-ln" href="#S1894" aria-label="Link to line 1894" title="Link to line 1894">1894</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1895">
+        <a class="diff-ln" href="#S1895" aria-label="Link to line 1895" title="Link to line 1895">1895</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * Validate each device to make sure that it's not shared with another</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1896">
+        <a class="diff-ln" href="#S1896" aria-label="Link to line 1896" title="Link to line 1896">1896</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * subsystem.  We do this even if 'force' is set, because there are some</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1897">
+        <a class="diff-ln" href="#S1897" aria-label="Link to line 1897" title="Link to line 1897">1897</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * uses (such as a dedicated dump device) that even '-f' cannot</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1898">
+        <a class="diff-ln" href="#S1898" aria-label="Link to line 1898" title="Link to line 1898">1898</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * override.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1899">
+        <a class="diff-ln" href="#S1899" aria-label="Link to line 1899" title="Link to line 1899">1899</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S1900">
+        <a class="diff-ln" href="#S1900" aria-label="Link to line 1900" title="Link to line 1900">1900</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="zpool_vdev.c.p2.html#fn-1133" data-pop="function is_device_in_use&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1133&#10;static boolean_t is_device_in_use(nvlist_t *config, nvlist_t *nv, boolean_t force, boolean_t replacing, boolean_t isspare)">is_device_in_use</a></span><span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1878" data-pop="variable poolconfig&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1878&#10;nvlist_t *poolconfig = NULL;" data-bind="v1878:12:poolconfig" data-bind-kind="use">poolconfig</a><span class="p">,</span> <a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1877" data-pop="variable newroot&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1877&#10;nvlist_t *newroot;" data-bind="v1877:12:newroot" data-bind-kind="use">newroot</a><span class="p">,</span> <a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1874" data-pop="variable force&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1874&#10;int force" data-bind="v1874:58:force" data-bind-kind="use">force</a><span class="p">,</span> <a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1875" data-pop="variable replacing&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1875&#10;boolean_t replacing" data-bind="v1875:15:replacing" data-bind-kind="use">replacing</a><span class="p">,</span> <a class="ref sym-ref" href="../../include/os/freebsd/spl/sys/types.h.html#L99" data-pop="macro B_FALSE&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/types.h:99&#10;#define B_FALSE 0">B_FALSE</a><span class="p">))</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>The in-use check runs even when force is set, because some consumers (such as a dedicated dump device) cannot be overridden by -f.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S1901">
+        <a class="diff-ln" href="#S1901" aria-label="Link to line 1901" title="Link to line 1901">1901</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../../module/nvpair/nvpair.c.p2.html#fn-874" data-pop="function nvlist_free&#10;sys/contrib/openzfs/module/nvpair/nvpair.c:874&#10;void nvlist_free(nvlist_t *nvl)&#10;Attributes: default">nvlist_free</a></span><span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1877" data-pop="variable newroot&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1877&#10;nvlist_t *newroot;" data-bind="v1877:12:newroot" data-bind-kind="use">newroot</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1902">
+        <a class="diff-ln" href="#S1902" aria-label="Link to line 1902" title="Link to line 1902">1902</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1903">
+        <a class="diff-ln" href="#S1903" aria-label="Link to line 1903" title="Link to line 1903">1903</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1904">
+        <a class="diff-ln" href="#S1904" aria-label="Link to line 1904" title="Link to line 1904">1904</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1905">
+        <a class="diff-ln" href="#S1905" aria-label="Link to line 1905" title="Link to line 1905">1905</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1906">
+        <a class="diff-ln" href="#S1906" aria-label="Link to line 1906" title="Link to line 1906">1906</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * Check the replication level of the given vdevs and report any errors</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1907">
+        <a class="diff-ln" href="#S1907" aria-label="Link to line 1907" title="Link to line 1907">1907</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * found.  We include the existing pool spec, if any, as we need to</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1908">
+        <a class="diff-ln" href="#S1908" aria-label="Link to line 1908" title="Link to line 1908">1908</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * catch changes against the existing replication level.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1909">
+        <a class="diff-ln" href="#S1909" aria-label="Link to line 1909" title="Link to line 1909">1909</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1910">
+        <a class="diff-ln" href="#S1910" aria-label="Link to line 1910" title="Link to line 1910">1910</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1874" data-pop="variable check_rep&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1874&#10;int check_rep" data-bind="v1874:69:check_rep" data-bind-kind="use">check_rep</a> <span class="o">&amp;&amp;</span> <span class="nf"><a class="ref sym-ref" href="zpool_vdev.c.p2.html#fn-791" data-pop="function check_replication&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:791&#10;static int check_replication(nvlist_t *config, nvlist_t *newroot)">check_replication</a></span><span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1878" data-pop="variable poolconfig&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1878&#10;nvlist_t *poolconfig = NULL;" data-bind="v1878:12:poolconfig" data-bind-kind="use">poolconfig</a><span class="p">,</span> <a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1877" data-pop="variable newroot&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1877&#10;nvlist_t *newroot;" data-bind="v1877:12:newroot" data-bind-kind="use">newroot</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1911">
+        <a class="diff-ln" href="#S1911" aria-label="Link to line 1911" title="Link to line 1911">1911</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../../module/nvpair/nvpair.c.p2.html#fn-874" data-pop="function nvlist_free&#10;sys/contrib/openzfs/module/nvpair/nvpair.c:874&#10;void nvlist_free(nvlist_t *nvl)&#10;Attributes: default">nvlist_free</a></span><span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1877" data-pop="variable newroot&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1877&#10;nvlist_t *newroot;" data-bind="v1877:12:newroot" data-bind-kind="use">newroot</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1912">
+        <a class="diff-ln" href="#S1912" aria-label="Link to line 1912" title="Link to line 1912">1912</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1913">
+        <a class="diff-ln" href="#S1913" aria-label="Link to line 1913" title="Link to line 1913">1913</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1914">
+        <a class="diff-ln" href="#S1914" aria-label="Link to line 1914" title="Link to line 1914">1914</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1915">
+        <a class="diff-ln" href="#S1915" aria-label="Link to line 1915" title="Link to line 1915">1915</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1916">
+        <a class="diff-ln" href="#S1916" aria-label="Link to line 1916" title="Link to line 1916">1916</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * On pool create the new vdev spec must have one normal vdev.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1917">
+        <a class="diff-ln" href="#S1917" aria-label="Link to line 1917" title="Link to line 1917">1917</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S1918">
+        <a class="diff-ln" href="#S1918" aria-label="Link to line 1918" title="Link to line 1918">1918</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1878" data-pop="variable poolconfig&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1878&#10;nvlist_t *poolconfig = NULL;" data-bind="v1878:12:poolconfig" data-bind-kind="use">poolconfig</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span> <span class="o">&amp;&amp;</span> <span class="nf"><a class="ref sym-ref" href="zpool_vdev.c.p4.html#fn-1840" data-pop="function num_normal_vdevs&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1840&#10;static int num_normal_vdevs(nvlist_t *nvroot)">num_normal_vdevs</a></span><span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1877" data-pop="variable newroot&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1877&#10;nvlist_t *newroot;" data-bind="v1877:12:newroot" data-bind-kind="use">newroot</a><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>On pool creation the specification must contain at least one general-purpose top-level vdev; a pool made only of logs, spares or cache devices would have nowhere to store data.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S1919">
+        <a class="diff-ln" href="#S1919" aria-label="Link to line 1919" title="Link to line 1919">1919</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="zpool_vdev.c.html#fn-91" data-pop="function vdev_error&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:91&#10;void vdev_error(const char *fmt, ...)&#10;Attributes: format(printf,1,2)">vdev_error</a></span><span class="p">(</span><span class="nf">gettext</span><span class="p">(</span><span class="s">"at least one general top-level vdev must "</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1920">
+        <a class="diff-ln" href="#S1920" aria-label="Link to line 1920" title="Link to line 1920">1920</a>
+        <div class="diff-code"><pre class="line-code"><code>		    <span class="s">"be specified</span><span class="se">\n</span><span class="s">"</span><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1921">
+        <a class="diff-ln" href="#S1921" aria-label="Link to line 1921" title="Link to line 1921">1921</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../../module/nvpair/nvpair.c.p2.html#fn-874" data-pop="function nvlist_free&#10;sys/contrib/openzfs/module/nvpair/nvpair.c:874&#10;void nvlist_free(nvlist_t *nvl)&#10;Attributes: default">nvlist_free</a></span><span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1877" data-pop="variable newroot&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1877&#10;nvlist_t *newroot;" data-bind="v1877:12:newroot" data-bind-kind="use">newroot</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1922">
+        <a class="diff-ln" href="#S1922" aria-label="Link to line 1922" title="Link to line 1922">1922</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1923">
+        <a class="diff-ln" href="#S1923" aria-label="Link to line 1923" title="Link to line 1923">1923</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1924">
+        <a class="diff-ln" href="#S1924" aria-label="Link to line 1924" title="Link to line 1924">1924</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1925">
+        <a class="diff-ln" href="#S1925" aria-label="Link to line 1925" title="Link to line 1925">1925</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1926">
+        <a class="diff-ln" href="#S1926" aria-label="Link to line 1926" title="Link to line 1926">1926</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 * Run through the vdev specification and label any whole disks found.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1927">
+        <a class="diff-ln" href="#S1927" aria-label="Link to line 1927" title="Link to line 1927">1927</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">	 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S1928">
+        <a class="diff-ln" href="#S1928" aria-label="Link to line 1928" title="Link to line 1928">1928</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><span class="o">!</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1875" data-pop="variable dryrun&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1875&#10;boolean_t dryrun" data-bind="v1875:36:dryrun" data-bind-kind="use">dryrun</a> <span class="o">&amp;&amp;</span> <span class="nf"><a class="ref sym-ref" href="zpool_vdev.c.p2.html#fn-955" data-pop="function make_disks&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:955&#10;static int make_disks(zpool_handle_t *zhp, nvlist_t *nv, boolean_t replacing)">make_disks</a></span><span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1874" data-pop="variable zhp&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1874&#10;zpool_handle_t *zhp" data-bind="v1874:32:zhp" data-bind-kind="use">zhp</a><span class="p">,</span> <a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1877" data-pop="variable newroot&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1877&#10;nvlist_t *newroot;" data-bind="v1877:12:newroot" data-bind-kind="use">newroot</a><span class="p">,</span> <a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1875" data-pop="variable replacing&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1875&#10;boolean_t replacing" data-bind="v1875:15:replacing" data-bind-kind="use">replacing</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>Labelling is destructive, so it is skipped for a dry run; <a class="ref sym-ref" href="zpool_vdev.c.p2.html#fn-955" title="make_disks" data-pop="function make_disks&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:955&#10;static int make_disks(zpool_handle_t *zhp, nvlist_t *nv, boolean_t replacing)">make_disks</a>() may write an EFI label and zero the first block of each whole disk.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S1929">
+        <a class="diff-ln" href="#S1929" aria-label="Link to line 1929" title="Link to line 1929">1929</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../../module/nvpair/nvpair.c.p2.html#fn-874" data-pop="function nvlist_free&#10;sys/contrib/openzfs/module/nvpair/nvpair.c:874&#10;void nvlist_free(nvlist_t *nvl)&#10;Attributes: default">nvlist_free</a></span><span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1877" data-pop="variable newroot&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1877&#10;nvlist_t *newroot;" data-bind="v1877:12:newroot" data-bind-kind="use">newroot</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1930">
+        <a class="diff-ln" href="#S1930" aria-label="Link to line 1930" title="Link to line 1930">1930</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1931">
+        <a class="diff-ln" href="#S1931" aria-label="Link to line 1931" title="Link to line 1931">1931</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1932">
+        <a class="diff-ln" href="#S1932" aria-label="Link to line 1932" title="Link to line 1932">1932</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1933">
+        <a class="diff-ln" href="#S1933" aria-label="Link to line 1933" title="Link to line 1933">1933</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="zpool_vdev.c.p4.html#L1877" data-pop="variable newroot&#10;sys/contrib/openzfs/cmd/zpool/zpool_vdev.c:1877&#10;nvlist_t *newroot;" data-bind="v1877:12:newroot" data-bind-kind="use">newroot</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1934">
+        <a class="diff-ln" href="#S1934" aria-label="Link to line 1934" title="Link to line 1934">1934</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+    </div>
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 1,801–1,934 of 1,934</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="zpool_vdev.c.p3.html?view=annotated" rel="prev">← Prev</a>
+    <a class="pager-num" href="zpool_vdev.c.html?view=annotated">1</a><a class="pager-num" href="zpool_vdev.c.p2.html?view=annotated">2</a><a class="pager-num" href="zpool_vdev.c.p3.html?view=annotated">3</a><span class="pager-num current" aria-current="page">4</span>
+    
+  </div>
+</nav>
+
+  </div>
+  
+</div>
+
+
+
+<div class="code-panel" id="view-types" data-view="types" role="tabpanel" hidden data-frag="../../../../../../_frag/sys/contrib/openzfs/cmd/zpool/zpool_vdev.c.p4.view-types.html"></div>
+
+
+
+
+
+<div class="code-panel" id="view-functions" data-view="functions" role="tabpanel" hidden data-frag="../../../../../../_frag/sys/contrib/openzfs/cmd/zpool/zpool_vdev.c.p4.view-functions.html"></div>
+
+
+
+<div class="code-panel" id="view-source" data-view="source" role="tabpanel" hidden data-frag="../../../../../../_frag/sys/contrib/openzfs/cmd/zpool/zpool_vdev.c.p4.view-source.html"></div>
+<div class="code-panel" id="view-commented" data-view="commented" role="tabpanel" hidden data-frag="../../../../../../_frag/sys/contrib/openzfs/cmd/zpool/zpool_vdev.c.p4.view-commented.html"></div>
+
+<script type="application/json" id="inactive-variants">{"amd64":[[248,248],[253,253],[381,381],[481,481],[532,533],[557,557],[566,566],[572,573],[578,579],[583,583],[807,807],[985,985],[1152,1152],[1664,1664],[1666,1666],[1668,1668],[1671,1672],[1676,1677],[1681,1682],[1690,1691],[1703,1704],[1721,1721],[1724,1725],[1731,1732],[1736,1737],[1768,1768],[1770,1770],[1773,1773],[1776,1776],[1814,1814],[1821,1821],[1846,1846]],"arm64":[[248,248],[253,253],[381,381],[481,481],[532,533],[557,557],[566,566],[572,573],[578,579],[583,583],[807,807],[985,985],[1152,1152],[1664,1664],[1666,1666],[1668,1668],[1671,1672],[1676,1677],[1681,1682],[1690,1691],[1703,1704],[1721,1721],[1724,1725],[1731,1732],[1736,1737],[1768,1768],[1770,1770],[1773,1773],[1776,1776],[1814,1814],[1821,1821],[1846,1846]],"riscv":[[248,248],[253,253],[381,381],[481,481],[532,533],[557,557],[566,566],[572,573],[578,579],[583,583],[807,807],[985,985],[1152,1152],[1664,1664],[1666,1666],[1668,1668],[1671,1672],[1676,1677],[1681,1682],[1690,1691],[1703,1704],[1721,1721],[1724,1725],[1731,1732],[1736,1737],[1768,1768],[1770,1770],[1773,1773],[1776,1776],[1814,1814],[1821,1821],[1846,1846]]}</script>
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../../../../../../assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,355 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-57">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vmmpmap_init</h3>
+          <div class="function-sig"><code>bool vmmpmap_init(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L57">line 57</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Allocate the EL2 level 0 table and initialize <a class="ref sym-ref" href="vmm_mmu.c.html#L52" title="vmmpmap_mtx" data-pop="variable vmmpmap_mtx&#10;sys/arm64/vmm/vmm_mmu.c:52&#10;static struct mtx vmmpmap_mtx;">vmmpmap_mtx</a>. Called from <a class="ref sym-ref" href="vmm_arm64.c.html#fn-234" title="vmmops_modinit" data-pop="function vmmops_modinit&#10;sys/arm64/vmm/vmm_arm64.c:234&#10;int vmmops_modinit(int ipinum)">vmmops_modinit</a>() in <a class="ref file-ref" href="vmm_arm64.c.html">sys/arm64/vmm/vmm_arm64.c</a> only when the CPU is not at VHE. The page is allocated with <a class="ref sym-ref" href="../../vm/vm_page.h.html#L493" title="VM_ALLOC_WIRED" data-pop="macro VM_ALLOC_WIRED&#10;sys/vm/vm_page.h:493&#10;#define VM_ALLOC_WIRED 0x0020 /* (acgnp) Allocate a wired page */">VM_ALLOC_WIRED</a> so the page daemon can never reclaim a table that the hardware may be walking at any time, and with <a class="ref sym-ref" href="../../vm/vm_page.h.html#L494" title="VM_ALLOC_ZERO" data-pop="macro VM_ALLOC_ZERO&#10;sys/vm/vm_page.h:494&#10;#define VM_ALLOC_ZERO 0x0040 /* (acgnp) Allocate a zeroed page */">VM_ALLOC_ZERO</a> so every descriptor starts invalid, which is exactly the state the table-walking code tests with <a class="ref sym-ref" href="../include/pte.h.html#L131" title="ATTR_DESCR_VALID" data-pop="macro ATTR_DESCR_VALID&#10;sys/arm64/include/pte.h:131&#10;#define ATTR_DESCR_VALID 1">ATTR_DESCR_VALID</a>. Returns false if the page allocator cannot satisfy the request; the caller turns that into ENOMEM.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="mmu.h.html#L46"><code>sys/arm64/vmm/mmu.h:46</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="vmm_arm64.c.html#fn-234" data-pop="int vmmops_modinit(int ipinum)">vmmops_modinit</a> <code>sys/arm64/vmm/vmm_arm64.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../kern/kern_mutex.c.html#fn-1154" data-pop="void _mtx_init(volatile uintptr_t *c, const char *name, const char *type, int opts)">_mtx_init</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../lib/libstdthreads/mtx.c.html#fn-43" data-pop="int mtx_init(mtx_t *mtx, int type)">mtx_init</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="../../vm/vm_page.c.p5.html#fn-2606" data-pop="vm_page_t vm_page_alloc_noobj(int req)">vm_page_alloc_noobj</a> <code>sys/vm/vm_page.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-74">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vmmpmap_release_l3</h3>
+          <div class="function-sig"><code>static void vmmpmap_release_l3(<a class="ref sym-ref" href="../include/pte.h.html#L39" title="pd_entry_t" data-pop="typedef pd_entry_t&#10;sys/arm64/include/pte.h:39&#10;typedef uint64_t pd_entry_t;&#10;Alias: pd_entry_t → uint64_t&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">pd_entry_t</a> l2e)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L74">line 74</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Release a level 3 table page described by the level 2 descriptor l2e. The loop asserts that every entry in the table is zero, i.e. that the table is empty: this is only true because <a class="ref sym-ref" href="vmm_mmu.c.html#fn-340" title="vmmpmap_remove" data-pop="function vmmpmap_remove&#10;sys/arm64/vmm/vmm_mmu.c:340&#10;void vmmpmap_remove(vm_offset_t va, vm_size_t size, bool invalidate)">vmmpmap_remove</a>() has already cleared all mappings, and <a class="ref sym-ref" href="vmm_mmu.c.html#fn-130" title="vmmpmap_fini" data-pop="function vmmpmap_fini&#10;sys/arm64/vmm/vmm_mmu.c:130&#10;void vmmpmap_fini(void)">vmmpmap_fini</a>() is reached from <a class="ref sym-ref" href="vmm_arm64.c.html#fn-452" title="vmmops_modcleanup" data-pop="function vmmops_modcleanup&#10;sys/arm64/vmm/vmm_arm64.c:452&#10;int vmmops_modcleanup(void)">vmmops_modcleanup</a>() after every EL2 mapping has been torn down. The page itself is then unwired with <a class="ref sym-ref" href="../../vm/vm_page.c.p8.html#fn-4376" title="vm_page_unwire_noq" data-pop="function vm_page_unwire_noq&#10;sys/vm/vm_page.c:4376&#10;bool vm_page_unwire_noq(vm_page_t m)">vm_page_unwire_noq</a>() (which does not touch any page queue) and returned to the physical allocator by <a class="ref sym-ref" href="../../vm/vm_page.c.p3.html#fn-1395" title="vm_page_free" data-pop="function vm_page_free&#10;sys/vm/vm_page.c:1395&#10;void vm_page_free(vm_page_t m)">vm_page_free</a>().</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="vmm_mmu.c.html#fn-92" data-pop="static void vmmpmap_release_l2(pd_entry_t l1e)">vmmpmap_release_l2</a> <code>sys/arm64/vmm/vmm_mmu.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../vm/vm_page.c.p3.html#fn-1288" data-pop="vm_page_t PHYS_TO_VM_PAGE(vm_paddr_t pa)">PHYS_TO_VM_PAGE</a> <code>sys/vm/vm_page.c</code></li><li><a href="../../vm/vm_page.c.p3.html#fn-1395" data-pop="void vm_page_free(vm_page_t m)">vm_page_free</a> <code>sys/vm/vm_page.c</code></li><li><a href="../../vm/vm_page.c.p8.html#fn-4376" data-pop="bool vm_page_unwire_noq(vm_page_t m)">vm_page_unwire_noq</a> <code>sys/vm/vm_page.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-92">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vmmpmap_release_l2</h3>
+          <div class="function-sig"><code>static void vmmpmap_release_l2(<a class="ref sym-ref" href="../include/pte.h.html#L39" title="pd_entry_t" data-pop="typedef pd_entry_t&#10;sys/arm64/include/pte.h:39&#10;typedef uint64_t pd_entry_t;&#10;Alias: pd_entry_t → uint64_t&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">pd_entry_t</a> l1e)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L92">line 92</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Release a level 2 table page described by l1e: first recurse into every non-empty level 3 descriptor it points at, then release the level 2 page itself. The recursion mirrors the table hierarchy exactly, so a leaked or still-mapped level 3 table is caught by the KASSERT in <a class="ref sym-ref" href="vmm_mmu.c.html#fn-74" title="vmmpmap_release_l3" data-pop="function vmmpmap_release_l3&#10;sys/arm64/vmm/vmm_mmu.c:74&#10;static void vmmpmap_release_l3(pd_entry_t l2e)">vmmpmap_release_l3</a>() rather than silently lost.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="vmm_mmu.c.html#fn-111" data-pop="static void vmmpmap_release_l1(pd_entry_t l0e)">vmmpmap_release_l1</a> <code>sys/arm64/vmm/vmm_mmu.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../vm/vm_page.c.p3.html#fn-1288" data-pop="vm_page_t PHYS_TO_VM_PAGE(vm_paddr_t pa)">PHYS_TO_VM_PAGE</a> <code>sys/vm/vm_page.c</code></li><li><a href="../../vm/vm_page.c.p3.html#fn-1395" data-pop="void vm_page_free(vm_page_t m)">vm_page_free</a> <code>sys/vm/vm_page.c</code></li><li><a href="../../vm/vm_page.c.p8.html#fn-4376" data-pop="bool vm_page_unwire_noq(vm_page_t m)">vm_page_unwire_noq</a> <code>sys/vm/vm_page.c</code></li><li><a href="vmm_mmu.c.html#fn-74" data-pop="static void vmmpmap_release_l3(pd_entry_t l2e)">vmmpmap_release_l3</a> <code>sys/arm64/vmm/vmm_mmu.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-111">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vmmpmap_release_l1</h3>
+          <div class="function-sig"><code>static void vmmpmap_release_l1(<a class="ref sym-ref" href="../include/pte.h.html#L39" title="pd_entry_t" data-pop="typedef pd_entry_t&#10;sys/arm64/include/pte.h:39&#10;typedef uint64_t pd_entry_t;&#10;Alias: pd_entry_t → uint64_t&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">pd_entry_t</a> l0e)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L111">line 111</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Release a level 1 table page described by l0e: recurse into every non-empty level 2 descriptor, then release the level 1 page. This is the level used by <a class="ref sym-ref" href="vmm_mmu.c.html#fn-130" title="vmmpmap_fini" data-pop="function vmmpmap_fini&#10;sys/arm64/vmm/vmm_mmu.c:130&#10;void vmmpmap_fini(void)">vmmpmap_fini</a>() when walking the root table.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="vmm_mmu.c.html#fn-130" data-pop="void vmmpmap_fini(void)">vmmpmap_fini</a> <code>sys/arm64/vmm/vmm_mmu.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../vm/vm_page.c.p3.html#fn-1288" data-pop="vm_page_t PHYS_TO_VM_PAGE(vm_paddr_t pa)">PHYS_TO_VM_PAGE</a> <code>sys/vm/vm_page.c</code></li><li><a href="../../vm/vm_page.c.p3.html#fn-1395" data-pop="void vm_page_free(vm_page_t m)">vm_page_free</a> <code>sys/vm/vm_page.c</code></li><li><a href="../../vm/vm_page.c.p8.html#fn-4376" data-pop="bool vm_page_unwire_noq(vm_page_t m)">vm_page_unwire_noq</a> <code>sys/vm/vm_page.c</code></li><li><a href="vmm_mmu.c.html#fn-92" data-pop="static void vmmpmap_release_l2(pd_entry_t l1e)">vmmpmap_release_l2</a> <code>sys/arm64/vmm/vmm_mmu.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-130">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vmmpmap_fini</h3>
+          <div class="function-sig"><code>void vmmpmap_fini(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L130">line 130</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Tear down the entire EL2 page table hierarchy and destroy <a class="ref sym-ref" href="vmm_mmu.c.html#L52" title="vmmpmap_mtx" data-pop="variable vmmpmap_mtx&#10;sys/arm64/vmm/vmm_mmu.c:52&#10;static struct mtx vmmpmap_mtx;">vmmpmap_mtx</a>. Called from <a class="ref sym-ref" href="vmm_arm64.c.html#fn-452" title="vmmops_modcleanup" data-pop="function vmmops_modcleanup&#10;sys/arm64/vmm/vmm_arm64.c:452&#10;int vmmops_modcleanup(void)">vmmops_modcleanup</a>() in <a class="ref file-ref" href="vmm_arm64.c.html">sys/arm64/vmm/vmm_arm64.c</a> after the hypervisor vectors have been removed and the per-CPU stacks unmapped, so by this point no EL2 translation should still be active. Every non-empty level 0 entry is released recursively, then the level 0 page itself is unwired and freed, and finally the mutex is destroyed.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="mmu.h.html#L47"><code>sys/arm64/vmm/mmu.h:47</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="vmm_arm64.c.html#fn-452" data-pop="int vmmops_modcleanup(void)">vmmops_modcleanup</a> <code>sys/arm64/vmm/vmm_arm64.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../../vm/vm_page.c.p3.html#fn-1288" data-pop="vm_page_t PHYS_TO_VM_PAGE(vm_paddr_t pa)">PHYS_TO_VM_PAGE</a> <code>sys/vm/vm_page.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1201" data-pop="void _mtx_destroy(volatile uintptr_t *c)">_mtx_destroy</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../lib/libstdthreads/mtx.c.html#fn-36" data-pop="void mtx_destroy(mtx_t *mtx)">mtx_destroy</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="../../vm/vm_page.c.p3.html#fn-1395" data-pop="void vm_page_free(vm_page_t m)">vm_page_free</a> <code>sys/vm/vm_page.c</code></li><li><a href="../../vm/vm_page.c.p8.html#fn-4376" data-pop="bool vm_page_unwire_noq(vm_page_t m)">vm_page_unwire_noq</a> <code>sys/vm/vm_page.c</code></li><li><a href="vmm_mmu.c.html#fn-111" data-pop="static void vmmpmap_release_l1(pd_entry_t l0e)">vmmpmap_release_l1</a> <code>sys/arm64/vmm/vmm_mmu.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-150">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vmmpmap_to_ttbr0</h3>
+          <div class="function-sig"><code>uint64_t vmmpmap_to_ttbr0(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L150">line 150</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Return the physical base address of the level 0 table. <a class="ref sym-ref" href="vmm_arm64.c.html#fn-122" title="arm_setup_vectors" data-pop="function arm_setup_vectors&#10;sys/arm64/vmm/vmm_arm64.c:122&#10;static void arm_setup_vectors(void *arg)">arm_setup_vectors</a>() in <a class="ref file-ref" href="vmm_arm64.c.html">sys/arm64/vmm/vmm_arm64.c</a> passes this to the EL2 initialization stub, which loads it into TTBR0_EL2 before turning on the EL2 MMU; the value must therefore be a physical, not a virtual, address.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="mmu.h.html#L48"><code>sys/arm64/vmm/mmu.h:48</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="vmm_arm64.c.html#fn-122" data-pop="static void arm_setup_vectors(void *arg)">arm_setup_vectors</a> <code>sys/arm64/vmm/vmm_arm64.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-158">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vmmpmap_l1_table</h3>
+          <div class="function-sig"><code>static <a class="ref sym-ref" href="../include/pte.h.html#L40" title="pt_entry_t" data-pop="typedef pt_entry_t&#10;sys/arm64/include/pte.h:40&#10;typedef uint64_t pt_entry_t;&#10;Alias: pt_entry_t → uint64_t&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">pt_entry_t</a> * vmmpmap_l1_table(<a class="ref sym-ref" href="../../sys/types.h.html#L262" title="vm_offset_t" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a> va)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L158">line 158</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Returns a pointer to the level 1 table, allocating if needed.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="vmm_mmu.c.html#fn-197" data-pop="static pt_entry_t * vmmpmap_l2_table(vm_offset_t va)">vmmpmap_l2_table</a> <code>sys/arm64/vmm/vmm_mmu.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">11</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-105" data-pop="int atomic_cmpset_64(volatile uint64_t *p, uint64_t old, uint64_t new)">atomic_cmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../../cddl/compat/opensolaris/kern/opensolaris_atomic.c.html#fn-87" data-pop="uint64_t atomic_load_64(volatile uint64_t *a)">atomic_load_64</a> <code>sys/cddl/compat/opensolaris/kern/opensolaris_atomic.c</code></li><li><a href="../../../lib/libstdthreads/mtx.c.html#fn-72" data-pop="int mtx_lock(mtx_t *mtx)">mtx_lock</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="../../../lib/libstdthreads/mtx.c.html#fn-109" data-pop="int mtx_unlock(mtx_t *mtx)">mtx_unlock</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="../../vm/vm_page.c.p5.html#fn-2606" data-pop="vm_page_t vm_page_alloc_noobj(int req)">vm_page_alloc_noobj</a> <code>sys/vm/vm_page.c</code></li><li><a href="../../vm/vm_page.c.p3.html#fn-1408" data-pop="void vm_page_free_zero(vm_page_t m)">vm_page_free_zero</a> <code>sys/vm/vm_page.c</code></li><li><a href="../../vm/vm_page.c.p8.html#fn-4376" data-pop="bool vm_page_unwire_noq(vm_page_t m)">vm_page_unwire_noq</a> <code>sys/vm/vm_page.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-197">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vmmpmap_l2_table</h3>
+          <div class="function-sig"><code>static <a class="ref sym-ref" href="../include/pte.h.html#L40" title="pt_entry_t" data-pop="typedef pt_entry_t&#10;sys/arm64/include/pte.h:40&#10;typedef uint64_t pt_entry_t;&#10;Alias: pt_entry_t → uint64_t&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">pt_entry_t</a> * vmmpmap_l2_table(<a class="ref sym-ref" href="../../sys/types.h.html#L262" title="vm_offset_t" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a> va)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L197">line 197</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Return a kernel pointer to the level 2 table covering va, creating the level 1 and level 2 tables as needed. Structurally identical to <a class="ref sym-ref" href="vmm_mmu.c.html#fn-158" title="vmmpmap_l1_table" data-pop="function vmmpmap_l1_table&#10;sys/arm64/vmm/vmm_mmu.c:158&#10;static pt_entry_t * vmmpmap_l1_table(vm_offset_t va)">vmmpmap_l1_table</a>() but one level deeper: it first calls <a class="ref sym-ref" href="vmm_mmu.c.html#fn-158" title="vmmpmap_l1_table" data-pop="function vmmpmap_l1_table&#10;sys/arm64/vmm/vmm_mmu.c:158&#10;static pt_entry_t * vmmpmap_l1_table(vm_offset_t va)">vmmpmap_l1_table</a>(), which may itself allocate, and then applies the same allocate/cmpset/retry sequence to the level 1 entry.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="vmm_mmu.c.html#fn-240" data-pop="static pd_entry_t * vmmpmap_l3_table(vm_offset_t va)">vmmpmap_l3_table</a> <code>sys/arm64/vmm/vmm_mmu.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">12</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-105" data-pop="int atomic_cmpset_64(volatile uint64_t *p, uint64_t old, uint64_t new)">atomic_cmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../../cddl/compat/opensolaris/kern/opensolaris_atomic.c.html#fn-87" data-pop="uint64_t atomic_load_64(volatile uint64_t *a)">atomic_load_64</a> <code>sys/cddl/compat/opensolaris/kern/opensolaris_atomic.c</code></li><li><a href="../../../lib/libstdthreads/mtx.c.html#fn-72" data-pop="int mtx_lock(mtx_t *mtx)">mtx_lock</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="../../../lib/libstdthreads/mtx.c.html#fn-109" data-pop="int mtx_unlock(mtx_t *mtx)">mtx_unlock</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="../../vm/vm_page.c.p5.html#fn-2606" data-pop="vm_page_t vm_page_alloc_noobj(int req)">vm_page_alloc_noobj</a> <code>sys/vm/vm_page.c</code></li><li><a href="../../vm/vm_page.c.p3.html#fn-1408" data-pop="void vm_page_free_zero(vm_page_t m)">vm_page_free_zero</a> <code>sys/vm/vm_page.c</code></li><li><a href="../../vm/vm_page.c.p8.html#fn-4376" data-pop="bool vm_page_unwire_noq(vm_page_t m)">vm_page_unwire_noq</a> <code>sys/vm/vm_page.c</code></li><li><a href="vmm_mmu.c.html#fn-158" data-pop="static pt_entry_t * vmmpmap_l1_table(vm_offset_t va)">vmmpmap_l1_table</a> <code>sys/arm64/vmm/vmm_mmu.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-240">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vmmpmap_l3_table</h3>
+          <div class="function-sig"><code>static <a class="ref sym-ref" href="../include/pte.h.html#L39" title="pd_entry_t" data-pop="typedef pd_entry_t&#10;sys/arm64/include/pte.h:39&#10;typedef uint64_t pd_entry_t;&#10;Alias: pd_entry_t → uint64_t&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">pd_entry_t</a> * vmmpmap_l3_table(<a class="ref sym-ref" href="../../sys/types.h.html#L262" title="vm_offset_t" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a> va)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L240">line 240</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Return a kernel pointer to the level 3 table covering va, creating the level 1, level 2 and level 3 tables as needed. This is the deepest level of the hierarchy and the one <a class="ref sym-ref" href="vmm_mmu.c.html#fn-286" title="vmmpmap_enter" data-pop="function vmmpmap_enter&#10;sys/arm64/vmm/vmm_mmu.c:286&#10;bool vmmpmap_enter(vm_offset_t va, vm_size_t size, vm_paddr_t pa, vm_prot_t prot)">vmmpmap_enter</a>() actually installs page descriptors into.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="vmm_mmu.c.html#fn-286" data-pop="bool vmmpmap_enter(vm_offset_t va, vm_size_t size, vm_paddr_t pa, vm_prot_t prot)">vmmpmap_enter</a> <code>sys/arm64/vmm/vmm_mmu.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">12</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-105" data-pop="int atomic_cmpset_64(volatile uint64_t *p, uint64_t old, uint64_t new)">atomic_cmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../../cddl/compat/opensolaris/kern/opensolaris_atomic.c.html#fn-87" data-pop="uint64_t atomic_load_64(volatile uint64_t *a)">atomic_load_64</a> <code>sys/cddl/compat/opensolaris/kern/opensolaris_atomic.c</code></li><li><a href="../../../lib/libstdthreads/mtx.c.html#fn-72" data-pop="int mtx_lock(mtx_t *mtx)">mtx_lock</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="../../../lib/libstdthreads/mtx.c.html#fn-109" data-pop="int mtx_unlock(mtx_t *mtx)">mtx_unlock</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="../../vm/vm_page.c.p5.html#fn-2606" data-pop="vm_page_t vm_page_alloc_noobj(int req)">vm_page_alloc_noobj</a> <code>sys/vm/vm_page.c</code></li><li><a href="../../vm/vm_page.c.p3.html#fn-1408" data-pop="void vm_page_free_zero(vm_page_t m)">vm_page_free_zero</a> <code>sys/vm/vm_page.c</code></li><li><a href="../../vm/vm_page.c.p8.html#fn-4376" data-pop="bool vm_page_unwire_noq(vm_page_t m)">vm_page_unwire_noq</a> <code>sys/vm/vm_page.c</code></li><li><a href="vmm_mmu.c.html#fn-197" data-pop="static pt_entry_t * vmmpmap_l2_table(vm_offset_t va)">vmmpmap_l2_table</a> <code>sys/arm64/vmm/vmm_mmu.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-286">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vmmpmap_enter</h3>
+          <div class="function-sig"><code>bool vmmpmap_enter(<a class="ref sym-ref" href="../../sys/types.h.html#L262" title="vm_offset_t" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a> va, <a class="ref sym-ref" href="../../sys/types.h.html#L266" title="vm_size_t" data-pop="typedef vm_size_t&#10;sys/sys/types.h:266&#10;typedef __vm_size_t vm_size_t;&#10;Alias: vm_size_t → __vm_size_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_size_t</a> size, <a class="ref sym-ref" href="../../sys/types.h.html#L264" title="vm_paddr_t" data-pop="typedef vm_paddr_t&#10;sys/sys/types.h:264&#10;typedef __vm_paddr_t vm_paddr_t;&#10;Alias: vm_paddr_t → __vm_paddr_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_paddr_t</a> pa, <a class="ref sym-ref" href="../../vm/vm.h.html#L70" title="vm_prot_t" data-pop="typedef vm_prot_t&#10;sys/vm/vm.h:70&#10;typedef u_char vm_prot_t;&#10;Alias: vm_prot_t → u_char → unsigned char&#10;Canonical: unsigned char (sizeof 1 B, align 1 B)">vm_prot_t</a> prot)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L286">line 286</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Creates an EL2 entry in the hyp_pmap. Similar to <a class="ref sym-ref" href="../arm64/pmap.c.p5.html#fn-2417" title="pmap_kenter" data-pop="function pmap_kenter&#10;sys/arm64/arm64/pmap.c:2417&#10;void pmap_kenter(vm_offset_t sva, vm_size_t size, vm_paddr_t pa, int mode)">pmap_kenter</a>.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="mmu.h.html#L49"><code>sys/arm64/vmm/mmu.h:49</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">3</span></div>
+          <ul><li><a href="vmm_arm64.c.html#fn-313" data-pop="CPU_FOREACH(cpu)">cpu</a> <code>sys/arm64/vmm/vmm_arm64.c</code></li><li><a href="vmm_arm64.c.html#fn-497" data-pop="static vm_offset_t el2_map_enter(vm_offset_t data, vm_size_t size, vm_prot_t prot)">el2_map_enter</a> <code>sys/arm64/vmm/vmm_arm64.c</code></li><li><a href="vmm_arm64.c.html#fn-234" data-pop="int vmmops_modinit(int ipinum)">vmmops_modinit</a> <code>sys/arm64/vmm/vmm_arm64.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../cddl/compat/opensolaris/kern/opensolaris_atomic.c.html#fn-87" data-pop="uint64_t atomic_load_64(volatile uint64_t *a)">atomic_load_64</a> <code>sys/cddl/compat/opensolaris/kern/opensolaris_atomic.c</code></li><li><a href="../../contrib/openzfs/lib/libspl/atomic.c.html#fn-323" data-pop="void atomic_store_64(volatile uint64_t *target, uint64_t bits)">atomic_store_64</a> <code>sys/contrib/openzfs/lib/libspl/atomic.c</code></li><li><a href="../../../lib/libstdthreads/mtx.c.html#fn-72" data-pop="int mtx_lock(mtx_t *mtx)">mtx_lock</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="../../../lib/libstdthreads/mtx.c.html#fn-109" data-pop="int mtx_unlock(mtx_t *mtx)">mtx_unlock</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="vmm_mmu.c.html#fn-240" data-pop="static pd_entry_t * vmmpmap_l3_table(vm_offset_t va)">vmmpmap_l3_table</a> <code>sys/arm64/vmm/vmm_mmu.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-340">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vmmpmap_remove</h3>
+          <div class="function-sig"><code>void vmmpmap_remove(<a class="ref sym-ref" href="../../sys/types.h.html#L262" title="vm_offset_t" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a> va, <a class="ref sym-ref" href="../../sys/types.h.html#L266" title="vm_size_t" data-pop="typedef vm_size_t&#10;sys/sys/types.h:266&#10;typedef __vm_size_t vm_size_t;&#10;Alias: vm_size_t → __vm_size_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_size_t</a> size, bool invalidate)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L340">line 340</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Remove the EL2 stage 1 mapping covering [va, va + size). The invalidate flag selects between two teardown strategies. When it is true the function rewrites each level 3 entry read-only under <a class="ref sym-ref" href="vmm_mmu.c.html#L52" title="vmmpmap_mtx" data-pop="variable vmmpmap_mtx&#10;sys/arm64/vmm/vmm_mmu.c:52&#10;static struct mtx vmmpmap_mtx;">vmmpmap_mtx</a>, records the entry addresses, drops the lock, asks the hypervisor to clean and invalidate the data cache over the range (<a class="ref sym-ref" href="hyp.h.html#L84" title="HYP_DC_CIVAC" data-pop="macro HYP_DC_CIVAC&#10;sys/arm64/vmm/hyp.h:84&#10;#define HYP_DC_CIVAC 0x00000005">HYP_DC_CIVAC</a>), then zeroes the entries and invalidates the TLB (<a class="ref sym-ref" href="hyp.h.html#L87" title="HYP_EL2_TLBI_VA" data-pop="macro HYP_EL2_TLBI_VA&#10;sys/arm64/vmm/hyp.h:87&#10;#define HYP_EL2_TLBI_VA 0x2">HYP_EL2_TLBI_VA</a>). When it is false the entries are simply zeroed under the lock and the caller is responsible for cache and TLB maintenance, which is what the module unload path in <a class="ref file-ref" href="vmm_arm64.c.html">sys/arm64/vmm/vmm_arm64.c</a> does while the EL2 MMU is being disabled. The walk assumes every level holds a table descriptor, never a block or page descriptor, because <a class="ref sym-ref" href="vmm_mmu.c.html#fn-286" title="vmmpmap_enter" data-pop="function vmmpmap_enter&#10;sys/arm64/vmm/vmm_mmu.c:286&#10;bool vmmpmap_enter(vm_offset_t va, vm_size_t size, vm_paddr_t pa, vm_prot_t prot)">vmmpmap_enter</a>() only ever creates page descriptors.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="mmu.h.html#L50"><code>sys/arm64/vmm/mmu.h:50</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">4</span></div>
+          <ul><li><a href="vmm_arm64.c.html#fn-459" data-pop="CPU_FOREACH(cpu)">cpu</a> <code>sys/arm64/vmm/vmm_arm64.c</code></li><li><a href="vmm_arm64.c.html#fn-1228" data-pop="void vmmops_cleanup(void *vmi)">vmmops_cleanup</a> <code>sys/arm64/vmm/vmm_arm64.c</code></li><li><a href="vmm_arm64.c.html#fn-452" data-pop="int vmmops_modcleanup(void)">vmmops_modcleanup</a> <code>sys/arm64/vmm/vmm_arm64.c</code></li><li><a href="vmm_arm64.c.html#fn-1214" data-pop="void vmmops_vcpu_cleanup(void *vcpui)">vmmops_vcpu_cleanup</a> <code>sys/arm64/vmm/vmm_arm64.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">10</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../../cddl/compat/opensolaris/kern/opensolaris_atomic.c.html#fn-87" data-pop="uint64_t atomic_load_64(volatile uint64_t *a)">atomic_load_64</a> <code>sys/cddl/compat/opensolaris/kern/opensolaris_atomic.c</code></li><li><a href="../../contrib/openzfs/lib/libspl/atomic.c.html#fn-323" data-pop="void atomic_store_64(volatile uint64_t *target, uint64_t bits)">atomic_store_64</a> <code>sys/contrib/openzfs/lib/libspl/atomic.c</code></li><li><a href="../../kern/kern_malloc.c.p2.html#fn-958" data-pop="void free(void *addr, struct malloc_type *mtp)">free</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="../../kern/kern_malloc.c.p2.html#fn-643" data-pop="void * (malloc)(size_t size, struct malloc_type *mtp, int flags)">malloc</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="../../../lib/libstdthreads/mtx.c.html#fn-72" data-pop="int mtx_lock(mtx_t *mtx)">mtx_lock</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="../../../lib/libstdthreads/mtx.c.html#fn-109" data-pop="int mtx_unlock(mtx_t *mtx)">mtx_unlock</a> <code>lib/libstdthreads/mtx.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

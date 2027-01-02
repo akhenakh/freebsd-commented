@@ -1,0 +1,503 @@
+
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">16 of 41 functions on lines 601–1,200</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="zhack.c.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="zhack.c.html?view=functions">1</a><span class="pager-num current" aria-current="page">2</span><a class="pager-num" href="zhack.c.p3.html?view=functions">3</a>
+    <a class="pager-btn" href="zhack.c.p3.html?view=functions" rel="next">Next →</a>
+  </div>
+</nav>
+
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-618">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">zhack_collect_absent</h3>
+          <div class="function-sig"><code>static void zhack_collect_absent(<a class="ref sym-ref" href="../include/sys/spa.h.html#L59" title="vdev_t" data-pop="typedef vdev_t&#10;sys/contrib/openzfs/include/sys/spa.h:59&#10;typedef struct vdev vdev_t;&#10;Alias: vdev_t → struct vdev&#10;Canonical: struct vdev">vdev_t</a> *vd, uint64_t *guids, uint_t *n, uint_t max)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L618">line 618</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Collect the mirror legs this host could not open.  vdev_not_present is set during import for any leaf whose open failed (<a class="ref file-ref" href="../module/zfs/vdev.c.html">vdev.c</a>), and a leg in that state is what the relaxed claim forgives, so it is also what has to be marked offline for the ordinary imports which follow to succeed.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="zhack.c.p2.html#L706"><code>sys/contrib/openzfs/cmd/zhack.c:706</code> · zhack_do_mmp_reclaim()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="zhack.c.p2.html#fn-653" data-pop="static int zhack_do_mmp_reclaim(int argc, char **argv)">zhack_do_mmp_reclaim</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../module/os/freebsd/spl/spl_misc.c.html#fn-95" data-pop="void spl_panic(const char *file, const char *func, int line, const char *fmt, ...)">spl_panic</a> <code>sys/contrib/openzfs/module/os/freebsd/spl/spl_misc.c</code></li><li><a href="../module/zfs/vdev.c.html#fn-443" data-pop="uint64_t vdev_get_nparity(vdev_t *vd)">vdev_get_nparity</a> <code>sys/contrib/openzfs/module/zfs/vdev.c</code></li><li><a href="zhack.c.p2.html#fn-618" data-pop="static void zhack_collect_absent(vdev_t *vd, uint64_t *guids, uint_t *n, uint_t max)">zhack_collect_absent</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-653">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">zhack_do_mmp_reclaim</h3>
+          <div class="function-sig"><code>static int zhack_do_mmp_reclaim(int argc, char **argv)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L653">line 653</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Implements 'zhack mmp reclaim &lt;pool&gt;', the recovery path for a pool whose uberblock claim cannot reach every mirror leg the configuration still expects. <a class="ref sym-ref" href="../module/zfs/mmp.c.html#L212" title="mmp_claim_relaxed" data-pop="variable mmp_claim_relaxed&#10;sys/contrib/openzfs/module/zfs/mmp.c:212&#10;boolean_t mmp_claim_relaxed = B_FALSE;">mmp_claim_relaxed</a> is set for the duration of the import only, so the claim write, the wait and the re-read are unchanged and a competing importer sharing any visibility with this host is still refused. Pools without the multihost property are rejected because no claim runs for them and an ordinary import already succeeds with the absent leaves simply missing. The absent leaves are collected under <a class="ref sym-ref" href="../include/sys/spa.h.html#L919" title="SCL_VDEV" data-pop="macro SCL_VDEV&#10;sys/contrib/openzfs/include/sys/spa.h:919&#10;#define SCL_VDEV 0x40">SCL_VDEV</a> as a reader and each is offlined with <a class="ref sym-ref" href="../module/zfs/vdev.c.p8.html#fn-4669" title="vdev_offline" data-pop="function vdev_offline&#10;sys/contrib/openzfs/module/zfs/vdev.c:4669&#10;int vdev_offline(spa_t *spa, uint64_t guid, uint64_t flags)">vdev_offline</a>(); EBUSY means the leaf holds the only copy of some data and is deliberately left online. The exit status is 1 if any leaf could not be offlined, because a later import from another host would then count those leaves and refuse.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="zhack.c.p2.html#fn-755" data-pop="static int zhack_do_mmp(int argc, char **argv)">zhack_do_mmp</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">14</span></div>
+          <ul><li><a href="../../../../lib/libc/stdio/fprintf.c.html#fn-45" data-pop="int fprintf(FILE * __restrict fp, const char * __restrict fmt, ...)">fprintf</a> <code>lib/libc/stdio/fprintf.c</code></li><li><a href="../../../../lib/libc/stdlib/getopt.c.html#fn-57" data-pop="int getopt(int nargc, char * const nargv[], const char *ostr)">getopt</a> <code>lib/libc/stdlib/getopt.c</code></li><li><a href="../module/zfs/spa_misc.c.p2.html#fn-1007" data-pop="void spa_close(spa_t *spa, const void *tag)">spa_close</a> <code>sys/contrib/openzfs/module/zfs/spa_misc.c</code></li><li><a href="../module/zfs/spa_misc.c.html#fn-549" data-pop="void spa_config_enter(spa_t *spa, int locks, const void *tag, krw_t rw)">spa_config_enter</a> <code>sys/contrib/openzfs/module/zfs/spa_misc.c</code></li><li><a href="../module/zfs/spa_misc.c.html#fn-570" data-pop="void spa_config_exit(spa_t *spa, int locks, const void *tag)">spa_config_exit</a> <code>sys/contrib/openzfs/module/zfs/spa_misc.c</code></li><li><a href="../module/zfs/spa_misc.c.p5.html#fn-2960" data-pop="boolean_t spa_multihost(spa_t *spa)">spa_multihost</a> <code>sys/contrib/openzfs/module/zfs/spa_misc.c</code></li><li><a href="../../../../lib/libc/string/strerror.c.html#fn-135" data-pop="char * strerror(int num)">strerror</a> <code>lib/libc/string/strerror.c</code></li><li><a href="../lib/libspl/include/umem.h.html#fn-136" data-pop="static inline void umem_free(const void *ptr, size_t size __maybe_unused)">umem_free</a> <code>sys/contrib/openzfs/lib/libspl/include/umem.h</code></li><li><a href="../lib/libspl/include/umem.h.html#fn-124" data-pop="__attribute__((malloc, alloc_size(1))) static inline void * umem_zalloc(size_t size, int flags)">umem_zalloc</a> <code>sys/contrib/openzfs/lib/libspl/include/umem.h</code></li><li><a href="zhack.c.html#fn-73" data-pop="static __attribute__((noreturn)) void usage(void)">usage</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li><li><a href="../module/zfs/vdev.c.html#fn-562" data-pop="int vdev_count_leaves(spa_t *spa)">vdev_count_leaves</a> <code>sys/contrib/openzfs/module/zfs/vdev.c</code></li><li><a href="../module/zfs/vdev.c.p8.html#fn-4669" data-pop="int vdev_offline(spa_t *spa, uint64_t guid, uint64_t flags)">vdev_offline</a> <code>sys/contrib/openzfs/module/zfs/vdev.c</code></li><li><a href="zhack.c.p2.html#fn-618" data-pop="static void zhack_collect_absent(vdev_t *vd, uint64_t *guids, uint_t *n, uint_t max)">zhack_collect_absent</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li><li><a href="zhack.c.html#fn-245" data-pop="static void zhack_spa_open(char *target, boolean_t readonly, const void *tag, spa_t **spa)">zhack_spa_open</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-755">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">zhack_do_mmp</h3>
+          <div class="function-sig"><code>static int zhack_do_mmp(int argc, char **argv)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L755">line 755</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Subcommand dispatcher for 'zhack mmp'; only reclaim is implemented.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="zhack.c.p3.html#fn-1480" data-pop="int main(int argc, char **argv)">main</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../../../lib/libc/stdio/fprintf.c.html#fn-45" data-pop="int fprintf(FILE * __restrict fp, const char * __restrict fmt, ...)">fprintf</a> <code>lib/libc/stdio/fprintf.c</code></li><li><a href="../../../../lib/libc/string/strcmp.c.html#fn-41" data-pop="int strcmp(const char *s1, const char *s2)">strcmp</a> <code>lib/libc/string/strcmp.c</code></li><li><a href="zhack.c.html#fn-73" data-pop="static __attribute__((noreturn)) void usage(void)">usage</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li><li><a href="zhack.c.p2.html#fn-653" data-pop="static int zhack_do_mmp_reclaim(int argc, char **argv)">zhack_do_mmp_reclaim</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-780">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">zhack_do_action</h3>
+          <div class="function-sig"><code>static int zhack_do_action(int argc, char **argv)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L780">line 780</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Subcommand dispatcher for 'zhack action'; only idle is implemented.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="zhack.c.p3.html#fn-1480" data-pop="int main(int argc, char **argv)">main</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../../../lib/libc/stdio/fprintf.c.html#fn-45" data-pop="int fprintf(FILE * __restrict fp, const char * __restrict fmt, ...)">fprintf</a> <code>lib/libc/stdio/fprintf.c</code></li><li><a href="../../../../lib/libc/string/strcmp.c.html#fn-41" data-pop="int strcmp(const char *s1, const char *s2)">strcmp</a> <code>lib/libc/string/strcmp.c</code></li><li><a href="zhack.c.html#fn-73" data-pop="static __attribute__((noreturn)) void usage(void)">usage</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li><li><a href="zhack.c.html#fn-565" data-pop="static void zhack_do_action_idle(int argc, char **argv)">zhack_do_action_idle</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-806">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">strstarts</h3>
+          <div class="function-sig"><code>static boolean_t strstarts(const char *a, const char *b)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L806">line 806</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Returns whether string a begins with string b, used to classify the zdb output lines parsed by <a class="ref sym-ref" href="zhack.c.p2.html#fn-840" title="zhack_do_metaslab_leak" data-pop="function zhack_do_metaslab_leak&#10;sys/contrib/openzfs/cmd/zhack.c:840&#10;static void zhack_do_metaslab_leak(int argc, char **argv)">zhack_do_metaslab_leak</a>().</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="zhack.c.p2.html#fn-840" data-pop="static void zhack_do_metaslab_leak(int argc, char **argv)">zhack_do_metaslab_leak</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../../../lib/libc/string/strlen.c.html#fn-74" data-pop="size_t strlen(const char *str)">strlen</a> <code>lib/libc/string/strlen.c</code></li><li><a href="../../../../lib/libc/string/strncmp.c.html#fn-35" data-pop="int strncmp(const char *s1, const char *s2, size_t n)">strncmp</a> <code>lib/libc/string/strncmp.c</code></li><li><a href="../../../libkern/strncmp.c.html#fn-36" data-pop="int strncmp(const char *s1, const char *s2, size_t n)">strncmp</a> <code>sys/libkern/strncmp.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-812">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">metaslab_force_alloc</h3>
+          <div class="function-sig"><code>static void metaslab_force_alloc(<a class="ref sym-ref" href="../include/sys/spa.h.html#L60" title="metaslab_t" data-pop="typedef metaslab_t&#10;sys/contrib/openzfs/include/sys/spa.h:60&#10;typedef struct metaslab metaslab_t;&#10;Alias: metaslab_t → struct metaslab&#10;Canonical: struct metaslab">metaslab_t</a> *msp, uint64_t start, uint64_t size, <a class="ref sym-ref" href="../include/sys/dmu.h.html#L82" title="dmu_tx_t" data-pop="typedef dmu_tx_t&#10;sys/contrib/openzfs/include/sys/dmu.h:82&#10;typedef struct dmu_tx dmu_tx_t;&#10;Alias: dmu_tx_t → struct dmu_tx&#10;Canonical: struct dmu_tx">dmu_tx_t</a> *tx)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L812">line 812</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Marks a range of a metaslab as allocated in the in-core allocation maps, bypassing the normal allocation path. The metaslab must already be disabled and ms_lock held, both asserted, which prevents any concurrent allocation from selecting the same space. For each extent found in ms_allocatable the range is removed, added to ms_allocating[] for the current txg, and ms_allocating_total is increased; the first time that txg's allocating tree goes from empty to non-empty the owning vdev is marked dirty with <a class="ref sym-ref" href="../include/sys/vdev_impl.h.html#L545" title="VDD_METASLAB" data-pop="macro VDD_METASLAB&#10;sys/contrib/openzfs/include/sys/vdev_impl.h:545&#10;#define VDD_METASLAB 0x01">VDD_METASLAB</a> so the metaslab's space map is rewritten at sync time. This is how zhack reproduces the allocation map reported by zdb without writing any data.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="zhack.c.p2.html#fn-840" data-pop="static void zhack_do_metaslab_leak(int argc, char **argv)">zhack_do_metaslab_leak</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">7</span></div>
+          <ul><li><a href="../module/zfs/dmu_tx.c.p3.html#fn-1488" data-pop="uint64_t dmu_tx_get_txg(dmu_tx_t *tx)">dmu_tx_get_txg</a> <code>sys/contrib/openzfs/module/zfs/dmu_tx.c</code></li><li><a href="../include/os/freebsd/spl/sys/debug.h.html#fn-94" data-pop="static inline int spl_assert(const char *buf, const char *file, const char *func, int line)">spl_assert</a> <code>sys/contrib/openzfs/include/os/freebsd/spl/sys/debug.h</code></li><li><a href="../module/zfs/vdev.c.p6.html#fn-3042" data-pop="void vdev_dirty(vdev_t *vd, int flags, void *arg, uint64_t txg)">vdev_dirty</a> <code>sys/contrib/openzfs/module/zfs/vdev.c</code></li><li><a href="../module/zfs/range_tree.c.html#fn-470" data-pop="void zfs_range_tree_add(void *arg, uint64_t start, uint64_t size)">zfs_range_tree_add</a> <code>sys/contrib/openzfs/module/zfs/range_tree.c</code></li><li><a href="../module/zfs/range_tree.c.html#fn-680" data-pop="boolean_t zfs_range_tree_find_in(zfs_range_tree_t *rt, uint64_t start, uint64_t size, uint64_t *ostart, uint64_t *osize)">zfs_range_tree_find_in</a> <code>sys/contrib/openzfs/module/zfs/range_tree.c</code></li><li><a href="../module/zfs/range_tree.c.html#fn-799" data-pop="boolean_t zfs_range_tree_is_empty(zfs_range_tree_t *rt)">zfs_range_tree_is_empty</a> <code>sys/contrib/openzfs/module/zfs/range_tree.c</code></li><li><a href="../module/zfs/range_tree.c.html#fn-600" data-pop="void zfs_range_tree_remove(void *arg, uint64_t start, uint64_t size)">zfs_range_tree_remove</a> <code>sys/contrib/openzfs/module/zfs/range_tree.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-840">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">zhack_do_metaslab_leak</h3>
+          <div class="function-sig"><code>static void zhack_do_metaslab_leak(int argc, char **argv)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L840">line 840</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Implements 'zhack metaslab leak &lt;pool&gt;', which replays the ALLOC records printed by zdb onto a live pool so that space zdb believes is in use is marked allocated in core. The whole run holds <a class="ref sym-ref" href="../include/sys/spa.h.html#L919" title="SCL_VDEV" data-pop="macro SCL_VDEV&#10;sys/contrib/openzfs/include/sys/spa.h:919&#10;#define SCL_VDEV 0x40">SCL_VDEV</a>|<a class="ref sym-ref" href="../include/sys/spa.h.html#L916" title="SCL_ALLOC" data-pop="macro SCL_ALLOC&#10;sys/contrib/openzfs/include/sys/spa.h:916&#10;#define SCL_ALLOC 0x08">SCL_ALLOC</a> as a reader. Each metaslab is disabled, loaded, locked and given a <a class="ref sym-ref" href="../include/sys/dmu_tx.h.html#L50" title="dmu_tx" data-pop="struct dmu_tx&#10;sys/contrib/openzfs/include/sys/dmu_tx.h:50&#10;struct dmu_tx { ... }">dmu_tx</a> before its ranges are applied; when the vdev or metaslab changes, the previous transaction is committed, the lock dropped and <a class="ref sym-ref" href="../module/zfs/metaslab.c.p11.html#fn-6292" title="metaslab_enable" data-pop="function metaslab_enable&#10;sys/contrib/openzfs/module/zfs/metaslab.c:6292&#10;void metaslab_enable(metaslab_t *msp, boolean_t sync, boolean_t unload)">metaslab_enable</a>() called to restore normal operation. Disabling the metaslab is what stops the ordinary allocator from choosing space that zhack is about to mark used.</p><p><a class="ref sym-ref" href="zhack.c.p2.html#fn-840" title="zhack_do_metaslab_leak" data-pop="function zhack_do_metaslab_leak&#10;sys/contrib/openzfs/cmd/zhack.c:840&#10;static void zhack_do_metaslab_leak(int argc, char **argv)">zhack_do_metaslab_leak</a>() replays the allocation map printed by zdb against a live pool so that space which zdb believes is allocated is marked allocated in the metaslab range trees. The input is the text of a zdb metaslab dump read from stdin; the output is a set of in-memory allocation changes that are committed to disk when the pool is exported by main(). The -f flag relaxes the metaslab count check, which is needed when the pool has been extended or shrunk since the dump was taken.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="zhack.c.p2.html#fn-961" data-pop="static int zhack_do_metaslab(int argc, char **argv)">zhack_do_metaslab</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">24</span></div>
+          <ul><li><a href="../module/zfs/dmu_tx.c.p3.html#fn-1232" data-pop="int dmu_tx_assign(dmu_tx_t *tx, dmu_tx_flag_t flags)">dmu_tx_assign</a> <code>sys/contrib/openzfs/module/zfs/dmu_tx.c</code></li><li><a href="../module/zfs/dmu_tx.c.p3.html#fn-1427" data-pop="void dmu_tx_commit(dmu_tx_t *tx)">dmu_tx_commit</a> <code>sys/contrib/openzfs/module/zfs/dmu_tx.c</code></li><li><a href="../module/zfs/dmu_tx.c.html#fn-67" data-pop="dmu_tx_t * dmu_tx_create_dd(dsl_dir_t *dd)">dmu_tx_create_dd</a> <code>sys/contrib/openzfs/module/zfs/dmu_tx.c</code></li><li><a href="../../../../lib/libc/stdio/fprintf.c.html#fn-45" data-pop="int fprintf(FILE * __restrict fp, const char * __restrict fmt, ...)">fprintf</a> <code>lib/libc/stdio/fprintf.c</code></li><li><a href="../../../../libexec/rtld-elf/xmalloc.c.html#fn-146" data-pop="void free(void *cp)">free</a> <code>libexec/rtld-elf/xmalloc.c</code></li><li><a href="../../../../lib/libc/stdio/getline.c.html#fn-32" data-pop="ssize_t getline(char ** __restrict linep, size_t * __restrict linecapp, FILE * __restrict fp)">getline</a> <code>lib/libc/stdio/getline.c</code></li><li><a href="../../../../lib/libc/stdlib/getopt.c.html#fn-57" data-pop="int getopt(int nargc, char * const nargv[], const char *ostr)">getopt</a> <code>lib/libc/stdlib/getopt.c</code></li><li><a href="../module/zfs/metaslab.c.p11.html#fn-6261" data-pop="void metaslab_disable(metaslab_t *msp)">metaslab_disable</a> <code>sys/contrib/openzfs/module/zfs/metaslab.c</code></li><li><a href="../module/zfs/metaslab.c.p11.html#fn-6292" data-pop="void metaslab_enable(metaslab_t *msp, boolean_t sync, boolean_t unload)">metaslab_enable</a> <code>sys/contrib/openzfs/module/zfs/metaslab.c</code></li><li><a href="zhack.c.p2.html#fn-812" data-pop="static void metaslab_force_alloc(metaslab_t *msp, uint64_t start, uint64_t size, dmu_tx_t *tx)">metaslab_force_alloc</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li><li><a href="../module/zfs/metaslab.c.p5.html#fn-2704" data-pop="int metaslab_load(metaslab_t *msp)">metaslab_load</a> <code>sys/contrib/openzfs/module/zfs/metaslab.c</code></li><li><a href="../lib/libzpool/kernel.c.html#fn-208" data-pop="void mutex_enter(kmutex_t *mp)">mutex_enter</a> <code>sys/contrib/openzfs/lib/libzpool/kernel.c</code></li><li><a href="../lib/libzpool/kernel.c.html#fn-237" data-pop="void mutex_exit(kmutex_t *mp)">mutex_exit</a> <code>sys/contrib/openzfs/lib/libzpool/kernel.c</code></li><li><a href="../module/zfs/spa_misc.c.p2.html#fn-1007" data-pop="void spa_close(spa_t *spa, const void *tag)">spa_close</a> <code>sys/contrib/openzfs/module/zfs/spa_misc.c</code></li><li><a href="../module/zfs/spa_misc.c.html#fn-549" data-pop="void spa_config_enter(spa_t *spa, int locks, const void *tag, krw_t rw)">spa_config_enter</a> <code>sys/contrib/openzfs/module/zfs/spa_misc.c</code></li><li><a href="../module/zfs/spa_misc.c.html#fn-570" data-pop="void spa_config_exit(spa_t *spa, int locks, const void *tag)">spa_config_exit</a> <code>sys/contrib/openzfs/module/zfs/spa_misc.c</code></li><li><a href="../module/zfs/spa_misc.c.p3.html#fn-1774" data-pop="dsl_pool_t * spa_get_dsl(spa_t *spa)">spa_get_dsl</a> <code>sys/contrib/openzfs/module/zfs/spa_misc.c</code></li><li><a href="../include/os/freebsd/spl/sys/debug.h.html#fn-94" data-pop="static inline int spl_assert(const char *buf, const char *file, const char *func, int line)">spl_assert</a> <code>sys/contrib/openzfs/include/os/freebsd/spl/sys/debug.h</code></li><li><a href="../module/os/freebsd/spl/spl_misc.c.html#fn-95" data-pop="void spl_panic(const char *file, const char *func, int line, const char *fmt, ...)">spl_panic</a> <code>sys/contrib/openzfs/module/os/freebsd/spl/spl_misc.c</code></li><li><a href="../../../../lib/libc/stdio/sscanf.c.html#fn-47" data-pop="int sscanf(const char * __restrict str, char const * __restrict fmt, ...)">sscanf</a> <code>lib/libc/stdio/sscanf.c</code></li><li><a href="zhack.c.p2.html#fn-806" data-pop="static boolean_t strstarts(const char *a, const char *b)">strstarts</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li><li><a href="zhack.c.html#fn-73" data-pop="static __attribute__((noreturn)) void usage(void)">usage</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li><li><a href="../module/zfs/vdev.c.html#fn-517" data-pop="vdev_t * vdev_lookup_top(spa_t *spa, uint64_t vdev)">vdev_lookup_top</a> <code>sys/contrib/openzfs/module/zfs/vdev.c</code></li><li><a href="zhack.c.html#fn-245" data-pop="static void zhack_spa_open(char *target, boolean_t readonly, const void *tag, spa_t **spa)">zhack_spa_open</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-961">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">zhack_do_metaslab</h3>
+          <div class="function-sig"><code>static int zhack_do_metaslab(int argc, char **argv)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L961">line 961</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Subcommand dispatcher for 'zhack metaslab'; only leak is implemented.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="zhack.c.p3.html#fn-1480" data-pop="int main(int argc, char **argv)">main</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../../../lib/libc/stdio/fprintf.c.html#fn-45" data-pop="int fprintf(FILE * __restrict fp, const char * __restrict fmt, ...)">fprintf</a> <code>lib/libc/stdio/fprintf.c</code></li><li><a href="../../../../lib/libc/string/strcmp.c.html#fn-41" data-pop="int strcmp(const char *s1, const char *s2)">strcmp</a> <code>lib/libc/string/strcmp.c</code></li><li><a href="zhack.c.html#fn-73" data-pop="static __attribute__((noreturn)) void usage(void)">usage</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li><li><a href="zhack.c.p2.html#fn-840" data-pop="static void zhack_do_metaslab_leak(int argc, char **argv)">zhack_do_metaslab_leak</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-995">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">zhack_repair_read_label</h3>
+          <div class="function-sig"><code>static int zhack_repair_read_label(const int <a class="ref sym-ref" href="../../../compat/linuxkpi/common/include/linux/file.h.html#L172" title="fd" data-pop="struct fd&#10;sys/compat/linuxkpi/common/include/linux/file.h:172&#10;struct fd { ... }&#10;Layout: sizeof 8 B, align 8, 1 fields">fd</a>, <a class="ref sym-ref" href="../include/sys/vdev_impl.h.html#L540" title="vdev_label_t" data-pop="typedef vdev_label_t&#10;sys/contrib/openzfs/include/sys/vdev_impl.h:540&#10;typedef struct vdev_label { char vl_pad1[VDEV_PAD_SIZE]; /* 8K */ vdev_boot_envblock_t vl_be; /* 8K */ vdev_phys_t vl_vdev_phys; /* 112K */ char vl_uberblock[VDEV_UBERBLOCK_RING]; /* 128K */ } vdev_label_t;&#10;Canonical: struct vdev_label (sizeof 262144 B, align 8 B)">vdev_label_t</a> *vl, const uint64_t label_offset, const int l)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L995">line 995</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Reads one label-sized block at the given offset with <a class="ref sym-ref" href="../include/os/freebsd/spl/sys/ccompile.h.html#L132" title="pread64" data-pop="macro pread64&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h:132&#10;#define pread64 pread">pread64</a>(). Both an error and a short read are reported and returned as failure, and the caller skips that label rather than aborting the whole device.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="zhack.c.p3.html#fn-1274" data-pop="static void zhack_repair_one_label(const zhack_repair_op_t op, const int fd, vdev_label_t *vl, const uint64_t label_offset, const int l, uint32_t *labels_repaired)">zhack_repair_one_label</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../../lib/libc/stdio/fprintf.c.html#fn-45" data-pop="int fprintf(FILE * __restrict fp, const char * __restrict fmt, ...)">fprintf</a> <code>lib/libc/stdio/fprintf.c</code></li><li><a href="../../../../lib/libc/string/strerror.c.html#fn-135" data-pop="char * strerror(int num)">strerror</a> <code>lib/libc/string/strerror.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1015">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">zhack_repair_get_byteswap</h3>
+          <div class="function-sig"><code>static int zhack_repair_get_byteswap(const <a class="ref sym-ref" href="../include/sys/zio.h.html#L58" title="zio_eck_t" data-pop="typedef zio_eck_t&#10;sys/contrib/openzfs/include/sys/zio.h:58&#10;typedef struct zio_eck { uint64_t zec_magic; /* for validation, endianness */ zio_cksum_t zec_cksum; /* 256-bit checksum */ } zio_eck_t;&#10;Canonical: struct zio_eck (sizeof 40 B, align 8 B)">zio_eck_t</a> *vdev_eck, const int l, int *byteswap)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1015">line 1015</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Determines a label's endianness from the magic in its <a class="ref sym-ref" href="../include/sys/zio.h.html#L58" title="zio_eck_t" data-pop="typedef zio_eck_t&#10;sys/contrib/openzfs/include/sys/zio.h:58&#10;typedef struct zio_eck { uint64_t zec_magic; /* for validation, endianness */ zio_cksum_t zec_cksum; /* 256-bit checksum */ } zio_eck_t;&#10;Canonical: struct zio_eck (sizeof 40 B, align 8 B)">zio_eck_t</a> trailer. <a class="ref sym-ref" href="../include/sys/zio.h.html#L53" title="ZEC_MAGIC" data-pop="macro ZEC_MAGIC&#10;sys/contrib/openzfs/include/sys/zio.h:53&#10;#define ZEC_MAGIC 0x210da7ab10c7a11ULL">ZEC_MAGIC</a> in native order means no byteswap is needed, the byte-swapped value means the label was written by a machine of the other endianness, and anything else is a corrupt or non-ZFS label. The result selects the byteswapped checksum function and governs how the stored checksum is interpreted.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="zhack.c.p3.html#fn-1274" data-pop="static void zhack_repair_one_label(const zhack_repair_op_t op, const int fd, vdev_label_t *vl, const uint64_t label_offset, const int l, uint32_t *labels_repaired)">zhack_repair_one_label</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../../lib/libc/stdio/fprintf.c.html#fn-45" data-pop="int fprintf(FILE * __restrict fp, const char * __restrict fmt, ...)">fprintf</a> <code>lib/libc/stdio/fprintf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1032">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">zhack_repair_calc_cksum</h3>
+          <div class="function-sig"><code>static void zhack_repair_calc_cksum(const int byteswap, void *data, const uint64_t offset, const uint64_t abdsize, <a class="ref sym-ref" href="../include/sys/zio.h.html#L58" title="zio_eck_t" data-pop="typedef zio_eck_t&#10;sys/contrib/openzfs/include/sys/zio.h:58&#10;typedef struct zio_eck { uint64_t zec_magic; /* for validation, endianness */ zio_cksum_t zec_cksum; /* 256-bit checksum */ } zio_eck_t;&#10;Canonical: struct zio_eck (sizeof 40 B, align 8 B)">zio_eck_t</a> *eck, <a class="ref sym-ref" href="../include/sys/spa_checksum.h.html#L41" title="zio_cksum_t" data-pop="typedef zio_cksum_t&#10;sys/contrib/openzfs/include/sys/spa_checksum.h:41&#10;typedef struct zio_cksum { uint64_t zc_word[4]; } zio_cksum_t;&#10;Canonical: struct zio_cksum (sizeof 32 B, align 8 B)">zio_cksum_t</a> *cksum)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1032">line 1032</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Computes a label checksum exactly as the kernel does. The verifier word is seeded with the offset of the data within the label via <a class="ref sym-ref" href="../include/sys/spa_checksum.h.html#L43" title="ZIO_SET_CHECKSUM" data-pop="macro ZIO_SET_CHECKSUM&#10;sys/contrib/openzfs/include/sys/spa_checksum.h:43&#10;#define ZIO_SET_CHECKSUM(zcp, w0, w1, w2, w3) \">ZIO_SET_CHECKSUM</a>(), byteswapped if the label requires it, and temporarily stored in eck-&gt;zec_cksum so the checksum function sees the same bytes that were written to disk. The checksum is then computed with the ZIO_CHECKSUM_LABEL function selected for the label's endianness, and the original stored checksum is restored before returning so the caller can compare against it.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="zhack.c.p3.html#fn-1210" data-pop="static int zhack_repair_test_cksum(const int byteswap, void *vdev_data, zio_eck_t *vdev_eck, const uint64_t vdev_phys_offset, const int l)">zhack_repair_test_cksum</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li><li><a href="zhack.c.p2.html#fn-1135" data-pop="static boolean_t zhack_repair_write_label(const int l, const int fd, const int byteswap, void *data, zio_eck_t *eck, const uint64_t offset, const uint64_t abdsize)">zhack_repair_write_label</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../module/zfs/abd.c.html#fn-299" data-pop="void abd_free(abd_t *abd)">abd_free</a> <code>sys/contrib/openzfs/module/zfs/abd.c</code></li><li><a href="../module/zfs/abd.c.html#fn-649" data-pop="abd_t * abd_get_from_buf(void *buf, size_t size)">abd_get_from_buf</a> <code>sys/contrib/openzfs/module/zfs/abd.c</code></li><li><a href="../module/zfs/dmu.c.p5.html#fn-2938" data-pop="void byteswap_uint64_array(void *vbuf, size_t size)">byteswap_uint64_array</a> <code>sys/contrib/openzfs/module/zfs/dmu.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1057">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">zhack_repair_get_ashift</h3>
+          <div class="function-sig"><code>static int zhack_repair_get_ashift(<a class="ref sym-ref" href="../include/sys/nvpair.h.html#L92" title="nvlist_t" data-pop="typedef nvlist_t&#10;sys/contrib/openzfs/include/sys/nvpair.h:92&#10;typedef struct nvlist { int32_t nvl_version; uint32_t nvl_nvflag; /* persistent flags */ uint64_t nvl_priv; /* ptr to private data if not packed */ uint32_t nvl_flag; int32_t nvl_pad; /* currently not used, for alignment */ } nvlist_t;&#10;Canonical: struct nvlist (sizeof 24 B, align 8 B)">nvlist_t</a> *cfg, const int l, uint64_t *ashift)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1057">line 1057</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Extracts <a class="ref sym-ref" href="../include/sys/fs/zfs.h.p2.html#L750" title="ZPOOL_CONFIG_ASHIFT" data-pop="macro ZPOOL_CONFIG_ASHIFT&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:750&#10;#define ZPOOL_CONFIG_ASHIFT &quot;ashift&quot;">ZPOOL_CONFIG_ASHIFT</a> from the label's vdev tree nvlist. A zero ashift is rejected because the uberblock region size, and therefore the position of its checksum trailer, is derived from it.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="zhack.c.p3.html#fn-1274" data-pop="static void zhack_repair_one_label(const zhack_repair_op_t op, const int fd, vdev_label_t *vl, const uint64_t label_offset, const int l, uint32_t *labels_repaired)">zhack_repair_one_label</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../../../lib/libc/stdio/fprintf.c.html#fn-45" data-pop="int fprintf(FILE * __restrict fp, const char * __restrict fmt, ...)">fprintf</a> <code>lib/libc/stdio/fprintf.c</code></li><li><a href="../module/nvpair/nvpair.c.p3.html#fn-1781" data-pop="int nvlist_lookup_nvlist(nvlist_t *nvl, const char *name, nvlist_t **val)">nvlist_lookup_nvlist</a> <code>sys/contrib/openzfs/module/nvpair/nvpair.c</code></li><li><a href="../module/nvpair/nvpair.c.p3.html#fn-1761" data-pop="int nvlist_lookup_uint64(const nvlist_t *nvl, const char *name, uint64_t *val)">nvlist_lookup_uint64</a> <code>sys/contrib/openzfs/module/nvpair/nvpair.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1091">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">zhack_repair_undetach</h3>
+          <div class="function-sig"><code>static int zhack_repair_undetach(<a class="ref sym-ref" href="../include/sys/uberblock.h.html#L41" title="uberblock_t" data-pop="typedef uberblock_t&#10;sys/contrib/openzfs/include/sys/uberblock.h:41&#10;typedef struct uberblock uberblock_t;&#10;Alias: uberblock_t → struct uberblock&#10;Canonical: struct uberblock">uberblock_t</a> *ub, <a class="ref sym-ref" href="../include/sys/nvpair.h.html#L92" title="nvlist_t" data-pop="typedef nvlist_t&#10;sys/contrib/openzfs/include/sys/nvpair.h:92&#10;typedef struct nvlist { int32_t nvl_version; uint32_t nvl_nvflag; /* persistent flags */ uint64_t nvl_priv; /* ptr to private data if not packed */ uint32_t nvl_flag; int32_t nvl_pad; /* currently not used, for alignment */ } nvlist_t;&#10;Canonical: struct nvlist (sizeof 24 B, align 8 B)">nvlist_t</a> *cfg, const int l)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1091">line 1091</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Repairs the label of a device that was detached without its labels being cleared. If the uberblock's root block pointer has a non-zero logical birth txg, that txg is adopted as ub_txg and the label config's <a class="ref sym-ref" href="../include/sys/fs/zfs.h.p2.html#L735" title="ZPOOL_CONFIG_CREATE_TXG" data-pop="macro ZPOOL_CONFIG_CREATE_TXG&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:735&#10;#define ZPOOL_CONFIG_CREATE_TXG &quot;create_txg&quot;">ZPOOL_CONFIG_CREATE_TXG</a> and <a class="ref sym-ref" href="../include/sys/fs/zfs.h.p2.html#L733" title="ZPOOL_CONFIG_POOL_TXG" data-pop="macro ZPOOL_CONFIG_POOL_TXG&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:733&#10;#define ZPOOL_CONFIG_POOL_TXG &quot;txg&quot;">ZPOOL_CONFIG_POOL_TXG</a> are replaced with it, so the configuration stored in the label describes a pool state consistent with the uberblock it carries.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="zhack.c.p3.html#fn-1274" data-pop="static void zhack_repair_one_label(const zhack_repair_op_t op, const int fd, vdev_label_t *vl, const uint64_t label_offset, const int l, uint32_t *labels_repaired)">zhack_repair_one_label</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../../../lib/libc/stdio/fprintf.c.html#fn-45" data-pop="int fprintf(FILE * __restrict fp, const char * __restrict fmt, ...)">fprintf</a> <code>lib/libc/stdio/fprintf.c</code></li><li><a href="../module/nvpair/nvpair.c.p3.html#fn-1380" data-pop="int nvlist_add_uint64(nvlist_t *nvl, const char *name, uint64_t val)">nvlist_add_uint64</a> <code>sys/contrib/openzfs/module/nvpair/nvpair.c</code></li><li><a href="../module/nvpair/nvpair.c.p2.html#fn-953" data-pop="int nvlist_remove_all(nvlist_t *nvl, const char *name)">nvlist_remove_all</a> <code>sys/contrib/openzfs/module/nvpair/nvpair.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1135">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">zhack_repair_write_label</h3>
+          <div class="function-sig"><code>static boolean_t zhack_repair_write_label(const int l, const int <a class="ref sym-ref" href="../../../compat/linuxkpi/common/include/linux/file.h.html#L172" title="fd" data-pop="struct fd&#10;sys/compat/linuxkpi/common/include/linux/file.h:172&#10;struct fd { ... }&#10;Layout: sizeof 8 B, align 8, 1 fields">fd</a>, const int byteswap, void *data, <a class="ref sym-ref" href="../include/sys/zio.h.html#L58" title="zio_eck_t" data-pop="typedef zio_eck_t&#10;sys/contrib/openzfs/include/sys/zio.h:58&#10;typedef struct zio_eck { uint64_t zec_magic; /* for validation, endianness */ zio_cksum_t zec_cksum; /* 256-bit checksum */ } zio_eck_t;&#10;Canonical: struct zio_eck (sizeof 40 B, align 8 B)">zio_eck_t</a> *eck, const uint64_t offset, const uint64_t abdsize)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1135">line 1135</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Recomputes the checksum for a region and writes it back only when it differs from what is stored. It returns <a class="ref sym-ref" href="../include/os/freebsd/spl/sys/types.h.html#L99" title="B_FALSE" data-pop="macro B_FALSE&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/types.h:99&#10;#define B_FALSE 0">B_FALSE</a> when nothing changed or when <a class="ref sym-ref" href="../include/os/freebsd/spl/sys/ccompile.h.html#L129" title="pwrite64" data-pop="macro pwrite64&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h:129&#10;#define pwrite64 pwrite">pwrite64</a>() failed or was short, and <a class="ref sym-ref" href="../include/os/freebsd/spl/sys/types.h.html#L100" title="B_TRUE" data-pop="macro B_TRUE&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/types.h:100&#10;#define B_TRUE 1">B_TRUE</a> after a successful write, reporting the byte count and offset.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="zhack.c.p3.html#fn-1274" data-pop="static void zhack_repair_one_label(const zhack_repair_op_t op, const int fd, vdev_label_t *vl, const uint64_t label_offset, const int l, uint32_t *labels_repaired)">zhack_repair_one_label</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li><li><a href="zhack.c.p2.html#fn-1167" data-pop="static void zhack_repair_write_uberblock(vdev_label_t *vl, const int l, const uint64_t ashift, const int fd, const int byteswap, const uint64_t label_offset, uint32_t *labels_repaired)">zhack_repair_write_uberblock</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../../../lib/libc/stdio/fprintf.c.html#fn-45" data-pop="int fprintf(FILE * __restrict fp, const char * __restrict fmt, ...)">fprintf</a> <code>lib/libc/stdio/fprintf.c</code></li><li><a href="../../../../lib/libc/string/strerror.c.html#fn-135" data-pop="char * strerror(int num)">strerror</a> <code>lib/libc/string/strerror.c</code></li><li><a href="zhack.c.p2.html#fn-1032" data-pop="static void zhack_repair_calc_cksum(const int byteswap, void *data, const uint64_t offset, const uint64_t abdsize, zio_eck_t *eck, zio_cksum_t *cksum)">zhack_repair_calc_cksum</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1167">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">zhack_repair_write_uberblock</h3>
+          <div class="function-sig"><code>static void zhack_repair_write_uberblock(<a class="ref sym-ref" href="../include/sys/vdev_impl.h.html#L540" title="vdev_label_t" data-pop="typedef vdev_label_t&#10;sys/contrib/openzfs/include/sys/vdev_impl.h:540&#10;typedef struct vdev_label { char vl_pad1[VDEV_PAD_SIZE]; /* 8K */ vdev_boot_envblock_t vl_be; /* 8K */ vdev_phys_t vl_vdev_phys; /* 112K */ char vl_uberblock[VDEV_UBERBLOCK_RING]; /* 128K */ } vdev_label_t;&#10;Canonical: struct vdev_label (sizeof 262144 B, align 8 B)">vdev_label_t</a> *vl, const int l, const uint64_t ashift, const int <a class="ref sym-ref" href="../../../compat/linuxkpi/common/include/linux/file.h.html#L172" title="fd" data-pop="struct fd&#10;sys/compat/linuxkpi/common/include/linux/file.h:172&#10;struct fd { ... }&#10;Layout: sizeof 8 B, align 8, 1 fields">fd</a>, const int byteswap, const uint64_t label_offset, uint32_t *labels_repaired)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1167">line 1167</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Writes a fresh uberblock checksum into the label. The <a class="ref sym-ref" href="../include/sys/zio.h.html#L58" title="zio_eck_t" data-pop="typedef zio_eck_t&#10;sys/contrib/openzfs/include/sys/zio.h:58&#10;typedef struct zio_eck { uint64_t zec_magic; /* for validation, endianness */ zio_cksum_t zec_cksum; /* 256-bit checksum */ } zio_eck_t;&#10;Canonical: struct zio_eck (sizeof 40 B, align 8 B)">zio_eck_t</a> trailer sits immediately before the end of the uberblock region, whose size depends on ashift. A non-zero magic means a checksum is already present, which zhack refuses to overwrite; otherwise <a class="ref sym-ref" href="../include/sys/zio.h.html#L53" title="ZEC_MAGIC" data-pop="macro ZEC_MAGIC&#10;sys/contrib/openzfs/include/sys/zio.h:53&#10;#define ZEC_MAGIC 0x210da7ab10c7a11ULL">ZEC_MAGIC</a>, byteswapped as appropriate, is installed and the uberblock region is written with <a class="ref sym-ref" href="zhack.c.p2.html#fn-1135" title="zhack_repair_write_label" data-pop="function zhack_repair_write_label&#10;sys/contrib/openzfs/cmd/zhack.c:1135&#10;static boolean_t zhack_repair_write_label(const int l, const int fd, const int byteswap, void *data, zio_eck_t *eck, const uint64_t offset, const uint64_t abdsize)">zhack_repair_write_label</a>(), setting <a class="ref sym-ref" href="zhack.c.p2.html#L992" title="REPAIR_LABEL_STATUS_UB" data-pop="macro REPAIR_LABEL_STATUS_UB&#10;sys/contrib/openzfs/cmd/zhack.c:992&#10;#define REPAIR_LABEL_STATUS_UB (1 &lt;&lt; 1)">REPAIR_LABEL_STATUS_UB</a> on success.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="zhack.c.p3.html#fn-1274" data-pop="static void zhack_repair_one_label(const zhack_repair_op_t op, const int fd, vdev_label_t *vl, const uint64_t label_offset, const int l, uint32_t *labels_repaired)">zhack_repair_one_label</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../../lib/libc/stdio/fprintf.c.html#fn-45" data-pop="int fprintf(FILE * __restrict fp, const char * __restrict fmt, ...)">fprintf</a> <code>lib/libc/stdio/fprintf.c</code></li><li><a href="zhack.c.p2.html#fn-1135" data-pop="static boolean_t zhack_repair_write_label(const int l, const int fd, const int byteswap, void *data, zio_eck_t *eck, const uint64_t offset, const uint64_t abdsize)">zhack_repair_write_label</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1199">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">zhack_repair_print_cksum</h3>
+          <div class="function-sig"><code>static void zhack_repair_print_cksum(FILE *stream, const <a class="ref sym-ref" href="../include/sys/spa_checksum.h.html#L41" title="zio_cksum_t" data-pop="typedef zio_cksum_t&#10;sys/contrib/openzfs/include/sys/spa_checksum.h:41&#10;typedef struct zio_cksum { uint64_t zc_word[4]; } zio_cksum_t;&#10;Canonical: struct zio_cksum (sizeof 32 B, align 8 B)">zio_cksum_t</a> *cksum)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1199">line 1199</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Formats a <a class="ref sym-ref" href="../include/sys/spa_checksum.h.html#L41" title="zio_cksum_t" data-pop="typedef zio_cksum_t&#10;sys/contrib/openzfs/include/sys/spa_checksum.h:41&#10;typedef struct zio_cksum { uint64_t zc_word[4]; } zio_cksum_t;&#10;Canonical: struct zio_cksum (sizeof 32 B, align 8 B)">zio_cksum_t</a> as four colon-separated sixteen-digit hex words for the error messages.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="zhack.c.p3.html#L1236"><code>sys/contrib/openzfs/cmd/zhack.c:1236</code> · zhack_repair_test_cksum()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="zhack.c.p3.html#fn-1210" data-pop="static int zhack_repair_test_cksum(const int byteswap, void *vdev_data, zio_eck_t *vdev_eck, const uint64_t vdev_phys_offset, const int l)">zhack_repair_test_cksum</a> <code>sys/contrib/openzfs/cmd/zhack.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../../lib/libc/stdio/fprintf.c.html#fn-45" data-pop="int fprintf(FILE * __restrict fp, const char * __restrict fmt, ...)">fprintf</a> <code>lib/libc/stdio/fprintf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">16 of 41 functions on lines 601–1,200</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="zhack.c.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="zhack.c.html?view=functions">1</a><span class="pager-num current" aria-current="page">2</span><a class="pager-num" href="zhack.c.p3.html?view=functions">3</a>
+    <a class="pager-btn" href="zhack.c.p3.html?view=functions" rel="next">Next →</a>
+  </div>
+</nav>
+

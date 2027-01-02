@@ -1,0 +1,799 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-205">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">null_copy_inotify</h3>
+          <div class="function-sig"><code>static void null_copy_inotify(struct <a class="ref sym-ref" href="../../sys/vnode.h.html#L131" title="vnode" data-pop="struct vnode&#10;sys/sys/vnode.h:131&#10;struct vnode { ... }&#10;Layout: sizeof 440 B, align 8, 35 fields">vnode</a> *vp, struct <a class="ref sym-ref" href="../../sys/vnode.h.html#L131" title="vnode" data-pop="struct vnode&#10;sys/sys/vnode.h:131&#10;struct vnode { ... }&#10;Layout: sizeof 440 B, align 8, 35 fields">vnode</a> *lvp, short flag)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L205">line 205</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Synchronize inotify flags with the lower vnode:</p><p>- If the upper vnode has the flag set and the lower does not, then the lower vnode is unwatched and the upper vnode does not need to go through VOP_INOTIFY.</p><p>- If the lower vnode is watched, then the upper vnode should go through VOP_INOTIFY, so copy the flag up. The lockless check is only a fast path: the decision to change a flag is re-made under the upper vnode's interlock, since another thread may set or clear the flag concurrently.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="null_vnops.c.html#fn-246" data-pop="int null_bypass(struct vop_generic_args *ap)">null_bypass</a> <code>sys/fs/nullfs/null_vnops.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../../kern/vfs_subr.c.p13.html#fn-7392" data-pop="void vn_irflag_set_locked(struct vnode *vp, short toset)">vn_irflag_set_locked</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p13.html#fn-7433" data-pop="void vn_irflag_unset_locked(struct vnode *vp, short tounset)">vn_irflag_unset_locked</a> <code>sys/kern/vfs_subr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-246">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">null_bypass</h3>
+          <div class="function-sig"><code>int null_bypass(struct <a class="ref sym-ref" href="../../sys/vnode.h.html#L512" title="vop_generic_args" data-pop="struct vop_generic_args&#10;sys/sys/vnode.h:512&#10;struct vop_generic_args { ... }&#10;Layout: sizeof 8 B, align 8, 1 fields">vop_generic_args</a> *ap)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L246">line 246</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>This is the 10-Apr-92 bypass routine. This version has been optimized for speed, throwing away some safety checks.  It should still always work, but it's not as robust to programmer errors. In general, we map all vnodes going down and unmap them on the way back. As an exception to this, vnodes can be marked "unmapped" by setting the Nth bit in operation's vdesc_flags. Also, some BSD vnode operations have the side effect of vrele'ing their arguments.  With stacking, the reference counts are held by the upper node, not the lower one, so we must handle these side-effects here.  This is not of concern in Sun-derived systems since there are no such side-effects. This makes the following assumptions:</p><p>- only one returned vpp - no INOUT vpp's (Sun's vop_open has one of these) - the vnode operation vector of the first vnode should be used to determine what implementation of the op should be invoked</p><p>- all mapped vnodes are of our vnode-type (NEEDSWORK: problems on rmdir'ing mount points and renaming?)</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="null.h.html#L72"><code>sys/fs/nullfs/null.h:72</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">8</span></div>
+          <ul><li><a href="null_vnops.c.html#fn-609" data-pop="static int null_access(struct vop_access_args *ap)">null_access</a> <code>sys/fs/nullfs/null_vnops.c</code></li><li><a href="null_vnops.c.html#fn-635" data-pop="static int null_accessx(struct vop_accessx_args *ap)">null_accessx</a> <code>sys/fs/nullfs/null_vnops.c</code></li><li><a href="null_vnops.c.html#fn-594" data-pop="static int null_getattr(struct vop_getattr_args *ap)">null_getattr</a> <code>sys/fs/nullfs/null_vnops.c</code></li><li><a href="null_vnops.c.html#fn-518" data-pop="static int null_open(struct vop_open_args *ap)">null_open</a> <code>sys/fs/nullfs/null_vnops.c</code></li><li><a href="null_vnops.c.html#fn-669" data-pop="static int null_remove(struct vop_remove_args *ap)">null_remove</a> <code>sys/fs/nullfs/null_vnops.c</code></li><li><a href="null_vnops.c.html#fn-773" data-pop="static int null_rmdir(struct vop_rmdir_args *ap)">null_rmdir</a> <code>sys/fs/nullfs/null_vnops.c</code></li><li><a href="null_vnops.c.html#fn-542" data-pop="static int null_setattr(struct vop_setattr_args *ap)">null_setattr</a> <code>sys/fs/nullfs/null_vnops.c</code></li><li><a href="null_vnops.c.html#fn-582" data-pop="static int null_stat(struct vop_stat_args *ap)">null_stat</a> <code>sys/fs/nullfs/null_vnops.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">9</span></div>
+          <ul><li><a href="null_vnops.c.html#fn-205" data-pop="static void null_copy_inotify(struct vnode *vp, struct vnode *lvp, short flag)">null_copy_inotify</a> <code>sys/fs/nullfs/null_vnops.c</code></li><li><a href="null.h.html#fn-85" data-pop="static inline bool null_is_nullfs_vnode(struct vnode *vp)">null_is_nullfs_vnode</a> <code>sys/fs/nullfs/null.h</code></li><li><a href="null_subr.c.html#fn-189" data-pop="int null_nodeget(struct mount *mp, struct vnode *lowervp, struct vnode **vpp)">null_nodeget</a> <code>sys/fs/nullfs/null_subr.c</code></li><li><a href="../../kern/kern_shutdown.c.p2.html#fn-882" data-pop="void panic(const char *fmt, ...)">panic</a> <code>sys/kern/kern_shutdown.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-4025" data-pop="void vdrop(struct vnode *vp)">vdrop</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-3755" data-pop="void vhold(struct vnode *vp)">vhold</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p6.html#fn-3448" data-pop="void vref(struct vnode *vp)">vref</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-3713" data-pop="void vrele(struct vnode *vp)">vrele</a> <code>sys/kern/vfs_subr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-395">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">null_add_writecount</h3>
+          <div class="function-sig"><code>static int null_add_writecount(struct vop_add_writecount_args *ap)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L395">line 395</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-420">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">null_lookup</h3>
+          <div class="function-sig"><code>static int null_lookup(struct <a class="ref sym-ref" href="../../kern/uipc_mqueue.c.p2.html#L953" title="vop_lookup_args" data-pop="struct vop_lookup_args&#10;sys/kern/uipc_mqueue.c:953&#10;struct vop_lookup_args { ... }">vop_lookup_args</a> *ap)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L420">line 420</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>We have to carry on the locking protocol on the null layer vnodes as we progress through the tree. We also have to enforce read-only if this layer is mounted read-only.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">9</span></div>
+          <ul><li><a href="../../kern/vfs_vnops.c.p4.html#fn-2087" data-pop="int _vn_lock(struct vnode *vp, int flags, const char *file, int line)">_vn_lock</a> <code>sys/kern/vfs_vnops.c</code></li><li><a href="null_subr.c.html#fn-189" data-pop="int null_nodeget(struct mount *mp, struct vnode *lowervp, struct vnode **vpp)">null_nodeget</a> <code>sys/fs/nullfs/null_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-4025" data-pop="void vdrop(struct vnode *vp)">vdrop</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_lookup.c.p2.html#fn-947" data-pop="bool vfs_lookup_isroot(struct nameidata *ndp, struct vnode *dvp)">vfs_lookup_isroot</a> <code>sys/kern/vfs_lookup.c</code></li><li><a href="../../kern/vfs_lookup.c.p2.html#fn-935" data-pop="struct nameidata * vfs_lookup_nameidata(struct componentname *cnp)">vfs_lookup_nameidata</a> <code>sys/kern/vfs_lookup.c</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-3755" data-pop="void vhold(struct vnode *vp)">vhold</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-3727" data-pop="void vput(struct vnode *vp)">vput</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p6.html#fn-3448" data-pop="void vref(struct vnode *vp)">vref</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-3713" data-pop="void vrele(struct vnode *vp)">vrele</a> <code>sys/kern/vfs_subr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-518">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">null_open</h3>
+          <div class="function-sig"><code>static int null_open(struct <a class="ref sym-ref" href="../../kern/uipc_mqueue.c.p2.html#L1125" title="vop_open_args" data-pop="struct vop_open_args&#10;sys/kern/uipc_mqueue.c:1125&#10;struct vop_open_args { ... }">vop_open_args</a> *ap)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L518">line 518</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="null_vnops.c.html#fn-246" data-pop="int null_bypass(struct vop_generic_args *ap)">null_bypass</a> <code>sys/fs/nullfs/null_vnops.c</code></li><li><a href="../../kern/vfs_subr.c.p13.html#fn-7424" data-pop="void vn_irflag_set_cond(struct vnode *vp, short toset)">vn_irflag_set_cond</a> <code>sys/kern/vfs_subr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-542">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">null_setattr</h3>
+          <div class="function-sig"><code>static int null_setattr(struct <a class="ref sym-ref" href="../../kern/uipc_mqueue.c.p3.html#L1228" title="vop_setattr_args" data-pop="struct vop_setattr_args&#10;sys/kern/uipc_mqueue.c:1228&#10;struct vop_setattr_args { ... }">vop_setattr_args</a> *ap)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L542">line 542</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Setattr call. Disallow write attempts if the layer is mounted read-only.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="null_vnops.c.html#fn-246" data-pop="int null_bypass(struct vop_generic_args *ap)">null_bypass</a> <code>sys/fs/nullfs/null_vnops.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-582">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">null_stat</h3>
+          <div class="function-sig"><code>static int null_stat(struct vop_stat_args *ap)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L582">line 582</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>We handle stat and getattr only to change the fsid.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="null_vnops.c.html#fn-246" data-pop="int null_bypass(struct vop_generic_args *ap)">null_bypass</a> <code>sys/fs/nullfs/null_vnops.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-594">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">null_getattr</h3>
+          <div class="function-sig"><code>static int null_getattr(struct <a class="ref sym-ref" href="../../kern/uipc_mqueue.c.p2.html#L1186" title="vop_getattr_args" data-pop="struct vop_getattr_args&#10;sys/kern/uipc_mqueue.c:1186&#10;struct vop_getattr_args { ... }">vop_getattr_args</a> *ap)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L594">line 594</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="null_vnops.c.html#fn-246" data-pop="int null_bypass(struct vop_generic_args *ap)">null_bypass</a> <code>sys/fs/nullfs/null_vnops.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-609">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">null_access</h3>
+          <div class="function-sig"><code>static int null_access(struct <a class="ref sym-ref" href="../../kern/uipc_mqueue.c.p2.html#L1158" title="vop_access_args" data-pop="struct vop_access_args&#10;sys/kern/uipc_mqueue.c:1158&#10;struct vop_access_args { ... }">vop_access_args</a> *ap)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L609">line 609</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Handle to disallow write access if mounted read-only.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="null_vnops.c.html#fn-246" data-pop="int null_bypass(struct vop_generic_args *ap)">null_bypass</a> <code>sys/fs/nullfs/null_vnops.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-635">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">null_accessx</h3>
+          <div class="function-sig"><code>static int null_accessx(struct vop_accessx_args *ap)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L635">line 635</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="null_vnops.c.html#fn-246" data-pop="int null_bypass(struct vop_generic_args *ap)">null_bypass</a> <code>sys/fs/nullfs/null_vnops.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-669">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">null_remove</h3>
+          <div class="function-sig"><code>static int null_remove(struct <a class="ref sym-ref" href="../../kern/uipc_mqueue.c.p2.html#L1055" title="vop_remove_args" data-pop="struct vop_remove_args&#10;sys/kern/uipc_mqueue.c:1055&#10;struct vop_remove_args { ... }">vop_remove_args</a> *ap)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L669">line 669</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Increasing refcount of lower vnode is needed at least for the case when lower FS is NFS to do sillyrename if the file is in use. Unfortunately v_usecount is incremented in many places in the kernel and, as such, there may be races that result in the NFS client doing an extraneous silly rename, but that seems preferable to not doing a silly rename when it is needed.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="null_vnops.c.html#fn-246" data-pop="int null_bypass(struct vop_generic_args *ap)">null_bypass</a> <code>sys/fs/nullfs/null_vnops.c</code></li><li><a href="../../kern/vfs_subr.c.p6.html#fn-3448" data-pop="void vref(struct vnode *vp)">vref</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../sys/vnode.h.html#fn-1128" data-pop="static __inline int vrefcnt(struct vnode *vp)">vrefcnt</a> <code>sys/sys/vnode.h</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-3713" data-pop="void vrele(struct vnode *vp)">vrele</a> <code>sys/kern/vfs_subr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-694">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">null_rename</h3>
+          <div class="function-sig"><code>static int null_rename(struct <a class="ref sym-ref" href="../../contrib/openzfs/module/os/freebsd/zfs/zfs_vnops_os.c.p10.html#L5498" title="vop_rename_args" data-pop="struct vop_rename_args&#10;sys/contrib/openzfs/module/os/freebsd/zfs/zfs_vnops_os.c:5498&#10;struct vop_rename_args { ... }">vop_rename_args</a> *ap)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L694">line 694</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>We handle this to eliminate null FS to lower FS file moving. Don't know why we don't allow this, possibly we should.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">7</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-3727" data-pop="void vput(struct vnode *vp)">vput</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p6.html#fn-3448" data-pop="void vref(struct vnode *vp)">vref</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-3713" data-pop="void vrele(struct vnode *vp)">vrele</a> <code>sys/kern/vfs_subr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-773">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">null_rmdir</h3>
+          <div class="function-sig"><code>static int null_rmdir(struct <a class="ref sym-ref" href="../../kern/uipc_mqueue.c.p3.html#L1512" title="vop_rmdir_args" data-pop="struct vop_rmdir_args&#10;sys/kern/uipc_mqueue.c:1512&#10;struct vop_rmdir_args { ... }">vop_rmdir_args</a> *ap)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L773">line 773</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="null_vnops.c.html#fn-246" data-pop="int null_bypass(struct vop_generic_args *ap)">null_bypass</a> <code>sys/fs/nullfs/null_vnops.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-786">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">null_lock</h3>
+          <div class="function-sig"><code>static int null_lock(struct vop_lock1_args *ap)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L786">line 786</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>We need to process our own vnode lock and then clear the interlock flag as it applies only to our vnode, not the vnodes below us on the stack.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">9</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../../contrib/openzfs/lib/libzpool/kernel.c.p2.html#fn-716" data-pop="__attribute__((noreturn)) void panic(const char *fmt, ...)">panic</a> <code>sys/contrib/openzfs/lib/libzpool/kernel.c</code></li><li><a href="../../kern/kern_shutdown.c.p2.html#fn-882" data-pop="void panic(const char *fmt, ...)">panic</a> <code>sys/kern/kern_shutdown.c</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-4025" data-pop="void vdrop(struct vnode *vp)">vdrop</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-3768" data-pop="void vholdnz(struct vnode *vp)">vholdnz</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_default.c.html#fn-473" data-pop="int vop_stdlock(struct vop_lock1_args *ap)">vop_stdlock</a> <code>sys/kern/vfs_default.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-859">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">null_unlock</h3>
+          <div class="function-sig"><code>static int null_unlock(struct vop_unlock_args *ap)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L859">line 859</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>We need to process our own vnode unlock and then clear the interlock flag as it applies only to our vnode, not the vnodes below us on the stack.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../kern/vfs_subr.c.p7.html#fn-4025" data-pop="void vdrop(struct vnode *vp)">vdrop</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-3768" data-pop="void vholdnz(struct vnode *vp)">vholdnz</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_default.c.html#fn-485" data-pop="int vop_stdunlock(struct vop_unlock_args *ap)">vop_stdunlock</a> <code>sys/kern/vfs_default.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-884">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">null_want_recycle</h3>
+          <div class="function-sig"><code>static int null_want_recycle(struct <a class="ref sym-ref" href="../../sys/vnode.h.html#L131" title="vnode" data-pop="struct vnode&#10;sys/sys/vnode.h:131&#10;struct vnode { ... }&#10;Layout: sizeof 440 B, align 8, 35 fields">vnode</a> *vp)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L884">line 884</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Do not allow the VOP_INACTIVE to be passed to the lower layer, since the reference count on the lower vnode is not related to ours.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="null_vnops.c.html#fn-910" data-pop="static int null_inactive(struct vop_inactive_args *ap)">null_inactive</a> <code>sys/fs/nullfs/null_vnops.c</code></li><li><a href="null_vnops.c.html#fn-923" data-pop="static int null_need_inactive(struct vop_need_inactive_args *ap)">null_need_inactive</a> <code>sys/fs/nullfs/null_vnops.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-910">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">null_inactive</h3>
+          <div class="function-sig"><code>static int null_inactive(struct <a class="ref sym-ref" href="../../kern/uipc_mqueue.c.p2.html#L1082" title="vop_inactive_args" data-pop="struct vop_inactive_args&#10;sys/kern/uipc_mqueue.c:1082&#10;struct vop_inactive_args { ... }">vop_inactive_args</a> *ap)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L910">line 910</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="null_vnops.c.html#fn-884" data-pop="static int null_want_recycle(struct vnode *vp)">null_want_recycle</a> <code>sys/fs/nullfs/null_vnops.c</code></li><li><a href="../../kern/vfs_subr.c.p8.html#fn-4303" data-pop="int vrecycle(struct vnode *vp)">vrecycle</a> <code>sys/kern/vfs_subr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-923">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">null_need_inactive</h3>
+          <div class="function-sig"><code>static int null_need_inactive(struct <a class="ref sym-ref" href="../../contrib/openzfs/module/os/freebsd/zfs/zfs_vnops_os.c.p10.html#L5688" title="vop_need_inactive_args" data-pop="struct vop_need_inactive_args&#10;sys/contrib/openzfs/module/os/freebsd/zfs/zfs_vnops_os.c:5688&#10;struct vop_need_inactive_args { ... }">vop_need_inactive_args</a> *ap)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L923">line 923</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="null_vnops.c.html#fn-884" data-pop="static int null_want_recycle(struct vnode *vp)">null_want_recycle</a> <code>sys/fs/nullfs/null_vnops.c</code></li><li><a href="../../kern/vfs_subr.c.p10.html#fn-5519" data-pop="int vn_need_pageq_flush(struct vnode *vp)">vn_need_pageq_flush</a> <code>sys/kern/vfs_subr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-934">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">null_reclaim</h3>
+          <div class="function-sig"><code>static int null_reclaim(struct <a class="ref sym-ref" href="../../kern/uipc_mqueue.c.p2.html#L1099" title="vop_reclaim_args" data-pop="struct vop_reclaim_args&#10;sys/kern/uipc_mqueue.c:1099&#10;struct vop_reclaim_args { ... }">vop_reclaim_args</a> *ap)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L934">line 934</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Now, the nullfs vnode and, due to the sharing lock, the lower vnode, are exclusively locked, and we shall destroy the null vnode.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">10</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../sys/lockmgr.h.html#fn-102" data-pop="static __inline int _lockmgr_args(struct lock *lk, u_int flags, struct mtx *ilk, const char *wmesg, int prio, int timo, const char *file, int line)">_lockmgr_args</a> <code>sys/sys/lockmgr.h</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../../kern/kern_malloc.c.p2.html#fn-958" data-pop="void free(void *addr, struct malloc_type *mtp)">free</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="null_subr.c.html#fn-278" data-pop="void null_hashrem(struct null_node *xp)">null_hashrem</a> <code>sys/fs/nullfs/null_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p13.html#fn-7433" data-pop="void vn_irflag_unset_locked(struct vnode *vp, short tounset)">vn_irflag_unset_locked</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-3727" data-pop="void vput(struct vnode *vp)">vput</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-3744" data-pop="void vunref(struct vnode *vp)">vunref</a> <code>sys/kern/vfs_subr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-992">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">null_print</h3>
+          <div class="function-sig"><code>static int null_print(struct <a class="ref sym-ref" href="../../contrib/openzfs/module/os/freebsd/zfs/zfs_ctldir.c.html#L569" title="vop_print_args" data-pop="struct vop_print_args&#10;sys/contrib/openzfs/module/os/freebsd/zfs/zfs_ctldir.c:569&#10;struct vop_print_args { ... }">vop_print_args</a> *ap)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L992">line 992</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1002">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">null_getwritemount</h3>
+          <div class="function-sig"><code>static int null_getwritemount(struct vop_getwritemount_args *ap)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1002">line 1002</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>ARGSUSED</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-4025" data-pop="void vdrop(struct vnode *vp)">vdrop</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-3768" data-pop="void vholdnz(struct vnode *vp)">vholdnz</a> <code>sys/kern/vfs_subr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1024">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">null_vptofh</h3>
+          <div class="function-sig"><code>static int null_vptofh(struct vop_vptofh_args *ap)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1024">line 1024</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1033">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">null_vptocnp</h3>
+          <div class="function-sig"><code>static int null_vptocnp(struct vop_vptocnp_args *ap)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1033">line 1033</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">9</span></div>
+          <ul><li><a href="../../kern/vfs_vnops.c.p4.html#fn-2087" data-pop="int _vn_lock(struct vnode *vp, int flags, const char *file, int line)">_vn_lock</a> <code>sys/kern/vfs_vnops.c</code></li><li><a href="null_subr.c.html#fn-189" data-pop="int null_nodeget(struct mount *mp, struct vnode *lowervp, struct vnode **vpp)">null_nodeget</a> <code>sys/fs/nullfs/null_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-4025" data-pop="void vdrop(struct vnode *vp)">vdrop</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p2.html#fn-875" data-pop="int vfs_busy(struct mount *mp, int flags)">vfs_busy</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p2.html#fn-953" data-pop="void vfs_unbusy(struct mount *mp)">vfs_unbusy</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-3755" data-pop="void vhold(struct vnode *vp)">vhold</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_cache.c.p6.html#fn-3438" data-pop="int vn_vptocnp(struct vnode **vp, char *buf, size_t *buflen)">vn_vptocnp</a> <code>sys/kern/vfs_cache.c</code></li><li><a href="../../kern/vfs_subr.c.p6.html#fn-3448" data-pop="void vref(struct vnode *vp)">vref</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-3713" data-pop="void vrele(struct vnode *vp)">vrele</a> <code>sys/kern/vfs_subr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1079">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">null_read_pgcache</h3>
+          <div class="function-sig"><code>static int null_read_pgcache(struct vop_read_pgcache_args *ap)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1079">line 1079</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../../kern/vfs_subr.c.p6.html#fn-3448" data-pop="void vref(struct vnode *vp)">vref</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-3713" data-pop="void vrele(struct vnode *vp)">vrele</a> <code>sys/kern/vfs_subr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1101">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">null_advlock</h3>
+          <div class="function-sig"><code>static int null_advlock(struct vop_advlock_args *ap)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1101">line 1101</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../../kern/vfs_subr.c.p6.html#fn-3448" data-pop="void vref(struct vnode *vp)">vref</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-3713" data-pop="void vrele(struct vnode *vp)">vrele</a> <code>sys/kern/vfs_subr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1127">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">null_vput_pair</h3>
+          <div class="function-sig"><code>static int null_vput_pair(struct vop_vput_pair_args *ap)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1127">line 1127</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Avoid standard bypass, since lower dvp and vp could be no longer valid after <a class="ref sym-ref" href="../../kern/vfs_subr.c.p7.html#fn-3727" title="vput" data-pop="function vput&#10;sys/kern/vfs_subr.c:3727&#10;void vput(struct vnode *vp)">vput</a>().</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">11</span></div>
+          <ul><li><a href="null_subr.c.html#fn-189" data-pop="int null_nodeget(struct mount *mp, struct vnode *lowervp, struct vnode **vpp)">null_nodeget</a> <code>sys/fs/nullfs/null_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-4025" data-pop="void vdrop(struct vnode *vp)">vdrop</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p2.html#fn-875" data-pop="int vfs_busy(struct mount *mp, int flags)">vfs_busy</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_mount.c.html#fn-525" data-pop="void vfs_ref(struct mount *mp)">vfs_ref</a> <code>sys/kern/vfs_mount.c</code></li><li><a href="../../kern/vfs_mount.c.p2.html#fn-643" data-pop="void vfs_rel(struct mount *mp)">vfs_rel</a> <code>sys/kern/vfs_mount.c</code></li><li><a href="../../kern/vfs_subr.c.p2.html#fn-953" data-pop="void vfs_unbusy(struct mount *mp)">vfs_unbusy</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p6.html#fn-3385" data-pop="int vget(struct vnode *vp, int flags)">vget</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-3755" data-pop="void vhold(struct vnode *vp)">vhold</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-3727" data-pop="void vput(struct vnode *vp)">vput</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p6.html#fn-3448" data-pop="void vref(struct vnode *vp)">vref</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-3713" data-pop="void vrele(struct vnode *vp)">vrele</a> <code>sys/kern/vfs_subr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1188">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">null_getlowvnode</h3>
+          <div class="function-sig"><code>static int null_getlowvnode(struct vop_getlowvnode_args *ap)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1188">line 1188</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../kern/vfs_vnops.c.p4.html#fn-2087" data-pop="int _vn_lock(struct vnode *vp, int flags, const char *file, int line)">_vn_lock</a> <code>sys/kern/vfs_vnops.c</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-4025" data-pop="void vdrop(struct vnode *vp)">vdrop</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../kern/vfs_subr.c.p7.html#fn-3755" data-pop="void vhold(struct vnode *vp)">vhold</a> <code>sys/kern/vfs_subr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

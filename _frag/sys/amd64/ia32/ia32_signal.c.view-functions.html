@@ -1,0 +1,491 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-95">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">is_seg_val</h3>
+          <div class="function-sig"><code>static bool is_seg_val(uint32_t r)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L95">line 95</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Check that the value r is 16bit, i.e. fits into a segment register.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">4</span></div>
+          <ul><li><a href="ia32_signal.c.html#fn-839" data-pop="int freebsd32_sigreturn(struct thread *td, struct freebsd32_sigreturn_args *uap)">freebsd32_sigreturn</a> <code>sys/amd64/ia32/ia32_signal.c</code></li><li><a href="ia32_signal.c.html#fn-764" data-pop="int freebsd4_freebsd32_sigreturn(struct thread *td, struct freebsd4_freebsd32_sigreturn_args *uap)">freebsd4_freebsd32_sigreturn</a> <code>sys/amd64/ia32/ia32_signal.c</code></li><li><a href="ia32_signal.c.html#fn-207" data-pop="static int ia32_set_mcontext(struct thread *td, struct ia32_mcontext *mcp)">ia32_set_mcontext</a> <code>sys/amd64/ia32/ia32_signal.c</code></li><li><a href="ia32_signal.c.html#fn-705" data-pop="int ofreebsd32_sigreturn(struct thread *td, struct ofreebsd32_sigreturn_args *uap)">ofreebsd32_sigreturn</a> <code>sys/amd64/ia32/ia32_signal.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-101">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ia32_get_fpcontext</h3>
+          <div class="function-sig"><code>static void ia32_get_fpcontext(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, struct <a class="ref sym-ref" href="../../compat/ia32/ia32_signal.h.html#L43" title="ia32_mcontext" data-pop="struct ia32_mcontext&#10;sys/compat/ia32/ia32_signal.h:43&#10;struct ia32_mcontext { ... }&#10;Layout: sizeof 640 B, align 16, 30 fields">ia32_mcontext</a> *mcp, char **xfpusave, size_t *xfpusave_len)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L101">line 101</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Copies the thread's user FPU state into an ia32 mcontext. <a class="ref sym-ref" href="../amd64/fpu.c.html#fn-849" title="fpugetregs" data-pop="function fpugetregs&#10;sys/amd64/amd64/fpu.c:849&#10;int fpugetregs(struct thread *td)">fpugetregs</a>() flushes the live state into the PCB user save area (td_md.md_usr_fpu_save, reached through <a class="ref sym-ref" href="../amd64/vm_machdep.c.html#fn-94" title="get_pcb_user_save_td" data-pop="function get_pcb_user_save_td&#10;sys/amd64/amd64/vm_machdep.c:94&#10;struct savefpu * get_pcb_user_save_td(struct thread *td)">get_pcb_user_save_td</a>() in <a class="ref file-ref" href="../amd64/vm_machdep.c.html">sys/amd64/amd64/vm_machdep.c</a>) and returns who owns it, which <a class="ref sym-ref" href="ia32_signal.c.html#fn-128" title="ia32_set_fpcontext" data-pop="function ia32_set_fpcontext&#10;sys/amd64/ia32/ia32_signal.c:128&#10;static int ia32_set_fpcontext(struct thread *td, struct ia32_mcontext *mcp, char *xfpustate, size_t xfpustate_len)">ia32_set_fpcontext</a>() later interprets. The legacy 512-byte save area is copied into mc_fpstate; when XSAVE is in use and the CPU reports more extended state than sizeof(struct savefpu), the region immediately following the save area is exposed to userspace through mc_xfpustate/mc_xfpustate_len and the <a class="ref sym-ref" href="../../compat/ia32/ia32_signal.h.html#L39" title="_MC_IA32_HASFPXSTATE" data-pop="macro _MC_IA32_HASFPXSTATE&#10;sys/compat/ia32/ia32_signal.h:39&#10;#define _MC_IA32_HASFPXSTATE 0x4">_MC_IA32_HASFPXSTATE</a> flag is set. Callers pass xfpusave == NULL when they do not want the extended state (<a class="ref sym-ref" href="ia32_signal.c.html#fn-154" title="ia32_get_mcontext" data-pop="function ia32_get_mcontext&#10;sys/amd64/ia32/ia32_signal.c:154&#10;static int ia32_get_mcontext(struct thread *td, struct ia32_mcontext *mcp, int flags)">ia32_get_mcontext</a>()) or an output pair when they intend to copy it onto the user stack (<a class="ref sym-ref" href="ia32_signal.c.html#fn-561" title="ia32_sendsig" data-pop="function ia32_sendsig&#10;sys/amd64/ia32/ia32_signal.c:561&#10;void ia32_sendsig(sig_t catcher, ksiginfo_t *ksi, sigset_t *mask)">ia32_sendsig</a>()).</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="ia32_signal.c.html#fn-154" data-pop="static int ia32_get_mcontext(struct thread *td, struct ia32_mcontext *mcp, int flags)">ia32_get_mcontext</a> <code>sys/amd64/ia32/ia32_signal.c</code></li><li><a href="ia32_signal.c.html#fn-561" data-pop="void ia32_sendsig(sig_t catcher, ksiginfo_t *ksi, sigset_t *mask)">ia32_sendsig</a> <code>sys/amd64/ia32/ia32_signal.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../../lib/libc/aarch64/string/bcopy.c.html#fn-10" data-pop="void bcopy(const void *src, void *dst, size_t len)">bcopy</a> <code>lib/libc/aarch64/string/bcopy.c</code></li><li><a href="../amd64/fpu.c.html#fn-498" data-pop="int fpuformat(void)">fpuformat</a> <code>sys/amd64/amd64/fpu.c</code></li><li><a href="../amd64/fpu.c.html#fn-849" data-pop="int fpugetregs(struct thread *td)">fpugetregs</a> <code>sys/amd64/amd64/fpu.c</code></li><li><a href="../amd64/vm_machdep.c.html#fn-94" data-pop="struct savefpu * get_pcb_user_save_td(struct thread *td)">get_pcb_user_save_td</a> <code>sys/amd64/amd64/vm_machdep.c</code></li><li><a href="../../i386/i386/vm_machdep.c.html#fn-88" data-pop="union savefpu * get_pcb_user_save_td(struct thread *td)">get_pcb_user_save_td</a> <code>sys/i386/i386/vm_machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-128">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ia32_set_fpcontext</h3>
+          <div class="function-sig"><code>static int ia32_set_fpcontext(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, struct <a class="ref sym-ref" href="../../compat/ia32/ia32_signal.h.html#L43" title="ia32_mcontext" data-pop="struct ia32_mcontext&#10;sys/compat/ia32/ia32_signal.h:43&#10;struct ia32_mcontext { ... }&#10;Layout: sizeof 640 B, align 16, 30 fields">ia32_mcontext</a> *mcp, char *xfpustate, size_t xfpustate_len)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L128">line 128</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Inverse of <a class="ref sym-ref" href="ia32_signal.c.html#fn-101" title="ia32_get_fpcontext" data-pop="function ia32_get_fpcontext&#10;sys/amd64/ia32/ia32_signal.c:101&#10;static void ia32_get_fpcontext(struct thread *td, struct ia32_mcontext *mcp, char **xfpusave, size_t *xfpusave_len)">ia32_get_fpcontext</a>(): installs a user-supplied FPU state. mc_fpformat must be <a class="ref sym-ref" href="../../x86/include/ucontext.h.html#L73" title="_MC_FPFMT_XMM" data-pop="macro _MC_FPFMT_XMM&#10;sys/x86/include/ucontext.h:73&#10;#define _MC_FPFMT_XMM 0x10002">_MC_FPFMT_XMM</a>, which is what <a class="ref sym-ref" href="../amd64/fpu.c.html#fn-498" title="fpuformat" data-pop="function fpuformat&#10;sys/amd64/amd64/fpu.c:498&#10;int fpuformat(void)">fpuformat</a>() in <a class="ref file-ref" href="../amd64/fpu.c.html">sys/amd64/amd64/fpu.c</a> returns; <a class="ref sym-ref" href="../../x86/include/ucontext.h.html#L71" title="_MC_FPFMT_NODEV" data-pop="macro _MC_FPFMT_NODEV&#10;sys/x86/include/ucontext.h:71&#10;#define _MC_FPFMT_NODEV 0x10000 /* device not present or configured */">_MC_FPFMT_NODEV</a> means there is no FPU to restore and success is reported immediately. mc_ownedfp records who owned the state when it was captured: <a class="ref sym-ref" href="../../x86/include/ucontext.h.html#L75" title="_MC_FPOWNED_NONE" data-pop="macro _MC_FPOWNED_NONE&#10;sys/x86/include/ucontext.h:75&#10;#define _MC_FPOWNED_NONE 0x20000 /* FP state not used */">_MC_FPOWNED_NONE</a> means the captured state is worthless and <a class="ref sym-ref" href="../amd64/exec_machdep.c.html#fn-827" title="fpstate_drop" data-pop="function fpstate_drop&#10;sys/amd64/amd64/exec_machdep.c:827&#10;void fpstate_drop(struct thread *td)">fpstate_drop</a>() merely releases the thread's claim on the hardware, while <a class="ref sym-ref" href="../../x86/include/ucontext.h.html#L76" title="_MC_FPOWNED_FPU" data-pop="macro _MC_FPOWNED_FPU&#10;sys/x86/include/ucontext.h:76&#10;#define _MC_FPOWNED_FPU 0x20001 /* FP state came from FPU */">_MC_FPOWNED_FPU</a> and <a class="ref sym-ref" href="../../x86/include/ucontext.h.html#L77" title="_MC_FPOWNED_PCB" data-pop="macro _MC_FPOWNED_PCB&#10;sys/x86/include/ucontext.h:77&#10;#define _MC_FPOWNED_PCB 0x20002 /* FP state came from PCB */">_MC_FPOWNED_PCB</a> mean the copy in mc_fpstate is valid and is handed to <a class="ref sym-ref" href="../amd64/fpu.c.html#fn-973" title="fpusetregs" data-pop="function fpusetregs&#10;sys/amd64/amd64/fpu.c:973&#10;int fpusetregs(struct thread *td, struct savefpu *addr, char *xfpustate, size_t xfpustate_size)">fpusetregs</a>() together with the optional extended state. Any other value is rejected with EINVAL because it indicates a corrupted or forged mcontext. Called from <a class="ref sym-ref" href="ia32_signal.c.html#fn-207" title="ia32_set_mcontext" data-pop="function ia32_set_mcontext&#10;sys/amd64/ia32/ia32_signal.c:207&#10;static int ia32_set_mcontext(struct thread *td, struct ia32_mcontext *mcp)">ia32_set_mcontext</a>() and <a class="ref sym-ref" href="ia32_signal.c.html#fn-839" title="freebsd32_sigreturn" data-pop="function freebsd32_sigreturn&#10;sys/amd64/ia32/ia32_signal.c:839&#10;int freebsd32_sigreturn(struct thread *td, struct freebsd32_sigreturn_args *uap)">freebsd32_sigreturn</a>().</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="ia32_signal.c.html#fn-839" data-pop="int freebsd32_sigreturn(struct thread *td, struct freebsd32_sigreturn_args *uap)">freebsd32_sigreturn</a> <code>sys/amd64/ia32/ia32_signal.c</code></li><li><a href="ia32_signal.c.html#fn-207" data-pop="static int ia32_set_mcontext(struct thread *td, struct ia32_mcontext *mcp)">ia32_set_mcontext</a> <code>sys/amd64/ia32/ia32_signal.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../amd64/exec_machdep.c.html#fn-827" data-pop="void fpstate_drop(struct thread *td)">fpstate_drop</a> <code>sys/amd64/amd64/exec_machdep.c</code></li><li><a href="../amd64/fpu.c.html#fn-973" data-pop="int fpusetregs(struct thread *td, struct savefpu *addr, char *xfpustate, size_t xfpustate_size)">fpusetregs</a> <code>sys/amd64/amd64/fpu.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-154">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ia32_get_mcontext</h3>
+          <div class="function-sig"><code>static int ia32_get_mcontext(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, struct <a class="ref sym-ref" href="../../compat/ia32/ia32_signal.h.html#L43" title="ia32_mcontext" data-pop="struct ia32_mcontext&#10;sys/compat/ia32/ia32_signal.h:43&#10;struct ia32_mcontext { ... }&#10;Layout: sizeof 640 B, align 16, 30 fields">ia32_mcontext</a> *mcp, int flags)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L154">line 154</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Get machine context.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="ia32_signal.c.html#fn-267" data-pop="int freebsd32_getcontext(struct thread *td, struct freebsd32_getcontext_args *uap)">freebsd32_getcontext</a> <code>sys/amd64/ia32/ia32_signal.c</code></li><li><a href="ia32_signal.c.html#fn-307" data-pop="int freebsd32_swapcontext(struct thread *td, struct freebsd32_swapcontext_args *uap)">freebsd32_swapcontext</a> <code>sys/amd64/ia32/ia32_signal.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">7</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../../../lib/libc/aarch64/string/bzero.c.html#fn-10" data-pop="void bzero(void *b, size_t len)">bzero</a> <code>lib/libc/aarch64/string/bzero.c</code></li><li><a href="ia32_signal.c.html#fn-101" data-pop="static void ia32_get_fpcontext(struct thread *td, struct ia32_mcontext *mcp, char **xfpusave, size_t *xfpusave_len)">ia32_get_fpcontext</a> <code>sys/amd64/ia32/ia32_signal.c</code></li><li><a href="../../kern/kern_sig.c.p2.html#fn-749" data-pop="int sigonstack(size_t sp)">sigonstack</a> <code>sys/kern/kern_sig.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-207">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ia32_set_mcontext</h3>
+          <div class="function-sig"><code>static int ia32_set_mcontext(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, struct <a class="ref sym-ref" href="../../compat/ia32/ia32_signal.h.html#L43" title="ia32_mcontext" data-pop="struct ia32_mcontext&#10;sys/compat/ia32/ia32_signal.h:43&#10;struct ia32_mcontext { ... }&#10;Layout: sizeof 640 B, align 16, 30 fields">ia32_mcontext</a> *mcp)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L207">line 207</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Set machine context. However, we don't set any but the user modifiable flags, and we won't touch the cs selector.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="ia32_signal.c.html#fn-286" data-pop="int freebsd32_setcontext(struct thread *td, struct freebsd32_setcontext_args *uap)">freebsd32_setcontext</a> <code>sys/amd64/ia32/ia32_signal.c</code></li><li><a href="ia32_signal.c.html#fn-307" data-pop="int freebsd32_swapcontext(struct thread *td, struct freebsd32_swapcontext_args *uap)">freebsd32_swapcontext</a> <code>sys/amd64/ia32/ia32_signal.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">8</span></div>
+          <ul><li><a href="../../powerpc/powerpc/copyinout.c.html#fn-198" data-pop="int REMAP(copyin)(const void *udaddr, void *kaddr, size_t len)">REMAP</a> <code>sys/powerpc/powerpc/copyinout.c</code></li><li><a href="../../i386/i386/copyout.c.html#fn-202" data-pop="int copyin(const void *udaddr, void *kaddr, size_t len)">copyin</a> <code>sys/i386/i386/copyout.c</code></li><li><a href="../amd64/fpu.c.html#fn-1270" data-pop="struct savefpu * fpu_save_area_alloc(void)">fpu_save_area_alloc</a> <code>sys/amd64/amd64/fpu.c</code></li><li><a href="../../riscv/riscv/fpe.c.html#fn-155" data-pop="struct fpreg * fpu_save_area_alloc(void)">fpu_save_area_alloc</a> <code>sys/riscv/riscv/fpe.c</code></li><li><a href="../amd64/fpu.c.html#fn-1277" data-pop="void fpu_save_area_free(struct savefpu *fsa)">fpu_save_area_free</a> <code>sys/amd64/amd64/fpu.c</code></li><li><a href="../../riscv/riscv/fpe.c.html#fn-162" data-pop="void fpu_save_area_free(struct fpreg *fsa)">fpu_save_area_free</a> <code>sys/riscv/riscv/fpe.c</code></li><li><a href="ia32_signal.c.html#fn-128" data-pop="static int ia32_set_fpcontext(struct thread *td, struct ia32_mcontext *mcp, char *xfpustate, size_t xfpustate_len)">ia32_set_fpcontext</a> <code>sys/amd64/ia32/ia32_signal.c</code></li><li><a href="ia32_signal.c.html#fn-95" data-pop="static bool is_seg_val(uint32_t r)">is_seg_val</a> <code>sys/amd64/ia32/ia32_signal.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-267">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">freebsd32_getcontext</h3>
+          <div class="function-sig"><code>int freebsd32_getcontext(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, struct <a class="ref sym-ref" href="../../compat/freebsd32/freebsd32_proto.h.html#L342" title="freebsd32_getcontext_args" data-pop="struct freebsd32_getcontext_args&#10;sys/compat/freebsd32/freebsd32_proto.h:342&#10;struct freebsd32_getcontext_args { ... }&#10;Layout: sizeof 8 B, align 8, 3 fields">freebsd32_getcontext_args</a> *uap)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L267">line 267</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>32-bit getcontext(2). Fills a kernel stack copy of struct <a class="ref sym-ref" href="../../compat/ia32/ia32_signal.h.html#L80" title="ia32_ucontext" data-pop="struct ia32_ucontext&#10;sys/compat/ia32/ia32_signal.h:80&#10;struct ia32_ucontext { ... }&#10;Layout: sizeof 704 B, align 16, 6 fields">ia32_ucontext</a>, zeroed first so that no stale kernel stack data is exposed to userspace, captures the machine context with <a class="ref sym-ref" href="../../sys/ucontext.h.html#L68" title="GET_MC_CLEAR_RET" data-pop="macro GET_MC_CLEAR_RET&#10;sys/sys/ucontext.h:68&#10;#define GET_MC_CLEAR_RET 1">GET_MC_CLEAR_RET</a> and the current signal mask under the process lock, then copies out only <a class="ref sym-ref" href="ia32_signal.c.html#L264" title="UC_COPY_SIZE" data-pop="macro UC_COPY_SIZE&#10;sys/amd64/ia32/ia32_signal.c:264&#10;#define UC_COPY_SIZE offsetof(struct ia32_ucontext, uc_link)">UC_COPY_SIZE</a> bytes. A NULL destination pointer is reported as EINVAL rather than being passed to <a class="ref sym-ref" href="../../sys/systm.h.html#L326" title="copyout" data-pop="macro copyout&#10;sys/sys/systm.h:326&#10;#define copyout(k, u, l) SAN_INTERCEPTOR(copyout)((k), (u), (l))">copyout</a>().</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../compat/freebsd32/freebsd32_proto.h.html#L777"><code>sys/compat/freebsd32/freebsd32_proto.h:777</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">7</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../../../lib/libc/aarch64/string/bzero.c.html#fn-10" data-pop="void bzero(void *b, size_t len)">bzero</a> <code>lib/libc/aarch64/string/bzero.c</code></li><li><a href="../../i386/i386/copyout.c.html#fn-237" data-pop="int copyout(const void *kaddr, void *udaddr, size_t len)">copyout</a> <code>sys/i386/i386/copyout.c</code></li><li><a href="ia32_signal.c.html#fn-154" data-pop="static int ia32_get_mcontext(struct thread *td, struct ia32_mcontext *mcp, int flags)">ia32_get_mcontext</a> <code>sys/amd64/ia32/ia32_signal.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-286">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">freebsd32_setcontext</h3>
+          <div class="function-sig"><code>int freebsd32_setcontext(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, struct <a class="ref sym-ref" href="../../compat/freebsd32/freebsd32_proto.h.html#L345" title="freebsd32_setcontext_args" data-pop="struct freebsd32_setcontext_args&#10;sys/compat/freebsd32/freebsd32_proto.h:345&#10;struct freebsd32_setcontext_args { ... }&#10;Layout: sizeof 8 B, align 8, 3 fields">freebsd32_setcontext_args</a> *uap)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L286">line 286</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>32-bit setcontext(2). Copies the context in, applies the machine context with <a class="ref sym-ref" href="ia32_signal.c.html#fn-207" title="ia32_set_mcontext" data-pop="function ia32_set_mcontext&#10;sys/amd64/ia32/ia32_signal.c:207&#10;static int ia32_set_mcontext(struct thread *td, struct ia32_mcontext *mcp)">ia32_set_mcontext</a>() and then replaces the signal mask via <a class="ref sym-ref" href="../../kern/kern_sig.c.p2.html#fn-1132" title="kern_sigprocmask" data-pop="function kern_sigprocmask&#10;sys/kern/kern_sig.c:1132&#10;int kern_sigprocmask(struct thread *td, int how, sigset_t *set, sigset_t *oset, int flags)">kern_sigprocmask</a>(<a class="ref sym-ref" href="../../sys/signal.h.html#L470" title="SIG_SETMASK" data-pop="macro SIG_SETMASK&#10;sys/sys/signal.h:470&#10;#define SIG_SETMASK 3 /* set specified signal set */">SIG_SETMASK</a>). The EJUSTRETURN return value is the kernel convention for 'the trapframe has already been rewritten, do not install a return value' -- see <a class="ref sym-ref" href="../amd64/vm_machdep.c.html#fn-563" title="cpu_set_syscall_retval" data-pop="function cpu_set_syscall_retval&#10;sys/amd64/amd64/vm_machdep.c:563&#10;void cpu_set_syscall_retval(struct thread *td, int error)">cpu_set_syscall_retval</a>() in <a class="ref file-ref" href="../amd64/vm_machdep.c.html">sys/amd64/amd64/vm_machdep.c</a> -- so the thread resumes at the new %rip instead of returning from the system call.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../compat/freebsd32/freebsd32_proto.h.html#L778"><code>sys/compat/freebsd32/freebsd32_proto.h:778</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../powerpc/powerpc/copyinout.c.html#fn-198" data-pop="int REMAP(copyin)(const void *udaddr, void *kaddr, size_t len)">REMAP</a> <code>sys/powerpc/powerpc/copyinout.c</code></li><li><a href="../../i386/i386/copyout.c.html#fn-202" data-pop="int copyin(const void *udaddr, void *kaddr, size_t len)">copyin</a> <code>sys/i386/i386/copyout.c</code></li><li><a href="ia32_signal.c.html#fn-207" data-pop="static int ia32_set_mcontext(struct thread *td, struct ia32_mcontext *mcp)">ia32_set_mcontext</a> <code>sys/amd64/ia32/ia32_signal.c</code></li><li><a href="../../kern/kern_sig.c.p2.html#fn-1132" data-pop="int kern_sigprocmask(struct thread *td, int how, sigset_t *set, sigset_t *oset, int flags)">kern_sigprocmask</a> <code>sys/kern/kern_sig.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-307">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">freebsd32_swapcontext</h3>
+          <div class="function-sig"><code>int freebsd32_swapcontext(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, struct <a class="ref sym-ref" href="../../compat/freebsd32/freebsd32_proto.h.html#L348" title="freebsd32_swapcontext_args" data-pop="struct freebsd32_swapcontext_args&#10;sys/compat/freebsd32/freebsd32_proto.h:348&#10;struct freebsd32_swapcontext_args { ... }&#10;Layout: sizeof 16 B, align 8, 6 fields">freebsd32_swapcontext_args</a> *uap)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L307">line 307</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>32-bit swapcontext(3): the current context is copied out to uap-&gt;oucp first, then the new context is copied in from uap-&gt;ucp and applied. Both halves use <a class="ref sym-ref" href="ia32_signal.c.html#L264" title="UC_COPY_SIZE" data-pop="macro UC_COPY_SIZE&#10;sys/amd64/ia32/ia32_signal.c:264&#10;#define UC_COPY_SIZE offsetof(struct ia32_ucontext, uc_link)">UC_COPY_SIZE</a> so that uc_link survives in both directions. If the copyout fails the copyin is skipped and the error returned, leaving the thread's machine state untouched.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../compat/freebsd32/freebsd32_proto.h.html#L779"><code>sys/compat/freebsd32/freebsd32_proto.h:779</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="../../compat/freebsd32/freebsd32_sysent.c.html#L493"><code>sys/compat/freebsd32/freebsd32_sysent.c:493</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">11</span></div>
+          <ul><li><a href="../../powerpc/powerpc/copyinout.c.html#fn-198" data-pop="int REMAP(copyin)(const void *udaddr, void *kaddr, size_t len)">REMAP</a> <code>sys/powerpc/powerpc/copyinout.c</code></li><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../../../lib/libc/aarch64/string/bzero.c.html#fn-10" data-pop="void bzero(void *b, size_t len)">bzero</a> <code>lib/libc/aarch64/string/bzero.c</code></li><li><a href="../../i386/i386/copyout.c.html#fn-202" data-pop="int copyin(const void *udaddr, void *kaddr, size_t len)">copyin</a> <code>sys/i386/i386/copyout.c</code></li><li><a href="../../i386/i386/copyout.c.html#fn-237" data-pop="int copyout(const void *kaddr, void *udaddr, size_t len)">copyout</a> <code>sys/i386/i386/copyout.c</code></li><li><a href="ia32_signal.c.html#fn-154" data-pop="static int ia32_get_mcontext(struct thread *td, struct ia32_mcontext *mcp, int flags)">ia32_get_mcontext</a> <code>sys/amd64/ia32/ia32_signal.c</code></li><li><a href="ia32_signal.c.html#fn-207" data-pop="static int ia32_set_mcontext(struct thread *td, struct ia32_mcontext *mcp)">ia32_set_mcontext</a> <code>sys/amd64/ia32/ia32_signal.c</code></li><li><a href="../../kern/kern_sig.c.p2.html#fn-1132" data-pop="int kern_sigprocmask(struct thread *td, int how, sigset_t *set, sigset_t *oset, int flags)">kern_sigprocmask</a> <code>sys/kern/kern_sig.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-348">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ia32_osendsig</h3>
+          <div class="function-sig"><code>static void ia32_osendsig(<a class="ref sym-ref" href="../../sys/signal.h.html#L406" title="sig_t" data-pop="typedef sig_t&#10;sys/sys/signal.h:406&#10;typedef __sighandler_t *sig_t;&#10;Canonical: void (*)(int) (sizeof 8 B, align 8 B)">sig_t</a> catcher, <a class="ref sym-ref" href="../../sys/signalvar.h.html#L217" title="ksiginfo_t" data-pop="typedef ksiginfo_t&#10;sys/sys/signalvar.h:217&#10;typedef struct ksiginfo { TAILQ_ENTRY(ksiginfo) ksi_link; siginfo_t ksi_info; int ksi_flags; struct sigqueue *ksi_sigq; } ksiginfo_t;&#10;Canonical: struct ksiginfo (sizeof 112 B, align 8 B)">ksiginfo_t</a> *ksi, <a class="ref sym-ref" href="../../sys/poll.h.html#L107" title="sigset_t" data-pop="typedef sigset_t&#10;sys/sys/poll.h:107&#10;typedef __sigset_t sigset_t;&#10;Alias: sigset_t → __sigset_t">sigset_t</a> *mask)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L348">line 348</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>COMPAT_43 signal delivery for 32-bit binaries. Builds a struct <a class="ref sym-ref" href="../../compat/ia32/ia32_signal.h.html#L177" title="ia32_osigframe" data-pop="struct ia32_osigframe&#10;sys/compat/ia32/ia32_signal.h:177&#10;struct ia32_osigframe { ... }">ia32_osigframe</a> on the user stack and arranges for the thread to enter the osigcode trampoline in the 32-bit vdso, which calls the handler with the old 4.3-style arguments and then invokes <a class="ref sym-ref" href="../../kern/kern_sig.c.p2.html#fn-1044" title="osigreturn" data-pop="function osigreturn&#10;sys/kern/kern_sig.c:1044&#10;int osigreturn(struct thread *td, struct osigreturn_args *uap)">osigreturn</a>(). Selected from <a class="ref sym-ref" href="ia32_signal.c.html#fn-561" title="ia32_sendsig" data-pop="function ia32_sendsig&#10;sys/amd64/ia32/ia32_signal.c:561&#10;void ia32_sendsig(sig_t catcher, ksiginfo_t *ksi, sigset_t *mask)">ia32_sendsig</a>() when the signal is a member of psp-&gt;ps_osigset, the set maintained by the <a class="ref sym-ref" href="../../kern/kern_sig.c.p2.html#fn-1010" title="osigaction" data-pop="function osigaction&#10;sys/kern/kern_sig.c:1010&#10;int osigaction(struct thread *td, struct osigaction_args *uap)">osigaction</a>() compatibility path. Entry contract: the process lock and psp-&gt;ps_mtx are held; both are dropped before <a class="ref sym-ref" href="../../sys/systm.h.html#L326" title="copyout" data-pop="macro copyout&#10;sys/sys/systm.h:326&#10;#define copyout(k, u, l) SAN_INTERCEPTOR(copyout)((k), (u), (l))">copyout</a>() (which may sleep and fault) and reacquired before returning, matching the expectations of <a class="ref sym-ref" href="../../kern/kern_sig.c.p6.html#fn-3488" title="postsig" data-pop="function postsig&#10;sys/kern/kern_sig.c:3488&#10;int postsig(int sig)">postsig</a>() and <a class="ref sym-ref" href="../../kern/kern_sig.c.p4.html#fn-2143" title="trapsignal" data-pop="function trapsignal&#10;sys/kern/kern_sig.c:2143&#10;void trapsignal(struct thread *td, ksiginfo_t *ksi)">trapsignal</a>() in <a class="ref file-ref" href="../../kern/kern_sig.c.html">sys/kern/kern_sig.c</a>.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="ia32_signal.c.html#fn-561" data-pop="void ia32_sendsig(sig_t catcher, ksiginfo_t *ksi, sigset_t *mask)">ia32_sendsig</a> <code>sys/amd64/ia32/ia32_signal.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">7</span></div>
+          <ul><li><a href="../../../lib/libc/aarch64/string/bzero.c.html#fn-10" data-pop="void bzero(void *b, size_t len)">bzero</a> <code>lib/libc/aarch64/string/bzero.c</code></li><li><a href="../../i386/i386/copyout.c.html#fn-237" data-pop="int copyout(const void *kaddr, void *udaddr, size_t len)">copyout</a> <code>sys/i386/i386/copyout.c</code></li><li><a href="../../../lib/libstdthreads/mtx.c.html#fn-72" data-pop="int mtx_lock(mtx_t *mtx)">mtx_lock</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="../../../lib/libstdthreads/mtx.c.html#fn-109" data-pop="int mtx_unlock(mtx_t *mtx)">mtx_unlock</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li><li><a href="../../kern/kern_ucoredump.c.html#fn-136" data-pop="void sigexit(struct thread *td, int sig)">sigexit</a> <code>sys/kern/kern_ucoredump.c</code></li><li><a href="../../kern/kern_sig.c.p2.html#fn-749" data-pop="int sigonstack(size_t sp)">sigonstack</a> <code>sys/kern/kern_sig.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-450">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">freebsd4_ia32_sendsig</h3>
+          <div class="function-sig"><code>static void freebsd4_ia32_sendsig(<a class="ref sym-ref" href="../../sys/signal.h.html#L406" title="sig_t" data-pop="typedef sig_t&#10;sys/sys/signal.h:406&#10;typedef __sighandler_t *sig_t;&#10;Canonical: void (*)(int) (sizeof 8 B, align 8 B)">sig_t</a> catcher, <a class="ref sym-ref" href="../../sys/signalvar.h.html#L217" title="ksiginfo_t" data-pop="typedef ksiginfo_t&#10;sys/sys/signalvar.h:217&#10;typedef struct ksiginfo { TAILQ_ENTRY(ksiginfo) ksi_link; siginfo_t ksi_info; int ksi_flags; struct sigqueue *ksi_sigq; } ksiginfo_t;&#10;Canonical: struct ksiginfo (sizeof 112 B, align 8 B)">ksiginfo_t</a> *ksi, <a class="ref sym-ref" href="../../sys/poll.h.html#L107" title="sigset_t" data-pop="typedef sigset_t&#10;sys/sys/poll.h:107&#10;typedef __sigset_t sigset_t;&#10;Alias: sigset_t → __sigset_t">sigset_t</a> *mask)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L450">line 450</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>COMPAT_FREEBSD4 signal delivery for 32-bit binaries. Structurally identical to <a class="ref sym-ref" href="ia32_signal.c.html#fn-561" title="ia32_sendsig" data-pop="function ia32_sendsig&#10;sys/amd64/ia32/ia32_signal.c:561&#10;void ia32_sendsig(sig_t catcher, ksiginfo_t *ksi, sigset_t *mask)">ia32_sendsig</a>() but builds a struct <a class="ref sym-ref" href="../../compat/ia32/ia32_signal.h.html#L150" title="ia32_freebsd4_sigframe" data-pop="struct ia32_freebsd4_sigframe&#10;sys/compat/ia32/ia32_signal.h:150&#10;struct ia32_freebsd4_sigframe { ... }">ia32_freebsd4_sigframe</a> with the older ucontext layout and jumps to the freebsd4 variant of the sigcode trampoline. Selected from <a class="ref sym-ref" href="ia32_signal.c.html#fn-561" title="ia32_sendsig" data-pop="function ia32_sendsig&#10;sys/amd64/ia32/ia32_signal.c:561&#10;void ia32_sendsig(sig_t catcher, ksiginfo_t *ksi, sigset_t *mask)">ia32_sendsig</a>() when the signal is in psp-&gt;ps_freebsd4, the set maintained by <a class="ref sym-ref" href="../../kern/kern_sig.c.p2.html#fn-981" title="freebsd4_sigaction" data-pop="function freebsd4_sigaction&#10;sys/kern/kern_sig.c:981&#10;int freebsd4_sigaction(struct thread *td, struct freebsd4_sigaction_args *uap)">freebsd4_sigaction</a>(). The kernel <a class="ref sym-ref" href="../../sys/signal.h.html#L247" title="siginfo_t" data-pop="typedef siginfo_t&#10;sys/sys/signal.h:247&#10;typedef struct __siginfo { int si_signo; /* signal number */ int si_errno; /* errno association */ /* * Cause of signal, one of the SI_ macros or signal-specific * values, i.e. one of the FPE_... values for SIGFPE. This * value is equiva...&#10;Canonical: struct __siginfo (sizeof 80 B, align 8 B)">siginfo_t</a> is converted once up front by <a class="ref sym-ref" href="../../compat/freebsd32/freebsd32_misc.c.p6.html#fn-3378" title="siginfo_to_siginfo32" data-pop="function siginfo_to_siginfo32&#10;sys/compat/freebsd32/freebsd32_misc.c:3378&#10;void siginfo_to_siginfo32(const siginfo_t *src, struct __siginfo32 *dst)">siginfo_to_siginfo32</a>() in <a class="ref file-ref" href="../../compat/freebsd32/freebsd32_misc.c.html">sys/compat/freebsd32/freebsd32_misc.c</a> so that the 64-bit structure is presented in the 32-bit layout.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="ia32_signal.c.html#fn-561" data-pop="void ia32_sendsig(sig_t catcher, ksiginfo_t *ksi, sigset_t *mask)">ia32_sendsig</a> <code>sys/amd64/ia32/ia32_signal.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">8</span></div>
+          <ul><li><a href="../../../lib/libc/aarch64/string/bzero.c.html#fn-10" data-pop="void bzero(void *b, size_t len)">bzero</a> <code>lib/libc/aarch64/string/bzero.c</code></li><li><a href="../../i386/i386/copyout.c.html#fn-237" data-pop="int copyout(const void *kaddr, void *udaddr, size_t len)">copyout</a> <code>sys/i386/i386/copyout.c</code></li><li><a href="../../../lib/libstdthreads/mtx.c.html#fn-72" data-pop="int mtx_lock(mtx_t *mtx)">mtx_lock</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="../../../lib/libstdthreads/mtx.c.html#fn-109" data-pop="int mtx_unlock(mtx_t *mtx)">mtx_unlock</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li><li><a href="../../kern/kern_ucoredump.c.html#fn-136" data-pop="void sigexit(struct thread *td, int sig)">sigexit</a> <code>sys/kern/kern_ucoredump.c</code></li><li><a href="../../compat/freebsd32/freebsd32_misc.c.p6.html#fn-3378" data-pop="void siginfo_to_siginfo32(const siginfo_t *src, struct __siginfo32 *dst)">siginfo_to_siginfo32</a> <code>sys/compat/freebsd32/freebsd32_misc.c</code></li><li><a href="../../kern/kern_sig.c.p2.html#fn-749" data-pop="int sigonstack(size_t sp)">sigonstack</a> <code>sys/kern/kern_sig.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-561">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ia32_sendsig</h3>
+          <div class="function-sig"><code>void ia32_sendsig(<a class="ref sym-ref" href="../../sys/signal.h.html#L406" title="sig_t" data-pop="typedef sig_t&#10;sys/sys/signal.h:406&#10;typedef __sighandler_t *sig_t;&#10;Canonical: void (*)(int) (sizeof 8 B, align 8 B)">sig_t</a> catcher, <a class="ref sym-ref" href="../../sys/signalvar.h.html#L217" title="ksiginfo_t" data-pop="typedef ksiginfo_t&#10;sys/sys/signalvar.h:217&#10;typedef struct ksiginfo { TAILQ_ENTRY(ksiginfo) ksi_link; siginfo_t ksi_info; int ksi_flags; struct sigqueue *ksi_sigq; } ksiginfo_t;&#10;Canonical: struct ksiginfo (sizeof 112 B, align 8 B)">ksiginfo_t</a> *ksi, <a class="ref sym-ref" href="../../sys/poll.h.html#L107" title="sigset_t" data-pop="typedef sigset_t&#10;sys/sys/poll.h:107&#10;typedef __sigset_t sigset_t;&#10;Alias: sigset_t → __sigset_t">sigset_t</a> *mask)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L561">line 561</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>The sv_sendsig hook for 32-bit FreeBSD binaries, called by <a class="ref sym-ref" href="../../kern/kern_sig.c.p6.html#fn-3488" title="postsig" data-pop="function postsig&#10;sys/kern/kern_sig.c:3488&#10;int postsig(int sig)">postsig</a>() and <a class="ref sym-ref" href="../../kern/kern_sig.c.p4.html#fn-2143" title="trapsignal" data-pop="function trapsignal&#10;sys/kern/kern_sig.c:2143&#10;void trapsignal(struct thread *td, ksiginfo_t *ksi)">trapsignal</a>() in <a class="ref file-ref" href="../../kern/kern_sig.c.html">sys/kern/kern_sig.c</a> with the process lock and p_sigacts-&gt;ps_mtx held. It converts the kernel <a class="ref sym-ref" href="../../sys/signalvar.h.html#L217" title="ksiginfo_t" data-pop="typedef ksiginfo_t&#10;sys/sys/signalvar.h:217&#10;typedef struct ksiginfo { TAILQ_ENTRY(ksiginfo) ksi_link; siginfo_t ksi_info; int ksi_flags; struct sigqueue *ksi_sigq; } ksiginfo_t;&#10;Canonical: struct ksiginfo (sizeof 112 B, align 8 B)">ksiginfo_t</a> to the 32-bit layout, dispatches to the COMPAT_43 or COMPAT_FREEBSD4 delivery routine when the handler was registered through those compatibility interfaces, and otherwise builds a struct <a class="ref sym-ref" href="../../compat/ia32/ia32_signal.h.html#L160" title="ia32_sigframe" data-pop="struct ia32_sigframe&#10;sys/compat/ia32/ia32_signal.h:160&#10;struct ia32_sigframe { ... }">ia32_sigframe</a> containing an ia32 ucontext. The frame is placed either at the top of the thread's alternate signal stack or just below the current user %rsp, the trapframe is then rewritten so the next return to user mode enters the sigcode trampoline at <a class="ref sym-ref" href="../../sys/exec.h.html#L84" title="PROC_SIGCODE" data-pop="macro PROC_SIGCODE&#10;sys/sys/exec.h:84&#10;#define PROC_SIGCODE(p) \">PROC_SIGCODE</a>(p) with 32-bit user selectors, and <a class="ref sym-ref" href="../include/pcb.h.html#L79" title="PCB_FULL_IRET" data-pop="macro PCB_FULL_IRET&#10;sys/amd64/include/pcb.h:79&#10;#define PCB_FULL_IRET 0x0001 /* full iret is required */">PCB_FULL_IRET</a> forces doreti to reload the full segment state.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../compat/ia32/ia32_signal.h.html#L188"><code>sys/compat/ia32/ia32_signal.h:188</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="../../kern/imgact_aout.c.html#L126"><code>sys/kern/imgact_aout.c:126</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">16</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../../../lib/libc/aarch64/string/bzero.c.html#fn-10" data-pop="void bzero(void *b, size_t len)">bzero</a> <code>lib/libc/aarch64/string/bzero.c</code></li><li><a href="../../i386/i386/copyout.c.html#fn-237" data-pop="int copyout(const void *kaddr, void *udaddr, size_t len)">copyout</a> <code>sys/i386/i386/copyout.c</code></li><li><a href="../amd64/exec_machdep.c.html#fn-827" data-pop="void fpstate_drop(struct thread *td)">fpstate_drop</a> <code>sys/amd64/amd64/exec_machdep.c</code></li><li><a href="ia32_signal.c.html#fn-450" data-pop="static void freebsd4_ia32_sendsig(sig_t catcher, ksiginfo_t *ksi, sigset_t *mask)">freebsd4_ia32_sendsig</a> <code>sys/amd64/ia32/ia32_signal.c</code></li><li><a href="ia32_signal.c.html#fn-101" data-pop="static void ia32_get_fpcontext(struct thread *td, struct ia32_mcontext *mcp, char **xfpusave, size_t *xfpusave_len)">ia32_get_fpcontext</a> <code>sys/amd64/ia32/ia32_signal.c</code></li><li><a href="ia32_signal.c.html#fn-348" data-pop="static void ia32_osendsig(sig_t catcher, ksiginfo_t *ksi, sigset_t *mask)">ia32_osendsig</a> <code>sys/amd64/ia32/ia32_signal.c</code></li><li><a href="../../../lib/libstdthreads/mtx.c.html#fn-72" data-pop="int mtx_lock(mtx_t *mtx)">mtx_lock</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="../../../lib/libstdthreads/mtx.c.html#fn-109" data-pop="int mtx_unlock(mtx_t *mtx)">mtx_unlock</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li><li><a href="../../kern/kern_ucoredump.c.html#fn-136" data-pop="void sigexit(struct thread *td, int sig)">sigexit</a> <code>sys/kern/kern_ucoredump.c</code></li><li><a href="../../compat/freebsd32/freebsd32_misc.c.p6.html#fn-3378" data-pop="void siginfo_to_siginfo32(const siginfo_t *src, struct __siginfo32 *dst)">siginfo_to_siginfo32</a> <code>sys/compat/freebsd32/freebsd32_misc.c</code></li><li><a href="../../kern/kern_sig.c.p2.html#fn-749" data-pop="int sigonstack(size_t sp)">sigonstack</a> <code>sys/kern/kern_sig.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-705">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ofreebsd32_sigreturn</h3>
+          <div class="function-sig"><code>int ofreebsd32_sigreturn(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, struct <a class="ref sym-ref" href="../../compat/freebsd32/freebsd32_proto.h.html#L869" title="ofreebsd32_sigreturn_args" data-pop="struct ofreebsd32_sigreturn_args&#10;sys/compat/freebsd32/freebsd32_proto.h:869&#10;struct ofreebsd32_sigreturn_args { ... }">ofreebsd32_sigreturn_args</a> *uap)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L705">line 705</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>COMPAT_43 sigreturn for 32-bit binaries, the counterpart of <a class="ref sym-ref" href="ia32_signal.c.html#fn-348" title="ia32_osendsig" data-pop="function ia32_osendsig&#10;sys/amd64/ia32/ia32_signal.c:348&#10;static void ia32_osendsig(sig_t catcher, ksiginfo_t *ksi, sigset_t *mask)">ia32_osendsig</a>(). It copies in the struct <a class="ref sym-ref" href="../../compat/ia32/ia32_signal.h.html#L122" title="ia32_osigcontext" data-pop="struct ia32_osigcontext&#10;sys/compat/ia32/ia32_signal.h:122&#10;struct ia32_osigcontext { ... }&#10;Layout: sizeof 84 B, align 4, 21 fields">ia32_osigcontext</a> left by the osigcode trampoline and validates it before restoring anything: <a class="ref sym-ref" href="../include/frame.h.html#L49" title="EFL_SECURE" data-pop="macro EFL_SECURE&#10;sys/amd64/include/frame.h:49&#10;#define EFL_SECURE(ef, oef) ((((ef) ^ (oef)) &amp; ~PSL_USERCHANGE) == 0)">EFL_SECURE</a>() rejects attempts to set privileged or reserved rflags bits, <a class="ref sym-ref" href="ia32_signal.c.html#fn-95" title="is_seg_val" data-pop="function is_seg_val&#10;sys/amd64/ia32/ia32_signal.c:95&#10;static bool is_seg_val(uint32_t r)">is_seg_val</a>() rejects selectors that cannot be 16-bit user segments, and <a class="ref sym-ref" href="../include/frame.h.html#L48" title="CS_SECURE" data-pop="macro CS_SECURE&#10;sys/amd64/include/frame.h:48&#10;#define CS_SECURE(cs) (ISPL(cs) == SEL_UPL)">CS_SECURE</a>() rejects a valid privileged %cs. A rejected %cs is reported to the process as a protection fault with trapsignal(SIGBUS/BUS_OBJERR/T_PROTFLT) before returning EINVAL, so a buggy or hostile handler cannot escape into kernel mode. On success the trapframe is overwritten, the alternate stack state is reconciled with sc_onstack, the mask is restored with the COMPAT_43 <a class="ref sym-ref" href="../../sys/signalvar.h.html#L342" title="SIGPROCMASK_OLD" data-pop="macro SIGPROCMASK_OLD&#10;sys/sys/signalvar.h:342&#10;#define SIGPROCMASK_OLD 0x0001">SIGPROCMASK_OLD</a> semantics, and EJUSTRETURN makes the kernel resume at the restored %rip.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../i386/i386/copyout.c.html#fn-202" data-pop="int copyin(const void *udaddr, void *kaddr, size_t len)">copyin</a> <code>sys/i386/i386/copyout.c</code></li><li><a href="ia32_signal.c.html#fn-95" data-pop="static bool is_seg_val(uint32_t r)">is_seg_val</a> <code>sys/amd64/ia32/ia32_signal.c</code></li><li><a href="../../kern/kern_sig.c.p2.html#fn-1132" data-pop="int kern_sigprocmask(struct thread *td, int how, sigset_t *set, sigset_t *oset, int flags)">kern_sigprocmask</a> <code>sys/kern/kern_sig.c</code></li><li><a href="../../kern/kern_sig.c.p4.html#fn-2143" data-pop="void trapsignal(struct thread *td, ksiginfo_t *ksi)">trapsignal</a> <code>sys/kern/kern_sig.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-764">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">freebsd4_freebsd32_sigreturn</h3>
+          <div class="function-sig"><code>int freebsd4_freebsd32_sigreturn(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, struct <a class="ref sym-ref" href="../../compat/freebsd32/freebsd32_proto.h.html#L961" title="freebsd4_freebsd32_sigreturn_args" data-pop="struct freebsd4_freebsd32_sigreturn_args&#10;sys/compat/freebsd32/freebsd32_proto.h:961&#10;struct freebsd4_freebsd32_sigreturn_args { ... }">freebsd4_freebsd32_sigreturn_args</a> *uap)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L764">line 764</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>COMPAT_FREEBSD4 sigreturn for 32-bit binaries, the counterpart of <a class="ref sym-ref" href="ia32_signal.c.html#fn-450" title="freebsd4_ia32_sendsig" data-pop="function freebsd4_ia32_sendsig&#10;sys/amd64/ia32/ia32_signal.c:450&#10;static void freebsd4_ia32_sendsig(sig_t catcher, ksiginfo_t *ksi, sigset_t *mask)">freebsd4_ia32_sendsig</a>(). It follows the same validation ladder as <a class="ref sym-ref" href="ia32_signal.c.html#fn-839" title="freebsd32_sigreturn" data-pop="function freebsd32_sigreturn&#10;sys/amd64/ia32/ia32_signal.c:839&#10;int freebsd32_sigreturn(struct thread *td, struct freebsd32_sigreturn_args *uap)">freebsd32_sigreturn</a>() -- copyin, <a class="ref sym-ref" href="../include/frame.h.html#L49" title="EFL_SECURE" data-pop="macro EFL_SECURE&#10;sys/amd64/include/frame.h:49&#10;#define EFL_SECURE(ef, oef) ((((ef) ^ (oef)) &amp; ~PSL_USERCHANGE) == 0)">EFL_SECURE</a> on rflags, <a class="ref sym-ref" href="ia32_signal.c.html#fn-95" title="is_seg_val" data-pop="function is_seg_val&#10;sys/amd64/ia32/ia32_signal.c:95&#10;static bool is_seg_val(uint32_t r)">is_seg_val</a> on %cs and %ss, <a class="ref sym-ref" href="../include/frame.h.html#L48" title="CS_SECURE" data-pop="macro CS_SECURE&#10;sys/amd64/include/frame.h:48&#10;#define CS_SECURE(cs) (ISPL(cs) == SEL_UPL)">CS_SECURE</a> on %cs with a SIGBUS trap on failure -- but the state comes from struct <a class="ref sym-ref" href="../../compat/ia32/ia32_signal.h.html#L114" title="ia32_freebsd4_ucontext" data-pop="struct ia32_freebsd4_ucontext&#10;sys/compat/ia32/ia32_signal.h:114&#10;struct ia32_freebsd4_ucontext { ... }&#10;Layout: sizeof 324 B, align 4, 5 fields">ia32_freebsd4_ucontext</a> and there is no extended FPU state to restore. Each rejection is logged with <a class="ref sym-ref" href="../../kern/subr_prf.c.html#fn-165" title="uprintf" data-pop="function uprintf&#10;sys/kern/subr_prf.c:165&#10;int uprintf(const char *fmt, ...)&#10;Attributes: UnexposedAttr">uprintf</a>() naming the process, which is useful when diagnosing miscompiled or hand-written signal trampolines.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../i386/i386/copyout.c.html#fn-202" data-pop="int copyin(const void *udaddr, void *kaddr, size_t len)">copyin</a> <code>sys/i386/i386/copyout.c</code></li><li><a href="ia32_signal.c.html#fn-95" data-pop="static bool is_seg_val(uint32_t r)">is_seg_val</a> <code>sys/amd64/ia32/ia32_signal.c</code></li><li><a href="../../kern/kern_sig.c.p2.html#fn-1132" data-pop="int kern_sigprocmask(struct thread *td, int how, sigset_t *set, sigset_t *oset, int flags)">kern_sigprocmask</a> <code>sys/kern/kern_sig.c</code></li><li><a href="../../kern/kern_sig.c.p4.html#fn-2143" data-pop="void trapsignal(struct thread *td, ksiginfo_t *ksi)">trapsignal</a> <code>sys/kern/kern_sig.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-165" data-pop="int uprintf(const char *fmt, ...)">uprintf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-839">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">freebsd32_sigreturn</h3>
+          <div class="function-sig"><code>int freebsd32_sigreturn(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, struct <a class="ref sym-ref" href="../../compat/freebsd32/freebsd32_proto.h.html#L339" title="freebsd32_sigreturn_args" data-pop="struct freebsd32_sigreturn_args&#10;sys/compat/freebsd32/freebsd32_proto.h:339&#10;struct freebsd32_sigreturn_args { ... }&#10;Layout: sizeof 8 B, align 8, 3 fields">freebsd32_sigreturn_args</a> *uap)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L839">line 839</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>The sigreturn(2) system call for 32-bit FreeBSD binaries and the counterpart of <a class="ref sym-ref" href="ia32_signal.c.html#fn-561" title="ia32_sendsig" data-pop="function ia32_sendsig&#10;sys/amd64/ia32/ia32_signal.c:561&#10;void ia32_sendsig(sig_t catcher, ksiginfo_t *ksi, sigset_t *mask)">ia32_sendsig</a>(). It copies in the struct <a class="ref sym-ref" href="../../compat/ia32/ia32_signal.h.html#L80" title="ia32_ucontext" data-pop="struct ia32_ucontext&#10;sys/compat/ia32/ia32_signal.h:80&#10;struct ia32_ucontext { ... }&#10;Layout: sizeof 704 B, align 16, 6 fields">ia32_ucontext</a> written by the sigcode trampoline, validates the rflags, the %cs and %ss selectors and the advertised extended FPU state length, restores the FPU through <a class="ref sym-ref" href="ia32_signal.c.html#fn-128" title="ia32_set_fpcontext" data-pop="function ia32_set_fpcontext&#10;sys/amd64/ia32/ia32_signal.c:128&#10;static int ia32_set_fpcontext(struct thread *td, struct ia32_mcontext *mcp, char *xfpustate, size_t xfpustate_len)">ia32_set_fpcontext</a>(), then overwrites the trapframe with the saved registers and restores the signal mask. EJUSTRETURN is returned so that the kernel resumes at the restored %rip rather than returning from the system call. Every rejection path is a potential attack surface, so the checks are ordered from cheapest to most informative and the failures are logged with <a class="ref sym-ref" href="../../kern/subr_prf.c.html#fn-165" title="uprintf" data-pop="function uprintf&#10;sys/kern/subr_prf.c:165&#10;int uprintf(const char *fmt, ...)&#10;Attributes: UnexposedAttr">uprintf</a>().</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../compat/freebsd32/freebsd32_proto.h.html#L776"><code>sys/compat/freebsd32/freebsd32_proto.h:776</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">11</span></div>
+          <ul><li><a href="../../powerpc/powerpc/copyinout.c.html#fn-198" data-pop="int REMAP(copyin)(const void *udaddr, void *kaddr, size_t len)">REMAP</a> <code>sys/powerpc/powerpc/copyinout.c</code></li><li><a href="../../i386/i386/copyout.c.html#fn-202" data-pop="int copyin(const void *udaddr, void *kaddr, size_t len)">copyin</a> <code>sys/i386/i386/copyout.c</code></li><li><a href="../amd64/fpu.c.html#fn-1270" data-pop="struct savefpu * fpu_save_area_alloc(void)">fpu_save_area_alloc</a> <code>sys/amd64/amd64/fpu.c</code></li><li><a href="../../riscv/riscv/fpe.c.html#fn-155" data-pop="struct fpreg * fpu_save_area_alloc(void)">fpu_save_area_alloc</a> <code>sys/riscv/riscv/fpe.c</code></li><li><a href="../amd64/fpu.c.html#fn-1277" data-pop="void fpu_save_area_free(struct savefpu *fsa)">fpu_save_area_free</a> <code>sys/amd64/amd64/fpu.c</code></li><li><a href="../../riscv/riscv/fpe.c.html#fn-162" data-pop="void fpu_save_area_free(struct fpreg *fsa)">fpu_save_area_free</a> <code>sys/riscv/riscv/fpe.c</code></li><li><a href="ia32_signal.c.html#fn-128" data-pop="static int ia32_set_fpcontext(struct thread *td, struct ia32_mcontext *mcp, char *xfpustate, size_t xfpustate_len)">ia32_set_fpcontext</a> <code>sys/amd64/ia32/ia32_signal.c</code></li><li><a href="ia32_signal.c.html#fn-95" data-pop="static bool is_seg_val(uint32_t r)">is_seg_val</a> <code>sys/amd64/ia32/ia32_signal.c</code></li><li><a href="../../kern/kern_sig.c.p2.html#fn-1132" data-pop="int kern_sigprocmask(struct thread *td, int how, sigset_t *set, sigset_t *oset, int flags)">kern_sigprocmask</a> <code>sys/kern/kern_sig.c</code></li><li><a href="../../kern/kern_sig.c.p4.html#fn-2143" data-pop="void trapsignal(struct thread *td, ksiginfo_t *ksi)">trapsignal</a> <code>sys/kern/kern_sig.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-165" data-pop="int uprintf(const char *fmt, ...)">uprintf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-950">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ia32_setregs</h3>
+          <div class="function-sig"><code>void ia32_setregs(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, struct <a class="ref sym-ref" href="../../sys/imgact.h.html#L58" title="image_params" data-pop="struct image_params&#10;sys/sys/imgact.h:58&#10;struct image_params { ... }&#10;Layout: sizeof 240 B, align 8, 36 fields">image_params</a> *imgp, uintptr_t <a class="ref sym-ref" href="../../sys/_stack.h.html#L34" title="stack" data-pop="struct stack&#10;sys/sys/_stack.h:34&#10;struct stack { ... }&#10;Layout: sizeof 152 B, align 8, 2 fields">stack</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L950">line 950</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Clear registers on exec</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../compat/ia32/ia32_signal.h.html#L189"><code>sys/compat/ia32/ia32_signal.h:189</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="../../kern/imgact_aout.c.html#L139"><code>sys/kern/imgact_aout.c:139</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">8</span></div>
+          <ul><li><a href="../../../lib/libc/aarch64/string/bzero.c.html#fn-10" data-pop="void bzero(void *b, size_t len)">bzero</a> <code>lib/libc/aarch64/string/bzero.c</code></li><li><a href="../amd64/machdep.c.p4.html#fn-1892" data-pop="void clear_pcb_flags(struct pcb *pcb, const u_int flags)">clear_pcb_flags</a> <code>sys/amd64/amd64/machdep.c</code></li><li><a href="../amd64/exec_machdep.c.html#fn-410" data-pop="void exec_splitlock(struct thread *td)">exec_splitlock</a> <code>sys/amd64/amd64/exec_machdep.c</code></li><li><a href="../amd64/exec_machdep.c.html#fn-827" data-pop="void fpstate_drop(struct thread *td)">fpstate_drop</a> <code>sys/amd64/amd64/exec_machdep.c</code></li><li><a href="ia32_syscall.c.html#fn-270" data-pop="int setup_lcall_gate(void)">setup_lcall_gate</a> <code>sys/amd64/ia32/ia32_syscall.c</code></li><li><a href="../amd64/sys_machdep.c.html#fn-626" data-pop="void user_ldt_free(struct thread *td)">user_ldt_free</a> <code>sys/amd64/amd64/sys_machdep.c</code></li><li><a href="../../i386/i386/sys_machdep.c.html#fn-478" data-pop="void user_ldt_free(struct thread *td)">user_ldt_free</a> <code>sys/i386/i386/sys_machdep.c</code></li><li><a href="../amd64/exec_machdep.c.html#fn-386" data-pop="void x86_clear_dbregs(struct pcb *pcb)">x86_clear_dbregs</a> <code>sys/amd64/amd64/exec_machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

@@ -1,0 +1,448 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-139">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">amd64_init_sysvecs</h3>
+          <div class="function-sig"><code>static void amd64_init_sysvecs(void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L139">line 139</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="elf_machdep.c.html#fn-139" title="amd64_init_sysvecs" data-pop="function amd64_init_sysvecs&#10;sys/amd64/amd64/elf_machdep.c:139&#10;static void amd64_init_sysvecs(void *arg)">amd64_init_sysvecs</a>() is the SI_SUB_EXEC initializer that finishes setting up the native sysentvecs. It first applies the <a class="ref sym-ref" href="initcpu.c.html#L53" title="hw_lower_amd64_sharedpage" data-pop="variable hw_lower_amd64_sharedpage&#10;sys/amd64/amd64/initcpu.c:53&#10;int hw_lower_amd64_sharedpage;">hw_lower_amd64_sharedpage</a> adjustment to the LA48 layout, then hands a sysvec to <a class="ref sym-ref" href="../../kern/kern_sharedpage.c.html#fn-302" title="exec_sysvec_init" data-pop="function exec_sysvec_init&#10;sys/kern/kern_sharedpage.c:302&#10;void exec_sysvec_init(void *param)">exec_sysvec_init</a>() in <a class="ref file-ref" href="../../kern/kern_sharedpage.c.html">sys/kern/kern_sharedpage.c</a>, which attaches the shared page object, copies the vDSO image into it and fills in sv_shared_page_obj, sv_vdso_offset and sv_sigcode_offset. When la57 is set, the LA57 sysvec is initialised first and <a class="ref sym-ref" href="../../kern/kern_sharedpage.c.html#fn-375" title="exec_sysvec_init_secondary" data-pop="function exec_sysvec_init_secondary&#10;sys/kern/kern_sharedpage.c:375&#10;void exec_sysvec_init_secondary(struct sysentvec *sv, struct sysentvec *sv2)">exec_sysvec_init_secondary</a>(&amp;la57, &amp;la48) then copies sv_shared_page_obj, sv_sigcode_offset, sv_vdso_offset, sv_timekeep_offset and sv_fxrng_gen_offset from the LA57 sysvec into the LA48 one, so both ABIs map the same physical page; note that sv_shared_page_base is not copied, so each sysvec keeps its own base address. When la57 is clear only the LA48 sysvec is initialised.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="elf_machdep.c.html#L150"><code>sys/amd64/amd64/elf_machdep.c:150</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="elf_machdep.c.html#fn-153" data-pop="void amd64_lower_shared_page(struct sysentvec *sv)">amd64_lower_shared_page</a> <code>sys/amd64/amd64/elf_machdep.c</code></li><li><a href="../../kern/kern_sharedpage.c.html#fn-302" data-pop="void exec_sysvec_init(void *param)">exec_sysvec_init</a> <code>sys/kern/kern_sharedpage.c</code></li><li><a href="../../kern/kern_sharedpage.c.html#fn-375" data-pop="void exec_sysvec_init_secondary(struct sysentvec *sv, struct sysentvec *sv2)">exec_sysvec_init_secondary</a> <code>sys/kern/kern_sharedpage.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-153">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">amd64_lower_shared_page</h3>
+          <div class="function-sig"><code>void amd64_lower_shared_page(struct <a class="ref sym-ref" href="../../sys/sysent.h.html#L101" title="sysentvec" data-pop="struct sysentvec&#10;sys/sys/sysent.h:101&#10;struct sysentvec { ... }&#10;Layout: sizeof 416 B, align 8, 52 fields">sysentvec</a> *sv)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L153">line 153</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="elf_machdep.c.html#fn-153" title="amd64_lower_shared_page" data-pop="function amd64_lower_shared_page&#10;sys/amd64/amd64/elf_machdep.c:153&#10;void amd64_lower_shared_page(struct sysentvec *sv)">amd64_lower_shared_page</a>() shifts the top-of-user-address-space constants of a sysentvec down by one page when the <a class="ref sym-ref" href="initcpu.c.html#L53" title="hw_lower_amd64_sharedpage" data-pop="variable hw_lower_amd64_sharedpage&#10;sys/amd64/amd64/initcpu.c:53&#10;int hw_lower_amd64_sharedpage;">hw_lower_amd64_sharedpage</a> tunable is set, placing the shared page (and therefore the vDSO) one page below the very top of the user address space instead of flush against it. sv_maxuser, sv_shared_page_base, sv_usrstack and sv_psstrings are all moved by the same <a class="ref sym-ref" href="../include/param.h.html#L93" title="PAGE_SIZE" data-pop="macro PAGE_SIZE&#10;sys/amd64/include/param.h:93&#10;#define PAGE_SIZE (1&lt;&lt;PAGE_SHIFT) /* bytes/page */">PAGE_SIZE</a> so the relative layout is preserved and the user stack still sits directly below the shared page. It is called from <a class="ref sym-ref" href="elf_machdep.c.html#fn-139" title="amd64_init_sysvecs" data-pop="function amd64_init_sysvecs&#10;sys/amd64/amd64/elf_machdep.c:139&#10;static void amd64_init_sysvecs(void *arg)">amd64_init_sysvecs</a>() before <a class="ref sym-ref" href="../../kern/kern_sharedpage.c.html#fn-302" title="exec_sysvec_init" data-pop="function exec_sysvec_init&#10;sys/kern/kern_sharedpage.c:302&#10;void exec_sysvec_init(void *param)">exec_sysvec_init</a>() and from <a class="ref sym-ref" href="../linux/linux_sysvec.c.html#fn-741" title="linux_exec_sysvec_init" data-pop="function linux_exec_sysvec_init&#10;sys/amd64/linux/linux_sysvec.c:741&#10;static void linux_exec_sysvec_init(void *param)">linux_exec_sysvec_init</a>() in <a class="ref file-ref" href="../linux/linux_sysvec.c.html">sys/amd64/linux/linux_sysvec.c</a> for the Linux sysentvec. The change must be made before the sysvec is published, because these values define the address space layout of every process that uses it.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../include/md_var.h.html#L75"><code>sys/amd64/include/md_var.h:75</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="elf_machdep.c.html#fn-139" data-pop="static void amd64_init_sysvecs(void *arg)">amd64_init_sysvecs</a> <code>sys/amd64/amd64/elf_machdep.c</code></li><li><a href="../linux/linux_sysvec.c.html#fn-741" data-pop="static void linux_exec_sysvec_init(void *param)">linux_exec_sysvec_init</a> <code>sys/amd64/linux/linux_sysvec.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-164">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">freebsd_brand_info_la57_img_compat</h3>
+          <div class="function-sig"><code>static bool freebsd_brand_info_la57_img_compat(const struct <a class="ref sym-ref" href="../../sys/imgact.h.html#L58" title="image_params" data-pop="struct image_params&#10;sys/sys/imgact.h:58&#10;struct image_params { ... }&#10;Layout: sizeof 240 B, align 8, 36 fields">image_params</a> *imgp, const int32_t *osrel __unused, const uint32_t *fctl0)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          <span class="pill attr-pill" title="Clang attribute">__unused</span>
+          <a class="pill pill-link" href="#L164">line 164</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="elf_machdep.c.html#fn-164" title="freebsd_brand_info_la57_img_compat" data-pop="function freebsd_brand_info_la57_img_compat&#10;sys/amd64/amd64/elf_machdep.c:164&#10;static bool freebsd_brand_info_la57_img_compat(const struct image_params *imgp, const int32_t *osrel __unused, const uint32_t *fctl0)&#10;Attributes: __unused">freebsd_brand_info_la57_img_compat</a>() is the header_supported() callback of the LA57 brand entry. The ELF image activator calls it for each candidate brand to decide whether that brand may claim the image being executed, and the first brand that accepts wins, which is why the LA57 entry is inserted before the LA48 one. osrel is unused. fctl0 points at the NT_FREEBSD_FCTL word taken from the image's FreeBSD brand note, or is NULL when the image carries no note. The decision order is: an explicit per-process request for LA57 (<a class="ref sym-ref" href="../include/proc.h.html#L93" title="P_MD_LA57" data-pop="macro P_MD_LA57&#10;sys/amd64/include/proc.h:93&#10;#define P_MD_LA57 0x00000004 /* Request LA57 after exec */">P_MD_LA57</a>, set through <a class="ref sym-ref" href="../../x86/include/procctl.h.html#L36" title="PROC_LA_CTL" data-pop="macro PROC_LA_CTL&#10;sys/x86/include/procctl.h:36&#10;#define PROC_LA_CTL (PROC_PROCCTL_MD_MIN + 2)">PROC_LA_CTL</a>) always wins; an image declaring <a class="ref sym-ref" href="../../sys/elf_common.h.p2.html#L842" title="NT_FREEBSD_FCTL_LA57" data-pop="macro NT_FREEBSD_FCTL_LA57&#10;sys/sys/elf_common.h:842&#10;#define NT_FREEBSD_FCTL_LA57 0x00000040">NT_FREEBSD_FCTL_LA57</a> runs with 5-level paging; an image declaring <a class="ref sym-ref" href="../../sys/elf_common.h.p2.html#L840" title="NT_FREEBSD_FCTL_LA48" data-pop="macro NT_FREEBSD_FCTL_LA48&#10;sys/sys/elf_common.h:840&#10;#define NT_FREEBSD_FCTL_LA48 0x00000010">NT_FREEBSD_FCTL_LA48</a>, or one with no note at all, is handed to the LA48 brand; a process that explicitly requested LA48 is never upgraded; otherwise the machine-wide <a class="ref sym-ref" href="pmap.c.html#L436" title="prefer_uva_la48" data-pop="variable prefer_uva_la48&#10;sys/amd64/amd64/pmap.c:436&#10;int prefer_uva_la48 = 1;">prefer_uva_la48</a> tunable decides the default.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="elf_machdep.c.html#L198"><code>sys/amd64/amd64/elf_machdep.c:198</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-202">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">sysinit_register_elf64_brand_entries</h3>
+          <div class="function-sig"><code>static void sysinit_register_elf64_brand_entries(void *arg __unused)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          <span class="pill attr-pill" title="Clang attribute">__unused</span>
+          <a class="pill pill-link" href="#L202">line 202</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="elf_machdep.c.html#fn-202" title="sysinit_register_elf64_brand_entries" data-pop="function sysinit_register_elf64_brand_entries&#10;sys/amd64/amd64/elf_machdep.c:202&#10;static void sysinit_register_elf64_brand_entries(void *arg __unused)&#10;Attributes: __unused">sysinit_register_elf64_brand_entries</a>() populates the ELF brand list at SI_SUB_EXEC SI_ORDER_FIRST, before any process can be exec'd. The LA57 entry is inserted first so that it gets the first chance to claim an image and can either take it or pass it down to the LA48 entry, as the comment in the body states; when la57 is clear only the LA48 entry is registered and every native image uses the 4-level layout.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="elf_machdep.c.html#L212"><code>sys/amd64/amd64/elf_machdep.c:212</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/imgact_elf.c.html#fn-294" data-pop="int __elfN(insert_brand_entry)(const Elf_Brandinfo *entry)">__elfN</a> <code>sys/kern/imgact_elf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-242">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">elf64_dump_thread</h3>
+          <div class="function-sig"><code>void elf64_dump_thread(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, void *dst, size_t *off)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L242">line 242</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="elf_machdep.c.html#fn-242" title="elf64_dump_thread" data-pop="function elf64_dump_thread&#10;sys/amd64/amd64/elf_machdep.c:242&#10;void elf64_dump_thread(struct thread *td, void *dst, size_t *off)">elf64_dump_thread</a>() emits the <a class="ref sym-ref" href="../../sys/elf_common.h.p2.html#L863" title="NT_X86_XSTATE" data-pop="macro NT_X86_XSTATE&#10;sys/sys/elf_common.h:863&#10;#define NT_X86_XSTATE 0x202 /* x86 XSAVE extended state. */">NT_X86_XSTATE</a> core note holding a thread's extended (XSAVE) processor state, and follows the two-pass protocol used by the core dumper in <a class="ref file-ref" href="../../kern/imgact_elf.c.html">sys/kern/imgact_elf.c</a>: the first pass passes dst == NULL and only computes the note size, returned through *off, and the second pass writes the note into dst. When the CPU has no XSAVE (use_xsave == 0) no note is produced and *off is left at zero. <a class="ref sym-ref" href="fpu.c.html#fn-849" title="fpugetregs" data-pop="function fpugetregs&#10;sys/amd64/amd64/fpu.c:849&#10;int fpugetregs(struct thread *td)">fpugetregs</a>() in <a class="ref file-ref" href="fpu.c.html">sys/amd64/amd64/fpu.c</a> is called first so that the thread's user FPU state is present in the save area returned by <a class="ref sym-ref" href="vm_machdep.c.html#fn-94" title="get_pcb_user_save_td" data-pop="function get_pcb_user_save_td&#10;sys/amd64/amd64/vm_machdep.c:94&#10;struct savefpu * get_pcb_user_save_td(struct thread *td)">get_pcb_user_save_td</a>(); the note payload is <a class="ref sym-ref" href="../../x86/x86/identcpu.c.html#L122" title="cpu_max_ext_state_size" data-pop="variable cpu_max_ext_state_size&#10;sys/x86/x86/identcpu.c:122&#10;u_int cpu_max_ext_state_size;">cpu_max_ext_state_size</a> bytes of that area. After the note is written, the <a class="ref sym-ref" href="../../x86/include/specialreg.h.html#L116" title="XCR0" data-pop="macro XCR0&#10;sys/x86/include/specialreg.h:116&#10;#define XCR0 0 /* XFEATURE_ENABLED_MASK register */">XCR0</a> field inside it is overwritten with the current xsave_mask so that a debugger reading the core can tell which state components are actually present.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../sys/imgact_elf.h.html#L132"><code>sys/sys/imgact_elf.h:132</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../kern/imgact_elf.c.p4.html#fn-2131" data-pop="size_t __elfN(populate_note)(int type, void *src, void *dst, size_t size, void **descp)">__elfN</a> <code>sys/kern/imgact_elf.c</code></li><li><a href="fpu.c.html#fn-849" data-pop="int fpugetregs(struct thread *td)">fpugetregs</a> <code>sys/amd64/amd64/fpu.c</code></li><li><a href="vm_machdep.c.html#fn-94" data-pop="struct savefpu * get_pcb_user_save_td(struct thread *td)">get_pcb_user_save_td</a> <code>sys/amd64/amd64/vm_machdep.c</code></li><li><a href="../../i386/i386/vm_machdep.c.html#fn-88" data-pop="union savefpu * get_pcb_user_save_td(struct thread *td)">get_pcb_user_save_td</a> <code>sys/i386/i386/vm_machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-264">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">elf_is_ifunc_reloc</h3>
+          <div class="function-sig"><code>bool elf_is_ifunc_reloc(Elf_Size r_info)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L264">line 264</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="elf_machdep.c.html#fn-264" title="elf_is_ifunc_reloc" data-pop="function elf_is_ifunc_reloc&#10;sys/amd64/amd64/elf_machdep.c:264&#10;bool elf_is_ifunc_reloc(Elf_Size r_info)">elf_is_ifunc_reloc</a>() reports whether a relocation entry is an <a class="ref sym-ref" href="../../sys/elf_common.h.p3.html#L1719" title="R_X86_64_IRELATIVE" data-pop="macro R_X86_64_IRELATIVE&#10;sys/sys/elf_common.h:1719&#10;#define R_X86_64_IRELATIVE 37">R_X86_64_IRELATIVE</a>, the type used for GNU ifunc resolvers. The generic relocators in <a class="ref file-ref" href="../../kern/link_elf.c.html">sys/kern/link_elf.c</a> (<a class="ref sym-ref" href="../../kern/link_elf.c.p3.html#fn-1484" title="relocate_file1" data-pop="function relocate_file1&#10;sys/kern/link_elf.c:1484&#10;static int relocate_file1(elf_file_t ef, elf_lookup_fn lookup, elf_reloc_fn reloc, bool ifuncs)">relocate_file1</a>()) and <a class="ref file-ref" href="../../kern/link_elf_obj.c.html">sys/kern/link_elf_obj.c</a> use it to split relocation processing into a normal pass and a later ifunc pass, so that resolver functions are only invoked once every symbol they depend on has been relocated.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../sys/linker.h.html#L320"><code>sys/sys/linker.h:320</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="../../kern/link_elf_obj.c.p4.html#fn-1850" data-pop="static int link_elf_reloc_local(linker_file_t lf, bool ifuncs)">link_elf_reloc_local</a> <code>sys/kern/link_elf_obj.c</code></li><li><a href="../../kern/link_elf_obj.c.p3.html#fn-1384" data-pop="static int relocate_file1(elf_file_t ef, bool ifuncs)">relocate_file1</a> <code>sys/kern/link_elf_obj.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-272">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">elf_reloc_internal</h3>
+          <div class="function-sig"><code>static int elf_reloc_internal(<a class="ref sym-ref" href="../../sys/linker.h.html#L48" title="linker_file_t" data-pop="typedef linker_file_t&#10;sys/sys/linker.h:48&#10;typedef struct linker_file* linker_file_t;&#10;Canonical: struct linker_file * (sizeof 8 B, align 8 B)">linker_file_t</a> lf, Elf_Addr relocbase, const void *data, int type, bool late_ifunc, <a class="ref sym-ref" href="../../sys/linker.h.html#L317" title="elf_lookup_fn" data-pop="typedef elf_lookup_fn&#10;sys/sys/linker.h:317&#10;typedef int elf_lookup_fn(linker_file_t, Elf_Size, int, Elf_Addr *);&#10;Canonical: int (struct linker_file *, unsigned long, int, unsigned long *) (sizeof 1 B, align 4 B)">elf_lookup_fn</a> lookup)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L272">line 272</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Process one elf relocation with addend.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">3</span></div>
+          <ul><li><a href="elf_machdep.c.html#fn-396" data-pop="int elf_reloc(linker_file_t lf, Elf_Addr relocbase, const void *data, int type, elf_lookup_fn lookup)">elf_reloc</a> <code>sys/amd64/amd64/elf_machdep.c</code></li><li><a href="elf_machdep.c.html#fn-412" data-pop="int elf_reloc_late(linker_file_t lf, Elf_Addr relocbase, const void *data, int type, elf_lookup_fn lookup)">elf_reloc_late</a> <code>sys/amd64/amd64/elf_machdep.c</code></li><li><a href="elf_machdep.c.html#fn-404" data-pop="int elf_reloc_local(linker_file_t lf, Elf_Addr relocbase, const void *data, int type, elf_lookup_fn lookup)">elf_reloc_local</a> <code>sys/amd64/amd64/elf_machdep.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../kern/link_elf.c.p3.html#fn-1379" data-pop="Elf_Addr elf_relocaddr(linker_file_t lf, Elf_Addr x)">elf_relocaddr</a> <code>sys/kern/link_elf.c</code></li><li><a href="../../../libexec/mknetid/hash.c.html#fn-109" data-pop="struct grouplist *lookup(struct member_entry *table[], char *key)">lookup</a> <code>libexec/mknetid/hash.c</code></li><li><a href="../../contrib/openzfs/lib/libzpool/kernel.c.p2.html#fn-716" data-pop="__attribute__((noreturn)) void panic(const char *fmt, ...)">panic</a> <code>sys/contrib/openzfs/lib/libzpool/kernel.c</code></li><li><a href="../../kern/kern_shutdown.c.p2.html#fn-882" data-pop="void panic(const char *fmt, ...)">panic</a> <code>sys/kern/kern_shutdown.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-396">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">elf_reloc</h3>
+          <div class="function-sig"><code>int elf_reloc(<a class="ref sym-ref" href="../../sys/linker.h.html#L48" title="linker_file_t" data-pop="typedef linker_file_t&#10;sys/sys/linker.h:48&#10;typedef struct linker_file* linker_file_t;&#10;Canonical: struct linker_file * (sizeof 8 B, align 8 B)">linker_file_t</a> lf, Elf_Addr relocbase, const void *data, int type, <a class="ref sym-ref" href="../../sys/linker.h.html#L317" title="elf_lookup_fn" data-pop="typedef elf_lookup_fn&#10;sys/sys/linker.h:317&#10;typedef int elf_lookup_fn(linker_file_t, Elf_Size, int, Elf_Addr *);&#10;Canonical: int (struct linker_file *, unsigned long, int, unsigned long *) (sizeof 1 B, align 4 B)">elf_lookup_fn</a> lookup)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L396">line 396</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="elf_machdep.c.html#fn-396" title="elf_reloc" data-pop="function elf_reloc&#10;sys/amd64/amd64/elf_machdep.c:396&#10;int elf_reloc(linker_file_t lf, Elf_Addr relocbase, const void *data, int type, elf_lookup_fn lookup)">elf_reloc</a>() is the plain relocation entry point used by <a class="ref sym-ref" href="../../kern/link_elf.c.p3.html#fn-1484" title="relocate_file1" data-pop="function relocate_file1&#10;sys/kern/link_elf.c:1484&#10;static int relocate_file1(elf_file_t ef, elf_lookup_fn lookup, elf_reloc_fn reloc, bool ifuncs)">relocate_file1</a>() in <a class="ref file-ref" href="../../kern/link_elf.c.html">sys/kern/link_elf.c</a> and <a class="ref file-ref" href="../../kern/link_elf_obj.c.html">sys/kern/link_elf_obj.c</a>. It is a thin wrapper that passes late_ifunc = false to <a class="ref sym-ref" href="elf_machdep.c.html#fn-272" title="elf_reloc_internal" data-pop="function elf_reloc_internal&#10;sys/amd64/amd64/elf_machdep.c:272&#10;static int elf_reloc_internal(linker_file_t lf, Elf_Addr relocbase, const void *data, int type, bool late_ifunc, elf_lookup_fn lookup)">elf_reloc_internal</a>().</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../sys/linker.h.html#L321"><code>sys/sys/linker.h:321</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../../kern/link_elf_obj.c.p3.html#fn-1384" data-pop="static int relocate_file1(elf_file_t ef, bool ifuncs)">relocate_file1</a> <code>sys/kern/link_elf_obj.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="elf_machdep.c.html#fn-272" data-pop="static int elf_reloc_internal(linker_file_t lf, Elf_Addr relocbase, const void *data, int type, bool late_ifunc, elf_lookup_fn lookup)">elf_reloc_internal</a> <code>sys/amd64/amd64/elf_machdep.c</code></li><li><a href="../../i386/i386/elf_machdep.c.html#fn-172" data-pop="static int elf_reloc_internal(linker_file_t lf, Elf_Addr relocbase, const void *data, int type, elf_lookup_fn lookup, int flags)">elf_reloc_internal</a> <code>sys/i386/i386/elf_machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-404">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">elf_reloc_local</h3>
+          <div class="function-sig"><code>int elf_reloc_local(<a class="ref sym-ref" href="../../sys/linker.h.html#L48" title="linker_file_t" data-pop="typedef linker_file_t&#10;sys/sys/linker.h:48&#10;typedef struct linker_file* linker_file_t;&#10;Canonical: struct linker_file * (sizeof 8 B, align 8 B)">linker_file_t</a> lf, Elf_Addr relocbase, const void *data, int type, <a class="ref sym-ref" href="../../sys/linker.h.html#L317" title="elf_lookup_fn" data-pop="typedef elf_lookup_fn&#10;sys/sys/linker.h:317&#10;typedef int elf_lookup_fn(linker_file_t, Elf_Size, int, Elf_Addr *);&#10;Canonical: int (struct linker_file *, unsigned long, int, unsigned long *) (sizeof 1 B, align 4 B)">elf_lookup_fn</a> lookup)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L404">line 404</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="elf_machdep.c.html#fn-404" title="elf_reloc_local" data-pop="function elf_reloc_local&#10;sys/amd64/amd64/elf_machdep.c:404&#10;int elf_reloc_local(linker_file_t lf, Elf_Addr relocbase, const void *data, int type, elf_lookup_fn lookup)">elf_reloc_local</a>() applies a relocation belonging to the object being loaded, called from <a class="ref sym-ref" href="../../kern/link_elf.c.p4.html#fn-1986" title="link_elf_reloc_local" data-pop="function link_elf_reloc_local&#10;sys/kern/link_elf.c:1986&#10;static void link_elf_reloc_local(linker_file_t lf)">link_elf_reloc_local</a>() in both ELF loaders. It behaves exactly like <a class="ref sym-ref" href="elf_machdep.c.html#fn-396" title="elf_reloc" data-pop="function elf_reloc&#10;sys/amd64/amd64/elf_machdep.c:396&#10;int elf_reloc(linker_file_t lf, Elf_Addr relocbase, const void *data, int type, elf_lookup_fn lookup)">elf_reloc</a>(); the separate entry point exists so that the local and global relocation phases can be distinguished in the loader code.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../sys/linker.h.html#L323"><code>sys/sys/linker.h:323</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="../../kern/link_elf.c.p4.html#fn-1986" data-pop="static void link_elf_reloc_local(linker_file_t lf)">link_elf_reloc_local</a> <code>sys/kern/link_elf.c</code></li><li><a href="../../kern/link_elf_obj.c.p4.html#fn-1850" data-pop="static int link_elf_reloc_local(linker_file_t lf, bool ifuncs)">link_elf_reloc_local</a> <code>sys/kern/link_elf_obj.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="elf_machdep.c.html#fn-272" data-pop="static int elf_reloc_internal(linker_file_t lf, Elf_Addr relocbase, const void *data, int type, bool late_ifunc, elf_lookup_fn lookup)">elf_reloc_internal</a> <code>sys/amd64/amd64/elf_machdep.c</code></li><li><a href="../../i386/i386/elf_machdep.c.html#fn-172" data-pop="static int elf_reloc_internal(linker_file_t lf, Elf_Addr relocbase, const void *data, int type, elf_lookup_fn lookup, int flags)">elf_reloc_internal</a> <code>sys/i386/i386/elf_machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-412">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">elf_reloc_late</h3>
+          <div class="function-sig"><code>int elf_reloc_late(<a class="ref sym-ref" href="../../sys/linker.h.html#L48" title="linker_file_t" data-pop="typedef linker_file_t&#10;sys/sys/linker.h:48&#10;typedef struct linker_file* linker_file_t;&#10;Canonical: struct linker_file * (sizeof 8 B, align 8 B)">linker_file_t</a> lf, Elf_Addr relocbase, const void *data, int type, <a class="ref sym-ref" href="../../sys/linker.h.html#L317" title="elf_lookup_fn" data-pop="typedef elf_lookup_fn&#10;sys/sys/linker.h:317&#10;typedef int elf_lookup_fn(linker_file_t, Elf_Size, int, Elf_Addr *);&#10;Canonical: int (struct linker_file *, unsigned long, int, unsigned long *) (sizeof 1 B, align 4 B)">elf_lookup_fn</a> lookup)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L412">line 412</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="elf_machdep.c.html#fn-412" title="elf_reloc_late" data-pop="function elf_reloc_late&#10;sys/amd64/amd64/elf_machdep.c:412&#10;int elf_reloc_late(linker_file_t lf, Elf_Addr relocbase, const void *data, int type, elf_lookup_fn lookup)">elf_reloc_late</a>() is the ifunc-only variant used by <a class="ref sym-ref" href="../../kern/link_elf.c.p4.html#fn-2107" title="link_elf_late_ireloc" data-pop="function link_elf_late_ireloc&#10;sys/kern/link_elf.c:2107&#10;void link_elf_late_ireloc(void)">link_elf_late_ireloc</a>() in <a class="ref file-ref" href="../../kern/link_elf.c.html">sys/kern/link_elf.c</a>. It passes late_ifunc = true so that <a class="ref sym-ref" href="elf_machdep.c.html#fn-272" title="elf_reloc_internal" data-pop="function elf_reloc_internal&#10;sys/amd64/amd64/elf_machdep.c:272&#10;static int elf_reloc_internal(linker_file_t lf, Elf_Addr relocbase, const void *data, int type, bool late_ifunc, elf_lookup_fn lookup)">elf_reloc_internal</a>() ignores every relocation except <a class="ref sym-ref" href="../../sys/elf_common.h.p3.html#L1719" title="R_X86_64_IRELATIVE" data-pop="macro R_X86_64_IRELATIVE&#10;sys/sys/elf_common.h:1719&#10;#define R_X86_64_IRELATIVE 37">R_X86_64_IRELATIVE</a>.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../sys/linker.h.html#L331"><code>sys/sys/linker.h:331</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="elf_machdep.c.html#fn-272" data-pop="static int elf_reloc_internal(linker_file_t lf, Elf_Addr relocbase, const void *data, int type, bool late_ifunc, elf_lookup_fn lookup)">elf_reloc_internal</a> <code>sys/amd64/amd64/elf_machdep.c</code></li><li><a href="../../i386/i386/elf_machdep.c.html#fn-172" data-pop="static int elf_reloc_internal(linker_file_t lf, Elf_Addr relocbase, const void *data, int type, elf_lookup_fn lookup, int flags)">elf_reloc_internal</a> <code>sys/i386/i386/elf_machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-420">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">elf_cpu_load_file</h3>
+          <div class="function-sig"><code>int elf_cpu_load_file(<a class="ref sym-ref" href="../../sys/linker.h.html#L48" title="linker_file_t" data-pop="typedef linker_file_t&#10;sys/sys/linker.h:48&#10;typedef struct linker_file* linker_file_t;&#10;Canonical: struct linker_file * (sizeof 8 B, align 8 B)">linker_file_t</a> lf __unused)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          <span class="pill attr-pill" title="Clang attribute">__unused</span>
+          <a class="pill pill-link" href="#L420">line 420</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="elf_machdep.c.html#fn-420" title="elf_cpu_load_file" data-pop="function elf_cpu_load_file&#10;sys/amd64/amd64/elf_machdep.c:420&#10;int elf_cpu_load_file(linker_file_t lf __unused)&#10;Attributes: __unused">elf_cpu_load_file</a>() is the machine-dependent hook the generic loaders call after a file has been relocated and before its constructors run, from <a class="ref sym-ref" href="../../kern/link_elf.c.html#fn-392" title="link_elf_link_common_finish" data-pop="function link_elf_link_common_finish&#10;sys/kern/link_elf.c:392&#10;static int link_elf_link_common_finish(linker_file_t lf)">link_elf_link_common_finish</a>() in <a class="ref file-ref" href="../../kern/link_elf.c.html">sys/kern/link_elf.c</a> and from <a class="ref sym-ref" href="../../kern/link_elf.c.p2.html#fn-989" title="link_elf_load_file" data-pop="function link_elf_load_file&#10;sys/kern/link_elf.c:989&#10;static int link_elf_load_file(linker_class_t cls, const char* filename, linker_file_t* result)">link_elf_load_file</a>() and <a class="ref sym-ref" href="../../kern/link_elf.c.p2.html#fn-972" title="link_elf_link_preload_finish" data-pop="function link_elf_link_preload_finish&#10;sys/kern/link_elf.c:972&#10;static int link_elf_link_preload_finish(linker_file_t lf)">link_elf_link_preload_finish</a>() in <a class="ref file-ref" href="../../kern/link_elf_obj.c.html">sys/kern/link_elf_obj.c</a>. amd64 has nothing to do at this point, so it always reports success.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../sys/linker.h.html#L353"><code>sys/sys/linker.h:353</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">3</span></div>
+          <ul><li><a href="../../kern/link_elf.c.html#fn-392" data-pop="static int link_elf_link_common_finish(linker_file_t lf)">link_elf_link_common_finish</a> <code>sys/kern/link_elf.c</code></li><li><a href="../../kern/link_elf_obj.c.p2.html#fn-685" data-pop="static int link_elf_link_preload_finish(linker_file_t lf)">link_elf_link_preload_finish</a> <code>sys/kern/link_elf_obj.c</code></li><li><a href="../../kern/link_elf_obj.c.p2.html#fn-715" data-pop="static int link_elf_load_file(linker_class_t cls, const char *filename, linker_file_t *result)">link_elf_load_file</a> <code>sys/kern/link_elf_obj.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-427">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">elf_cpu_unload_file</h3>
+          <div class="function-sig"><code>int elf_cpu_unload_file(<a class="ref sym-ref" href="../../sys/linker.h.html#L48" title="linker_file_t" data-pop="typedef linker_file_t&#10;sys/sys/linker.h:48&#10;typedef struct linker_file* linker_file_t;&#10;Canonical: struct linker_file * (sizeof 8 B, align 8 B)">linker_file_t</a> lf __unused)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          <span class="pill attr-pill" title="Clang attribute">__unused</span>
+          <a class="pill pill-link" href="#L427">line 427</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="elf_machdep.c.html#fn-427" title="elf_cpu_unload_file" data-pop="function elf_cpu_unload_file&#10;sys/amd64/amd64/elf_machdep.c:427&#10;int elf_cpu_unload_file(linker_file_t lf __unused)&#10;Attributes: __unused">elf_cpu_unload_file</a>() is the matching teardown hook, called from <a class="ref sym-ref" href="../../kern/link_elf.c.p3.html#fn-1397" title="link_elf_unload_file" data-pop="function link_elf_unload_file&#10;sys/kern/link_elf.c:1397&#10;static void link_elf_unload_file(linker_file_t file)">link_elf_unload_file</a>() in both ELF loaders. amd64 keeps no per-module state that needs releasing, so this is a no-op that always succeeds.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../sys/linker.h.html#L354"><code>sys/sys/linker.h:354</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="../../kern/link_elf.c.p3.html#fn-1397" data-pop="static void link_elf_unload_file(linker_file_t file)">link_elf_unload_file</a> <code>sys/kern/link_elf.c</code></li><li><a href="../../kern/link_elf_obj.c.p3.html#fn-1284" data-pop="static void link_elf_unload_file(linker_file_t file)">link_elf_unload_file</a> <code>sys/kern/link_elf_obj.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-434">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">elf_cpu_parse_dynamic</h3>
+          <div class="function-sig"><code>int elf_cpu_parse_dynamic(caddr_t loadbase __unused, Elf_Dyn *dynamic __unused)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          <span class="pill attr-pill" title="Clang attribute">__unused</span>
+          <a class="pill pill-link" href="#L434">line 434</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="elf_machdep.c.html#fn-434" title="elf_cpu_parse_dynamic" data-pop="function elf_cpu_parse_dynamic&#10;sys/amd64/amd64/elf_machdep.c:434&#10;int elf_cpu_parse_dynamic(caddr_t loadbase __unused, Elf_Dyn *dynamic __unused)&#10;Attributes: __unused">elf_cpu_parse_dynamic</a>() is called at the end of <a class="ref sym-ref" href="../../kern/link_elf.c.html#fn-589" title="parse_dynamic" data-pop="function parse_dynamic&#10;sys/kern/link_elf.c:589&#10;static int parse_dynamic(elf_file_t ef)">parse_dynamic</a>() in <a class="ref file-ref" href="../../kern/link_elf.c.html">sys/kern/link_elf.c</a>, after the DT_* entries of an object have been recorded in struct <a class="ref sym-ref" href="../../kern/link_elf.c.html#L77" title="elf_file" data-pop="struct elf_file&#10;sys/kern/link_elf.c:77&#10;struct elf_file { ... }&#10;Layout: sizeof 472 B, align 8, 36 fields">elf_file</a>. amd64 needs no machine-specific dynamic tag processing, so it is a no-op that always succeeds.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../sys/linker.h.html#L355"><code>sys/sys/linker.h:355</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../../kern/link_elf.c.html#fn-589" data-pop="static int parse_dynamic(elf_file_t ef)">parse_dynamic</a> <code>sys/kern/link_elf.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

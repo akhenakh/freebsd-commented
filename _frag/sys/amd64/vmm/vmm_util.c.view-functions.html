@@ -1,0 +1,181 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-37">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vmm_is_hw_supported</h3>
+          <div class="function-sig"><code>bool vmm_is_hw_supported(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L37">line 37</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Answers the single question the VMM module asks at load time: does this CPU implement a hardware virtualization extension that bhyve can drive? <a class="ref sym-ref" href="vmm.c.html#fn-282" title="vmm_modinit" data-pop="function vmm_modinit&#10;sys/amd64/vmm/vmm.c:282&#10;int vmm_modinit(void)">vmm_modinit</a>() in <a class="ref file-ref" href="vmm.c.html">sys/amd64/vmm/vmm.c</a> calls it first and returns ENXIO when it is false, so the module loads but refuses to create VMs on unsupported hardware. The test is purely a vendor identification -- it compares <a class="ref sym-ref" href="../../x86/x86/identcpu.c.html#L110" title="cpu_vendor" data-pop="variable cpu_vendor&#10;sys/x86/x86/identcpu.c:110&#10;char cpu_vendor[20];">cpu_vendor</a> strings and does not examine the firmware enable bits for VT-x or SVM.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vmm_util.h.html#L34"><code>sys/amd64/vmm/vmm_util.h:34</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="vmm.c.html#fn-282" data-pop="int vmm_modinit(void)">vmm_modinit</a> <code>sys/amd64/vmm/vmm.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="vmm_util.c.html#fn-43" data-pop="bool vmm_is_intel(void)">vmm_is_intel</a> <code>sys/amd64/vmm/vmm_util.c</code></li><li><a href="vmm_util.c.html#fn-50" data-pop="bool vmm_is_svm(void)">vmm_is_svm</a> <code>sys/amd64/vmm/vmm_util.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-43">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vmm_is_intel</h3>
+          <div class="function-sig"><code>bool vmm_is_intel(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L43">line 43</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Compares the boot-time vendor string <a class="ref sym-ref" href="../../x86/x86/identcpu.c.html#L110" title="cpu_vendor" data-pop="variable cpu_vendor&#10;sys/x86/x86/identcpu.c:110&#10;char cpu_vendor[20];">cpu_vendor</a> against "GenuineIntel". Three kinds of caller depend on this: <a class="ref sym-ref" href="vmm_util.c.html#fn-37" title="vmm_is_hw_supported" data-pop="function vmm_is_hw_supported&#10;sys/amd64/vmm/vmm_util.c:37&#10;bool vmm_is_hw_supported(void)">vmm_is_hw_supported</a>() above, <a class="ref sym-ref" href="io/iommu.c.html#fn-176" title="iommu_init" data-pop="function iommu_init&#10;sys/amd64/vmm/io/iommu.c:176&#10;static void iommu_init(void)">iommu_init</a>() in <a class="ref file-ref" href="io/iommu.c.html">sys/amd64/vmm/io/iommu.c</a> to select <a class="ref sym-ref" href="intel/vtd.c.html#L767" title="iommu_ops_intel" data-pop="variable iommu_ops_intel&#10;sys/amd64/vmm/intel/vtd.c:767&#10;const struct iommu_ops iommu_ops_intel = { .init = vtd_init, .cleanup = vtd_cleanup, .enable = vtd_enable, .disable = vtd_disable, .create_domain = vtd_create_domain, .destroy_domain = vtd_destroy_domain, .create_mapping = vtd_create_map...">iommu_ops_intel</a>, and <a class="ref sym-ref" href="x86.c.html#fn-77" title="x86_emulate_cpuid" data-pop="function x86_emulate_cpuid&#10;sys/amd64/vmm/x86.c:77&#10;int x86_emulate_cpuid(struct vcpu *vcpu, uint64_t *rax, uint64_t *rbx, uint64_t *rcx, uint64_t *rdx)">x86_emulate_cpuid</a>() in <a class="ref file-ref" href="x86.c.html">sys/amd64/vmm/x86.c</a> to decide which CPUID leaves to synthesize. It also selects the <a class="ref sym-ref" href="../include/vmm.h.html#L201" title="vmm_ops" data-pop="struct vmm_ops&#10;sys/amd64/include/vmm.h:201&#10;struct vmm_ops { ... }&#10;Layout: sizeof 168 B, align 8, 21 fields">vmm_ops</a> function table through the DEFINE_VMMOPS_IFUNC() ifuncs in <a class="ref file-ref" href="vmm.c.html">sys/amd64/vmm/vmm.c</a>. The comparison is repeated on every call rather than cached, so it is cheap but not free; <a class="ref sym-ref" href="../../x86/x86/identcpu.c.html#L110" title="cpu_vendor" data-pop="variable cpu_vendor&#10;sys/x86/x86/identcpu.c:110&#10;char cpu_vendor[20];">cpu_vendor</a> is a fixed-size buffer filled once at boot, so <a class="ref sym-ref" href="../../libkern/strcmp.c.html#fn-42" title="strcmp" data-pop="function strcmp&#10;sys/libkern/strcmp.c:42&#10;int (strcmp)(const char *s1, const char *s2)">strcmp</a>() cannot run past its end.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vmm_util.h.html#L35"><code>sys/amd64/vmm/vmm_util.h:35</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">3</span></div>
+          <ul><li><a href="io/iommu.c.html#fn-176" data-pop="static void iommu_init(void)">iommu_init</a> <code>sys/amd64/vmm/io/iommu.c</code></li><li><a href="vmm_util.c.html#fn-37" data-pop="bool vmm_is_hw_supported(void)">vmm_is_hw_supported</a> <code>sys/amd64/vmm/vmm_util.c</code></li><li><a href="x86.c.html#fn-77" data-pop="int x86_emulate_cpuid(struct vcpu *vcpu, uint64_t *rax, uint64_t *rbx, uint64_t *rcx, uint64_t *rdx)">x86_emulate_cpuid</a> <code>sys/amd64/vmm/x86.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../libkern/strcmp.c.html#fn-42" data-pop="int (strcmp)(const char *s1, const char *s2)">strcmp</a> <code>sys/libkern/strcmp.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-50">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vmm_is_svm</h3>
+          <div class="function-sig"><code>bool vmm_is_svm(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L50">line 50</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>The AMD counterpart of <a class="ref sym-ref" href="vmm_util.c.html#fn-43" title="vmm_is_intel" data-pop="function vmm_is_intel&#10;sys/amd64/vmm/vmm_util.c:43&#10;bool vmm_is_intel(void)">vmm_is_intel</a>(): true when <a class="ref sym-ref" href="../../x86/x86/identcpu.c.html#L110" title="cpu_vendor" data-pop="variable cpu_vendor&#10;sys/x86/x86/identcpu.c:110&#10;char cpu_vendor[20];">cpu_vendor</a> is "AuthenticAMD" or, for Hygon processors that implement the same SVM extension, "HygonGenuine". Used by <a class="ref sym-ref" href="io/iommu.c.html#fn-176" title="iommu_init" data-pop="function iommu_init&#10;sys/amd64/vmm/io/iommu.c:176&#10;static void iommu_init(void)">iommu_init</a>() to select <a class="ref sym-ref" href="amd/amdv.c.html#L118" title="iommu_ops_amd" data-pop="variable iommu_ops_amd&#10;sys/amd64/vmm/amd/amdv.c:118&#10;struct iommu_ops iommu_ops_amd = { amd_iommu_init, amd_iommu_cleanup, amd_iommu_enable, amd_iommu_disable, amd_iommu_create_domain, amd_iommu_destroy_domain, amd_iommu_create_mapping, amd_iommu_remove_mapping, amd_iommu_add_device, amd_i...">iommu_ops_amd</a>, by <a class="ref sym-ref" href="x86.c.html#fn-77" title="x86_emulate_cpuid" data-pop="function x86_emulate_cpuid&#10;sys/amd64/vmm/x86.c:77&#10;int x86_emulate_cpuid(struct vcpu *vcpu, uint64_t *rax, uint64_t *rbx, uint64_t *rcx, uint64_t *rdx)">x86_emulate_cpuid</a>() for the AMD-only CPUID leaves (0x8000_0008, 0x8000_001D, 0x8000_001E, 0x8000_0022), and by the <a class="ref sym-ref" href="../include/vmm.h.html#L201" title="vmm_ops" data-pop="struct vmm_ops&#10;sys/amd64/include/vmm.h:201&#10;struct vmm_ops { ... }&#10;Layout: sizeof 168 B, align 8, 21 fields">vmm_ops</a> ifuncs to pick <a class="ref sym-ref" href="amd/svm.c.p5.html#L2830" title="vmm_ops_amd" data-pop="variable vmm_ops_amd&#10;sys/amd64/vmm/amd/svm.c:2830&#10;const struct vmm_ops vmm_ops_amd = { .modinit = svm_modinit, .modcleanup = svm_modcleanup, .modresume = svm_modresume, .modsuspend = svm_modsuspend, .init = svm_init, .run = svm_run, .cleanup = svm_cleanup, .vcpu_init = svm_vcpu_init, .v...">vmm_ops_amd</a>. Treating Hygon as SVM is what keeps the AMD code paths working on that vendor.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vmm_util.h.html#L36"><code>sys/amd64/vmm/vmm_util.h:36</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">3</span></div>
+          <ul><li><a href="io/iommu.c.html#fn-176" data-pop="static void iommu_init(void)">iommu_init</a> <code>sys/amd64/vmm/io/iommu.c</code></li><li><a href="vmm_util.c.html#fn-37" data-pop="bool vmm_is_hw_supported(void)">vmm_is_hw_supported</a> <code>sys/amd64/vmm/vmm_util.c</code></li><li><a href="x86.c.html#fn-77" data-pop="int x86_emulate_cpuid(struct vcpu *vcpu, uint64_t *rax, uint64_t *rbx, uint64_t *rcx, uint64_t *rdx)">x86_emulate_cpuid</a> <code>sys/amd64/vmm/x86.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../libkern/strcmp.c.html#fn-42" data-pop="int (strcmp)(const char *s1, const char *s2)">strcmp</a> <code>sys/libkern/strcmp.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-57">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vmm_supports_1G_pages</h3>
+          <div class="function-sig"><code>bool vmm_supports_1G_pages(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L57">line 57</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Reports whether the host CPU can back guest physical memory with 1 GiB pages, i.e. whether the nested-paging hierarchy supports a 1 GiB leaf. The feature bit is CPUID leaf 0x8000_0001 EDX bit 26 (PDPE1GB), which both Intel and AMD define, so one test covers both vendors. It returns false both when the leaf is unavailable and when the bit is clear, so a false result only means the host will not offer 1 GiB mappings; it says nothing about how the caller chooses to map memory. No callers are indexed in the current tree, so this is a capability helper exported through <a class="ref file-ref" href="vmm_util.h.html">sys/amd64/vmm/vmm_util.h</a>.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vmm_util.h.html#L37"><code>sys/amd64/vmm/vmm_util.h:37</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../i386/include/cpufunc.h.html#fn-95" data-pop="static __inline void do_cpuid(u_int ax, u_int *p)">do_cpuid</a> <code>sys/i386/include/cpufunc.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-79">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dump_trapframe</h3>
+          <div class="function-sig"><code>void dump_trapframe(struct <a class="ref sym-ref" href="../../x86/include/frame.h.html#L49" title="trapframe" data-pop="struct trapframe&#10;sys/x86/include/frame.h:49&#10;struct trapframe { ... }&#10;Layout: sizeof 192 B, align 8, 32 fields">trapframe</a> *tf)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L79">line 79</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Debugging helper that prints every field of a struct trapframe: the general-purpose registers in the order the entry code saves them, the trap metadata, the interrupt frame, and finally the segment selectors. It is not part of the normal VM-exit path -- no callers are indexed in the tree -- and exists so that a developer can dump a trapframe from the debugger or from ad-hoc code. Because the field list is written out by hand, a change to struct trapframe in <a class="ref file-ref" href="../include/frame.h.html">sys/amd64/include/frame.h</a> should be reflected here.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="vmm_util.h.html#L39"><code>sys/amd64/vmm/vmm_util.h:39</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

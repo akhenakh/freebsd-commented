@@ -1,0 +1,543 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-67">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm_spi_printr</h3>
+          <div class="function-sig"><code>static void bcm_spi_printr(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L67">line 67</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Debug-only register dump, compiled only when the kernel configuration defines BCM_SPI_DEBUG. It is called twice from <a class="ref sym-ref" href="bcm2835_spi.c.html#fn-240" title="bcm_spi_attach" data-pop="function bcm_spi_attach&#10;sys/arm/broadcom/bcm2835/bcm2835_spi.c:240&#10;static int bcm_spi_attach(device_t dev)">bcm_spi_attach</a>() (before and after the FIFO-clearing write) so that the effect of the reset can be seen. The "%b" conversion with an octal bit-field string prints the named bits of <a class="ref sym-ref" href="bcm2835_spireg.h.html#L34" title="SPI_CS" data-pop="macro SPI_CS&#10;sys/arm/broadcom/bcm2835/bcm2835_spireg.h:34&#10;#define SPI_CS 0x00">SPI_CS</a>; the clock divider is decoded the same way <a class="ref sym-ref" href="bcm2835_spi.c.html#fn-113" title="bcm_spi_clock_proc" data-pop="function bcm_spi_clock_proc&#10;sys/arm/broadcom/bcm2835/bcm2835_spi.c:113&#10;static int bcm_spi_clock_proc(SYSCTL_HANDLER_ARGS)">bcm_spi_clock_proc</a>() does it, treating a zero divider field as 65536. <a class="ref sym-ref" href="bcm2835_spireg.h.html#L65" title="SPI_DC" data-pop="macro SPI_DC&#10;sys/arm/broadcom/bcm2835/bcm2835_spireg.h:65&#10;#define SPI_DC 0x14">SPI_DC</a> is decoded field by field to show the RX/TX panic and request thresholds.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="bcm2835_spi.c.html#fn-240" data-pop="static int bcm_spi_attach(device_t dev)">bcm_spi_attach</a> <code>sys/arm/broadcom/bcm2835/bcm2835_spi.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-100">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm_spi_modifyreg</h3>
+          <div class="function-sig"><code>static void bcm_spi_modifyreg(struct <a class="ref sym-ref" href="bcm2835_spivar.h.html#L33" title="bcm_spi_softc" data-pop="struct bcm_spi_softc&#10;sys/arm/broadcom/bcm2835/bcm2835_spivar.h:33&#10;struct bcm_spi_softc { ... }">bcm_spi_softc</a> *sc, uint32_t off, uint32_t mask, uint32_t value)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L100">line 100</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Read-modify-write helper for a controller register: clear the bits named by mask, OR in value, and write the result back. Because several control bits in <a class="ref sym-ref" href="bcm2835_spireg.h.html#L34" title="SPI_CS" data-pop="macro SPI_CS&#10;sys/arm/broadcom/bcm2835/bcm2835_spireg.h:34&#10;#define SPI_CS 0x00">SPI_CS</a> share one register (chip select, TA, interrupt enables, CPOL/CPHA, FIFO clears), almost every state change in this driver goes through here rather than a bare <a class="ref sym-ref" href="bcm2835_spivar.h.html#L52" title="BCM_SPI_WRITE" data-pop="macro BCM_SPI_WRITE&#10;sys/arm/broadcom/bcm2835/bcm2835_spivar.h:52&#10;#define BCM_SPI_WRITE(_sc, _off, _val) \">BCM_SPI_WRITE</a>(). The <a class="ref sym-ref" href="../../../sys/mutex.h.html#L463" title="mtx_assert" data-pop="macro mtx_assert&#10;sys/sys/mutex.h:463&#10;#define mtx_assert(m, what) \">mtx_assert</a>() documents the locking contract: sc-&gt;sc_mtx must already be held, which it is both in <a class="ref sym-ref" href="bcm2835_spi.c.html#fn-370" title="bcm_spi_intr" data-pop="function bcm_spi_intr&#10;sys/arm/broadcom/bcm2835/bcm2835_spi.c:370&#10;static void bcm_spi_intr(void *arg)">bcm_spi_intr</a>() and in <a class="ref sym-ref" href="bcm2835_spi.c.html#fn-403" title="bcm_spi_transfer" data-pop="function bcm_spi_transfer&#10;sys/arm/broadcom/bcm2835/bcm2835_spi.c:403&#10;static int bcm_spi_transfer(device_t dev, device_t child, struct spi_command *cmd)">bcm_spi_transfer</a>().</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="bcm2835_spi.c.html#fn-370" data-pop="static void bcm_spi_intr(void *arg)">bcm_spi_intr</a> <code>sys/arm/broadcom/bcm2835/bcm2835_spi.c</code></li><li><a href="bcm2835_spi.c.html#fn-403" data-pop="static int bcm_spi_transfer(device_t dev, device_t child, struct spi_command *cmd)">bcm_spi_transfer</a> <code>sys/arm/broadcom/bcm2835/bcm2835_spi.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-113">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm_spi_clock_proc</h3>
+          <div class="function-sig"><code>static int bcm_spi_clock_proc(SYSCTL_HANDLER_ARGS)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L113">line 113</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Read-only sysctl handler for dev.spi.N.clock. It reads <a class="ref sym-ref" href="bcm2835_spireg.h.html#L59" title="SPI_CLK" data-pop="macro SPI_CLK&#10;sys/arm/broadcom/bcm2835/bcm2835_spireg.h:59&#10;#define SPI_CLK 0x08">SPI_CLK</a> under sc-&gt;sc_mtx, masks off the upper bits, treats a zero divider as 65536 (the hardware meaning of "divide by 65536"), and reports the resulting frequency in Hz as <a class="ref sym-ref" href="bcm2835_spireg.h.html#L33" title="SPI_CORE_CLK" data-pop="macro SPI_CORE_CLK&#10;sys/arm/broadcom/bcm2835/bcm2835_spireg.h:33&#10;#define SPI_CORE_CLK 250000000U">SPI_CORE_CLK</a> / divider. The node is registered <a class="ref sym-ref" href="../../../sys/sysctl.h.html#L81" title="CTLFLAG_RD" data-pop="macro CTLFLAG_RD&#10;sys/sys/sysctl.h:81&#10;#define CTLFLAG_RD 0x80000000 /* Allow reads of variable */">CTLFLAG_RD</a>, so <a class="ref sym-ref" href="../../../kern/kern_sysctl.c.p3.html#fn-1775" title="sysctl_handle_int" data-pop="function sysctl_handle_int&#10;sys/kern/kern_sysctl.c:1775&#10;int sysctl_handle_int(SYSCTL_HANDLER_ARGS)">sysctl_handle_int</a>() only copies the value out; the trailing newptr test keeps the handler from pretending to accept writes.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li><li><a href="../../../kern/kern_sysctl.c.p3.html#fn-1775" data-pop="int sysctl_handle_int(SYSCTL_HANDLER_ARGS)">sysctl_handle_int</a> <code>sys/kern/kern_sysctl.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-137">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm_spi_cs_bit_proc</h3>
+          <div class="function-sig"><code>static int bcm_spi_cs_bit_proc(SYSCTL_HANDLER_ARGS, uint32_t bit)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L137">line 137</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Shared implementation for the single-bit sysctl nodes. The extra bit parameter is supplied by the thin wrappers below as arg2, so the same code can report CPOL, CPHA or any of the three CSPOL bits. The register is read under sc-&gt;sc_mtx and normalised to 0 or 1 before being handed to <a class="ref sym-ref" href="../../../kern/kern_sysctl.c.p3.html#fn-1775" title="sysctl_handle_int" data-pop="function sysctl_handle_int&#10;sys/kern/kern_sysctl.c:1775&#10;int sysctl_handle_int(SYSCTL_HANDLER_ARGS)">sysctl_handle_int</a>(); like the clock node these are read-only, so the value written back by a user request is discarded.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">5</span></div>
+          <ul><li><a href="bcm2835_spi.c.html#fn-164" data-pop="static int bcm_spi_cpha_proc(SYSCTL_HANDLER_ARGS)">bcm_spi_cpha_proc</a> <code>sys/arm/broadcom/bcm2835/bcm2835_spi.c</code></li><li><a href="bcm2835_spi.c.html#fn-157" data-pop="static int bcm_spi_cpol_proc(SYSCTL_HANDLER_ARGS)">bcm_spi_cpol_proc</a> <code>sys/arm/broadcom/bcm2835/bcm2835_spi.c</code></li><li><a href="bcm2835_spi.c.html#fn-171" data-pop="static int bcm_spi_cspol0_proc(SYSCTL_HANDLER_ARGS)">bcm_spi_cspol0_proc</a> <code>sys/arm/broadcom/bcm2835/bcm2835_spi.c</code></li><li><a href="bcm2835_spi.c.html#fn-178" data-pop="static int bcm_spi_cspol1_proc(SYSCTL_HANDLER_ARGS)">bcm_spi_cspol1_proc</a> <code>sys/arm/broadcom/bcm2835/bcm2835_spi.c</code></li><li><a href="bcm2835_spi.c.html#fn-185" data-pop="static int bcm_spi_cspol2_proc(SYSCTL_HANDLER_ARGS)">bcm_spi_cspol2_proc</a> <code>sys/arm/broadcom/bcm2835/bcm2835_spi.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li><li><a href="../../../kern/kern_sysctl.c.p3.html#fn-1775" data-pop="int sysctl_handle_int(SYSCTL_HANDLER_ARGS)">sysctl_handle_int</a> <code>sys/kern/kern_sysctl.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-157">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm_spi_cpol_proc</h3>
+          <div class="function-sig"><code>static int bcm_spi_cpol_proc(SYSCTL_HANDLER_ARGS)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L157">line 157</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Sysctl wrapper exposing the <a class="ref sym-ref" href="bcm2835_spireg.h.html#L55" title="SPI_CS_CPOL" data-pop="macro SPI_CS_CPOL&#10;sys/arm/broadcom/bcm2835/bcm2835_spireg.h:55&#10;#define SPI_CS_CPOL (1 &lt;&lt; 3)">SPI_CS_CPOL</a> bit (clock polarity, SPI mode bit 1) as dev.spi.N.cpol.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="bcm2835_spi.c.html#fn-137" data-pop="static int bcm_spi_cs_bit_proc(SYSCTL_HANDLER_ARGS, uint32_t bit)">bcm_spi_cs_bit_proc</a> <code>sys/arm/broadcom/bcm2835/bcm2835_spi.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-164">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm_spi_cpha_proc</h3>
+          <div class="function-sig"><code>static int bcm_spi_cpha_proc(SYSCTL_HANDLER_ARGS)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L164">line 164</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Sysctl wrapper exposing the <a class="ref sym-ref" href="bcm2835_spireg.h.html#L56" title="SPI_CS_CPHA" data-pop="macro SPI_CS_CPHA&#10;sys/arm/broadcom/bcm2835/bcm2835_spireg.h:56&#10;#define SPI_CS_CPHA (1 &lt;&lt; 2)">SPI_CS_CPHA</a> bit (clock phase, SPI mode bit 0) as dev.spi.N.cpha.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="bcm2835_spi.c.html#fn-137" data-pop="static int bcm_spi_cs_bit_proc(SYSCTL_HANDLER_ARGS, uint32_t bit)">bcm_spi_cs_bit_proc</a> <code>sys/arm/broadcom/bcm2835/bcm2835_spi.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-171">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm_spi_cspol0_proc</h3>
+          <div class="function-sig"><code>static int bcm_spi_cspol0_proc(SYSCTL_HANDLER_ARGS)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L171">line 171</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Sysctl wrapper exposing <a class="ref sym-ref" href="bcm2835_spireg.h.html#L39" title="SPI_CS_CSPOL0" data-pop="macro SPI_CS_CSPOL0&#10;sys/arm/broadcom/bcm2835/bcm2835_spireg.h:39&#10;#define SPI_CS_CSPOL0 (1 &lt;&lt; 21)">SPI_CS_CSPOL0</a>, the chip-select-0 polarity bit, as dev.spi.N.cspol0.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="bcm2835_spi.c.html#fn-137" data-pop="static int bcm_spi_cs_bit_proc(SYSCTL_HANDLER_ARGS, uint32_t bit)">bcm_spi_cs_bit_proc</a> <code>sys/arm/broadcom/bcm2835/bcm2835_spi.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-178">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm_spi_cspol1_proc</h3>
+          <div class="function-sig"><code>static int bcm_spi_cspol1_proc(SYSCTL_HANDLER_ARGS)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L178">line 178</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Sysctl wrapper exposing <a class="ref sym-ref" href="bcm2835_spireg.h.html#L38" title="SPI_CS_CSPOL1" data-pop="macro SPI_CS_CSPOL1&#10;sys/arm/broadcom/bcm2835/bcm2835_spireg.h:38&#10;#define SPI_CS_CSPOL1 (1 &lt;&lt; 22)">SPI_CS_CSPOL1</a>, the chip-select-1 polarity bit, as dev.spi.N.cspol1.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="bcm2835_spi.c.html#fn-137" data-pop="static int bcm_spi_cs_bit_proc(SYSCTL_HANDLER_ARGS, uint32_t bit)">bcm_spi_cs_bit_proc</a> <code>sys/arm/broadcom/bcm2835/bcm2835_spi.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-185">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm_spi_cspol2_proc</h3>
+          <div class="function-sig"><code>static int bcm_spi_cspol2_proc(SYSCTL_HANDLER_ARGS)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L185">line 185</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Sysctl wrapper exposing <a class="ref sym-ref" href="bcm2835_spireg.h.html#L37" title="SPI_CS_CSPOL2" data-pop="macro SPI_CS_CSPOL2&#10;sys/arm/broadcom/bcm2835/bcm2835_spireg.h:37&#10;#define SPI_CS_CSPOL2 (1 &lt;&lt; 23)">SPI_CS_CSPOL2</a>, the chip-select-2 polarity bit, as dev.spi.N.cspol2.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="bcm2835_spi.c.html#fn-137" data-pop="static int bcm_spi_cs_bit_proc(SYSCTL_HANDLER_ARGS, uint32_t bit)">bcm_spi_cs_bit_proc</a> <code>sys/arm/broadcom/bcm2835/bcm2835_spi.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-192">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm_spi_sysctl_init</h3>
+          <div class="function-sig"><code>static void bcm_spi_sysctl_init(struct <a class="ref sym-ref" href="bcm2835_spivar.h.html#L33" title="bcm_spi_softc" data-pop="struct bcm_spi_softc&#10;sys/arm/broadcom/bcm2835/bcm2835_spivar.h:33&#10;struct bcm_spi_softc { ... }">bcm_spi_softc</a> *sc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L192">line 192</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Installs the read-only sysctl nodes under this device's own sysctl tree (dev.spi.N.*). The nodes are added to the device's dynamic sysctl context obtained from <a class="ref sym-ref" href="../../../kern/subr_bus.c.p4.html#fn-1972" title="device_get_sysctl_ctx" data-pop="function device_get_sysctl_ctx&#10;sys/kern/subr_bus.c:1972&#10;struct sysctl_ctx_list * device_get_sysctl_ctx(device_t dev)">device_get_sysctl_ctx</a>(), so they are removed automatically when the device is detached by <a class="ref sym-ref" href="../../../kern/subr_bus.c.html#fn-402" title="device_sysctl_fini" data-pop="function device_sysctl_fini&#10;sys/kern/subr_bus.c:402&#10;static void device_sysctl_fini(device_t dev)">device_sysctl_fini</a>() in <a class="ref file-ref" href="../../../kern/subr_bus.c.html">sys/kern/subr_bus.c</a>. arg1 is the softc and arg2 is sizeof(*sc), which the handlers ignore; <a class="ref sym-ref" href="../../../sys/sysctl.h.html#L108" title="CTLFLAG_NEEDGIANT" data-pop="macro CTLFLAG_NEEDGIANT&#10;sys/sys/sysctl.h:108&#10;#define CTLFLAG_NEEDGIANT 0x00000800 /* Handler require Giant */">CTLFLAG_NEEDGIANT</a> makes sysctl(9) take Giant around the handler, matching the fact that these handlers take sc-&gt;sc_mtx.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="bcm2835_spi.c.html#fn-240" data-pop="static int bcm_spi_attach(device_t dev)">bcm_spi_attach</a> <code>sys/arm/broadcom/bcm2835/bcm2835_spi.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../../kern/subr_bus.c.p4.html#fn-1972" data-pop="struct sysctl_ctx_list * device_get_sysctl_ctx(device_t dev)">device_get_sysctl_ctx</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-1978" data-pop="struct sysctl_oid * device_get_sysctl_tree(device_t dev)">device_get_sysctl_tree</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/kern_sysctl.c.p2.html#fn-873" data-pop="struct sysctl_oid * sysctl_add_oid(struct sysctl_ctx_list *clist, struct sysctl_oid_list *parent, int number, const char *name, int kind, void *arg1, intmax_t arg2, int (*handler)(SYSCTL_HANDLER_ARGS), const char *fmt, const char *descr, const char *label)">sysctl_add_oid</a> <code>sys/kern/kern_sysctl.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-225">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm_spi_probe</h3>
+          <div class="function-sig"><code>static int bcm_spi_probe(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L225">line 225</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>DEVICE_PROBE implementation. It first rejects nodes whose device-tree status is not "okay", then requires a matching compatible string from <a class="ref sym-ref" href="bcm2835_spi.c.html#L57" title="compat_data" data-pop="variable compat_data&#10;sys/arm/broadcom/bcm2835/bcm2835_spi.c:57&#10;static struct ofw_compat_data compat_data[] = { {&quot;broadcom,bcm2835-spi&quot;, 1}, {&quot;brcm,bcm2835-spi&quot;, 1}, {NULL, 0} };">compat_data</a>, and finally publishes a description used by <a class="ref sym-ref" href="../../../kern/subr_bus.c.p4.html#fn-2006" title="device_printf" data-pop="function device_printf&#10;sys/kern/subr_bus.c:2006&#10;int device_printf(device_t dev, const char * fmt, ...)&#10;Attributes: UnexposedAttr">device_printf</a>() and by the dev.spi.N sysctl naming. Returning <a class="ref sym-ref" href="../../../sys/bus.h.html#L837" title="BUS_PROBE_DEFAULT" data-pop="macro BUS_PROBE_DEFAULT&#10;sys/sys/bus.h:837&#10;#define BUS_PROBE_DEFAULT (-20) /* Base OS default driver */">BUS_PROBE_DEFAULT</a> means this driver wins the probe auction only on an exact compatible match, which is what simplebus(4) expects for device-tree children.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../../kern/subr_bus.c.p4.html#fn-2104" data-pop="void device_set_desc(device_t dev, const char *desc)">device_set_desc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../dev/ofw/ofw_bus_subr.c.html#fn-302" data-pop="const struct ofw_compat_data * ofw_bus_search_compatible(device_t dev, const struct ofw_compat_data *compat)">ofw_bus_search_compatible</a> <code>sys/dev/ofw/ofw_bus_subr.c</code></li><li><a href="../../../dev/ofw/ofw_bus_subr.c.html#fn-189" data-pop="int ofw_bus_status_okay(device_t dev)">ofw_bus_status_okay</a> <code>sys/dev/ofw/ofw_bus_subr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-240">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm_spi_attach</h3>
+          <div class="function-sig"><code>static int bcm_spi_attach(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L240">line 240</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>DEVICE_ATTACH implementation. It refuses any unit other than 0 because the driver models exactly one controller, then acquires the register window and the interrupt, wires up <a class="ref sym-ref" href="bcm2835_spi.c.html#fn-370" title="bcm_spi_intr" data-pop="function bcm_spi_intr&#10;sys/arm/broadcom/bcm2835/bcm2835_spi.c:370&#10;static void bcm_spi_intr(void *arg)">bcm_spi_intr</a>(), initialises the mutex and sysctl nodes, resets the engine to SPI mode 0, and finally creates the spibus(4) child that carries the board-level SPI device descriptions. Every failure path releases the resources already acquired so that a failed attach leaves nothing behind.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">15</span></div>
+          <ul><li><a href="../../../kern/kern_mutex.c.html#fn-1154" data-pop="void _mtx_init(volatile uintptr_t *c, const char *name, const char *type, int opts)">_mtx_init</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="bcm2835_spi.c.html#fn-67" data-pop="static void bcm_spi_printr(device_t dev)">bcm_spi_printr</a> <code>sys/arm/broadcom/bcm2835/bcm2835_spi.c</code></li><li><a href="bcm2835_spi.c.html#fn-192" data-pop="static void bcm_spi_sysctl_init(struct bcm_spi_softc *sc)">bcm_spi_sysctl_init</a> <code>sys/arm/broadcom/bcm2835/bcm2835_spi.c</code></li><li><a href="../../../../stand/kshim/bsd_kernel.c.html#fn-120" data-pop="struct resource * bus_alloc_resource_any(device_t dev, int type, int *rid, unsigned int flags)">bus_alloc_resource_any</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../../../kern/subr_bus.c.p6.html#fn-3485" data-pop="void bus_attach_children(device_t dev)">bus_attach_children</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p8.html#fn-4793" data-pop="int bus_release_resource(device_t dev, struct resource *r)">bus_release_resource</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p9.html#fn-4804" data-pop="int bus_release_resource_old(device_t dev, int type, int rid, struct resource *r)">bus_release_resource_old</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p9.html#fn-4816" data-pop="int bus_setup_intr(device_t dev, struct resource *r, int flags, driver_filter_t filter, driver_intr_t handler, void *arg, void **cookiep)">bus_setup_intr</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p3.html#fn-1461" data-pop="device_t device_add_child(device_t dev, const char *name, int unit)">device_add_child</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-1948" data-pop="int device_get_unit(device_t dev)">device_get_unit</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../../lib/libstdthreads/mtx.c.html#fn-43" data-pop="int mtx_init(mtx_t *mtx, int type)">mtx_init</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="../../../kern/subr_rman.c.html#fn-861" data-pop="bus_space_handle_t rman_get_bushandle(const struct resource *r)">rman_get_bushandle</a> <code>sys/kern/subr_rman.c</code></li><li><a href="../../../kern/subr_rman.c.html#fn-847" data-pop="bus_space_tag_t rman_get_bustag(const struct resource *r)">rman_get_bustag</a> <code>sys/kern/subr_rman.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-308">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm_spi_detach</h3>
+          <div class="function-sig"><code>static int bcm_spi_detach(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L308">line 308</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>DEVICE_DETACH implementation. Children are detached and deleted first via <a class="ref sym-ref" href="../../../kern/subr_bus.c.p6.html#fn-3521" title="bus_generic_detach" data-pop="function bus_generic_detach&#10;sys/kern/subr_bus.c:3521&#10;int bus_generic_detach(device_t dev)">bus_generic_detach</a>(), then the driver tears down its own state in the reverse order of acquisition: mutex, interrupt handler, interrupt resource, memory resource. Each teardown is guarded by a NULL test so that a partially failed attach can still be detached cleanly.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">7</span></div>
+          <ul><li><a href="../../../kern/kern_mutex.c.html#fn-1201" data-pop="void _mtx_destroy(volatile uintptr_t *c)">_mtx_destroy</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../kern/subr_bus.c.p6.html#fn-3521" data-pop="int bus_generic_detach(device_t dev)">bus_generic_detach</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p8.html#fn-4793" data-pop="int bus_release_resource(device_t dev, struct resource *r)">bus_release_resource</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p9.html#fn-4804" data-pop="int bus_release_resource_old(device_t dev, int type, int rid, struct resource *r)">bus_release_resource_old</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p9.html#fn-4839" data-pop="int bus_teardown_intr(device_t dev, struct resource *r, void *cookie)">bus_teardown_intr</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../../lib/libstdthreads/mtx.c.html#fn-36" data-pop="void mtx_destroy(mtx_t *mtx)">mtx_destroy</a> <code>lib/libstdthreads/mtx.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-327">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm_spi_fill_fifo</h3>
+          <div class="function-sig"><code>static void bcm_spi_fill_fifo(struct <a class="ref sym-ref" href="bcm2835_spivar.h.html#L33" title="bcm_spi_softc" data-pop="struct bcm_spi_softc&#10;sys/arm/broadcom/bcm2835/bcm2835_spivar.h:33&#10;struct bcm_spi_softc { ... }">bcm_spi_softc</a> *sc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L327">line 327</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Push bytes from the current <a class="ref sym-ref" href="../../../dev/spibus/spi.h.html#L26" title="spi_command" data-pop="struct spi_command&#10;sys/dev/spibus/spi.h:26&#10;struct spi_command { ... }&#10;Layout: sizeof 64 B, align 8, 9 fields">spi_command</a> into the transmit FIFO. Called from <a class="ref sym-ref" href="bcm2835_spi.c.html#fn-370" title="bcm_spi_intr" data-pop="function bcm_spi_intr&#10;sys/arm/broadcom/bcm2835/bcm2835_spi.c:370&#10;static void bcm_spi_intr(void *arg)">bcm_spi_intr</a>() with sc-&gt;sc_mtx held. The command is laid out as the fixed-size tx_cmd buffer followed by the variable-length tx_data buffer, so the running byte index is translated between the two depending on whether it has passed tx_cmd_sz. The loop stops when all <a class="ref sym-ref" href="../../ti/ti_spivar.h.html#L51" title="sc_len" data-pop="macro sc_len&#10;sys/arm/ti/ti_spivar.h:51&#10;#define sc_len xfer.len">sc_len</a> bytes have been queued or when <a class="ref sym-ref" href="bcm2835_spireg.h.html#L34" title="SPI_CS" data-pop="macro SPI_CS&#10;sys/arm/broadcom/bcm2835/bcm2835_spireg.h:34&#10;#define SPI_CS 0x00">SPI_CS</a> reports TXD (transmit FIFO full) or that TA has been cleared.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="bcm2835_spi.c.html#fn-370" data-pop="static void bcm_spi_intr(void *arg)">bcm_spi_intr</a> <code>sys/arm/broadcom/bcm2835/bcm2835_spi.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-349">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm_spi_drain_fifo</h3>
+          <div class="function-sig"><code>static void bcm_spi_drain_fifo(struct <a class="ref sym-ref" href="bcm2835_spivar.h.html#L33" title="bcm_spi_softc" data-pop="struct bcm_spi_softc&#10;sys/arm/broadcom/bcm2835/bcm2835_spivar.h:33&#10;struct bcm_spi_softc { ... }">bcm_spi_softc</a> *sc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L349">line 349</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Drain received bytes from the FIFO into the current <a class="ref sym-ref" href="../../../dev/spibus/spi.h.html#L26" title="spi_command" data-pop="struct spi_command&#10;sys/dev/spibus/spi.h:26&#10;struct spi_command { ... }&#10;Layout: sizeof 64 B, align 8, 9 fields">spi_command</a>, mirroring <a class="ref sym-ref" href="bcm2835_spi.c.html#fn-327" title="bcm_spi_fill_fifo" data-pop="function bcm_spi_fill_fifo&#10;sys/arm/broadcom/bcm2835/bcm2835_spi.c:327&#10;static void bcm_spi_fill_fifo(struct bcm_spi_softc *sc)">bcm_spi_fill_fifo</a>(): rx_cmd first, then rx_data once the index passes rx_cmd_sz. The loop runs while RXD is set in <a class="ref sym-ref" href="bcm2835_spireg.h.html#L34" title="SPI_CS" data-pop="macro SPI_CS&#10;sys/arm/broadcom/bcm2835/bcm2835_spireg.h:34&#10;#define SPI_CS 0x00">SPI_CS</a> (receive FIFO not empty) and fewer than <a class="ref sym-ref" href="../../ti/ti_spivar.h.html#L51" title="sc_len" data-pop="macro sc_len&#10;sys/arm/ti/ti_spivar.h:51&#10;#define sc_len xfer.len">sc_len</a> bytes have been collected. The 0xff mask keeps the 32-bit FIFO read down to one byte.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="bcm2835_spi.c.html#fn-370" data-pop="static void bcm_spi_intr(void *arg)">bcm_spi_intr</a> <code>sys/arm/broadcom/bcm2835/bcm2835_spi.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-370">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm_spi_intr</h3>
+          <div class="function-sig"><code>static void bcm_spi_intr(void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L370">line 370</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Interrupt handler for the SPI controller, registered with INTR_MPSAFE and invoked with the softc as its argument. It takes sc-&gt;sc_mtx, ignores interrupts that arrive when no transfer is in progress, refills the TX FIFO, drains the RX FIFO, and wakes the sleeping transfer thread once every byte of the command has been moved in both directions. Because the handler only ever touches state protected by sc-&gt;sc_mtx, it is safe on any CPU.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="bcm2835_spi.c.html#L63"><code>sys/arm/broadcom/bcm2835/bcm2835_spi.c:63</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="bcm2835_spi.c.html#L275"><code>sys/arm/broadcom/bcm2835/bcm2835_spi.c:275</code> · bcm_spi_attach()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">8</span></div>
+          <ul><li><a href="../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="bcm2835_spi.c.html#fn-349" data-pop="static void bcm_spi_drain_fifo(struct bcm_spi_softc *sc)">bcm_spi_drain_fifo</a> <code>sys/arm/broadcom/bcm2835/bcm2835_spi.c</code></li><li><a href="bcm2835_spi.c.html#fn-327" data-pop="static void bcm_spi_fill_fifo(struct bcm_spi_softc *sc)">bcm_spi_fill_fifo</a> <code>sys/arm/broadcom/bcm2835/bcm2835_spi.c</code></li><li><a href="bcm2835_spi.c.html#fn-100" data-pop="static void bcm_spi_modifyreg(struct bcm_spi_softc *sc, uint32_t off, uint32_t mask, uint32_t value)">bcm_spi_modifyreg</a> <code>sys/arm/broadcom/bcm2835/bcm2835_spi.c</code></li><li><a href="../../../kern/kern_synch.c.html#fn-341" data-pop="void wakeup(const void *ident)">wakeup</a> <code>sys/kern/kern_synch.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-403">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm_spi_transfer</h3>
+          <div class="function-sig"><code>static int bcm_spi_transfer(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, <a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> child, struct <a class="ref sym-ref" href="../../../dev/spibus/spi.h.html#L26" title="spi_command" data-pop="struct spi_command&#10;sys/dev/spibus/spi.h:26&#10;struct spi_command { ... }&#10;Layout: sizeof 64 B, align 8, 9 fields">spi_command</a> *<a class="ref sym-ref" href="../../../dev/iwx/if_iwxreg.h.p5.html#L2713" title="cmd" data-pop="struct cmd&#10;sys/dev/iwx/if_iwxreg.h:2713&#10;struct cmd { ... }&#10;Attributes: packed&#10;Layout: sizeof 2 B, align 1, 2 fields">cmd</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L403">line 403</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>SPIBUS_TRANSFER implementation: run one struct <a class="ref sym-ref" href="../../../dev/spibus/spi.h.html#L26" title="spi_command" data-pop="struct spi_command&#10;sys/dev/spibus/spi.h:26&#10;struct spi_command { ... }&#10;Layout: sizeof 64 B, align 8, 9 fields">spi_command</a> on the controller and block until it completes. The caller is the spibus(4) driver in <a class="ref file-ref" href="../../../dev/spibus/spibus.c.html">sys/dev/spibus/spibus.c</a>, which supplies the per-child chip select, clock and mode. The function validates the request, serialises access to the controller, programs the hardware, starts the transfer, sleeps for up to two seconds, and then always restores the engine to an idle state before returning. The only error the hardware can produce is a timeout, which is reported as EIO.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">10</span></div>
+          <ul><li><a href="../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../kern/kern_synch.c.html#fn-131" data-pop="int _sleep(const void *ident, struct lock_object *lock, int priority, const char *wmesg, sbintime_t sbt, sbintime_t pr, int flags)">_sleep</a> <code>sys/kern/kern_synch.c</code></li><li><a href="../../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="bcm2835_spi.c.html#fn-100" data-pop="static void bcm_spi_modifyreg(struct bcm_spi_softc *sc, uint32_t off, uint32_t mask, uint32_t value)">bcm_spi_modifyreg</a> <code>sys/arm/broadcom/bcm2835/bcm2835_spi.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-1939" data-pop="const char * device_get_nameunit(device_t dev)">device_get_nameunit</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/kern_synch.c.html#fn-354" data-pop="void wakeup_one(const void *ident)">wakeup_one</a> <code>sys/kern/kern_synch.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-554">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm_spi_get_node</h3>
+          <div class="function-sig"><code>static <a class="ref sym-ref" href="../../../dev/ofw/openfirm.h.html#L71" title="phandle_t" data-pop="typedef phandle_t&#10;sys/dev/ofw/openfirm.h:71&#10;typedef uint32_t phandle_t;&#10;Alias: phandle_t → uint32_t&#10;Canonical: unsigned int (sizeof 4 B, align 4 B)">phandle_t</a> bcm_spi_get_node(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> bus, <a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L554">line 554</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>OFW_BUS_GET_NODE implementation. The spibus child has no device-tree node of its own, so it reports the controller's own node; child SPI peripherals get their nodes from the spibus(4) driver instead.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../dev/ofw/ofw_bus.h.html#fn-60" data-pop="static __inline phandle_t ofw_bus_get_node(device_t dev)">ofw_bus_get_node</a> <code>sys/dev/ofw/ofw_bus.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

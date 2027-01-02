@@ -1,0 +1,98 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-71">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">init_irq_work</h3>
+          <div class="function-sig"><code>static inline void init_irq_work(struct <a class="ref sym-ref" href="irq_work.h.html#L50" title="irq_work" data-pop="struct irq_work&#10;sys/compat/linuxkpi/common/include/linux/irq_work.h:50&#10;struct irq_work { ... }&#10;Layout: sizeof 48 B, align 8, 4 fields">irq_work</a> *irqw, <a class="ref sym-ref" href="irq_work.h.html#L48" title="irq_work_func_t" data-pop="typedef irq_work_func_t&#10;sys/compat/linuxkpi/common/include/linux/irq_work.h:48&#10;typedef void (*irq_work_func_t)(struct irq_work *);&#10;Canonical: void (*)(struct irq_work *) (sizeof 8 B, align 8 B)">irq_work_func_t</a> func)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L71">line 71</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Runtime initialization of an <a class="ref sym-ref" href="irq_work.h.html#L50" title="irq_work" data-pop="struct irq_work&#10;sys/compat/linuxkpi/common/include/linux/irq_work.h:50&#10;struct irq_work { ... }&#10;Layout: sizeof 48 B, align 8, 4 fields">irq_work</a>, the dynamic equivalent of <a class="ref sym-ref" href="irq_work.h.html#L63" title="DEFINE_IRQ_WORK" data-pop="macro DEFINE_IRQ_WORK&#10;sys/compat/linuxkpi/common/include/linux/irq_work.h:63&#10;#define DEFINE_IRQ_WORK(name, _func) struct irq_work name = { \">DEFINE_IRQ_WORK</a>. <a class="ref sym-ref" href="../../../../../sys/taskqueue.h.html#L127" title="TASK_INIT" data-pop="macro TASK_INIT&#10;sys/sys/taskqueue.h:127&#10;#define TASK_INIT(t, p, f, c) TASK_INIT_FLAGS(t, p, f, c, 0)">TASK_INIT</a>() (<a class="ref file-ref" href="../../../../../sys/_task.h.html">sys/sys/_task.h</a>) fills in ta_link, clears ta_pending, sets ta_priority to 0 and records ta_func/ta_context; the context must be the <a class="ref sym-ref" href="irq_work.h.html#L50" title="irq_work" data-pop="struct irq_work&#10;sys/compat/linuxkpi/common/include/linux/irq_work.h:50&#10;struct irq_work { ... }&#10;Layout: sizeof 48 B, align 8, 4 fields">irq_work</a> itself because <a class="ref sym-ref" href="../../src/linux_work.c.html#fn-767" title="linux_irq_work_fn" data-pop="function linux_irq_work_fn&#10;sys/compat/linuxkpi/common/src/linux_work.c:767&#10;void linux_irq_work_fn(void *context, int pending)">linux_irq_work_fn</a>() uses it to find -&gt;func. Nothing else needs resetting: the llist union member is unused by this implementation. The object must be initialized before <a class="ref sym-ref" href="irq_work.h.html#fn-78" title="irq_work_queue" data-pop="function irq_work_queue&#10;sys/compat/linuxkpi/common/include/linux/irq_work.h:78&#10;static inline bool irq_work_queue(struct irq_work *irqw)">irq_work_queue</a>() is called, and re-initializing a task that is still pending or running would corrupt the taskqueue, so callers initialize once at setup time.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-78">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">irq_work_queue</h3>
+          <div class="function-sig"><code>static inline bool irq_work_queue(struct <a class="ref sym-ref" href="irq_work.h.html#L50" title="irq_work" data-pop="struct irq_work&#10;sys/compat/linuxkpi/common/include/linux/irq_work.h:50&#10;struct irq_work { ... }&#10;Layout: sizeof 48 B, align 8, 4 fields">irq_work</a> *irqw)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L78">line 78</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Queue an <a class="ref sym-ref" href="irq_work.h.html#L50" title="irq_work" data-pop="struct irq_work&#10;sys/compat/linuxkpi/common/include/linux/irq_work.h:50&#10;struct irq_work { ... }&#10;Layout: sizeof 48 B, align 8, 4 fields">irq_work</a> for execution, returning true if it was queued and false if it was already pending. This reproduces the Linux contract where <a class="ref sym-ref" href="irq_work.h.html#fn-78" title="irq_work_queue" data-pop="function irq_work_queue&#10;sys/compat/linuxkpi/common/include/linux/irq_work.h:78&#10;static inline bool irq_work_queue(struct irq_work *irqw)">irq_work_queue</a>() reports failure for an item that is still queued or running. The failure comes from <a class="ref sym-ref" href="../../../../../sys/taskqueue.h.html#L55" title="TASKQUEUE_FAIL_IF_PENDING" data-pop="macro TASKQUEUE_FAIL_IF_PENDING&#10;sys/sys/taskqueue.h:55&#10;#define TASKQUEUE_FAIL_IF_PENDING (1 &lt;&lt; 0)">TASKQUEUE_FAIL_IF_PENDING</a>: <a class="ref sym-ref" href="../../../../../kern/subr_taskqueue.c.html#fn-245" title="taskqueue_enqueue_locked" data-pop="function taskqueue_enqueue_locked&#10;sys/kern/subr_taskqueue.c:245&#10;static int taskqueue_enqueue_locked(struct taskqueue *queue, struct task *task, int flags)">taskqueue_enqueue_locked</a>() in <a class="ref file-ref" href="../../../../../kern/subr_taskqueue.c.html">sys/kern/subr_taskqueue.c</a> sees task-&gt;ta_pending set, releases the queue lock and returns EEXIST without incrementing the pending count, so a rejected queue leaves the existing request untouched. Note that the enqueue path takes the taskqueue mutex, so calling this from hard interrupt context is only safe for a queue created with a spin mutex (<a class="ref sym-ref" href="../../../../../kern/subr_taskqueue.c.html#fn-895" title="taskqueue_create_fast" data-pop="function taskqueue_create_fast&#10;sys/kern/subr_taskqueue.c:895&#10;struct taskqueue * taskqueue_create_fast(const char *name, int mflags, taskqueue_enqueue_fn enqueue, void *context)">taskqueue_create_fast</a>()); with the default <a class="ref sym-ref" href="../../../../../sys/mutex.h.html#L51" title="MTX_DEF" data-pop="macro MTX_DEF&#10;sys/sys/mutex.h:51&#10;#define MTX_DEF 0x00000000 /* DEFAULT (sleep) lock */">MTX_DEF</a> queue the lock is a sleeping lock.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../../../kern/subr_taskqueue.c.html#fn-318" data-pop="int taskqueue_enqueue_flags(struct taskqueue *queue, struct task *task, int flags)">taskqueue_enqueue_flags</a> <code>sys/kern/subr_taskqueue.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-85">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">irq_work_sync</h3>
+          <div class="function-sig"><code>static inline void irq_work_sync(struct <a class="ref sym-ref" href="irq_work.h.html#L50" title="irq_work" data-pop="struct irq_work&#10;sys/compat/linuxkpi/common/include/linux/irq_work.h:50&#10;struct irq_work { ... }&#10;Layout: sizeof 48 B, align 8, 4 fields">irq_work</a> *irqw)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L85">line 85</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Wait for a previously queued <a class="ref sym-ref" href="irq_work.h.html#L50" title="irq_work" data-pop="struct irq_work&#10;sys/compat/linuxkpi/common/include/linux/irq_work.h:50&#10;struct irq_work { ... }&#10;Layout: sizeof 48 B, align 8, 4 fields">irq_work</a> to finish, the Linux <a class="ref sym-ref" href="irq_work.h.html#fn-85" title="irq_work_sync" data-pop="function irq_work_sync&#10;sys/compat/linuxkpi/common/include/linux/irq_work.h:85&#10;static inline void irq_work_sync(struct irq_work *irqw)">irq_work_sync</a>() equivalent. <a class="ref sym-ref" href="../../../../../kern/subr_taskqueue.c.html#fn-629" title="taskqueue_drain" data-pop="function taskqueue_drain&#10;sys/kern/subr_taskqueue.c:629&#10;void taskqueue_drain(struct taskqueue *queue, struct task *task)">taskqueue_drain</a>() in <a class="ref file-ref" href="../../../../../kern/subr_taskqueue.c.html">sys/kern/subr_taskqueue.c</a> loops on the queue lock until the task is neither pending nor running, sleeping on the taskqueue mutex in between, and emits <a class="ref sym-ref" href="../../../../../sys/lock.h.html#L286" title="WITNESS_WARN" data-pop="macro WITNESS_WARN&#10;sys/sys/lock.h:286&#10;#define WITNESS_WARN(flags, lock, fmt, ...) \">WITNESS_WARN</a>(<a class="ref sym-ref" href="../../../../../sys/lock.h.html#L254" title="WARN_GIANTOK" data-pop="macro WARN_GIANTOK&#10;sys/sys/lock.h:254&#10;#define WARN_GIANTOK 0x01 /* Giant is exempt from this check. */">WARN_GIANTOK</a> | <a class="ref sym-ref" href="../../../../../sys/lock.h.html#L256" title="WARN_SLEEPOK" data-pop="macro WARN_SLEEPOK&#10;sys/sys/lock.h:256&#10;#define WARN_SLEEPOK 0x04 /* Sleepable locks are exempt from check. */">WARN_SLEEPOK</a>) when the queue is not a spin queue. It therefore must be called from a sleepable context and must not be called from the <a class="ref sym-ref" href="irq_work.h.html#L50" title="irq_work" data-pop="struct irq_work&#10;sys/compat/linuxkpi/common/include/linux/irq_work.h:50&#10;struct irq_work { ... }&#10;Layout: sizeof 48 B, align 8, 4 fields">irq_work</a> callback itself or from a task on the same queue, which would deadlock. Draining does not cancel the item: if it is still pending it will run first.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../../../kern/subr_taskqueue.c.html#fn-629" data-pop="void taskqueue_drain(struct taskqueue *queue, struct task *task)">taskqueue_drain</a> <code>sys/kern/subr_taskqueue.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

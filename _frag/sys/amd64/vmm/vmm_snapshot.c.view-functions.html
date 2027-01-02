@@ -1,0 +1,113 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-42">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vm_snapshot_buf_err</h3>
+          <div class="function-sig"><code>void vm_snapshot_buf_err(const char *bufname, const enum <a class="ref sym-ref" href="../include/vmm_snapshot.h.html#L82" title="vm_snapshot_op" data-pop="enum vm_snapshot_op&#10;sys/amd64/include/vmm_snapshot.h:82&#10;enum vm_snapshot_op { ... }">vm_snapshot_op</a> op)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L42">line 42</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="vmm_snapshot.c.html#fn-42" title="vm_snapshot_buf_err" data-pop="function vm_snapshot_buf_err&#10;sys/amd64/vmm/vmm_snapshot.c:42&#10;void vm_snapshot_buf_err(const char *bufname, const enum vm_snapshot_op op)">vm_snapshot_buf_err</a>() is the diagnostic hook for a failed snapshot buffer transfer. It is called by the vmm snapshot ioctl path with the name of the item that could not be moved (bufname) and the direction of the transfer (op), and emits a single line to the console and the kernel message buffer. It intentionally returns nothing: the caller already holds the errno from <a class="ref sym-ref" href="../../sys/systm.h.html#L324" title="copyin" data-pop="macro copyin&#10;sys/sys/systm.h:324&#10;#define copyin(u, k, l) SAN_INTERCEPTOR(copyin)((u), (k), (l))">copyin</a>()/<a class="ref sym-ref" href="../../sys/systm.h.html#L326" title="copyout" data-pop="macro copyout&#10;sys/sys/systm.h:326&#10;#define copyout(k, u, l) SAN_INTERCEPTOR(copyout)((k), (u), (l))">copyout</a>() or from the E2BIG/EINVAL checks in <a class="ref sym-ref" href="vmm_snapshot.c.html#fn-57" title="vm_snapshot_buf" data-pop="function vm_snapshot_buf&#10;sys/amd64/vmm/vmm_snapshot.c:57&#10;int vm_snapshot_buf(void *data, size_t data_size, struct vm_snapshot_meta *meta)">vm_snapshot_buf</a>(), and that value is what gets returned to user space. <a class="ref sym-ref" href="../../kern/subr_prf.c.html#fn-391" title="printf" data-pop="function printf&#10;sys/kern/subr_prf.c:391&#10;int printf(const char *fmt, ...)&#10;Attributes: UnexposedAttr">printf</a>() does not sleep, so this is safe to call from the ioctl context.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../include/vmm_snapshot.h.html#L97"><code>sys/amd64/include/vmm_snapshot.h:97</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-57">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vm_snapshot_buf</h3>
+          <div class="function-sig"><code>int vm_snapshot_buf(void *data, size_t data_size, struct <a class="ref sym-ref" href="../include/vmm_snapshot.h.html#L87" title="vm_snapshot_meta" data-pop="struct vm_snapshot_meta&#10;sys/amd64/include/vmm_snapshot.h:87&#10;struct vm_snapshot_meta { ... }&#10;Layout: sizeof 64 B, align 8, 5 fields">vm_snapshot_meta</a> *<a class="ref sym-ref" href="../../kern/kern_jailmeta.c.html#L112" title="meta" data-pop="struct meta&#10;sys/kern/kern_jailmeta.c:112&#10;struct meta { ... }&#10;Layout: sizeof 64 B, align 8, 3 fields">meta</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L57">line 57</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="vmm_snapshot.c.html#fn-57" title="vm_snapshot_buf" data-pop="function vm_snapshot_buf&#10;sys/amd64/vmm/vmm_snapshot.c:57&#10;int vm_snapshot_buf(void *data, size_t data_size, struct vm_snapshot_meta *meta)">vm_snapshot_buf</a>() moves one chunk of guest state across the kernel/user boundary in the direction given by meta-&gt;op. data/data_size describe the kernel-side chunk (for example a <a class="ref sym-ref" href="vmm.c.p2.html#fn-1130" title="vm_run" data-pop="function vm_run&#10;sys/amd64/vmm/vmm.c:1130&#10;int vm_run(struct vcpu *vcpu)">vm_run</a> structure or a device state blob) and meta-&gt;buffer describes the user-space snapshot buffer: buffer-&gt;buf is the user virtual address of the next slot, buffer-&gt;buf_size is the total buffer size and buffer-&gt;buf_rem is how much of it is still unused. On success the cursor is advanced and 0 is returned; on any failure the cursor is left untouched and an errno is returned so the caller can abort the whole snapshot. Because <a class="ref sym-ref" href="../../sys/systm.h.html#L324" title="copyin" data-pop="macro copyin&#10;sys/sys/systm.h:324&#10;#define copyin(u, k, l) SAN_INTERCEPTOR(copyin)((u), (k), (l))">copyin</a>()/<a class="ref sym-ref" href="../../sys/systm.h.html#L326" title="copyout" data-pop="macro copyout&#10;sys/sys/systm.h:326&#10;#define copyout(k, u, l) SAN_INTERCEPTOR(copyout)((k), (u), (l))">copyout</a>() walk the address space of curproc, this must run in the context of the process that issued the VMM ioctl, and buffer-&gt;buf is untrusted input that those functions validate (EFAULT on a bad address).</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../include/vmm_snapshot.h.html#L98"><code>sys/amd64/include/vmm_snapshot.h:98</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../powerpc/powerpc/copyinout.c.html#fn-198" data-pop="int REMAP(copyin)(const void *udaddr, void *kaddr, size_t len)">REMAP</a> <code>sys/powerpc/powerpc/copyinout.c</code></li><li><a href="../../i386/i386/copyout.c.html#fn-202" data-pop="int copyin(const void *udaddr, void *kaddr, size_t len)">copyin</a> <code>sys/i386/i386/copyout.c</code></li><li><a href="../../i386/i386/copyout.c.html#fn-237" data-pop="int copyout(const void *kaddr, void *udaddr, size_t len)">copyout</a> <code>sys/i386/i386/copyout.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-87">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vm_get_snapshot_size</h3>
+          <div class="function-sig"><code>size_t vm_get_snapshot_size(struct <a class="ref sym-ref" href="../include/vmm_snapshot.h.html#L87" title="vm_snapshot_meta" data-pop="struct vm_snapshot_meta&#10;sys/amd64/include/vmm_snapshot.h:87&#10;struct vm_snapshot_meta { ... }&#10;Layout: sizeof 64 B, align 8, 5 fields">vm_snapshot_meta</a> *<a class="ref sym-ref" href="../../kern/kern_jailmeta.c.html#L112" title="meta" data-pop="struct meta&#10;sys/kern/kern_jailmeta.c:112&#10;struct meta { ... }&#10;Layout: sizeof 64 B, align 8, 3 fields">meta</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L87">line 87</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="vmm_snapshot.c.html#fn-87" title="vm_get_snapshot_size" data-pop="function vm_get_snapshot_size&#10;sys/amd64/vmm/vmm_snapshot.c:87&#10;size_t vm_get_snapshot_size(struct vm_snapshot_meta *meta)">vm_get_snapshot_size</a>() reports how many bytes of the user snapshot buffer have been consumed so far, derived purely from the cursor bookkeeping maintained by <a class="ref sym-ref" href="vmm_snapshot.c.html#fn-57" title="vm_snapshot_buf" data-pop="function vm_snapshot_buf&#10;sys/amd64/vmm/vmm_snapshot.c:57&#10;int vm_snapshot_buf(void *data, size_t data_size, struct vm_snapshot_meta *meta)">vm_snapshot_buf</a>(): the total buffer size minus the space still remaining. The caller uses it once the save or restore loop finishes to publish the snapshot length back to user space. It performs no copying and holds no state of its own, so it is safe to call at any point during a transfer.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../include/vmm_snapshot.h.html#L100"><code>sys/amd64/include/vmm_snapshot.h:100</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

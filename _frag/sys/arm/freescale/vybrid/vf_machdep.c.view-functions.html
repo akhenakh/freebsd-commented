@@ -1,0 +1,69 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-49">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vf_devmap_init</h3>
+          <div class="function-sig"><code>static int vf_devmap_init(<a class="ref sym-ref" href="../../include/platformvar.h.html#L71" title="platform_t" data-pop="typedef platform_t&#10;sys/arm/include/platformvar.h:71&#10;typedef struct platform_kobj *platform_t;&#10;Canonical: struct platform_kobj * (sizeof 8 B, align 8 B)">platform_t</a> plat)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L49">line 49</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="../../arm/platform.c.html#fn-165" title="platform_devmap_init" data-pop="function platform_devmap_init&#10;sys/arm/arm/platform.c:165&#10;int platform_devmap_init(void)">platform_devmap_init</a> method for Vybrid. The platform framework calls this very early in boot, before the generic device-mapping path is usable, to install permanent kernel mappings for SoC registers. <a class="ref sym-ref" href="../../../kern/subr_devmap.c.html#fn-131" title="devmap_add_entry" data-pop="function devmap_add_entry&#10;sys/kern/subr_devmap.c:131&#10;void devmap_add_entry(vm_paddr_t pa, vm_size_t sz)">devmap_add_entry</a>() in <a class="ref file-ref" href="../../../kern/subr_devmap.c.html">sys/kern/subr_devmap.c</a> appends an entry to the 'akva' static devmap table and allocates the virtual address from the top of KVA downwards; that routine is only compiled when <a class="ref sym-ref" href="../../include/param.h.html#L71" title="__HAVE_STATIC_DEVMAP" data-pop="macro __HAVE_STATIC_DEVMAP&#10;sys/arm/include/param.h:71&#10;#define __HAVE_STATIC_DEVMAP">__HAVE_STATIC_DEVMAP</a> is set, which is the case for this platform. The physical range 0x40000000 with size 0x100000 is the Vybrid peripheral (AIPS) register window, so later <a class="ref sym-ref" href="../../../kern/subr_devmap.c.html#fn-256" title="pmap_mapdev_attr" data-pop="function pmap_mapdev_attr&#10;sys/kern/subr_devmap.c:256&#10;void * pmap_mapdev_attr(vm_paddr_t pa, vm_size_t size, vm_memattr_t ma)">pmap_mapdev_attr</a>() calls for addresses inside it are answered by <a class="ref sym-ref" href="../../../kern/subr_devmap.c.html#fn-200" title="devmap_ptov" data-pop="function devmap_ptov&#10;sys/kern/subr_devmap.c:200&#10;static void * devmap_ptov(vm_paddr_t pa, vm_size_t size)">devmap_ptov</a>() from this table instead of allocating new KVA. <a class="ref sym-ref" href="../../../kern/subr_devmap.c.html#fn-131" title="devmap_add_entry" data-pop="function devmap_add_entry&#10;sys/kern/subr_devmap.c:131&#10;void devmap_add_entry(vm_paddr_t pa, vm_size_t sz)">devmap_add_entry</a>() panics if invoked after <a class="ref sym-ref" href="../../../kern/subr_devmap.c.html#fn-176" title="devmap_bootstrap" data-pop="function devmap_bootstrap&#10;sys/kern/subr_devmap.c:176&#10;void devmap_bootstrap(void)">devmap_bootstrap</a>(), so this method must only run during early boot. The return value is always 0, the success convention for platform methods; the plat argument is unused because the mapping is a fixed property of the SoC.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../kern/subr_devmap.c.html#fn-131" data-pop="void devmap_add_entry(vm_paddr_t pa, vm_size_t sz)">devmap_add_entry</a> <code>sys/kern/subr_devmap.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-58">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">vf_cpu_reset</h3>
+          <div class="function-sig"><code>static void vf_cpu_reset(<a class="ref sym-ref" href="../../include/platformvar.h.html#L71" title="platform_t" data-pop="typedef platform_t&#10;sys/arm/include/platformvar.h:71&#10;typedef struct platform_kobj *platform_t;&#10;Canonical: struct platform_kobj * (sizeof 8 B, align 8 B)">platform_t</a> plat)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L58">line 58</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>platform_cpu_reset method for Vybrid, reached from the ARM <a class="ref sym-ref" href="../../arm/platform.c.html#fn-193" title="cpu_reset" data-pop="function cpu_reset&#10;sys/arm/arm/platform.c:193&#10;void cpu_reset(void)">cpu_reset</a>()/reboot path through the platform framework. It must never return: either the SoC resets or the CPU spins forever in the loop at the end. Two paths raise the software reset. The preferred path is the SRC driver: <a class="ref sym-ref" href="vf_src.c.html#fn-87" title="src_swreset" data-pop="function src_swreset&#10;sys/arm/freescale/vybrid/vf_src.c:87&#10;int src_swreset(void)">src_swreset</a>() in <a class="ref file-ref" href="vf_src.c.html">sys/arm/freescale/vybrid/vf_src.c</a> returns 0 after writing <a class="ref sym-ref" href="vf_src.h.html#L29" title="SW_RST" data-pop="macro SW_RST&#10;sys/arm/freescale/vybrid/vf_src.h:29&#10;#define SW_RST (1 &lt;&lt; 12) /* Software reset */">SW_RST</a> to SRC_SCR through the driver's bus space handle, and returns 1 when the driver has not attached yet (<a class="ref sym-ref" href="vf_src.c.html#L79" title="src_sc" data-pop="variable src_sc&#10;sys/arm/freescale/vybrid/vf_src.c:79&#10;struct src_softc *src_sc;">src_sc</a> == NULL). The fallback path locates the SRC node in the flattened device tree and pokes the register directly, which works even before the SRC driver exists.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../../dev/ofw/openfirm.c.html#fn-571" data-pop="phandle_t OF_finddevice(const char *device)">OF_finddevice</a> <code>sys/dev/ofw/openfirm.c</code></li><li><a href="../../../dev/ofw/openfirm.c.html#fn-403" data-pop="ssize_t OF_getencprop(phandle_t node, const char *propname, pcell_t *buf, size_t len)">OF_getencprop</a> <code>sys/dev/ofw/openfirm.c</code></li><li><a href="../../../x86/x86/bus_machdep.c.html#fn-45" data-pop="int bus_space_map(bus_space_tag_t tag, bus_addr_t addr, bus_size_t size, int flags __unused, bus_space_handle_t *bshp)">bus_space_map</a> <code>sys/x86/x86/bus_machdep.c</code></li><li><a href="../../../../stand/kshim/bsd_busspace.c.html#fn-125" data-pop="void bus_space_write_4(bus_space_tag_t t, bus_space_handle_t h, bus_size_t offset, uint32_t data)">bus_space_write_4</a> <code>stand/kshim/bsd_busspace.c</code></li><li><a href="vf_src.c.html#fn-87" data-pop="int src_swreset(void)">src_swreset</a> <code>sys/arm/freescale/vybrid/vf_src.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

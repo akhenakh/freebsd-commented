@@ -1,0 +1,1102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sys/compat/linuxkpi/common/src/linux_shrinker.c · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../../../../../../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../../../../../../assets/chroma.css">
+<link rel="stylesheet" href="../../../../../../assets/chroma-light.css">
+<link rel="stylesheet" href="../../../../../../assets/style.css">
+</head>
+<body data-root="../../../../../../" data-search-src="../../../../../../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../../../../../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../../../../../../index.html">Home</a>
+      <a class="" href="../../../../../../boot.html">Boot Guide</a>
+      <a class="" href="../../../../../../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="active" href="../../../../../../files.html">Source Files</a>
+      <a class="" href="../../../../../../manpages.html">Man Pages</a>
+      <a class="" href="../../../../../../handbook.html">Developer Handbook</a>
+      <a class="" href="../../../../../../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../../../../../files.html">Source Files</a><span class="sep">/</span><a href="../../../../../../file/sys/">sys</a><span class="sep">/</span><a href="../../../../../../file/sys/compat/">compat</a><span class="sep">/</span><a href="../../../../../../file/sys/compat/linuxkpi/">linuxkpi</a><span class="sep">/</span><a href="../../../../../../file/sys/compat/linuxkpi/common/">common</a><span class="sep">/</span><a href="../../../../../../file/sys/compat/linuxkpi/common/src/">src</a><span class="sep">/</span><span>linux_shrinker.c</span>
+</nav>
+
+<header class="file-head">
+  <div>
+    <h1 class="file-title">linux_shrinker.c</h1>
+    <div class="file-path"><code>sys/compat/linuxkpi/common/src/linux_shrinker.c</code></div>
+    
+  </div>
+  <div class="file-stats">
+    <span class="badge annotated">Annotated</span>
+    <span class="pill">C</span>
+    <span class="pill">156 lines</span>
+    <span class="pill">4.0 KiB</span>
+    
+    <label class="arch-select file-arch-select" title="Kernel architecture used to compute inactive #if branches in this source viewer">
+      <span class="arch-select-label">inactive #if</span>
+      <select id="arch-select" aria-label="Preprocessor architecture for inactive #if branches">
+        <option value="amd64">amd64</option>
+        <option value="arm64">arm64</option>
+        <option value="riscv">riscv</option>
+      </select>
+    </label>
+    
+  </div>
+</header>
+
+
+
+
+
+
+<div class="tabs" role="tablist" aria-label="File views">
+  <button class="tab active" type="button" data-tab="annotated" role="tab" aria-selected="true">Side by side</button>
+  <button class="tab" type="button" data-tab="functions" role="tab" aria-selected="false">Functions <span class="tab-count">9</span></button>
+  
+  <button class="tab" type="button" data-tab="clang" role="tab" aria-selected="false">Clang facts</button>
+  <button class="tab" type="button" data-tab="source" role="tab" aria-selected="false">Source</button>
+  <button class="tab" type="button" data-tab="commented" role="tab" aria-selected="false">Commented code</button>
+</div>
+
+
+
+
+<div class="code-panel" id="view-annotated" data-view="annotated" role="tabpanel">
+  <div class="annotation-note">
+    <span><strong>AI-assisted annotations</strong>, aligned to the original source by line diff. Click any linked symbol, function or file reference to jump to its definition, call graph or man page; switch tabs for plain source or the full commented copy.</span>
+    <a class="btn btn-small" href="#source">Plain source view</a>
+  </div>
+  
+  <div class="annotation-version" data-version="Qwen4-35B-A3B">
+    
+    <div class="diff-view" role="table" aria-label="Source with side-by-side annotations">
+      
+      <div class="diff-row" id="S1">
+        <a class="diff-ln" href="#S1" aria-label="Link to line 1" title="Link to line 1">1</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*-</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2">
+        <a class="diff-ln" href="#S2" aria-label="Link to line 2" title="Link to line 2">2</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Copyright (c) 2020 Emmanuel Vadot &lt;manu@FreeBSD.org&gt;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3">
+        <a class="diff-ln" href="#S3" aria-label="Link to line 3" title="Link to line 3">3</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4">
+        <a class="diff-ln" href="#S4" aria-label="Link to line 4" title="Link to line 4">4</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Redistribution and use in source and binary forms, with or without</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5">
+        <a class="diff-ln" href="#S5" aria-label="Link to line 5" title="Link to line 5">5</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * modification, are permitted provided that the following conditions</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S6">
+        <a class="diff-ln" href="#S6" aria-label="Link to line 6" title="Link to line 6">6</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * are met:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S7">
+        <a class="diff-ln" href="#S7" aria-label="Link to line 7" title="Link to line 7">7</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * 1. Redistributions of source code must retain the above copyright</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S8">
+        <a class="diff-ln" href="#S8" aria-label="Link to line 8" title="Link to line 8">8</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    notice, this list of conditions and the following disclaimer.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S9">
+        <a class="diff-ln" href="#S9" aria-label="Link to line 9" title="Link to line 9">9</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * 2. Redistributions in binary form must reproduce the above copyright</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S10">
+        <a class="diff-ln" href="#S10" aria-label="Link to line 10" title="Link to line 10">10</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    notice, this list of conditions and the following disclaimer in the</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S11">
+        <a class="diff-ln" href="#S11" aria-label="Link to line 11" title="Link to line 11">11</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    documentation and/or other materials provided with the distribution.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S12">
+        <a class="diff-ln" href="#S12" aria-label="Link to line 12" title="Link to line 12">12</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S13">
+        <a class="diff-ln" href="#S13" aria-label="Link to line 13" title="Link to line 13">13</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14">
+        <a class="diff-ln" href="#S14" aria-label="Link to line 14" title="Link to line 14">14</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S15">
+        <a class="diff-ln" href="#S15" aria-label="Link to line 15" title="Link to line 15">15</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S16">
+        <a class="diff-ln" href="#S16" aria-label="Link to line 16" title="Link to line 16">16</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * ARE DISCLAIMED. IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S17">
+        <a class="diff-ln" href="#S17" aria-label="Link to line 17" title="Link to line 17">17</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S18">
+        <a class="diff-ln" href="#S18" aria-label="Link to line 18" title="Link to line 18">18</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S19">
+        <a class="diff-ln" href="#S19" aria-label="Link to line 19" title="Link to line 19">19</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S20">
+        <a class="diff-ln" href="#S20" aria-label="Link to line 20" title="Link to line 20">20</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S21">
+        <a class="diff-ln" href="#S21" aria-label="Link to line 21" title="Link to line 21">21</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S22">
+        <a class="diff-ln" href="#S22" aria-label="Link to line 22" title="Link to line 22">22</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S23">
+        <a class="diff-ln" href="#S23" aria-label="Link to line 23" title="Link to line 23">23</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * SUCH DAMAGE.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S24">
+        <a class="diff-ln" href="#S24" aria-label="Link to line 24" title="Link to line 24">24</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S25">
+        <a class="diff-ln" href="#S25" aria-label="Link to line 25" title="Link to line 25">25</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S26">
+        <a class="diff-ln" href="#S26" aria-label="Link to line 26" title="Link to line 26">26</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../../../sys/param.h.html">sys/param.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>LinuxKPI emulation of the Linux shrinker API: the glue that lets Linux drivers built on the FreeBSD LinuxKPI compatibility layer register memory-reclaim callbacks and have them invoked when the FreeBSD VM comes under memory pressure. This file owns four responsibilities: (1) the global registry of registered shrinkers, <a class="ref sym-ref" href="linux_shrinker.c.html#L37" title="lkpi_shrinkers" data-pop="variable lkpi_shrinkers&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:37&#10;TAILQ_HEAD(, shrinker) lkpi_shrinkers = TAILQ_HEAD_INITIALIZER(lkpi_shrinkers);">lkpi_shrinkers</a>, serialised by <a class="ref sym-ref" href="linux_shrinker.c.html#L38" title="sx_shrinker" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;">sx_shrinker</a>; (2) the shrinker_alloc/register/unregister/free entry points that Linux drivers call; (3) the reclaim pass that walks the registry from the vm_lowmem eventhandler; (4) boot and shutdown wiring of that eventhandler through SYSINIT/SYSUNINIT. struct shrinker and struct <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L34" title="shrink_control" data-pop="struct shrink_control&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:34&#10;struct shrink_control { ... }&#10;Layout: sizeof 24 B, align 8, 3 fields">shrink_control</a> are defined in <a class="ref file-ref" href="../include/linux/shrinker.h.html">sys/compat/linuxkpi/common/include/linux/shrinker.h</a>.</p><p>Basic kernel parameters and the standard macros/types that the other kernel headers pulled in below assume are already defined.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S27">
+        <a class="diff-ln" href="#S27" aria-label="Link to line 27" title="Link to line 27">27</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../../../sys/systm.h.html">sys/systm.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Core kernel prototypes: <a class="ref sym-ref" href="../../../../sys/kassert.h.html#L144" title="KASSERT" data-pop="macro KASSERT&#10;sys/sys/kassert.h:144&#10;#define KASSERT(exp,msg) do { \">KASSERT</a>() used by <a class="ref sym-ref" href="linux_shrinker.c.html#fn-56" title="linuxkpi_register_shrinker" data-pop="function linuxkpi_register_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:56&#10;int linuxkpi_register_shrinker(struct shrinker *s)">linuxkpi_register_shrinker</a>(), plus the general kernel declarations every other kernel source file relies on.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S28">
+        <a class="diff-ln" href="#S28" aria-label="Link to line 28" title="Link to line 28">28</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../../../sys/kernel.h.html">sys/kernel.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="../../../../sys/kernel.h.html#L280" title="SYSINIT" data-pop="macro SYSINIT&#10;sys/sys/kernel.h:280&#10;#define SYSINIT(uniquifier, subsystem, order, func, ident) \">SYSINIT</a>()/<a class="ref sym-ref" href="../../../../sys/kernel.h.html#L297" title="SYSUNINIT" data-pop="macro SYSUNINIT&#10;sys/sys/kernel.h:297&#10;#define SYSUNINIT(uniquifier, subsystem, order, func, ident) \">SYSUNINIT</a>() macros and the sysinit_sub_id/sysinit_elem_order enums used at the bottom of this file to install and remove the vm_lowmem hook.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S29">
+        <a class="diff-ln" href="#S29" aria-label="Link to line 29" title="Link to line 29">29</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../../../sys/queue.h.html">sys/queue.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="../../../../sys/queue.h.html#L801" title="TAILQ_HEAD" data-pop="macro TAILQ_HEAD&#10;sys/sys/queue.h:801&#10;#define TAILQ_HEAD(name, type) \">TAILQ_HEAD</a>, <a class="ref sym-ref" href="../../../../sys/queue.h.html#L815" title="TAILQ_HEAD_INITIALIZER" data-pop="macro TAILQ_HEAD_INITIALIZER&#10;sys/sys/queue.h:815&#10;#define TAILQ_HEAD_INITIALIZER(head) \">TAILQ_HEAD_INITIALIZER</a>, <a class="ref sym-ref" href="../../../../sys/queue.h.html#L906" title="TAILQ_FOREACH" data-pop="macro TAILQ_FOREACH&#10;sys/sys/queue.h:906&#10;#define TAILQ_FOREACH(var, head, field) \">TAILQ_FOREACH</a>, <a class="ref sym-ref" href="../../../../sys/queue.h.html#L990" title="TAILQ_INSERT_TAIL" data-pop="macro TAILQ_INSERT_TAIL&#10;sys/sys/queue.h:990&#10;#define TAILQ_INSERT_TAIL(head, elm, field) do { \">TAILQ_INSERT_TAIL</a> and <a class="ref sym-ref" href="../../../../sys/queue.h.html#L1025" title="TAILQ_REMOVE" data-pop="macro TAILQ_REMOVE&#10;sys/sys/queue.h:1025&#10;#define TAILQ_REMOVE(head, elm, field) do { \">TAILQ_REMOVE</a>, which implement the <a class="ref sym-ref" href="linux_shrinker.c.html#L37" title="lkpi_shrinkers" data-pop="variable lkpi_shrinkers&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:37&#10;TAILQ_HEAD(, shrinker) lkpi_shrinkers = TAILQ_HEAD_INITIALIZER(lkpi_shrinkers);">lkpi_shrinkers</a> list linked through struct shrinker::next.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S30">
+        <a class="diff-ln" href="#S30" aria-label="Link to line 30" title="Link to line 30">30</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../../../sys/eventhandler.h.html">sys/eventhandler.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="../../../../sys/eventhandler.h.html#L139" title="EVENTHANDLER_REGISTER" data-pop="macro EVENTHANDLER_REGISTER&#10;sys/sys/eventhandler.h:139&#10;#define EVENTHANDLER_REGISTER(name, func, arg, priority) \">EVENTHANDLER_REGISTER</a>(), <a class="ref sym-ref" href="../../../../sys/eventhandler.h.html#L142" title="EVENTHANDLER_DEREGISTER" data-pop="macro EVENTHANDLER_DEREGISTER&#10;sys/sys/eventhandler.h:142&#10;#define EVENTHANDLER_DEREGISTER(name, tag) \">EVENTHANDLER_DEREGISTER</a>(), <a class="ref sym-ref" href="../../../../sys/eventhandler.h.html#L181" title="EVENTHANDLER_PRI_FIRST" data-pop="macro EVENTHANDLER_PRI_FIRST&#10;sys/sys/eventhandler.h:181&#10;#define EVENTHANDLER_PRI_FIRST 0">EVENTHANDLER_PRI_FIRST</a> and <a class="ref sym-ref" href="../../../../sys/_eventhandler.h.html#L41" title="eventhandler_tag" data-pop="typedef eventhandler_tag&#10;sys/sys/_eventhandler.h:41&#10;typedef struct eventhandler_entry *eventhandler_tag;&#10;Canonical: struct eventhandler_entry * (sizeof 8 B, align 8 B)">eventhandler_tag</a>, used to attach <a class="ref sym-ref" href="linux_shrinker.c.html#fn-123" title="linuxkpi_vm_lowmem" data-pop="function linuxkpi_vm_lowmem&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:123&#10;static void linuxkpi_vm_lowmem(void *arg __unused, int flags __unused)&#10;Attributes: __unused">linuxkpi_vm_lowmem</a>() to the vm_lowmem event list.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S31">
+        <a class="diff-ln" href="#S31" aria-label="Link to line 31" title="Link to line 31">31</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../../../sys/sx.h.html">sys/sx.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Shared/exclusive lock API: <a class="ref sym-ref" href="../../../../sys/sx.h.html#L103" title="sx_init" data-pop="macro sx_init&#10;sys/sys/sx.h:103&#10;#define sx_init(sx, desc) sx_init_flags((sx), (desc), 0)">sx_init</a>(), <a class="ref sym-ref" href="../../../../kern/kern_sx.c.html#fn-263" title="sx_destroy" data-pop="function sx_destroy&#10;sys/kern/kern_sx.c:263&#10;void sx_destroy(struct sx *sx)">sx_destroy</a>() and the <a class="ref sym-ref" href="../../../../sys/sx.h.html#L234" title="sx_xlock" data-pop="macro sx_xlock&#10;sys/sys/sx.h:234&#10;#define sx_xlock(sx) sx_xlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xlock</a>()/<a class="ref sym-ref" href="../../../../sys/sx.h.html#L236" title="sx_xunlock" data-pop="macro sx_xunlock&#10;sys/sys/sx.h:236&#10;#define sx_xunlock(sx) sx_xunlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xunlock</a>() macros guarding <a class="ref sym-ref" href="linux_shrinker.c.html#L37" title="lkpi_shrinkers" data-pop="variable lkpi_shrinkers&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:37&#10;TAILQ_HEAD(, shrinker) lkpi_shrinkers = TAILQ_HEAD_INITIALIZER(lkpi_shrinkers);">lkpi_shrinkers</a>. See sx(9) for the sleepable-lock contract and the SX_LOCK_* state bits.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S32">
+        <a class="diff-ln" href="#S32" aria-label="Link to line 32" title="Link to line 32">32</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S33">
+        <a class="diff-ln" href="#S33" aria-label="Link to line 33" title="Link to line 33">33</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../include/linux/compat.h.html">linux/compat.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>LinuxKPI umbrella header supplying the Linux type definitions and FreeBSD-to-Linux glue (<a class="ref sym-ref" href="../include/linux/types.h.html#L62" title="gfp_t" data-pop="typedef gfp_t&#10;sys/compat/linuxkpi/common/include/linux/types.h:62&#10;typedef unsigned gfp_t;&#10;Alias: gfp_t → unsigned&#10;Canonical: unsigned int (sizeof 4 B, align 4 B)">gfp_t</a> and friends) that the shrinker and slab shims depend on.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S34">
+        <a class="diff-ln" href="#S34" aria-label="Link to line 34" title="Link to line 34">34</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../include/linux/shrinker.h.html">linux/shrinker.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Declares struct shrinker (count_objects, scan_objects, seeks, flags, private_data, batch, next) and struct <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L34" title="shrink_control" data-pop="struct shrink_control&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:34&#10;struct shrink_control { ... }&#10;Layout: sizeof 24 B, align 8, 3 fields">shrink_control</a> (gfp_mask, nr_to_scan, nr_scanned), together with <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L50" title="SHRINK_STOP" data-pop="macro SHRINK_STOP&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:50&#10;#define SHRINK_STOP (~0UL)">SHRINK_STOP</a>, <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L52" title="DEFAULT_SEEKS" data-pop="macro DEFAULT_SEEKS&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:52&#10;#define DEFAULT_SEEKS 2">DEFAULT_SEEKS</a>, <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L55" title="SHRINKER_ALLOCATED" data-pop="macro SHRINKER_ALLOCATED&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:55&#10;#define SHRINKER_ALLOCATED BIT(1)">SHRINKER_ALLOCATED</a>, <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L54" title="SHRINKER_REGISTERED" data-pop="macro SHRINKER_REGISTERED&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:54&#10;#define SHRINKER_REGISTERED BIT(0)">SHRINKER_REGISTERED</a> and the <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L64" title="shrinker_alloc" data-pop="macro shrinker_alloc&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:64&#10;#define shrinker_alloc(flags, fmt, ...) \">shrinker_alloc</a>()/<a class="ref sym-ref" href="../include/linux/shrinker.h.html#L72" title="register_shrinker" data-pop="macro register_shrinker&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:72&#10;#define register_shrinker(s, ...) linuxkpi_register_shrinker(s)">register_shrinker</a>()/<a class="ref sym-ref" href="../include/linux/shrinker.h.html#L76" title="unregister_shrinker" data-pop="macro unregister_shrinker&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:76&#10;#define unregister_shrinker(s) linuxkpi_unregister_shrinker(s)">unregister_shrinker</a>()/<a class="ref sym-ref" href="../include/linux/shrinker.h.html#L68" title="shrinker_free" data-pop="macro shrinker_free&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:68&#10;#define shrinker_free(shrinker) \">shrinker_free</a>() macros that expand to the linuxkpi_* functions defined here.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S35">
+        <a class="diff-ln" href="#S35" aria-label="Link to line 35" title="Link to line 35">35</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../include/linux/slab.h.html">linux/slab.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="../include/linux/slab.h.html#L52" title="kzalloc" data-pop="macro kzalloc&#10;sys/compat/linuxkpi/common/include/linux/slab.h:52&#10;#define kzalloc(size, flags) kmalloc(size, (flags) | __GFP_ZERO)">kzalloc</a>() and <a class="ref sym-ref" href="../include/linux/slab.h.html#fn-182" title="kfree" data-pop="function kfree&#10;sys/compat/linuxkpi/common/include/linux/slab.h:182&#10;static inline void kfree(const void *ptr)">kfree</a>() shims over the FreeBSD allocator, used by <a class="ref sym-ref" href="linux_shrinker.c.html#fn-41" title="linuxkpi_shrinker_alloc" data-pop="function linuxkpi_shrinker_alloc&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:41&#10;struct shrinker * linuxkpi_shrinker_alloc(unsigned int flags, const char *fmt, ...)">linuxkpi_shrinker_alloc</a>() and <a class="ref sym-ref" href="linux_shrinker.c.html#fn-80" title="linuxkpi_shrinker_free" data-pop="function linuxkpi_shrinker_free&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:80&#10;void linuxkpi_shrinker_free(struct shrinker *shrinker)">linuxkpi_shrinker_free</a>().</p></div>
+      </div>
+      
+      <div class="diff-row" id="S36">
+        <a class="diff-ln" href="#S36" aria-label="Link to line 36" title="Link to line 36">36</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S37">
+        <a class="diff-ln" href="#S37" aria-label="Link to line 37" title="Link to line 37">37</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../../../sys/queue.h.html#L801" data-pop="macro TAILQ_HEAD&#10;sys/sys/queue.h:801&#10;#define TAILQ_HEAD(name, type) \">TAILQ_HEAD</a></span><span class="p">(,</span> <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L40" data-pop="struct shrinker&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:40&#10;struct shrinker { ... }&#10;Layout: sizeof 56 B, align 8, 7 fields">shrinker</a><span class="p">)</span> <span class="bind-def" data-bind="v37:24:lkpi_shrinkers" data-bind-kind="def">lkpi_shrinkers</span> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../../../sys/queue.h.html#L815" data-pop="macro TAILQ_HEAD_INITIALIZER&#10;sys/sys/queue.h:815&#10;#define TAILQ_HEAD_INITIALIZER(head) \">TAILQ_HEAD_INITIALIZER</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_shrinker.c.html#L37" data-pop="variable lkpi_shrinkers&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:37&#10;TAILQ_HEAD(, shrinker) lkpi_shrinkers = TAILQ_HEAD_INITIALIZER(lkpi_shrinkers);" data-bind="v37:24:lkpi_shrinkers" data-bind-kind="use">lkpi_shrinkers</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p>Global registry of every shrinker published by a LinuxKPI driver, linked through struct shrinker::next in registration order. Access is serialised by <a class="ref sym-ref" href="linux_shrinker.c.html#L38" title="sx_shrinker" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;">sx_shrinker</a>: register and unregister take it exclusively, and the vm_lowmem pass holds it for the whole walk so a shrinker cannot disappear underneath a running callback. There is no duplicate-registration check and no unit numbering, unlike the Linux shrinker list.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S38">
+        <a class="diff-ln" href="#S38" aria-label="Link to line 38" title="Link to line 38">38</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="k">struct</span> <a class="ref sym-ref" href="../../../../sys/_sx.h.html#L40" data-pop="struct sx&#10;sys/sys/_sx.h:40&#10;struct sx { ... }&#10;Layout: sizeof 32 B, align 8, 2 fields">sx</a> <span class="bind-def" data-bind="v38:18:sx_shrinker" data-bind-kind="def">sx_shrinker</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p>Sleepable shared/exclusive lock (struct sx, see sx(9)) protecting <a class="ref sym-ref" href="linux_shrinker.c.html#L37" title="lkpi_shrinkers" data-pop="variable lkpi_shrinkers&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:37&#10;TAILQ_HEAD(, shrinker) lkpi_shrinkers = TAILQ_HEAD_INITIALIZER(lkpi_shrinkers);">lkpi_shrinkers</a>. It is initialised in <a class="ref sym-ref" href="linux_shrinker.c.html#fn-137" title="linuxkpi_sysinit_shrinker" data-pop="function linuxkpi_sysinit_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:137&#10;static void linuxkpi_sysinit_shrinker(void *arg __unused)&#10;Attributes: __unused">linuxkpi_sysinit_shrinker</a>() at SI_SUB_DRIVERS and destroyed in <a class="ref sym-ref" href="linux_shrinker.c.html#fn-146" title="linuxkpi_sysuninit_shrinker" data-pop="function linuxkpi_sysuninit_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:146&#10;static void linuxkpi_sysuninit_shrinker(void *arg __unused)&#10;Attributes: __unused">linuxkpi_sysuninit_shrinker</a>(). Because <a class="ref sym-ref" href="../../../../sys/sx.h.html#L234" title="sx_xlock" data-pop="macro sx_xlock&#10;sys/sys/sx.h:234&#10;#define sx_xlock(sx) sx_xlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xlock</a>() may sleep, every callback reached under it runs in a sleepable context.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S39">
+        <a class="diff-ln" href="#S39" aria-label="Link to line 39" title="Link to line 39">39</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S40">
+        <a class="diff-ln" href="#S40" aria-label="Link to line 40" title="Link to line 40">40</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">struct</span> <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L40" data-pop="struct shrinker&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:40&#10;struct shrinker { ... }&#10;Layout: sizeof 56 B, align 8, 7 fields">shrinker</a> <span class="o">*</span></code></pre></div>
+        <div class="diff-ann"><p>Allocates a zeroed struct shrinker for a Linux driver, mirroring Linux <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L64" title="shrinker_alloc" data-pop="macro shrinker_alloc&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:64&#10;#define shrinker_alloc(flags, fmt, ...) \">shrinker_alloc</a>(). <a class="ref sym-ref" href="../include/linux/slab.h.html#L52" title="kzalloc" data-pop="macro kzalloc&#10;sys/compat/linuxkpi/common/include/linux/slab.h:52&#10;#define kzalloc(size, flags) kmalloc(size, (flags) | __GFP_ZERO)">kzalloc</a>() expands through <a class="ref file-ref" href="../include/linux/slab.h.html">sys/compat/linuxkpi/common/include/linux/slab.h</a> onto the FreeBSD allocator and zeroes the object, so no explicit memset is needed; NULL is returned on allocation failure and the caller is expected to propagate it. <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L55" title="SHRINKER_ALLOCATED" data-pop="macro SHRINKER_ALLOCATED&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:55&#10;#define SHRINKER_ALLOCATED BIT(1)">SHRINKER_ALLOCATED</a> records that the object was heap allocated (Linux uses that bit to decide whether <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L68" title="shrinker_free" data-pop="macro shrinker_free&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:68&#10;#define shrinker_free(shrinker) \">shrinker_free</a>() may free it), and seeks is seeded with <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L52" title="DEFAULT_SEEKS" data-pop="macro DEFAULT_SEEKS&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:52&#10;#define DEFAULT_SEEKS 2">DEFAULT_SEEKS</a>, the default reclaim aggressiveness hint. The fmt format string and varargs are accepted for API compatibility but are neither stored nor formatted, so no name is attached to the shrinker.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S41">
+        <a class="diff-ln" href="#S41" aria-label="Link to line 41" title="Link to line 41">41</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="linux_shrinker.c.html#fn-41">linuxkpi_shrinker_alloc</a></span><span class="p">(</span><span class="kt">unsigned</span> <span class="kt">int</span> <span class="bind-def" data-bind="v41:38:flags" data-bind-kind="def">flags</span><span class="p">,</span> <span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v41:57:fmt" data-bind-kind="def">fmt</span><span class="p">,</span> <span class="p">...)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S42">
+        <a class="diff-ln" href="#S42" aria-label="Link to line 42" title="Link to line 42">42</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S43">
+        <a class="diff-ln" href="#S43" aria-label="Link to line 43" title="Link to line 43">43</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L40" data-pop="struct shrinker&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:40&#10;struct shrinker { ... }&#10;Layout: sizeof 56 B, align 8, 7 fields">shrinker</a> <span class="o">*</span><span class="bind-def" data-bind="v43:19:shrinker" data-bind-kind="def">shrinker</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S44">
+        <a class="diff-ln" href="#S44" aria-label="Link to line 44" title="Link to line 44">44</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S45">
+        <a class="diff-ln" href="#S45" aria-label="Link to line 45" title="Link to line 45">45</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="linux_shrinker.c.html#L43" data-pop="variable shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:43&#10;struct shrinker *shrinker;" data-bind="v43:19:shrinker" data-bind-kind="use">shrinker</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../include/linux/slab.h.html#L52" data-pop="macro kzalloc&#10;sys/compat/linuxkpi/common/include/linux/slab.h:52&#10;#define kzalloc(size, flags) kmalloc(size, (flags) | __GFP_ZERO)">kzalloc</a></span><span class="p">(</span><span class="k">sizeof</span><span class="p">(</span><span class="o">*</span><a class="ref sym-ref" href="linux_shrinker.c.html#L43" data-pop="variable shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:43&#10;struct shrinker *shrinker;" data-bind="v43:19:shrinker" data-bind-kind="use">shrinker</a><span class="p">),</span> <a class="ref sym-ref" href="../include/linux/gfp.h.html#L69" data-pop="macro GFP_KERNEL&#10;sys/compat/linuxkpi/common/include/linux/gfp.h:69&#10;#define GFP_KERNEL M_WAITOK">GFP_KERNEL</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="../include/linux/slab.h.html#L52" title="kzalloc" data-pop="macro kzalloc&#10;sys/compat/linuxkpi/common/include/linux/slab.h:52&#10;#define kzalloc(size, flags) kmalloc(size, (flags) | __GFP_ZERO)">kzalloc</a>() with <a class="ref sym-ref" href="../include/linux/gfp.h.html#L69" title="GFP_KERNEL" data-pop="macro GFP_KERNEL&#10;sys/compat/linuxkpi/common/include/linux/gfp.h:69&#10;#define GFP_KERNEL M_WAITOK">GFP_KERNEL</a> is the Linux-style zeroed allocation; the slab shim translates the Linux allocation mask into the FreeBSD allocator flags used underneath.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S46">
+        <a class="diff-ln" href="#S46" aria-label="Link to line 46" title="Link to line 46">46</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="linux_shrinker.c.html#L43" data-pop="variable shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:43&#10;struct shrinker *shrinker;" data-bind="v43:19:shrinker" data-bind-kind="use">shrinker</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S47">
+        <a class="diff-ln" href="#S47" aria-label="Link to line 47" title="Link to line 47">47</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S48">
+        <a class="diff-ln" href="#S48" aria-label="Link to line 48" title="Link to line 48">48</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S49">
+        <a class="diff-ln" href="#S49" aria-label="Link to line 49" title="Link to line 49">49</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="linux_shrinker.c.html#L43" data-pop="variable shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:43&#10;struct shrinker *shrinker;" data-bind="v43:19:shrinker" data-bind-kind="use">shrinker</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../include/linux/shrinker.h.html#L44" data-pop="field flags (struct shrinker)&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:44&#10;unsigned int&#10;Offset: +0x0014 (20 B)" data-bind="field:sys/compat/linuxkpi/common/include/linux/shrinker.h:44:flags" data-bind-kind="use">flags</a> <span class="o">=</span> <a class="ref sym-ref" href="linux_shrinker.c.html#L41" data-pop="variable flags&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:41&#10;unsigned int flags" data-bind="v41:38:flags" data-bind-kind="use">flags</a> <span class="o">|</span> <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L55" data-pop="macro SHRINKER_ALLOCATED&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:55&#10;#define SHRINKER_ALLOCATED BIT(1)">SHRINKER_ALLOCATED</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="../include/linux/shrinker.h.html#L55" title="SHRINKER_ALLOCATED" data-pop="macro SHRINKER_ALLOCATED&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:55&#10;#define SHRINKER_ALLOCATED BIT(1)">SHRINKER_ALLOCATED</a> is OR-ed in rather than assigned so that any flags the caller passed survive; nothing in this file tests the bit, it exists for the Linux-visible state of the object.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S50">
+        <a class="diff-ln" href="#S50" aria-label="Link to line 50" title="Link to line 50">50</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="linux_shrinker.c.html#L43" data-pop="variable shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:43&#10;struct shrinker *shrinker;" data-bind="v43:19:shrinker" data-bind-kind="use">shrinker</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../include/linux/shrinker.h.html#L43" data-pop="field seeks (struct shrinker)&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:43&#10;int&#10;Offset: +0x0010 (16 B)" data-bind="field:sys/compat/linuxkpi/common/include/linux/shrinker.h:43:seeks" data-bind-kind="use">seeks</a> <span class="o">=</span> <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L52" data-pop="macro DEFAULT_SEEKS&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:52&#10;#define DEFAULT_SEEKS 2">DEFAULT_SEEKS</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S51">
+        <a class="diff-ln" href="#S51" aria-label="Link to line 51" title="Link to line 51">51</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S52">
+        <a class="diff-ln" href="#S52" aria-label="Link to line 52" title="Link to line 52">52</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="linux_shrinker.c.html#L43" data-pop="variable shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:43&#10;struct shrinker *shrinker;" data-bind="v43:19:shrinker" data-bind-kind="use">shrinker</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S53">
+        <a class="diff-ln" href="#S53" aria-label="Link to line 53" title="Link to line 53">53</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S54">
+        <a class="diff-ln" href="#S54" aria-label="Link to line 54" title="Link to line 54">54</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S55">
+        <a class="diff-ln" href="#S55" aria-label="Link to line 55" title="Link to line 55">55</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Publishes a shrinker so that the vm_lowmem pass will call it. The KASSERTs enforce the Linux contract that both callbacks are present before registration, which matters because <a class="ref sym-ref" href="linux_shrinker.c.html#fn-100" title="shrinker_shrink" data-pop="function shrinker_shrink&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:100&#10;static void shrinker_shrink(struct shrinker *s)">shrinker_shrink</a>() calls them unconditionally: a NULL callback would fault rather than be skipped. The insert and the <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L54" title="SHRINKER_REGISTERED" data-pop="macro SHRINKER_REGISTERED&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:54&#10;#define SHRINKER_REGISTERED BIT(0)">SHRINKER_REGISTERED</a> update happen atomically under <a class="ref sym-ref" href="../../../../sys/sx.h.html#L234" title="sx_xlock" data-pop="macro sx_xlock&#10;sys/sys/sx.h:234&#10;#define sx_xlock(sx) sx_xlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xlock</a>(&amp;<a class="ref sym-ref" href="linux_shrinker.c.html#L38" title="sx_shrinker" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;">sx_shrinker</a>), so a concurrent shrink pass either sees the shrinker fully linked or not at all. The function always returns 0, matching the success path of Linux <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L72" title="register_shrinker" data-pop="macro register_shrinker&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:72&#10;#define register_shrinker(s, ...) linuxkpi_register_shrinker(s)">register_shrinker</a>(); there is no failure mode here.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S56">
+        <a class="diff-ln" href="#S56" aria-label="Link to line 56" title="Link to line 56">56</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="linux_shrinker.c.html#fn-56">linuxkpi_register_shrinker</a></span><span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L40" data-pop="struct shrinker&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:40&#10;struct shrinker { ... }&#10;Layout: sizeof 56 B, align 8, 7 fields">shrinker</a> <span class="o">*</span><span class="bind-def" data-bind="v56:45:s" data-bind-kind="def">s</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S57">
+        <a class="diff-ln" href="#S57" aria-label="Link to line 57" title="Link to line 57">57</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S58">
+        <a class="diff-ln" href="#S58" aria-label="Link to line 58" title="Link to line 58">58</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S59">
+        <a class="diff-ln" href="#S59" aria-label="Link to line 59" title="Link to line 59">59</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../../sys/kassert.h.html#L144" data-pop="macro KASSERT&#10;sys/sys/kassert.h:144&#10;#define KASSERT(exp,msg) do { \">KASSERT</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_shrinker.c.html#L56" data-pop="variable s&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:56&#10;struct shrinker *s" data-bind="v56:45:s" data-bind-kind="use">s</a> <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">,</span> <span class="p">(</span><span class="s">"NULL shrinker"</span><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S60">
+        <a class="diff-ln" href="#S60" aria-label="Link to line 60" title="Link to line 60">60</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../../sys/kassert.h.html#L144" data-pop="macro KASSERT&#10;sys/sys/kassert.h:144&#10;#define KASSERT(exp,msg) do { \">KASSERT</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_shrinker.c.html#L56" data-pop="variable s&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:56&#10;struct shrinker *s" data-bind="v56:45:s" data-bind-kind="use">s</a><span class="o">-&gt;</span>count_objects <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">,</span> <span class="p">(</span><span class="s">"NULL shrinker"</span><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S61">
+        <a class="diff-ln" href="#S61" aria-label="Link to line 61" title="Link to line 61">61</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../../sys/kassert.h.html#L144" data-pop="macro KASSERT&#10;sys/sys/kassert.h:144&#10;#define KASSERT(exp,msg) do { \">KASSERT</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_shrinker.c.html#L56" data-pop="variable s&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:56&#10;struct shrinker *s" data-bind="v56:45:s" data-bind-kind="use">s</a><span class="o">-&gt;</span>scan_objects <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">,</span> <span class="p">(</span><span class="s">"NULL shrinker"</span><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S62">
+        <a class="diff-ln" href="#S62" aria-label="Link to line 62" title="Link to line 62">62</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../../sys/sx.h.html#L234" data-pop="macro sx_xlock&#10;sys/sys/sx.h:234&#10;#define sx_xlock(sx) sx_xlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="linux_shrinker.c.html#L38" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;" data-bind="v38:18:sx_shrinker" data-bind-kind="use">sx_shrinker</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p>Exclusive acquisition of <a class="ref sym-ref" href="linux_shrinker.c.html#L38" title="sx_shrinker" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;">sx_shrinker</a>. <a class="ref sym-ref" href="../../../../sys/sx.h.html#L234" title="sx_xlock" data-pop="macro sx_xlock&#10;sys/sys/sx.h:234&#10;#define sx_xlock(sx) sx_xlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xlock</a>() is sleepable (see sx(9)) and can block behind an in-progress shrink pass, which is precisely the serialisation <a class="ref sym-ref" href="linux_shrinker.c.html#fn-90" title="linuxkpi_synchronize_shrinkers" data-pop="function linuxkpi_synchronize_shrinkers&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:90&#10;void linuxkpi_synchronize_shrinkers(void)">linuxkpi_synchronize_shrinkers</a>() and <a class="ref sym-ref" href="linux_shrinker.c.html#fn-70" title="linuxkpi_unregister_shrinker" data-pop="function linuxkpi_unregister_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:70&#10;void linuxkpi_unregister_shrinker(struct shrinker *s)">linuxkpi_unregister_shrinker</a>() rely on.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S63">
+        <a class="diff-ln" href="#S63" aria-label="Link to line 63" title="Link to line 63">63</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="linux_shrinker.c.html#L56" data-pop="variable s&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:56&#10;struct shrinker *s" data-bind="v56:45:s" data-bind-kind="use">s</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../include/linux/shrinker.h.html#L44" data-pop="field flags (struct shrinker)&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:44&#10;unsigned int&#10;Offset: +0x0014 (20 B)" data-bind="field:sys/compat/linuxkpi/common/include/linux/shrinker.h:44:flags" data-bind-kind="use">flags</a> <span class="o">|=</span> <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L54" data-pop="macro SHRINKER_REGISTERED&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:54&#10;#define SHRINKER_REGISTERED BIT(0)">SHRINKER_REGISTERED</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S64">
+        <a class="diff-ln" href="#S64" aria-label="Link to line 64" title="Link to line 64">64</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../../sys/queue.h.html#L990" data-pop="macro TAILQ_INSERT_TAIL&#10;sys/sys/queue.h:990&#10;#define TAILQ_INSERT_TAIL(head, elm, field) do { \">TAILQ_INSERT_TAIL</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="linux_shrinker.c.html#L37" data-pop="variable lkpi_shrinkers&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:37&#10;TAILQ_HEAD(, shrinker) lkpi_shrinkers = TAILQ_HEAD_INITIALIZER(lkpi_shrinkers);" data-bind="v37:24:lkpi_shrinkers" data-bind-kind="use">lkpi_shrinkers</a><span class="p">,</span> <a class="ref sym-ref" href="linux_shrinker.c.html#L56" data-pop="variable s&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:56&#10;struct shrinker *s" data-bind="v56:45:s" data-bind-kind="use">s</a><span class="p">,</span> <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L47" data-pop="field next (struct shrinker)&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:47&#10;struct (unnamed)&#10;Offset: +0x0028 (40 B)&#10;Canonical: struct shrinker::(unnamed)" data-bind="field:sys/compat/linuxkpi/common/include/linux/shrinker.h:47:next" data-bind-kind="use">next</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p>Links the shrinker onto the tail of <a class="ref sym-ref" href="linux_shrinker.c.html#L37" title="lkpi_shrinkers" data-pop="variable lkpi_shrinkers&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:37&#10;TAILQ_HEAD(, shrinker) lkpi_shrinkers = TAILQ_HEAD_INITIALIZER(lkpi_shrinkers);">lkpi_shrinkers</a> through struct shrinker::next. The caller must keep the object alive until <a class="ref sym-ref" href="linux_shrinker.c.html#fn-70" title="linuxkpi_unregister_shrinker" data-pop="function linuxkpi_unregister_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:70&#10;void linuxkpi_unregister_shrinker(struct shrinker *s)">linuxkpi_unregister_shrinker</a>() removes it, since the vm_lowmem walk dereferences it.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S65">
+        <a class="diff-ln" href="#S65" aria-label="Link to line 65" title="Link to line 65">65</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../../sys/sx.h.html#L236" data-pop="macro sx_xunlock&#10;sys/sys/sx.h:236&#10;#define sx_xunlock(sx) sx_xunlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xunlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="linux_shrinker.c.html#L38" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;" data-bind="v38:18:sx_shrinker" data-bind-kind="use">sx_shrinker</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S66">
+        <a class="diff-ln" href="#S66" aria-label="Link to line 66" title="Link to line 66">66</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S67">
+        <a class="diff-ln" href="#S67" aria-label="Link to line 67" title="Link to line 67">67</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S68">
+        <a class="diff-ln" href="#S68" aria-label="Link to line 68" title="Link to line 68">68</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S69">
+        <a class="diff-ln" href="#S69" aria-label="Link to line 69" title="Link to line 69">69</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Removes a shrinker from <a class="ref sym-ref" href="linux_shrinker.c.html#L37" title="lkpi_shrinkers" data-pop="variable lkpi_shrinkers&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:37&#10;TAILQ_HEAD(, shrinker) lkpi_shrinkers = TAILQ_HEAD_INITIALIZER(lkpi_shrinkers);">lkpi_shrinkers</a> and clears <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L54" title="SHRINKER_REGISTERED" data-pop="macro SHRINKER_REGISTERED&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:54&#10;#define SHRINKER_REGISTERED BIT(0)">SHRINKER_REGISTERED</a>, both under <a class="ref sym-ref" href="linux_shrinker.c.html#L38" title="sx_shrinker" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;">sx_shrinker</a>. This is the barrier that makes teardown safe: once <a class="ref sym-ref" href="../../../../sys/sx.h.html#L234" title="sx_xlock" data-pop="macro sx_xlock&#10;sys/sys/sx.h:234&#10;#define sx_xlock(sx) sx_xlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xlock</a>() returns, no shrink pass can still be inside this shrinker's count_objects()/scan_objects() callbacks, because <a class="ref sym-ref" href="linux_shrinker.c.html#fn-123" title="linuxkpi_vm_lowmem" data-pop="function linuxkpi_vm_lowmem&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:123&#10;static void linuxkpi_vm_lowmem(void *arg __unused, int flags __unused)&#10;Attributes: __unused">linuxkpi_vm_lowmem</a>() holds the same lock for its entire walk. Callers must not free the shrinker before this returns.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S70">
+        <a class="diff-ln" href="#S70" aria-label="Link to line 70" title="Link to line 70">70</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="linux_shrinker.c.html#fn-70">linuxkpi_unregister_shrinker</a></span><span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L40" data-pop="struct shrinker&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:40&#10;struct shrinker { ... }&#10;Layout: sizeof 56 B, align 8, 7 fields">shrinker</a> <span class="o">*</span><span class="bind-def" data-bind="v70:47:s" data-bind-kind="def">s</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S71">
+        <a class="diff-ln" href="#S71" aria-label="Link to line 71" title="Link to line 71">71</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S72">
+        <a class="diff-ln" href="#S72" aria-label="Link to line 72" title="Link to line 72">72</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S73">
+        <a class="diff-ln" href="#S73" aria-label="Link to line 73" title="Link to line 73">73</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../../sys/sx.h.html#L234" data-pop="macro sx_xlock&#10;sys/sys/sx.h:234&#10;#define sx_xlock(sx) sx_xlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="linux_shrinker.c.html#L38" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;" data-bind="v38:18:sx_shrinker" data-bind-kind="use">sx_shrinker</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S74">
+        <a class="diff-ln" href="#S74" aria-label="Link to line 74" title="Link to line 74">74</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../../sys/queue.h.html#L1025" data-pop="macro TAILQ_REMOVE&#10;sys/sys/queue.h:1025&#10;#define TAILQ_REMOVE(head, elm, field) do { \">TAILQ_REMOVE</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="linux_shrinker.c.html#L37" data-pop="variable lkpi_shrinkers&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:37&#10;TAILQ_HEAD(, shrinker) lkpi_shrinkers = TAILQ_HEAD_INITIALIZER(lkpi_shrinkers);" data-bind="v37:24:lkpi_shrinkers" data-bind-kind="use">lkpi_shrinkers</a><span class="p">,</span> <a class="ref sym-ref" href="linux_shrinker.c.html#L70" data-pop="variable s&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:70&#10;struct shrinker *s" data-bind="v70:47:s" data-bind-kind="use">s</a><span class="p">,</span> <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L47" data-pop="field next (struct shrinker)&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:47&#10;struct (unnamed)&#10;Offset: +0x0028 (40 B)&#10;Canonical: struct shrinker::(unnamed)" data-bind="field:sys/compat/linuxkpi/common/include/linux/shrinker.h:47:next" data-bind-kind="use">next</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S75">
+        <a class="diff-ln" href="#S75" aria-label="Link to line 75" title="Link to line 75">75</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="linux_shrinker.c.html#L70" data-pop="variable s&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:70&#10;struct shrinker *s" data-bind="v70:47:s" data-bind-kind="use">s</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../include/linux/shrinker.h.html#L44" data-pop="field flags (struct shrinker)&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:44&#10;unsigned int&#10;Offset: +0x0014 (20 B)" data-bind="field:sys/compat/linuxkpi/common/include/linux/shrinker.h:44:flags" data-bind-kind="use">flags</a> <span class="o">&amp;=</span> <span class="o">~</span><a class="ref sym-ref" href="../include/linux/shrinker.h.html#L54" data-pop="macro SHRINKER_REGISTERED&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:54&#10;#define SHRINKER_REGISTERED BIT(0)">SHRINKER_REGISTERED</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S76">
+        <a class="diff-ln" href="#S76" aria-label="Link to line 76" title="Link to line 76">76</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../../sys/sx.h.html#L236" data-pop="macro sx_xunlock&#10;sys/sys/sx.h:236&#10;#define sx_xunlock(sx) sx_xunlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xunlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="linux_shrinker.c.html#L38" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;" data-bind="v38:18:sx_shrinker" data-bind-kind="use">sx_shrinker</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S77">
+        <a class="diff-ln" href="#S77" aria-label="Link to line 77" title="Link to line 77">77</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S78">
+        <a class="diff-ln" href="#S78" aria-label="Link to line 78" title="Link to line 78">78</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S79">
+        <a class="diff-ln" href="#S79" aria-label="Link to line 79" title="Link to line 79">79</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Convenience teardown combining unregister and free, matching Linux <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L68" title="shrinker_free" data-pop="macro shrinker_free&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:68&#10;#define shrinker_free(shrinker) \">shrinker_free</a>(). The <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L54" title="SHRINKER_REGISTERED" data-pop="macro SHRINKER_REGISTERED&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:54&#10;#define SHRINKER_REGISTERED BIT(0)">SHRINKER_REGISTERED</a> test decides whether the object was ever published; <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L76" title="unregister_shrinker" data-pop="macro unregister_shrinker&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:76&#10;#define unregister_shrinker(s) linuxkpi_unregister_shrinker(s)">unregister_shrinker</a>() is the macro from <a class="ref file-ref" href="../include/linux/shrinker.h.html">sys/compat/linuxkpi/common/include/linux/shrinker.h</a> that expands to <a class="ref sym-ref" href="linux_shrinker.c.html#fn-70" title="linuxkpi_unregister_shrinker" data-pop="function linuxkpi_unregister_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:70&#10;void linuxkpi_unregister_shrinker(struct shrinker *s)">linuxkpi_unregister_shrinker</a>() here. <a class="ref sym-ref" href="../include/linux/slab.h.html#fn-182" title="kfree" data-pop="function kfree&#10;sys/compat/linuxkpi/common/include/linux/slab.h:182&#10;static inline void kfree(const void *ptr)">kfree</a>() then releases the memory obtained by <a class="ref sym-ref" href="linux_shrinker.c.html#fn-41" title="linuxkpi_shrinker_alloc" data-pop="function linuxkpi_shrinker_alloc&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:41&#10;struct shrinker * linuxkpi_shrinker_alloc(unsigned int flags, const char *fmt, ...)">linuxkpi_shrinker_alloc</a>().</p></div>
+      </div>
+      
+      <div class="diff-row" id="S80">
+        <a class="diff-ln" href="#S80" aria-label="Link to line 80" title="Link to line 80">80</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="linux_shrinker.c.html#fn-80">linuxkpi_shrinker_free</a></span><span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L40" data-pop="struct shrinker&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:40&#10;struct shrinker { ... }&#10;Layout: sizeof 56 B, align 8, 7 fields">shrinker</a> <span class="o">*</span><span class="bind-def" data-bind="v80:41:shrinker" data-bind-kind="def">shrinker</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S81">
+        <a class="diff-ln" href="#S81" aria-label="Link to line 81" title="Link to line 81">81</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S82">
+        <a class="diff-ln" href="#S82" aria-label="Link to line 82" title="Link to line 82">82</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S83">
+        <a class="diff-ln" href="#S83" aria-label="Link to line 83" title="Link to line 83">83</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="linux_shrinker.c.html#L80" data-pop="variable shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:80&#10;struct shrinker *shrinker" data-bind="v80:41:shrinker" data-bind-kind="use">shrinker</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../include/linux/shrinker.h.html#L44" data-pop="field flags (struct shrinker)&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:44&#10;unsigned int&#10;Offset: +0x0014 (20 B)" data-bind="field:sys/compat/linuxkpi/common/include/linux/shrinker.h:44:flags" data-bind-kind="use">flags</a> <span class="o">&amp;</span> <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L54" data-pop="macro SHRINKER_REGISTERED&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:54&#10;#define SHRINKER_REGISTERED BIT(0)">SHRINKER_REGISTERED</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Only a registered shrinker needs unregistering; calling <a class="ref sym-ref" href="../../../../sys/queue.h.html#L1025" title="TAILQ_REMOVE" data-pop="macro TAILQ_REMOVE&#10;sys/sys/queue.h:1025&#10;#define TAILQ_REMOVE(head, elm, field) do { \">TAILQ_REMOVE</a>() on an object that was never inserted would corrupt <a class="ref sym-ref" href="linux_shrinker.c.html#L37" title="lkpi_shrinkers" data-pop="variable lkpi_shrinkers&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:37&#10;TAILQ_HEAD(, shrinker) lkpi_shrinkers = TAILQ_HEAD_INITIALIZER(lkpi_shrinkers);">lkpi_shrinkers</a>.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S84">
+        <a class="diff-ln" href="#S84" aria-label="Link to line 84" title="Link to line 84">84</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../include/linux/shrinker.h.html#L76" data-pop="macro unregister_shrinker&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:76&#10;#define unregister_shrinker(s) linuxkpi_unregister_shrinker(s)">unregister_shrinker</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_shrinker.c.html#L80" data-pop="variable shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:80&#10;struct shrinker *shrinker" data-bind="v80:41:shrinker" data-bind-kind="use">shrinker</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S85">
+        <a class="diff-ln" href="#S85" aria-label="Link to line 85" title="Link to line 85">85</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S86">
+        <a class="diff-ln" href="#S86" aria-label="Link to line 86" title="Link to line 86">86</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../include/linux/slab.h.html#fn-182" data-pop="function kfree&#10;sys/compat/linuxkpi/common/include/linux/slab.h:182&#10;static inline void kfree(const void *ptr)">kfree</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_shrinker.c.html#L80" data-pop="variable shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:80&#10;struct shrinker *shrinker" data-bind="v80:41:shrinker" data-bind-kind="use">shrinker</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S87">
+        <a class="diff-ln" href="#S87" aria-label="Link to line 87" title="Link to line 87">87</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S88">
+        <a class="diff-ln" href="#S88" aria-label="Link to line 88" title="Link to line 88">88</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S89">
+        <a class="diff-ln" href="#S89" aria-label="Link to line 89" title="Link to line 89">89</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Emulates Linux <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L77" title="synchronize_shrinkers" data-pop="macro synchronize_shrinkers&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:77&#10;#define synchronize_shrinkers() linuxkpi_synchronize_shrinkers()">synchronize_shrinkers</a>() as a pure lock/unlock pair on <a class="ref sym-ref" href="linux_shrinker.c.html#L38" title="sx_shrinker" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;">sx_shrinker</a>. Since <a class="ref sym-ref" href="linux_shrinker.c.html#fn-123" title="linuxkpi_vm_lowmem" data-pop="function linuxkpi_vm_lowmem&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:123&#10;static void linuxkpi_vm_lowmem(void *arg __unused, int flags __unused)&#10;Attributes: __unused">linuxkpi_vm_lowmem</a>() holds <a class="ref sym-ref" href="linux_shrinker.c.html#L38" title="sx_shrinker" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;">sx_shrinker</a> exclusively for the whole reclaim walk, successfully acquiring it here proves that every shrink pass running when this was called has finished, so the caller can safely tear down state its shrinkers touch. No work is done on the shrinker list itself.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S90">
+        <a class="diff-ln" href="#S90" aria-label="Link to line 90" title="Link to line 90">90</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="linux_shrinker.c.html#fn-90">linuxkpi_synchronize_shrinkers</a></span><span class="p">(</span><span class="kt">void</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S91">
+        <a class="diff-ln" href="#S91" aria-label="Link to line 91" title="Link to line 91">91</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S92">
+        <a class="diff-ln" href="#S92" aria-label="Link to line 92" title="Link to line 92">92</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S93">
+        <a class="diff-ln" href="#S93" aria-label="Link to line 93" title="Link to line 93">93</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../../sys/sx.h.html#L234" data-pop="macro sx_xlock&#10;sys/sys/sx.h:234&#10;#define sx_xlock(sx) sx_xlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="linux_shrinker.c.html#L38" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;" data-bind="v38:18:sx_shrinker" data-bind-kind="use">sx_shrinker</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S94">
+        <a class="diff-ln" href="#S94" aria-label="Link to line 94" title="Link to line 94">94</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../../sys/sx.h.html#L236" data-pop="macro sx_xunlock&#10;sys/sys/sx.h:236&#10;#define sx_xunlock(sx) sx_xunlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xunlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="linux_shrinker.c.html#L38" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;" data-bind="v38:18:sx_shrinker" data-bind-kind="use">sx_shrinker</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S95">
+        <a class="diff-ln" href="#S95" aria-label="Link to line 95" title="Link to line 95">95</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S96">
+        <a class="diff-ln" href="#S96" aria-label="Link to line 96" title="Link to line 96">96</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S97">
+        <a class="diff-ln" href="#S97" aria-label="Link to line 97" title="Link to line 97">97</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#define	SHRINKER_BATCH	512</span></code></pre></div>
+        <div class="diff-ann"><p>Default number of objects handed to scan_objects() per call when a shrinker leaves s-&gt;batch at zero. It bounds a single callback invocation so one pass cannot scan an unbounded amount of driver state at once.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S98">
+        <a class="diff-ln" href="#S98" aria-label="Link to line 98" title="Link to line 98">98</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S99">
+        <a class="diff-ln" href="#S99" aria-label="Link to line 99" title="Link to line 99">99</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Drives one shrinker through a bounded reclaim pass. It first asks count_objects() how much could be reclaimed, then repeatedly calls scan_objects() with sc.nr_to_scan set to the batch size until the requested amount has been scanned or the callback reports <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L50" title="SHRINK_STOP" data-pop="macro SHRINK_STOP&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:50&#10;#define SHRINK_STOP (~0UL)">SHRINK_STOP</a>. Reached only from <a class="ref sym-ref" href="linux_shrinker.c.html#fn-123" title="linuxkpi_vm_lowmem" data-pop="function linuxkpi_vm_lowmem&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:123&#10;static void linuxkpi_vm_lowmem(void *arg __unused, int flags __unused)&#10;Attributes: __unused">linuxkpi_vm_lowmem</a>() with <a class="ref sym-ref" href="linux_shrinker.c.html#L38" title="sx_shrinker" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;">sx_shrinker</a> held exclusively, so the shrinker object and its private_data are stable for the duration of the call.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S100">
+        <a class="diff-ln" href="#S100" aria-label="Link to line 100" title="Link to line 100">100</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="linux_shrinker.c.html#fn-100">shrinker_shrink</a></span><span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L40" data-pop="struct shrinker&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:40&#10;struct shrinker { ... }&#10;Layout: sizeof 56 B, align 8, 7 fields">shrinker</a> <span class="o">*</span><span class="bind-def" data-bind="v100:34:s" data-bind-kind="def">s</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S101">
+        <a class="diff-ln" href="#S101" aria-label="Link to line 101" title="Link to line 101">101</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S102">
+        <a class="diff-ln" href="#S102" aria-label="Link to line 102" title="Link to line 102">102</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L34" data-pop="struct shrink_control&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:34&#10;struct shrink_control { ... }&#10;Layout: sizeof 24 B, align 8, 3 fields">shrink_control</a> <span class="bind-def" data-bind="v102:24:sc" data-bind-kind="def">sc</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p>struct <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L34" title="shrink_control" data-pop="struct shrink_control&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:34&#10;struct shrink_control { ... }&#10;Layout: sizeof 24 B, align 8, 3 fields">shrink_control</a> (gfp_mask, nr_to_scan, nr_scanned) passed to both callbacks. Only nr_to_scan is written here, and only inside the loop: when count_objects() is called sc is still uninitialised stack, so a callback must not depend on gfp_mask or nr_scanned being meaningful.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S103">
+        <a class="diff-ln" href="#S103" aria-label="Link to line 103" title="Link to line 103">103</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">unsigned</span> <span class="kt">long</span> <span class="bind-def" data-bind="v103:16:can_free" data-bind-kind="def">can_free</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S104">
+        <a class="diff-ln" href="#S104" aria-label="Link to line 104" title="Link to line 104">104</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">unsigned</span> <span class="kt">long</span> <span class="bind-def" data-bind="v104:16:batch" data-bind-kind="def">batch</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S105">
+        <a class="diff-ln" href="#S105" aria-label="Link to line 105" title="Link to line 105">105</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">unsigned</span> <span class="kt">long</span> <span class="bind-def" data-bind="v105:16:scanned" data-bind-kind="def">scanned</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S106">
+        <a class="diff-ln" href="#S106" aria-label="Link to line 106" title="Link to line 106">106</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">unsigned</span> <span class="kt">long</span> <span class="bind-def" data-bind="v106:16:ret" data-bind-kind="def">ret</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S107">
+        <a class="diff-ln" href="#S107" aria-label="Link to line 107" title="Link to line 107">107</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S108">
+        <a class="diff-ln" href="#S108" aria-label="Link to line 108" title="Link to line 108">108</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="linux_shrinker.c.html#L103" data-pop="variable can_free&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:103&#10;unsigned long can_free;" data-bind="v103:16:can_free" data-bind-kind="use">can_free</a> <span class="o">=</span> <a class="ref sym-ref" href="linux_shrinker.c.html#L100" data-pop="variable s&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:100&#10;struct shrinker *s" data-bind="v100:34:s" data-bind-kind="use">s</a><span class="o">-&gt;</span><span class="nf"><a class="ref sym-ref" href="../include/linux/shrinker.h.html#L41" data-pop="field count_objects (struct shrinker)&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:41&#10;unsigned long (*)(struct shrinker *, struct shrink_control *)&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/compat/linuxkpi/common/include/linux/shrinker.h:41:count_objects" data-bind-kind="use">count_objects</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_shrinker.c.html#L100" data-pop="variable s&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:100&#10;struct shrinker *s" data-bind="v100:34:s" data-bind-kind="use">s</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="linux_shrinker.c.html#L102" data-pop="variable sc&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:102&#10;struct shrink_control sc;" data-bind="v102:24:sc" data-bind-kind="use">sc</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p>First callback: how many objects this shrinker believes it can reclaim. The result is an unsigned long, so the <a class="ref sym-ref" href="linux_shrinker.c.html#L103" title="can_free" data-pop="variable can_free&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:103&#10;unsigned long can_free;">can_free</a> &lt;= 0 test below is equivalent to <a class="ref sym-ref" href="linux_shrinker.c.html#L103" title="can_free" data-pop="variable can_free&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:103&#10;unsigned long can_free;">can_free</a> == 0 and simply skips shrinkers that report nothing to reclaim.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S109">
+        <a class="diff-ln" href="#S109" aria-label="Link to line 109" title="Link to line 109">109</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="linux_shrinker.c.html#L103" data-pop="variable can_free&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:103&#10;unsigned long can_free;" data-bind="v103:16:can_free" data-bind-kind="use">can_free</a> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S110">
+        <a class="diff-ln" href="#S110" aria-label="Link to line 110" title="Link to line 110">110</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S111">
+        <a class="diff-ln" href="#S111" aria-label="Link to line 111" title="Link to line 111">111</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S112">
+        <a class="diff-ln" href="#S112" aria-label="Link to line 112" title="Link to line 112">112</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="linux_shrinker.c.html#L104" data-pop="variable batch&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:104&#10;unsigned long batch;" data-bind="v104:16:batch" data-bind-kind="use">batch</a> <span class="o">=</span> <a class="ref sym-ref" href="linux_shrinker.c.html#L100" data-pop="variable s&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:100&#10;struct shrinker *s" data-bind="v100:34:s" data-bind-kind="use">s</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../include/linux/shrinker.h.html#L46" data-pop="field batch (struct shrinker)&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:46&#10;long&#10;Offset: +0x0020 (32 B)" data-bind="field:sys/compat/linuxkpi/common/include/linux/shrinker.h:46:batch" data-bind-kind="use">batch</a> <span class="o">?</span> <a class="ref sym-ref" href="linux_shrinker.c.html#L100" data-pop="variable s&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:100&#10;struct shrinker *s" data-bind="v100:34:s" data-bind-kind="use">s</a><span class="o">-&gt;</span><span class="nl"><a class="ref sym-ref" href="../include/linux/shrinker.h.html#L46" data-pop="field batch (struct shrinker)&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:46&#10;long&#10;Offset: +0x0020 (32 B)" data-bind="field:sys/compat/linuxkpi/common/include/linux/shrinker.h:46:batch" data-bind-kind="use">batch</a></span> <span class="p">:</span> <a class="ref sym-ref" href="linux_shrinker.c.html#L97" data-pop="macro SHRINKER_BATCH&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:97&#10;#define SHRINKER_BATCH 512">SHRINKER_BATCH</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p>s-&gt;batch is a long set by the driver; zero means 'not set' and the <a class="ref sym-ref" href="linux_shrinker.c.html#L97" title="SHRINKER_BATCH" data-pop="macro SHRINKER_BATCH&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:97&#10;#define SHRINKER_BATCH 512">SHRINKER_BATCH</a> default is substituted.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S113">
+        <a class="diff-ln" href="#S113" aria-label="Link to line 113" title="Link to line 113">113</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">while</span> <span class="p">(</span><a class="ref sym-ref" href="linux_shrinker.c.html#L105" data-pop="variable scanned&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:105&#10;unsigned long scanned = 0;" data-bind="v105:16:scanned" data-bind-kind="use">scanned</a> <span class="o">&lt;=</span> <a class="ref sym-ref" href="linux_shrinker.c.html#L103" data-pop="variable can_free&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:103&#10;unsigned long can_free;" data-bind="v103:16:can_free" data-bind-kind="use">can_free</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>Bounded scan loop. Each iteration charges the full batch to scanned regardless of how much scan_objects() actually reclaimed, so the loop always terminates after roughly can_free/batch iterations even for a shrinker that frees nothing. <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L50" title="SHRINK_STOP" data-pop="macro SHRINK_STOP&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:50&#10;#define SHRINK_STOP (~0UL)">SHRINK_STOP</a> is the callback's way of saying 'stop now' (for example because it hit an internal limit or would have to block), and the loop honours it immediately.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S114">
+        <a class="diff-ln" href="#S114" aria-label="Link to line 114" title="Link to line 114">114</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="linux_shrinker.c.html#L102" data-pop="variable sc&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:102&#10;struct shrink_control sc;" data-bind="v102:24:sc" data-bind-kind="use">sc</a><span class="p">.</span><a class="ref sym-ref" href="../include/linux/shrinker.h.html#L36" data-pop="field nr_to_scan (struct shrink_control)&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:36&#10;unsigned long&#10;Offset: +0x0008 (8 B)" data-bind="field:sys/compat/linuxkpi/common/include/linux/shrinker.h:36:nr_to_scan" data-bind-kind="use">nr_to_scan</a> <span class="o">=</span> <a class="ref sym-ref" href="linux_shrinker.c.html#L104" data-pop="variable batch&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:104&#10;unsigned long batch;" data-bind="v104:16:batch" data-bind-kind="use">batch</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S115">
+        <a class="diff-ln" href="#S115" aria-label="Link to line 115" title="Link to line 115">115</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="linux_shrinker.c.html#L106" data-pop="variable ret&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:106&#10;unsigned long ret;" data-bind="v106:16:ret" data-bind-kind="use">ret</a> <span class="o">=</span> <a class="ref sym-ref" href="linux_shrinker.c.html#L100" data-pop="variable s&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:100&#10;struct shrinker *s" data-bind="v100:34:s" data-bind-kind="use">s</a><span class="o">-&gt;</span><span class="nf"><a class="ref sym-ref" href="../include/linux/shrinker.h.html#L42" data-pop="field scan_objects (struct shrinker)&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:42&#10;unsigned long (*)(struct shrinker *, struct shrink_control *)&#10;Offset: +0x0008 (8 B)" data-bind="field:sys/compat/linuxkpi/common/include/linux/shrinker.h:42:scan_objects" data-bind-kind="use">scan_objects</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_shrinker.c.html#L100" data-pop="variable s&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:100&#10;struct shrinker *s" data-bind="v100:34:s" data-bind-kind="use">s</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="linux_shrinker.c.html#L102" data-pop="variable sc&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:102&#10;struct shrink_control sc;" data-bind="v102:24:sc" data-bind-kind="use">sc</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S116">
+        <a class="diff-ln" href="#S116" aria-label="Link to line 116" title="Link to line 116">116</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="linux_shrinker.c.html#L106" data-pop="variable ret&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:106&#10;unsigned long ret;" data-bind="v106:16:ret" data-bind-kind="use">ret</a> <span class="o">==</span> <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L50" data-pop="macro SHRINK_STOP&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:50&#10;#define SHRINK_STOP (~0UL)">SHRINK_STOP</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S117">
+        <a class="diff-ln" href="#S117" aria-label="Link to line 117" title="Link to line 117">117</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">break</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S118">
+        <a class="diff-ln" href="#S118" aria-label="Link to line 118" title="Link to line 118">118</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="linux_shrinker.c.html#L105" data-pop="variable scanned&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:105&#10;unsigned long scanned = 0;" data-bind="v105:16:scanned" data-bind-kind="use">scanned</a> <span class="o">+=</span> <a class="ref sym-ref" href="linux_shrinker.c.html#L104" data-pop="variable batch&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:104&#10;unsigned long batch;" data-bind="v104:16:batch" data-bind-kind="use">batch</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S119">
+        <a class="diff-ln" href="#S119" aria-label="Link to line 119" title="Link to line 119">119</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S120">
+        <a class="diff-ln" href="#S120" aria-label="Link to line 120" title="Link to line 120">120</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S121">
+        <a class="diff-ln" href="#S121" aria-label="Link to line 121" title="Link to line 121">121</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S122">
+        <a class="diff-ln" href="#S122" aria-label="Link to line 122" title="Link to line 122">122</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Eventhandler invoked by the FreeBSD VM when it is under memory pressure; it walks every registered LinuxKPI shrinker and asks it to reclaim. The whole walk runs under <a class="ref sym-ref" href="../../../../sys/sx.h.html#L234" title="sx_xlock" data-pop="macro sx_xlock&#10;sys/sys/sx.h:234&#10;#define sx_xlock(sx) sx_xlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xlock</a>(&amp;<a class="ref sym-ref" href="linux_shrinker.c.html#L38" title="sx_shrinker" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;">sx_shrinker</a>), which both keeps the list stable and serialises reclaim passes against register, unregister and synchronize. Consequence for driver authors: count_objects() and scan_objects() execute in this sleepable context with <a class="ref sym-ref" href="linux_shrinker.c.html#L38" title="sx_shrinker" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;">sx_shrinker</a> held, so they must not block indefinitely nor take locks that other paths acquire before <a class="ref sym-ref" href="linux_shrinker.c.html#L38" title="sx_shrinker" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;">sx_shrinker</a>. Both eventhandler arguments are unused, hence <a class="ref sym-ref" href="../../../../sys/cdefs.h.html#L150" title="__unused" data-pop="macro __unused&#10;sys/sys/cdefs.h:150&#10;#define __unused __attribute__((__unused__))">__unused</a>.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S123">
+        <a class="diff-ln" href="#S123" aria-label="Link to line 123" title="Link to line 123">123</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="linux_shrinker.c.html#fn-123">linuxkpi_vm_lowmem</a></span><span class="p">(</span><span class="kt">void</span> <span class="o">*</span>arg <span class="bind-def" data-bind="v123:30:__unused" data-bind-kind="def">__unused</span><span class="p">,</span> <span class="kt">int</span> flags <span class="bind-def" data-bind="v123:50:__unused" data-bind-kind="def">__unused</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S124">
+        <a class="diff-ln" href="#S124" aria-label="Link to line 124" title="Link to line 124">124</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S125">
+        <a class="diff-ln" href="#S125" aria-label="Link to line 125" title="Link to line 125">125</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L40" data-pop="struct shrinker&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:40&#10;struct shrinker { ... }&#10;Layout: sizeof 56 B, align 8, 7 fields">shrinker</a> <span class="o">*</span><span class="bind-def" data-bind="v125:19:s" data-bind-kind="def">s</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S126">
+        <a class="diff-ln" href="#S126" aria-label="Link to line 126" title="Link to line 126">126</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S127">
+        <a class="diff-ln" href="#S127" aria-label="Link to line 127" title="Link to line 127">127</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../../sys/sx.h.html#L234" data-pop="macro sx_xlock&#10;sys/sys/sx.h:234&#10;#define sx_xlock(sx) sx_xlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="linux_shrinker.c.html#L38" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;" data-bind="v38:18:sx_shrinker" data-bind-kind="use">sx_shrinker</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S128">
+        <a class="diff-ln" href="#S128" aria-label="Link to line 128" title="Link to line 128">128</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../../sys/queue.h.html#L906" data-pop="macro TAILQ_FOREACH&#10;sys/sys/queue.h:906&#10;#define TAILQ_FOREACH(var, head, field) \">TAILQ_FOREACH</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_shrinker.c.html#L125" data-pop="variable s&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:125&#10;struct shrinker *s;" data-bind="v125:19:s" data-bind-kind="use">s</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="linux_shrinker.c.html#L37" data-pop="variable lkpi_shrinkers&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:37&#10;TAILQ_HEAD(, shrinker) lkpi_shrinkers = TAILQ_HEAD_INITIALIZER(lkpi_shrinkers);" data-bind="v37:24:lkpi_shrinkers" data-bind-kind="use">lkpi_shrinkers</a><span class="p">,</span> <a class="ref sym-ref" href="../include/linux/shrinker.h.html#L47" data-pop="field next (struct shrinker)&#10;sys/compat/linuxkpi/common/include/linux/shrinker.h:47&#10;struct (unnamed)&#10;Offset: +0x0028 (40 B)&#10;Canonical: struct shrinker::(unnamed)" data-bind="field:sys/compat/linuxkpi/common/include/linux/shrinker.h:47:next" data-bind-kind="use">next</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>Iterates in registration order. Because the lock is held for the entire loop, a shrinker unregistered by another thread simply waits for this pass to complete rather than being removed mid-walk.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S129">
+        <a class="diff-ln" href="#S129" aria-label="Link to line 129" title="Link to line 129">129</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="linux_shrinker.c.html#fn-100" data-pop="function shrinker_shrink&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:100&#10;static void shrinker_shrink(struct shrinker *s)">shrinker_shrink</a></span><span class="p">(</span><a class="ref sym-ref" href="linux_shrinker.c.html#L125" data-pop="variable s&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:125&#10;struct shrinker *s;" data-bind="v125:19:s" data-bind-kind="use">s</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S130">
+        <a class="diff-ln" href="#S130" aria-label="Link to line 130" title="Link to line 130">130</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S131">
+        <a class="diff-ln" href="#S131" aria-label="Link to line 131" title="Link to line 131">131</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../../sys/sx.h.html#L236" data-pop="macro sx_xunlock&#10;sys/sys/sx.h:236&#10;#define sx_xunlock(sx) sx_xunlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xunlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="linux_shrinker.c.html#L38" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;" data-bind="v38:18:sx_shrinker" data-bind-kind="use">sx_shrinker</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S132">
+        <a class="diff-ln" href="#S132" aria-label="Link to line 132" title="Link to line 132">132</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S133">
+        <a class="diff-ln" href="#S133" aria-label="Link to line 133" title="Link to line 133">133</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S134">
+        <a class="diff-ln" href="#S134" aria-label="Link to line 134" title="Link to line 134">134</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <a class="ref sym-ref" href="../../../../sys/_eventhandler.h.html#L41" data-pop="typedef eventhandler_tag&#10;sys/sys/_eventhandler.h:41&#10;typedef struct eventhandler_entry *eventhandler_tag;&#10;Canonical: struct eventhandler_entry * (sizeof 8 B, align 8 B)">eventhandler_tag</a> <span class="bind-def" data-bind="v134:25:lowmem_tag" data-bind-kind="def">lowmem_tag</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="../../../../sys/_eventhandler.h.html#L41" title="eventhandler_tag" data-pop="typedef eventhandler_tag&#10;sys/sys/_eventhandler.h:41&#10;typedef struct eventhandler_entry *eventhandler_tag;&#10;Canonical: struct eventhandler_entry * (sizeof 8 B, align 8 B)">eventhandler_tag</a> returned by <a class="ref sym-ref" href="../../../../sys/eventhandler.h.html#L139" title="EVENTHANDLER_REGISTER" data-pop="macro EVENTHANDLER_REGISTER&#10;sys/sys/eventhandler.h:139&#10;#define EVENTHANDLER_REGISTER(name, func, arg, priority) \">EVENTHANDLER_REGISTER</a>(); stored so that <a class="ref sym-ref" href="linux_shrinker.c.html#fn-146" title="linuxkpi_sysuninit_shrinker" data-pop="function linuxkpi_sysuninit_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:146&#10;static void linuxkpi_sysuninit_shrinker(void *arg __unused)&#10;Attributes: __unused">linuxkpi_sysuninit_shrinker</a>() can deregister exactly this handler instead of searching the vm_lowmem list by name.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S135">
+        <a class="diff-ln" href="#S135" aria-label="Link to line 135" title="Link to line 135">135</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S136">
+        <a class="diff-ln" href="#S136" aria-label="Link to line 136" title="Link to line 136">136</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Boot-time setup installed with SYSINIT at SI_SUB_DRIVERS. It initialises <a class="ref sym-ref" href="linux_shrinker.c.html#L38" title="sx_shrinker" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;">sx_shrinker</a> with the description "lkpi-shrinker", which is what appears in WITNESS and lock-order-reversal reports, and hooks <a class="ref sym-ref" href="linux_shrinker.c.html#fn-123" title="linuxkpi_vm_lowmem" data-pop="function linuxkpi_vm_lowmem&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:123&#10;static void linuxkpi_vm_lowmem(void *arg __unused, int flags __unused)&#10;Attributes: __unused">linuxkpi_vm_lowmem</a>() into the vm_lowmem event list at <a class="ref sym-ref" href="../../../../sys/eventhandler.h.html#L181" title="EVENTHANDLER_PRI_FIRST" data-pop="macro EVENTHANDLER_PRI_FIRST&#10;sys/sys/eventhandler.h:181&#10;#define EVENTHANDLER_PRI_FIRST 0">EVENTHANDLER_PRI_FIRST</a> so Linux shrinkers get a chance to reclaim before other low-memory handlers run.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S137">
+        <a class="diff-ln" href="#S137" aria-label="Link to line 137" title="Link to line 137">137</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="linux_shrinker.c.html#fn-137">linuxkpi_sysinit_shrinker</a></span><span class="p">(</span><span class="kt">void</span> <span class="o">*</span>arg <span class="bind-def" data-bind="v137:37:__unused" data-bind-kind="def">__unused</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S138">
+        <a class="diff-ln" href="#S138" aria-label="Link to line 138" title="Link to line 138">138</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S139">
+        <a class="diff-ln" href="#S139" aria-label="Link to line 139" title="Link to line 139">139</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S140">
+        <a class="diff-ln" href="#S140" aria-label="Link to line 140" title="Link to line 140">140</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../../sys/sx.h.html#L103" data-pop="macro sx_init&#10;sys/sys/sx.h:103&#10;#define sx_init(sx, desc) sx_init_flags((sx), (desc), 0)">sx_init</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="linux_shrinker.c.html#L38" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;" data-bind="v38:18:sx_shrinker" data-bind-kind="use">sx_shrinker</a><span class="p">,</span> <span class="s">"lkpi-shrinker"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S141">
+        <a class="diff-ln" href="#S141" aria-label="Link to line 141" title="Link to line 141">141</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="linux_shrinker.c.html#L134" data-pop="variable lowmem_tag&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:134&#10;static eventhandler_tag lowmem_tag;" data-bind="v134:25:lowmem_tag" data-bind-kind="use">lowmem_tag</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../../../sys/eventhandler.h.html#L139" data-pop="macro EVENTHANDLER_REGISTER&#10;sys/sys/eventhandler.h:139&#10;#define EVENTHANDLER_REGISTER(name, func, arg, priority) \">EVENTHANDLER_REGISTER</a></span><span class="p">(</span>vm_lowmem<span class="p">,</span> linuxkpi_vm_lowmem<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S142">
+        <a class="diff-ln" href="#S142" aria-label="Link to line 142" title="Link to line 142">142</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">,</span> <a class="ref sym-ref" href="../../../../sys/eventhandler.h.html#L181" data-pop="macro EVENTHANDLER_PRI_FIRST&#10;sys/sys/eventhandler.h:181&#10;#define EVENTHANDLER_PRI_FIRST 0">EVENTHANDLER_PRI_FIRST</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S143">
+        <a class="diff-ln" href="#S143" aria-label="Link to line 143" title="Link to line 143">143</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S144">
+        <a class="diff-ln" href="#S144" aria-label="Link to line 144" title="Link to line 144">144</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S145">
+        <a class="diff-ln" href="#S145" aria-label="Link to line 145" title="Link to line 145">145</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Shutdown counterpart. Deregistering the vm_lowmem handler first guarantees no new reclaim pass can be entered, after which <a class="ref sym-ref" href="../../../../kern/kern_sx.c.html#fn-263" title="sx_destroy" data-pop="function sx_destroy&#10;sys/kern/kern_sx.c:263&#10;void sx_destroy(struct sx *sx)">sx_destroy</a>() is safe: it asserts that the lock is unlocked and not recursed (see <a class="ref file-ref" href="../../../../kern/kern_sx.c.html">sys/kern/kern_sx.c</a>).</p></div>
+      </div>
+      
+      <div class="diff-row" id="S146">
+        <a class="diff-ln" href="#S146" aria-label="Link to line 146" title="Link to line 146">146</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="linux_shrinker.c.html#fn-146">linuxkpi_sysuninit_shrinker</a></span><span class="p">(</span><span class="kt">void</span> <span class="o">*</span>arg <span class="bind-def" data-bind="v146:39:__unused" data-bind-kind="def">__unused</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S147">
+        <a class="diff-ln" href="#S147" aria-label="Link to line 147" title="Link to line 147">147</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S148">
+        <a class="diff-ln" href="#S148" aria-label="Link to line 148" title="Link to line 148">148</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S149">
+        <a class="diff-ln" href="#S149" aria-label="Link to line 149" title="Link to line 149">149</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../../kern/kern_sx.c.html#fn-263" data-pop="function sx_destroy&#10;sys/kern/kern_sx.c:263&#10;void sx_destroy(struct sx *sx)">sx_destroy</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="linux_shrinker.c.html#L38" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;" data-bind="v38:18:sx_shrinker" data-bind-kind="use">sx_shrinker</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S150">
+        <a class="diff-ln" href="#S150" aria-label="Link to line 150" title="Link to line 150">150</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../../../sys/eventhandler.h.html#L142" data-pop="macro EVENTHANDLER_DEREGISTER&#10;sys/sys/eventhandler.h:142&#10;#define EVENTHANDLER_DEREGISTER(name, tag) \">EVENTHANDLER_DEREGISTER</a></span><span class="p">(</span>vm_lowmem<span class="p">,</span> <a class="ref sym-ref" href="linux_shrinker.c.html#L134" data-pop="variable lowmem_tag&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:134&#10;static eventhandler_tag lowmem_tag;" data-bind="v134:25:lowmem_tag" data-bind-kind="use">lowmem_tag</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S151">
+        <a class="diff-ln" href="#S151" aria-label="Link to line 151" title="Link to line 151">151</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S152">
+        <a class="diff-ln" href="#S152" aria-label="Link to line 152" title="Link to line 152">152</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S153">
+        <a class="diff-ln" href="#S153" aria-label="Link to line 153" title="Link to line 153">153</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../../../sys/kernel.h.html#L280" data-pop="macro SYSINIT&#10;sys/sys/kernel.h:280&#10;#define SYSINIT(uniquifier, subsystem, order, func, ident) \">SYSINIT</a></span><span class="p">(</span>linuxkpi_shrinker<span class="p">,</span> <a class="ref sym-ref" href="../../../../sys/kernel.h.html#L145" data-pop="enum constant SI_SUB_DRIVERS&#10;sys/sys/kernel.h:145&#10;int = 51380224 (0x3100000)" data-bind="const:sys/sys/kernel.h:145:SI_SUB_DRIVERS" data-bind-kind="use">SI_SUB_DRIVERS</a><span class="p">,</span> <a class="ref sym-ref" href="../../../../sys/kernel.h.html#L197" data-pop="enum constant SI_ORDER_ANY&#10;sys/sys/kernel.h:197&#10;int = 268435455 (0xfffffff)" data-bind="const:sys/sys/kernel.h:197:SI_ORDER_ANY" data-bind-kind="use">SI_ORDER_ANY</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"><p>SYSINIT places this in the SI_SUB_DRIVERS slot with SI_ORDER_ANY, which sorts last within that slot. The property that matters is that the sx and the vm_lowmem hook exist before any LinuxKPI driver can register a shrinker, because <a class="ref sym-ref" href="linux_shrinker.c.html#fn-56" title="linuxkpi_register_shrinker" data-pop="function linuxkpi_register_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:56&#10;int linuxkpi_register_shrinker(struct shrinker *s)">linuxkpi_register_shrinker</a>() takes <a class="ref sym-ref" href="linux_shrinker.c.html#L38" title="sx_shrinker" data-pop="variable sx_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:38&#10;static struct sx sx_shrinker;">sx_shrinker</a> unconditionally and would otherwise operate on an uninitialised lock. The kernel startup sequence invokes the sysinit_data entries in SI_SUB_* order with the NULL argument.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S154">
+        <a class="diff-ln" href="#S154" aria-label="Link to line 154" title="Link to line 154">154</a>
+        <div class="diff-code"><pre class="line-code"><code>    linuxkpi_sysinit_shrinker<span class="p">,</span> <span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S155">
+        <a class="diff-ln" href="#S155" aria-label="Link to line 155" title="Link to line 155">155</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../../../sys/kernel.h.html#L297" data-pop="macro SYSUNINIT&#10;sys/sys/kernel.h:297&#10;#define SYSUNINIT(uniquifier, subsystem, order, func, ident) \">SYSUNINIT</a></span><span class="p">(</span>linuxkpi_shrinker<span class="p">,</span> <a class="ref sym-ref" href="../../../../sys/kernel.h.html#L145" data-pop="enum constant SI_SUB_DRIVERS&#10;sys/sys/kernel.h:145&#10;int = 51380224 (0x3100000)" data-bind="const:sys/sys/kernel.h:145:SI_SUB_DRIVERS" data-bind-kind="use">SI_SUB_DRIVERS</a><span class="p">,</span> <a class="ref sym-ref" href="../../../../sys/kernel.h.html#L197" data-pop="enum constant SI_ORDER_ANY&#10;sys/sys/kernel.h:197&#10;int = 268435455 (0xfffffff)" data-bind="const:sys/sys/kernel.h:197:SI_ORDER_ANY" data-bind-kind="use">SI_ORDER_ANY</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"><p>SYSUNINIT records the teardown function in the sysuninit_data section for the same slot; that section is walked by the shutdown/uninit path (usb_uninit() in <a class="ref file-ref" href="../../../../../stand/kshim/bsd_kernel.c.html">stand/kshim/bsd_kernel.c</a> is one consumer of sysuninit_data) to run <a class="ref sym-ref" href="linux_shrinker.c.html#fn-146" title="linuxkpi_sysuninit_shrinker" data-pop="function linuxkpi_sysuninit_shrinker&#10;sys/compat/linuxkpi/common/src/linux_shrinker.c:146&#10;static void linuxkpi_sysuninit_shrinker(void *arg __unused)&#10;Attributes: __unused">linuxkpi_sysuninit_shrinker</a>().</p></div>
+      </div>
+      
+      <div class="diff-row" id="S156">
+        <a class="diff-ln" href="#S156" aria-label="Link to line 156" title="Link to line 156">156</a>
+        <div class="diff-code"><pre class="line-code"><code>    linuxkpi_sysuninit_shrinker<span class="p">,</span> <span class="nb"><a class="ref sym-ref" href="../../../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+    </div>
+    
+  </div>
+  
+</div>
+
+
+
+
+
+<div class="code-panel" id="view-clang" data-view="clang" role="tabpanel" hidden data-frag="../../../../../../_frag/sys/compat/linuxkpi/common/src/linux_shrinker.c.view-clang.html"></div>
+
+
+
+<div class="code-panel" id="view-functions" data-view="functions" role="tabpanel" hidden data-frag="../../../../../../_frag/sys/compat/linuxkpi/common/src/linux_shrinker.c.view-functions.html"></div>
+
+
+
+<div class="code-panel" id="view-source" data-view="source" role="tabpanel" hidden data-frag="../../../../../../_frag/sys/compat/linuxkpi/common/src/linux_shrinker.c.view-source.html"></div>
+<div class="code-panel" id="view-commented" data-view="commented" role="tabpanel" hidden data-frag="../../../../../../_frag/sys/compat/linuxkpi/common/src/linux_shrinker.c.view-commented.html"></div>
+
+<script type="application/json" id="inactive-variants">{"amd64":[],"arm64":[],"riscv":[]}</script>
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../../../../../../assets/app.js" defer></script>
+</body>
+</html>

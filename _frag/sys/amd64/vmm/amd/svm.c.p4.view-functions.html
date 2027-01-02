@@ -1,0 +1,441 @@
+
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">13 of 80 functions on lines 1,801–2,400</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="svm.c.p3.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="svm.c.html?view=functions">1</a><a class="pager-num" href="svm.c.p2.html?view=functions">2</a><a class="pager-num" href="svm.c.p3.html?view=functions">3</a><span class="pager-num current" aria-current="page">4</span><a class="pager-num" href="svm.c.p5.html?view=functions">5</a>
+    <a class="pager-btn" href="svm.c.p5.html?view=functions" rel="next">Next →</a>
+  </div>
+</nav>
+
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-1927">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">restore_host_tss</h3>
+          <div class="function-sig"><code>static __inline void restore_host_tss(void)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1927">line 1927</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Restore the host TSS after a VM-exit. VMRUN saves and restores the host GDTR, IDTR and the segment registers automatically, but the task register is not, and the host TSS descriptor was marked busy before the guest ran. <a class="ref sym-ref" href="../../include/cpufunc.h.html#fn-770" title="ltr" data-pop="function ltr&#10;sys/amd64/include/cpufunc.h:770&#10;static __inline void ltr(u_short sel)">ltr</a>() requires the descriptor to be available, so the type is switched back to <a class="ref sym-ref" href="../../../x86/include/segments.h.html#L154" title="SDT_SYSTSS" data-pop="macro SDT_SYSTSS&#10;sys/x86/include/segments.h:154&#10;#define SDT_SYSTSS 9 /* system available 64 bit TSS */">SDT_SYSTSS</a> before reloading GSEL(<a class="ref sym-ref" href="../../../x86/include/segments.h.html#L232" title="GPROC0_SEL" data-pop="macro GPROC0_SEL&#10;sys/x86/include/segments.h:232&#10;#define GPROC0_SEL 9 /* Task state process slot zero and up */">GPROC0_SEL</a>, <a class="ref sym-ref" href="../../../x86/include/segments.h.html#L48" title="SEL_KPL" data-pop="macro SEL_KPL&#10;sys/x86/include/segments.h:48&#10;#define SEL_KPL 0 /* kernel priority level */">SEL_KPL</a>).</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="svm.c.p4.html#fn-2125" data-pop="static int svm_run(void *vcpui, register_t rip, pmap_t pmap, struct vm_eventinfo *evinfo)">svm_run</a> <code>sys/amd64/vmm/amd/svm.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../i386/include/cpufunc.h.html#fn-576" data-pop="static __inline void ltr(u_short sel)">ltr</a> <code>sys/i386/include/cpufunc.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1944">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">svm_pmap_activate</h3>
+          <div class="function-sig"><code>static void svm_pmap_activate(struct <a class="ref sym-ref" href="svm_softc.h.html#L50" title="svm_vcpu" data-pop="struct svm_vcpu&#10;sys/amd64/vmm/amd/svm_softc.h:50&#10;struct svm_vcpu { ... }">svm_vcpu</a> *<a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L35" title="vcpu" data-pop="struct vcpu&#10;sys/dev/vmm/vmm_vm.h:35&#10;struct vcpu { ... }">vcpu</a>, <a class="ref sym-ref" href="../../include/pmap.h.html#L346" title="pmap_t" data-pop="typedef pmap_t&#10;sys/amd64/include/pmap.h:346&#10;typedef struct pmap *pmap_t;&#10;Canonical: struct pmap * (sizeof 8 B, align 8 B)">pmap_t</a> <a class="ref sym-ref" href="../../include/pmap.h.html#L322" title="pmap" data-pop="struct pmap&#10;sys/amd64/include/pmap.h:322&#10;struct pmap { ... }">pmap</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1944">line 1944</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Prepare the nested page table state for a VMRUN on the current CPU. The CPU is added to pmap-&gt;pm_active and the pmap's SMR domain is entered so that the nested page tables cannot be reclaimed while the guest runs. Then the ASID and TLB policy is decided by comparing the vcpu's cached ASID generation and nested page table generation against the host CPU's current values. The comment block enumerates the four cases: no mismatch means nothing to do; an eptgen mismatch can be satisfied either by flushing just this ASID (when FlushByAsid is available) or by allocating a new ASID; an ASID generation mismatch always requires a new ASID. When a new ASID is allocated the per-CPU counter is advanced, wrapping to 1 and bumping the generation on overflow, and on processors without FlushByAsid the whole TLB is flushed at the generation bump.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="svm.c.p4.html#fn-2125" data-pop="static int svm_run(void *vcpui, register_t rip, pmap_t pmap, struct vm_eventinfo *evinfo)">svm_run</a> <code>sys/amd64/vmm/amd/svm.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="svm.c.html#fn-139" data-pop="static __inline int flush_by_asid(void)">flush_by_asid</a> <code>sys/amd64/vmm/amd/svm.c</code></li><li><a href="../../../sys/smr.h.html#fn-106" data-pop="static inline void smr_enter(smr_t smr)">smr_enter</a> <code>sys/sys/smr.h</code></li><li><a href="svm_softc.h.html#fn-107" data-pop="static __inline struct vmcb_ctrl * svm_get_vmcb_ctrl(struct svm_vcpu *vcpu)">svm_get_vmcb_ctrl</a> <code>sys/amd64/vmm/amd/svm_softc.h</code></li><li><a href="svm_softc.h.html#fn-121" data-pop="static __inline void svm_set_dirty(struct svm_vcpu *vcpu, uint32_t dirtybits)">svm_set_dirty</a> <code>sys/amd64/vmm/amd/svm_softc.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-2047">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">svm_pmap_deactivate</h3>
+          <div class="function-sig"><code>static void svm_pmap_deactivate(<a class="ref sym-ref" href="../../include/pmap.h.html#L346" title="pmap_t" data-pop="typedef pmap_t&#10;sys/amd64/include/pmap.h:346&#10;typedef struct pmap *pmap_t;&#10;Canonical: struct pmap * (sizeof 8 B, align 8 B)">pmap_t</a> <a class="ref sym-ref" href="../../include/pmap.h.html#L322" title="pmap" data-pop="struct pmap&#10;sys/amd64/include/pmap.h:322&#10;struct pmap { ... }">pmap</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L2047">line 2047</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Undo <a class="ref sym-ref" href="svm.c.p4.html#fn-1944" title="svm_pmap_activate" data-pop="function svm_pmap_activate&#10;sys/amd64/vmm/amd/svm.c:1944&#10;static void svm_pmap_activate(struct svm_vcpu *vcpu, pmap_t pmap)">svm_pmap_activate</a>(): leave the SMR domain and clear this CPU from pmap-&gt;pm_active. The order matters -- the SMR exit must happen while the CPU is still marked active so that a concurrent reclamation cannot free the nested page tables underneath the guest.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="svm.c.p4.html#fn-2125" data-pop="static int svm_run(void *vcpui, register_t rip, pmap_t pmap, struct vm_eventinfo *evinfo)">svm_run</a> <code>sys/amd64/vmm/amd/svm.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../sys/smr.h.html#fn-149" data-pop="static inline void smr_exit(smr_t smr)">smr_exit</a> <code>sys/sys/smr.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-2054">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">disable_gintr</h3>
+          <div class="function-sig"><code>static __inline void disable_gintr(void)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L2054">line 2054</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Execute CLGI, clearing the global interrupt flag. SVM keeps a single global interrupt state per core, so disabling it around guest state loading guarantees that no other code path can observe or modify the guest state half-loaded.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="svm.c.p4.html#fn-2125" data-pop="static int svm_run(void *vcpui, register_t rip, pmap_t pmap, struct vm_eventinfo *evinfo)">svm_run</a> <code>sys/amd64/vmm/amd/svm.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-2061">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">enable_gintr</h3>
+          <div class="function-sig"><code>static __inline void enable_gintr(void)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L2061">line 2061</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Execute STGI, restoring the global interrupt flag. #VMEXIT leaves global interrupts disabled, so <a class="ref sym-ref" href="svm.c.p4.html#fn-2125" title="svm_run" data-pop="function svm_run&#10;sys/amd64/vmm/amd/svm.c:2125&#10;static int svm_run(void *vcpui, register_t rip, pmap_t pmap, struct vm_eventinfo *evinfo)">svm_run</a>() re-enables them before returning to the host.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="svm.c.p4.html#fn-2125" data-pop="static int svm_run(void *vcpui, register_t rip, pmap_t pmap, struct vm_eventinfo *evinfo)">svm_run</a> <code>sys/amd64/vmm/amd/svm.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-2068">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">svm_dr_enter_guest</h3>
+          <div class="function-sig"><code>static __inline void svm_dr_enter_guest(struct <a class="ref sym-ref" href="svm.h.html#L39" title="svm_regctx" data-pop="struct svm_regctx&#10;sys/amd64/vmm/amd/svm.h:39&#10;struct svm_regctx { ... }&#10;Layout: sizeof 200 B, align 8, 25 fields">svm_regctx</a> *gctx)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L2068">line 2068</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Swap the debug registers around guest entry. The host DR7 and DEBUGCTL are saved and then zeroed, so that guest DRx values cannot trigger host debug exceptions while the guest runs; the guest's own DR6, DR7 and DEBUGCTL are carried in the VMCB. The host DR0-DR3 and DR6 are saved into the software context and the guest's are loaded.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="svm.c.p4.html#fn-2125" data-pop="static int svm_run(void *vcpui, register_t rip, pmap_t pmap, struct vm_eventinfo *evinfo)">svm_run</a> <code>sys/amd64/vmm/amd/svm.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">13</span></div>
+          <ul><li><a href="../../../i386/include/cpufunc.h.html#fn-590" data-pop="static __inline void load_dr0(u_int dr0)">load_dr0</a> <code>sys/i386/include/cpufunc.h</code></li><li><a href="../../../i386/include/cpufunc.h.html#fn-604" data-pop="static __inline void load_dr1(u_int dr1)">load_dr1</a> <code>sys/i386/include/cpufunc.h</code></li><li><a href="../../../i386/include/cpufunc.h.html#fn-618" data-pop="static __inline void load_dr2(u_int dr2)">load_dr2</a> <code>sys/i386/include/cpufunc.h</code></li><li><a href="../../../i386/include/cpufunc.h.html#fn-632" data-pop="static __inline void load_dr3(u_int dr3)">load_dr3</a> <code>sys/i386/include/cpufunc.h</code></li><li><a href="../../../i386/include/cpufunc.h.html#fn-660" data-pop="static __inline void load_dr7(u_int dr7)">load_dr7</a> <code>sys/i386/include/cpufunc.h</code></li><li><a href="../../include/cpufunc.h.html#fn-278" data-pop="static __inline uint64_t rdmsr(u_int msr)">rdmsr</a> <code>sys/amd64/include/cpufunc.h</code></li><li><a href="../../../i386/include/cpufunc.h.html#fn-582" data-pop="static __inline u_int rdr0(void)">rdr0</a> <code>sys/i386/include/cpufunc.h</code></li><li><a href="../../../i386/include/cpufunc.h.html#fn-596" data-pop="static __inline u_int rdr1(void)">rdr1</a> <code>sys/i386/include/cpufunc.h</code></li><li><a href="../../../i386/include/cpufunc.h.html#fn-610" data-pop="static __inline u_int rdr2(void)">rdr2</a> <code>sys/i386/include/cpufunc.h</code></li><li><a href="../../../i386/include/cpufunc.h.html#fn-624" data-pop="static __inline u_int rdr3(void)">rdr3</a> <code>sys/i386/include/cpufunc.h</code></li><li><a href="../../../i386/include/cpufunc.h.html#fn-638" data-pop="static __inline u_int rdr6(void)">rdr6</a> <code>sys/i386/include/cpufunc.h</code></li><li><a href="../../../i386/include/cpufunc.h.html#fn-652" data-pop="static __inline u_int rdr7(void)">rdr7</a> <code>sys/i386/include/cpufunc.h</code></li><li><a href="../../include/cpufunc.h.html#fn-376" data-pop="static __inline void wrmsr(u_int msr, uint64_t newval)">wrmsr</a> <code>sys/amd64/include/cpufunc.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-2099">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">svm_dr_leave_guest</h3>
+          <div class="function-sig"><code>static __inline void svm_dr_leave_guest(struct <a class="ref sym-ref" href="svm.h.html#L39" title="svm_regctx" data-pop="struct svm_regctx&#10;sys/amd64/vmm/amd/svm.h:39&#10;struct svm_regctx { ... }&#10;Layout: sizeof 200 B, align 8, 25 fields">svm_regctx</a> *gctx)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L2099">line 2099</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Reverse of <a class="ref sym-ref" href="svm.c.p4.html#fn-2068" title="svm_dr_enter_guest" data-pop="function svm_dr_enter_guest&#10;sys/amd64/vmm/amd/svm.c:2068&#10;static __inline void svm_dr_enter_guest(struct svm_regctx *gctx)">svm_dr_enter_guest</a>(): save the guest DR0-DR3, restore the host DR0-DR3 and DR6, and restore DEBUGCTL and DR7 last so that the host debug configuration only becomes active once the host breakpoint addresses are back in place.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="svm.c.p4.html#fn-2125" data-pop="static int svm_run(void *vcpui, register_t rip, pmap_t pmap, struct vm_eventinfo *evinfo)">svm_run</a> <code>sys/amd64/vmm/amd/svm.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">11</span></div>
+          <ul><li><a href="../../../i386/include/cpufunc.h.html#fn-590" data-pop="static __inline void load_dr0(u_int dr0)">load_dr0</a> <code>sys/i386/include/cpufunc.h</code></li><li><a href="../../../i386/include/cpufunc.h.html#fn-604" data-pop="static __inline void load_dr1(u_int dr1)">load_dr1</a> <code>sys/i386/include/cpufunc.h</code></li><li><a href="../../../i386/include/cpufunc.h.html#fn-618" data-pop="static __inline void load_dr2(u_int dr2)">load_dr2</a> <code>sys/i386/include/cpufunc.h</code></li><li><a href="../../../i386/include/cpufunc.h.html#fn-632" data-pop="static __inline void load_dr3(u_int dr3)">load_dr3</a> <code>sys/i386/include/cpufunc.h</code></li><li><a href="../../../i386/include/cpufunc.h.html#fn-646" data-pop="static __inline void load_dr6(u_int dr6)">load_dr6</a> <code>sys/i386/include/cpufunc.h</code></li><li><a href="../../../i386/include/cpufunc.h.html#fn-660" data-pop="static __inline void load_dr7(u_int dr7)">load_dr7</a> <code>sys/i386/include/cpufunc.h</code></li><li><a href="../../../i386/include/cpufunc.h.html#fn-582" data-pop="static __inline u_int rdr0(void)">rdr0</a> <code>sys/i386/include/cpufunc.h</code></li><li><a href="../../../i386/include/cpufunc.h.html#fn-596" data-pop="static __inline u_int rdr1(void)">rdr1</a> <code>sys/i386/include/cpufunc.h</code></li><li><a href="../../../i386/include/cpufunc.h.html#fn-610" data-pop="static __inline u_int rdr2(void)">rdr2</a> <code>sys/i386/include/cpufunc.h</code></li><li><a href="../../../i386/include/cpufunc.h.html#fn-624" data-pop="static __inline u_int rdr3(void)">rdr3</a> <code>sys/i386/include/cpufunc.h</code></li><li><a href="../../include/cpufunc.h.html#fn-376" data-pop="static __inline void wrmsr(u_int msr, uint64_t newval)">wrmsr</a> <code>sys/amd64/include/cpufunc.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-2125">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">svm_run</h3>
+          <div class="function-sig"><code>static int svm_run(void *vcpui, register_t rip, <a class="ref sym-ref" href="../../include/pmap.h.html#L346" title="pmap_t" data-pop="typedef pmap_t&#10;sys/amd64/include/pmap.h:346&#10;typedef struct pmap *pmap_t;&#10;Canonical: struct pmap * (sizeof 8 B, align 8 B)">pmap_t</a> <a class="ref sym-ref" href="../../include/pmap.h.html#L322" title="pmap" data-pop="struct pmap&#10;sys/amd64/include/pmap.h:322&#10;struct pmap { ... }">pmap</a>, struct <a class="ref sym-ref" href="../../../dev/vmm/vmm_vm.h.html#L201" title="vm_eventinfo" data-pop="struct vm_eventinfo&#10;sys/dev/vmm/vmm_vm.h:201&#10;struct vm_eventinfo { ... }&#10;Layout: sizeof 24 B, align 8, 3 fields">vm_eventinfo</a> *evinfo)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L2125">line 2125</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Start vcpu with specified RIP.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="svm.c.p5.html#L2836"><code>sys/amd64/vmm/amd/svm.c:2836</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">32</span></div>
+          <ul><li><a href="svm.c.p4.html#fn-2054" data-pop="static __inline void disable_gintr(void)">disable_gintr</a> <code>sys/amd64/vmm/amd/svm.c</code></li><li><a href="svm.c.p4.html#fn-2061" data-pop="static __inline void enable_gintr(void)">enable_gintr</a> <code>sys/amd64/vmm/amd/svm.c</code></li><li><a href="../../../i386/include/cpufunc.h.html#fn-570" data-pop="static __inline void lldt(u_short sel)">lldt</a> <code>sys/i386/include/cpufunc.h</code></li><li><a href="svm.c.p4.html#fn-1927" data-pop="static __inline void restore_host_tss(void)">restore_host_tss</a> <code>sys/amd64/vmm/amd/svm.c</code></li><li><a href="../../include/cpufunc.h.html#fn-761" data-pop="static __inline u_short sldt(void)">sldt</a> <code>sys/amd64/include/cpufunc.h</code></li><li><a href="svm.c.p4.html#fn-2068" data-pop="static __inline void svm_dr_enter_guest(struct svm_regctx *gctx)">svm_dr_enter_guest</a> <code>sys/amd64/vmm/amd/svm.c</code></li><li><a href="svm.c.p4.html#fn-2099" data-pop="static __inline void svm_dr_leave_guest(struct svm_regctx *gctx)">svm_dr_leave_guest</a> <code>sys/amd64/vmm/amd/svm.c</code></li><li><a href="svm_softc.h.html#fn-114" data-pop="static __inline struct svm_regctx * svm_get_guest_regctx(struct svm_vcpu *vcpu)">svm_get_guest_regctx</a> <code>sys/amd64/vmm/amd/svm_softc.h</code></li><li><a href="svm_softc.h.html#fn-107" data-pop="static __inline struct vmcb_ctrl * svm_get_vmcb_ctrl(struct svm_vcpu *vcpu)">svm_get_vmcb_ctrl</a> <code>sys/amd64/vmm/amd/svm_softc.h</code></li><li><a href="svm_softc.h.html#fn-100" data-pop="static __inline struct vmcb_state * svm_get_vmcb_state(struct svm_vcpu *vcpu)">svm_get_vmcb_state</a> <code>sys/amd64/vmm/amd/svm_softc.h</code></li><li><a href="svm.c.p3.html#fn-1744" data-pop="static void svm_inj_interrupts(struct svm_softc *sc, struct svm_vcpu *vcpu, struct vlapic *vlapic)">svm_inj_interrupts</a> <code>sys/amd64/vmm/amd/svm.c</code></li><li><a href="svm_msr.c.html#fn-87" data-pop="void svm_msr_guest_enter(struct svm_vcpu *vcpu)">svm_msr_guest_enter</a> <code>sys/amd64/vmm/amd/svm_msr.c</code></li><li><a href="svm_msr.c.html#fn-95" data-pop="void svm_msr_guest_exit(struct svm_vcpu *vcpu)">svm_msr_guest_exit</a> <code>sys/amd64/vmm/amd/svm_msr.c</code></li><li><a href="svm.c.p4.html#fn-1944" data-pop="static void svm_pmap_activate(struct svm_vcpu *vcpu, pmap_t pmap)">svm_pmap_activate</a> <code>sys/amd64/vmm/amd/svm.c</code></li><li><a href="svm.c.p4.html#fn-2047" data-pop="static void svm_pmap_deactivate(pmap_t pmap)">svm_pmap_deactivate</a> <code>sys/amd64/vmm/amd/svm.c</code></li><li><a href="svm_softc.h.html#fn-121" data-pop="static __inline void svm_set_dirty(struct svm_vcpu *vcpu, uint32_t dirtybits)">svm_set_dirty</a> <code>sys/amd64/vmm/amd/svm_softc.h</code></li><li><a href="svm.c.p3.html#fn-1349" data-pop="static int svm_vmexit(struct svm_softc *svm_sc, struct svm_vcpu *vcpu, struct vm_exit *vmexit)">svm_vmexit</a> <code>sys/amd64/vmm/amd/svm.c</code></li><li><a href="../../../dev/vmm/vmm_vm.c.html#fn-321" data-pop="int vcpu_debugged(struct vcpu *vcpu)">vcpu_debugged</a> <code>sys/dev/vmm/vmm_vm.c</code></li><li><a href="../../../dev/vmm/vmm_vm.h.html#fn-208" data-pop="static inline int vcpu_rendezvous_pending(struct vcpu *vcpu, struct vm_eventinfo *info)">vcpu_rendezvous_pending</a> <code>sys/dev/vmm/vmm_vm.h</code></li><li><a href="../../../dev/vmm/vmm_vm.h.html#fn-227" data-pop="static inline int vcpu_reqidle(struct vm_eventinfo *info)">vcpu_reqidle</a> <code>sys/dev/vmm/vmm_vm.h</code></li><li><a href="../../../dev/vmm/vmm_vm.h.html#fn-91" data-pop="static int __inline vcpu_should_yield(struct vcpu *vcpu)">vcpu_should_yield</a> <code>sys/dev/vmm/vmm_vm.h</code></li><li><a href="../../../dev/vmm/vmm_vm.h.html#fn-221" data-pop="static inline int vcpu_suspended(struct vm_eventinfo *info)">vcpu_suspended</a> <code>sys/dev/vmm/vmm_vm.h</code></li><li><a href="../vmm.c.p2.html#fn-1118" data-pop="void vm_exit_astpending(struct vcpu *vcpu, uint64_t rip)">vm_exit_astpending</a> <code>sys/amd64/vmm/vmm.c</code></li><li><a href="../vmm.c.p2.html#fn-1083" data-pop="void vm_exit_debug(struct vcpu *vcpu, uint64_t rip)">vm_exit_debug</a> <code>sys/amd64/vmm/vmm.c</code></li><li><a href="../../../riscv/vmm/vmm.c.html#fn-380" data-pop="void vm_exit_debug(struct vcpu *vcpu, uint64_t pc)">vm_exit_debug</a> <code>sys/riscv/vmm/vmm.c</code></li><li><a href="../vmm.c.p2.html#fn-1094" data-pop="void vm_exit_rendezvous(struct vcpu *vcpu, uint64_t rip)">vm_exit_rendezvous</a> <code>sys/amd64/vmm/vmm.c</code></li><li><a href="../vmm.c.p2.html#fn-1106" data-pop="void vm_exit_reqidle(struct vcpu *vcpu, uint64_t rip)">vm_exit_reqidle</a> <code>sys/amd64/vmm/vmm.c</code></li><li><a href="../vmm.c.p2.html#fn-1067" data-pop="void vm_exit_suspended(struct vcpu *vcpu, uint64_t rip)">vm_exit_suspended</a> <code>sys/amd64/vmm/vmm.c</code></li><li><a href="../../../riscv/vmm/vmm.c.html#fn-364" data-pop="void vm_exit_suspended(struct vcpu *vcpu, uint64_t pc)">vm_exit_suspended</a> <code>sys/riscv/vmm/vmm.c</code></li><li><a href="../vmm.c.html#fn-270" data-pop="struct vm_exit * vm_exitinfo(struct vcpu *vcpu)">vm_exitinfo</a> <code>sys/amd64/vmm/vmm.c</code></li><li><a href="../../../riscv/vmm/vmm.c.html#fn-132" data-pop="struct vm_exit * vm_exitinfo(struct vcpu *vcpu)">vm_exitinfo</a> <code>sys/riscv/vmm/vmm.c</code></li><li><a href="../vmm.c.p3.html#fn-1606" data-pop="struct vlapic * vm_lapic(struct vcpu *vcpu)">vm_lapic</a> <code>sys/amd64/vmm/vmm.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-2274">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">svm_vcpu_cleanup</h3>
+          <div class="function-sig"><code>static void svm_vcpu_cleanup(void *vcpui)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L2274">line 2274</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Release the per-vcpu SVM state: the page-aligned VMCB first, then the <a class="ref sym-ref" href="svm_softc.h.html#L50" title="svm_vcpu" data-pop="struct svm_vcpu&#10;sys/amd64/vmm/amd/svm_softc.h:50&#10;struct svm_vcpu { ... }">svm_vcpu</a> structure itself.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="svm.c.p5.html#L2839"><code>sys/amd64/vmm/amd/svm.c:2839</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../kern/kern_malloc.c.p2.html#fn-958" data-pop="void free(void *addr, struct malloc_type *mtp)">free</a> <code>sys/kern/kern_malloc.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-2283">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">svm_cleanup</h3>
+          <div class="function-sig"><code>static void svm_cleanup(void *vmi)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L2283">line 2283</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Release the per-VM SVM state: the I/O and MSR permission bitmaps and then the <a class="ref sym-ref" href="svm_softc.h.html#L70" title="svm_softc" data-pop="struct svm_softc&#10;sys/amd64/vmm/amd/svm_softc.h:70&#10;struct svm_softc { ... }&#10;Layout: sizeof 32 B, align 8, 4 fields">svm_softc</a>.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="svm.c.p5.html#L2837"><code>sys/amd64/vmm/amd/svm.c:2837</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../kern/kern_malloc.c.p2.html#fn-958" data-pop="void free(void *addr, struct malloc_type *mtp)">free</a> <code>sys/kern/kern_malloc.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-2293">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">swctx_regptr</h3>
+          <div class="function-sig"><code>static register_t * swctx_regptr(struct <a class="ref sym-ref" href="svm.h.html#L39" title="svm_regctx" data-pop="struct svm_regctx&#10;sys/amd64/vmm/amd/svm.h:39&#10;struct svm_regctx { ... }&#10;Layout: sizeof 200 B, align 8, 25 fields">svm_regctx</a> *regctx, int <a class="ref sym-ref" href="../../../arm/include/reg.h.html#L7" title="reg" data-pop="struct reg&#10;sys/arm/include/reg.h:7&#10;struct reg { ... }&#10;Layout: sizeof 68 B, align 4, 5 fields">reg</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L2293">line 2293</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Return a pointer to the software-saved guest register for the given VM_REG_GUEST_* identifier, or NULL if the register is not one of the GPRs and DR0-DR3 that SVM keeps outside the VMCB. This is the lookup table used by <a class="ref sym-ref" href="svm.c.p4.html#fn-2339" title="svm_getreg" data-pop="function svm_getreg&#10;sys/amd64/vmm/amd/svm.c:2339&#10;static int svm_getreg(void *vcpui, int ident, uint64_t *val)">svm_getreg</a>()/<a class="ref sym-ref" href="svm.c.p4.html#fn-2366" title="svm_setreg" data-pop="function svm_setreg&#10;sys/amd64/vmm/amd/svm.c:2366&#10;static int svm_setreg(void *vcpui, int ident, uint64_t val)">svm_setreg</a>() for the registers the hardware does not shadow.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="svm.c.p4.html#fn-2339" data-pop="static int svm_getreg(void *vcpui, int ident, uint64_t *val)">svm_getreg</a> <code>sys/amd64/vmm/amd/svm.c</code></li><li><a href="svm.c.p4.html#fn-2366" data-pop="static int svm_setreg(void *vcpui, int ident, uint64_t val)">svm_setreg</a> <code>sys/amd64/vmm/amd/svm.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-2339">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">svm_getreg</h3>
+          <div class="function-sig"><code>static int svm_getreg(void *vcpui, int ident, uint64_t *val)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L2339">line 2339</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Read a guest register. VM_REG_GUEST_INTR_SHADOW is handled specially because it lives in the VMCB control area rather than the state area; then <a class="ref sym-ref" href="vmcb.c.html#fn-162" title="vmcb_read" data-pop="function vmcb_read&#10;sys/amd64/vmm/amd/vmcb.c:162&#10;int vmcb_read(struct svm_vcpu *vcpu, int ident, uint64_t *retval)">vmcb_read</a>() covers everything the hardware shadows in the VMCB; finally the software context is consulted. EINVAL means the register is unknown to this backend.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="svm.c.html#L137"><code>sys/amd64/vmm/amd/svm.c:137</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="svm.c.p5.html#L2840"><code>sys/amd64/vmm/amd/svm.c:2840</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">3</span></div>
+          <ul><li><a href="svm.c.p5.html#fn-2448" data-pop="static int svm_setcap(void *vcpui, int type, int val)">svm_setcap</a> <code>sys/amd64/vmm/amd/svm.c</code></li><li><a href="svm.c.p5.html#fn-2420" data-pop="static int svm_snapshot_reg(void *vcpui, int ident, struct vm_snapshot_meta *meta)">svm_snapshot_reg</a> <code>sys/amd64/vmm/amd/svm.c</code></li><li><a href="svm.c.p3.html#fn-1349" data-pop="static int svm_vmexit(struct svm_softc *svm_sc, struct svm_vcpu *vcpu, struct vm_exit *vmexit)">svm_vmexit</a> <code>sys/amd64/vmm/amd/svm.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="svm_softc.h.html#fn-114" data-pop="static __inline struct svm_regctx * svm_get_guest_regctx(struct svm_vcpu *vcpu)">svm_get_guest_regctx</a> <code>sys/amd64/vmm/amd/svm_softc.h</code></li><li><a href="svm.c.p2.html#fn-1104" data-pop="static int svm_get_intr_shadow(struct svm_vcpu *vcpu, uint64_t *val)">svm_get_intr_shadow</a> <code>sys/amd64/vmm/amd/svm.c</code></li><li><a href="svm.c.p4.html#fn-2293" data-pop="static register_t * swctx_regptr(struct svm_regctx *regctx, int reg)">swctx_regptr</a> <code>sys/amd64/vmm/amd/svm.c</code></li><li><a href="vmcb.c.html#fn-162" data-pop="int vmcb_read(struct svm_vcpu *vcpu, int ident, uint64_t *retval)">vmcb_read</a> <code>sys/amd64/vmm/amd/vmcb.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-2366">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">svm_setreg</h3>
+          <div class="function-sig"><code>static int svm_setreg(void *vcpui, int ident, uint64_t val)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L2366">line 2366</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Write a guest register. As with the read path, VM_REG_GUEST_INTR_SHADOW is special-cased. <a class="ref sym-ref" href="vmcb.h.html#L228" title="VMCB_ACCESS_OK" data-pop="macro VMCB_ACCESS_OK&#10;sys/amd64/vmm/amd/vmcb.h:228&#10;#define VMCB_ACCESS_OK(v) ((v) &amp; 0x80000000 )">VMCB_ACCESS_OK</a>(ident) identifiers are raw VMCB offsets and are only accepted through <a class="ref sym-ref" href="vmcb.c.html#fn-268" title="vmcb_write" data-pop="function vmcb_write&#10;sys/amd64/vmm/amd/vmcb.c:268&#10;int vmcb_write(struct svm_vcpu *vcpu, int ident, uint64_t val)">vmcb_write</a>() when the access is permitted; this guards userland against writing arbitrary VMCB fields by offset. VM_REG_GUEST_ENTRY_INST_LENGTH is accepted and ignored for compatibility with the generic interface. The XXX comment records the missing TLB invalidation for <a class="ref sym-ref" href="../../../sys/ioctl_compat.h.html#L104" title="CR3" data-pop="macro CR3&#10;sys/sys/ioctl_compat.h:104&#10;#define CR3 0x00003000 /* concept 100 */">CR3</a> writes.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="svm.c.html#L136"><code>sys/amd64/vmm/amd/svm.c:136</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="svm.c.p5.html#L2841"><code>sys/amd64/vmm/amd/svm.c:2841</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">4</span></div>
+          <ul><li><a href="svm.c.p5.html#fn-2448" data-pop="static int svm_setcap(void *vcpui, int type, int val)">svm_setcap</a> <code>sys/amd64/vmm/amd/svm.c</code></li><li><a href="svm.c.p5.html#fn-2420" data-pop="static int svm_snapshot_reg(void *vcpui, int ident, struct vm_snapshot_meta *meta)">svm_snapshot_reg</a> <code>sys/amd64/vmm/amd/svm.c</code></li><li><a href="svm.c.p3.html#fn-1349" data-pop="static int svm_vmexit(struct svm_softc *svm_sc, struct svm_vcpu *vcpu, struct vm_exit *vmexit)">svm_vmexit</a> <code>sys/amd64/vmm/amd/svm.c</code></li><li><a href="svm.c.p2.html#fn-1167" data-pop="static int svm_write_efer(struct svm_softc *sc, struct svm_vcpu *vcpu, uint64_t newval, bool *retu)">svm_write_efer</a> <code>sys/amd64/vmm/amd/svm.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="svm_softc.h.html#fn-114" data-pop="static __inline struct svm_regctx * svm_get_guest_regctx(struct svm_vcpu *vcpu)">svm_get_guest_regctx</a> <code>sys/amd64/vmm/amd/svm_softc.h</code></li><li><a href="svm.c.p2.html#fn-1088" data-pop="static int svm_modify_intr_shadow(struct svm_vcpu *vcpu, uint64_t val)">svm_modify_intr_shadow</a> <code>sys/amd64/vmm/amd/svm.c</code></li><li><a href="svm.c.p4.html#fn-2293" data-pop="static register_t * swctx_regptr(struct svm_regctx *regctx, int reg)">swctx_regptr</a> <code>sys/amd64/vmm/amd/svm.c</code></li><li><a href="vmcb.c.html#fn-268" data-pop="int vmcb_write(struct svm_vcpu *vcpu, int ident, uint64_t val)">vmcb_write</a> <code>sys/amd64/vmm/amd/vmcb.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">13 of 80 functions on lines 1,801–2,400</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="svm.c.p3.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="svm.c.html?view=functions">1</a><a class="pager-num" href="svm.c.p2.html?view=functions">2</a><a class="pager-num" href="svm.c.p3.html?view=functions">3</a><span class="pager-num current" aria-current="page">4</span><a class="pager-num" href="svm.c.p5.html?view=functions">5</a>
+    <a class="pager-btn" href="svm.c.p5.html?view=functions" rel="next">Next →</a>
+  </div>
+</nav>
+

@@ -1,0 +1,1237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sys/kern/kern_proc.c · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../../../assets/chroma.css">
+<link rel="stylesheet" href="../../../assets/chroma-light.css">
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body data-root="../../../" data-search-src="../../../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../../../index.html">Home</a>
+      <a class="" href="../../../boot.html">Boot Guide</a>
+      <a class="" href="../../../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="active" href="../../../files.html">Source Files</a>
+      <a class="" href="../../../manpages.html">Man Pages</a>
+      <a class="" href="../../../handbook.html">Developer Handbook</a>
+      <a class="" href="../../../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../../files.html">Source Files</a><span class="sep">/</span><a href="../../../file/sys/">sys</a><span class="sep">/</span><a href="../../../file/sys/kern/">kern</a><span class="sep">/</span><span>kern_proc.c</span>
+</nav>
+
+<header class="file-head">
+  <div>
+    <h1 class="file-title">kern_proc.c</h1>
+    <div class="file-path"><code>sys/kern/kern_proc.c</code></div>
+    
+  </div>
+  <div class="file-stats">
+    <span class="badge annotated">Annotated</span>
+    <span class="pill">C</span>
+    <span class="pill">3,683 lines</span>
+    <span class="pill">88.6 KiB</span>
+    
+    <label class="arch-select file-arch-select" title="Kernel architecture used to compute inactive #if branches in this source viewer">
+      <span class="arch-select-label">inactive #if</span>
+      <select id="arch-select" aria-label="Preprocessor architecture for inactive #if branches">
+        <option value="amd64">amd64</option>
+        <option value="arm64">arm64</option>
+        <option value="riscv">riscv</option>
+      </select>
+    </label>
+    
+  </div>
+</header>
+
+
+<div class="boot-callout">
+  <div class="eyebrow">Boot sequence · arm64 · step 10 · Process lifecycle</div>
+  <strong>Process bookkeeping</strong>
+  <p>struct proc allocation and lookup: PID hash tables, process groups, sessions, and sysctl export of process state to ps(1) and friends.</p>
+  <a href="../../../boot-arm64.html#step-10">Back to the arm64 boot guide →</a>
+</div>
+
+<div class="boot-callout">
+  <div class="eyebrow">Boot sequence · amd64 · step 10 · Process lifecycle</div>
+  <strong>Process bookkeeping</strong>
+  <p>struct proc allocation and lookup: PID hash tables, process groups, sessions, and sysctl export of process state to ps(1) and friends.</p>
+  <a href="../../../boot.html#step-10">Back to the amd64 boot guide →</a>
+</div>
+
+<div class="boot-callout">
+  <div class="eyebrow">Boot sequence · riscv · step 10 · Process lifecycle</div>
+  <strong>Process bookkeeping</strong>
+  <p>struct proc allocation and lookup: PID hash tables, process groups, sessions, and sysctl export of process state to ps(1) and friends.</p>
+  <a href="../../../boot-riscv.html#step-10">Back to the riscv boot guide →</a>
+</div>
+
+
+
+
+
+<div class="tabs" role="tablist" aria-label="File views">
+  <button class="tab active" type="button" data-tab="annotated" role="tab" aria-selected="true">Side by side</button>
+  <button class="tab" type="button" data-tab="functions" role="tab" aria-selected="false">Functions <span class="tab-count">3</span></button>
+  <button class="tab" type="button" data-tab="types" role="tab" aria-selected="false">Struct layouts <span class="tab-count">0</span></button>
+  <button class="tab" type="button" data-tab="clang" role="tab" aria-selected="false">Clang facts</button>
+  <button class="tab" type="button" data-tab="source" role="tab" aria-selected="false">Source</button>
+  <button class="tab" type="button" data-tab="commented" role="tab" aria-selected="false">Commented code</button>
+</div>
+
+<div class="version-bar" id="version-bar" hidden>
+  <label for="annotation-version">Annotation version</label>
+  <select id="annotation-version">
+    <option value="Qwen4-35B-A3B" selected>Qwen4-35B-A3B</option><option value="default">Default (original)</option>
+  </select>
+  <span class="muted">Switch the model/version used to annotate this file</span>
+</div>
+
+
+
+
+<div class="code-panel" id="view-annotated" data-view="annotated" role="tabpanel">
+  <div class="annotation-note">
+    <span><strong>AI-assisted annotations</strong>, aligned to the original source by line diff. Click any linked symbol, function or file reference to jump to its definition, call graph or man page; switch tabs for plain source or the full commented copy.</span>
+    <a class="btn btn-small" href="#source">Plain source view</a>
+  </div>
+  
+  <div class="annotation-version" data-version="Qwen4-35B-A3B">
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 3,601–3,683 of 3,683</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="kern_proc.c.p6.html?view=annotated&amp;version=Qwen4-35B-A3B" rel="prev">← Prev</a>
+    <a class="pager-num" href="kern_proc.c.html?view=annotated&amp;version=Qwen4-35B-A3B">1</a><a class="pager-num" href="kern_proc.c.p2.html?view=annotated&amp;version=Qwen4-35B-A3B">2</a><a class="pager-num" href="kern_proc.c.p3.html?view=annotated&amp;version=Qwen4-35B-A3B">3</a><a class="pager-num" href="kern_proc.c.p4.html?view=annotated&amp;version=Qwen4-35B-A3B">4</a><a class="pager-num" href="kern_proc.c.p5.html?view=annotated&amp;version=Qwen4-35B-A3B">5</a><a class="pager-num" href="kern_proc.c.p6.html?view=annotated&amp;version=Qwen4-35B-A3B">6</a><span class="pager-num current" aria-current="page">7</span>
+    
+  </div>
+</nav>
+
+    <div class="diff-view" role="table" aria-label="Source with side-by-side annotations">
+      
+      <div class="diff-row" id="S1-3601">
+        <a class="diff-ln" href="#S1-3601" aria-label="Link to line 3601" title="Link to line 3601">3601</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../sys/proc.h.html#L987" data-pop="macro PROC_UNLOCK&#10;sys/sys/proc.h:987&#10;#define PROC_UNLOCK(p) mtx_unlock(&amp;(p)-&gt;p_mtx)">PROC_UNLOCK</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p6.html#L3540" data-pop="variable p&#10;sys/kern/kern_proc.c:3540&#10;struct proc *cp, *p;" data-bind="v3540:20:p" data-bind-kind="use">p</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3602">
+        <a class="diff-ln" href="#S1-3602" aria-label="Link to line 3602" title="Link to line 3602">3602</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../sys/sx.h.html#L234" data-pop="macro sx_xlock&#10;sys/sys/sx.h:234&#10;#define sx_xlock(sx) sx_xlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xlock</a></span><span class="p">(</span><span class="o">&amp;</span>allproc_lock<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3603">
+        <a class="diff-ln" href="#S1-3603" aria-label="Link to line 3603" title="Link to line 3603">3603</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3604">
+        <a class="diff-ln" href="#S1-3604" aria-label="Link to line 3604" title="Link to line 3604">3604</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Catch forked children we did not see in iteration. */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3605">
+        <a class="diff-ln" href="#S1-3605" aria-label="Link to line 3605" title="Link to line 3605">3605</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p6.html#L3541" data-pop="variable gen&#10;sys/kern/kern_proc.c:3541&#10;int r, gen;" data-bind="v3541:9:gen" data-bind-kind="use">gen</a> <span class="o">!=</span> <a class="ref sym-ref" href="kern_proc.c.p6.html#L3529" data-pop="variable allproc_gen&#10;sys/kern/kern_proc.c:3529&#10;int allproc_gen;" data-bind="v3529:5:allproc_gen" data-bind-kind="use">allproc_gen</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3606">
+        <a class="diff-ln" href="#S1-3606" aria-label="Link to line 3606" title="Link to line 3606">3606</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="kern_proc.c.p6.html#L3542" data-pop="variable restart&#10;sys/kern/kern_proc.c:3542&#10;bool restart, seen_stopped, seen_exiting, stopped_some;" data-bind="v3542:7:restart" data-bind-kind="use">restart</a> <span class="o">=</span> <span class="nb">true</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3607">
+        <a class="diff-ln" href="#S1-3607" aria-label="Link to line 3607" title="Link to line 3607">3607</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../sys/sx.h.html#L236" data-pop="macro sx_xunlock&#10;sys/sys/sx.h:236&#10;#define sx_xunlock(sx) sx_xunlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xunlock</a></span><span class="p">(</span><span class="o">&amp;</span>allproc_lock<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3608">
+        <a class="diff-ln" href="#S1-3608" aria-label="Link to line 3608" title="Link to line 3608">3608</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p6.html#L3542" data-pop="variable restart&#10;sys/kern/kern_proc.c:3542&#10;bool restart, seen_stopped, seen_exiting, stopped_some;" data-bind="v3542:7:restart" data-bind-kind="use">restart</a> <span class="o">||</span> <a class="ref sym-ref" href="kern_proc.c.p6.html#L3542" data-pop="variable stopped_some&#10;sys/kern/kern_proc.c:3542&#10;bool restart, seen_stopped, seen_exiting, stopped_some;" data-bind="v3542:44:stopped_some" data-bind-kind="use">stopped_some</a> <span class="o">||</span> <a class="ref sym-ref" href="kern_proc.c.p6.html#L3542" data-pop="variable seen_exiting&#10;sys/kern/kern_proc.c:3542&#10;bool restart, seen_stopped, seen_exiting, stopped_some;" data-bind="v3542:30:seen_exiting" data-bind-kind="use">seen_exiting</a> <span class="o">||</span> <a class="ref sym-ref" href="kern_proc.c.p6.html#L3542" data-pop="variable seen_stopped&#10;sys/kern/kern_proc.c:3542&#10;bool restart, seen_stopped, seen_exiting, stopped_some;" data-bind="v3542:16:seen_stopped" data-bind-kind="use">seen_stopped</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3609">
+        <a class="diff-ln" href="#S1-3609" aria-label="Link to line 3609" title="Link to line 3609">3609</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="kern_synch.c.html#fn-641" data-pop="function kern_yield&#10;sys/kern/kern_synch.c:641&#10;void kern_yield(int prio)">kern_yield</a></span><span class="p">(</span><a class="ref sym-ref" href="../sys/priority.h.html#L134" data-pop="macro PRI_USER&#10;sys/sys/priority.h:134&#10;#define PRI_USER -2 /* Change to current user priority. */">PRI_USER</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3610">
+        <a class="diff-ln" href="#S1-3610" aria-label="Link to line 3610" title="Link to line 3610">3610</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">goto</span> allproc_loop<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3611">
+        <a class="diff-ln" href="#S1-3611" aria-label="Link to line 3611" title="Link to line 3611">3611</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3612">
+        <a class="diff-ln" href="#S1-3612" aria-label="Link to line 3612" title="Link to line 3612">3612</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3613">
+        <a class="diff-ln" href="#S1-3613" aria-label="Link to line 3613" title="Link to line 3613">3613</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S1-3614">
+        <a class="diff-ln" href="#S1-3614" aria-label="Link to line 3614" title="Link to line 3614">3614</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Undo <a class="ref sym-ref" href="kern_proc.c.p6.html#fn-3538" title="stop_all_proc" data-pop="function stop_all_proc&#10;sys/kern/kern_proc.c:3538&#10;void stop_all_proc(void)">stop_all_proc</a>() by clearing the <a class="ref sym-ref" href="../sys/proc.h.html#L855" title="P_TOTAL_STOP" data-pop="macro P_TOTAL_STOP&#10;sys/sys/proc.h:855&#10;#define P_TOTAL_STOP 0x02000000 /* Stopped in stop_all_proc. */">P_TOTAL_STOP</a> flag on every process and calling <a class="ref sym-ref" href="kern_thread.c.p3.html#fn-1669" title="thread_single_end" data-pop="function thread_single_end&#10;sys/kern/kern_thread.c:1669&#10;void thread_single_end(struct proc *p, int mode)">thread_single_end</a>(p, <a class="ref sym-ref" href="../sys/proc.h.html#L964" title="SINGLE_ALLPROC" data-pop="macro SINGLE_ALLPROC&#10;sys/sys/proc.h:964&#10;#define SINGLE_ALLPROC 3">SINGLE_ALLPROC</a>). After the allproc walk it re-checks the system process list without the proc lock, since the flags being tested are only ever set or cleared by the stopper itself, and restarts if anything was missed. Finally it releases the barrier lock taken by <a class="ref sym-ref" href="kern_proc.c.p6.html#fn-3518" title="stop_all_proc_block" data-pop="function stop_all_proc_block&#10;sys/kern/kern_proc.c:3518&#10;bool stop_all_proc_block(void)">stop_all_proc_block</a>().</p></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3615">
+        <a class="diff-ln" href="#S1-3615" aria-label="Link to line 3615" title="Link to line 3615">3615</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="kern_proc.c.p7.html#fn-3615">resume_all_proc</a></span><span class="p">(</span><span class="kt">void</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3616">
+        <a class="diff-ln" href="#S1-3616" aria-label="Link to line 3616" title="Link to line 3616">3616</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3617">
+        <a class="diff-ln" href="#S1-3617" aria-label="Link to line 3617" title="Link to line 3617">3617</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="../vm/vm_extern.h.html#L36" data-pop="struct proc&#10;sys/vm/vm_extern.h:36">proc</a> <span class="o">*</span><span class="bind-def" data-bind="v3617:15:cp" data-bind-kind="def">cp</span><span class="p">,</span> <span class="o">*</span><span class="bind-def" data-bind="v3617:20:p" data-bind-kind="def">p</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3618">
+        <a class="diff-ln" href="#S1-3618" aria-label="Link to line 3618" title="Link to line 3618">3618</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3619">
+        <a class="diff-ln" href="#S1-3619" aria-label="Link to line 3619" title="Link to line 3619">3619</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable cp&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:15:cp" data-bind-kind="use">cp</a> <span class="o">=</span> curproc<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3620">
+        <a class="diff-ln" href="#S1-3620" aria-label="Link to line 3620" title="Link to line 3620">3620</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../sys/sx.h.html#L234" data-pop="macro sx_xlock&#10;sys/sys/sx.h:234&#10;#define sx_xlock(sx) sx_xlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xlock</a></span><span class="p">(</span><span class="o">&amp;</span>allproc_lock<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3621">
+        <a class="diff-ln" href="#S1-3621" aria-label="Link to line 3621" title="Link to line 3621">3621</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nl">again</span><span class="p">:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3622">
+        <a class="diff-ln" href="#S1-3622" aria-label="Link to line 3622" title="Link to line 3622">3622</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../sys/queue.h.html#L744" data-pop="macro LIST_REMOVE&#10;sys/sys/queue.h:744&#10;#define LIST_REMOVE(elm, field) do { \">LIST_REMOVE</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable cp&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:15:cp" data-bind-kind="use">cp</a><span class="p">,</span> <a class="ref sym-ref" href="../sys/proc.h.html#L658" data-pop="field p_list (struct proc)&#10;sys/sys/proc.h:658&#10;struct (unnamed)&#10;Offset: +0x0000 (0 B)&#10;Canonical: struct proc::(unnamed)" data-bind="field:sys/sys/proc.h:658:p_list" data-bind-kind="use">p_list</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3623">
+        <a class="diff-ln" href="#S1-3623" aria-label="Link to line 3623" title="Link to line 3623">3623</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../sys/queue.h.html#L726" data-pop="macro LIST_INSERT_HEAD&#10;sys/sys/queue.h:726&#10;#define LIST_INSERT_HEAD(head, elm, field) do { \">LIST_INSERT_HEAD</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="kern_proc.c.html#L135" data-pop="variable allproc&#10;sys/kern/kern_proc.c:135&#10;struct proclist allproc = LIST_HEAD_INITIALIZER(allproc);" data-bind="v135:17:allproc" data-bind-kind="use">allproc</a><span class="p">,</span> <a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable cp&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:15:cp" data-bind-kind="use">cp</a><span class="p">,</span> <a class="ref sym-ref" href="../sys/proc.h.html#L658" data-pop="field p_list (struct proc)&#10;sys/sys/proc.h:658&#10;struct (unnamed)&#10;Offset: +0x0000 (0 B)&#10;Canonical: struct proc::(unnamed)" data-bind="field:sys/sys/proc.h:658:p_list" data-bind-kind="use">p_list</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3624">
+        <a class="diff-ln" href="#S1-3624" aria-label="Link to line 3624" title="Link to line 3624">3624</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">for</span> <span class="p">(;;)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3625">
+        <a class="diff-ln" href="#S1-3625" aria-label="Link to line 3625" title="Link to line 3625">3625</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable p&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:20:p" data-bind-kind="use">p</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../sys/queue.h.html#L734" data-pop="macro LIST_NEXT&#10;sys/sys/queue.h:734&#10;#define LIST_NEXT(elm, field) ((elm)-&gt;field.le_next)">LIST_NEXT</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable cp&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:15:cp" data-bind-kind="use">cp</a><span class="p">,</span> <a class="ref sym-ref" href="../sys/proc.h.html#L658" data-pop="field p_list (struct proc)&#10;sys/sys/proc.h:658&#10;struct (unnamed)&#10;Offset: +0x0000 (0 B)&#10;Canonical: struct proc::(unnamed)" data-bind="field:sys/sys/proc.h:658:p_list" data-bind-kind="use">p_list</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3626">
+        <a class="diff-ln" href="#S1-3626" aria-label="Link to line 3626" title="Link to line 3626">3626</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable p&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:20:p" data-bind-kind="use">p</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3627">
+        <a class="diff-ln" href="#S1-3627" aria-label="Link to line 3627" title="Link to line 3627">3627</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">break</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3628">
+        <a class="diff-ln" href="#S1-3628" aria-label="Link to line 3628" title="Link to line 3628">3628</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../sys/queue.h.html#L744" data-pop="macro LIST_REMOVE&#10;sys/sys/queue.h:744&#10;#define LIST_REMOVE(elm, field) do { \">LIST_REMOVE</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable cp&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:15:cp" data-bind-kind="use">cp</a><span class="p">,</span> <a class="ref sym-ref" href="../sys/proc.h.html#L658" data-pop="field p_list (struct proc)&#10;sys/sys/proc.h:658&#10;struct (unnamed)&#10;Offset: +0x0000 (0 B)&#10;Canonical: struct proc::(unnamed)" data-bind="field:sys/sys/proc.h:658:p_list" data-bind-kind="use">p_list</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3629">
+        <a class="diff-ln" href="#S1-3629" aria-label="Link to line 3629" title="Link to line 3629">3629</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../sys/queue.h.html#L709" data-pop="macro LIST_INSERT_AFTER&#10;sys/sys/queue.h:709&#10;#define LIST_INSERT_AFTER(listelm, elm, field) do { \">LIST_INSERT_AFTER</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable p&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:20:p" data-bind-kind="use">p</a><span class="p">,</span> <a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable cp&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:15:cp" data-bind-kind="use">cp</a><span class="p">,</span> <a class="ref sym-ref" href="../sys/proc.h.html#L658" data-pop="field p_list (struct proc)&#10;sys/sys/proc.h:658&#10;struct (unnamed)&#10;Offset: +0x0000 (0 B)&#10;Canonical: struct proc::(unnamed)" data-bind="field:sys/sys/proc.h:658:p_list" data-bind-kind="use">p_list</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3630">
+        <a class="diff-ln" href="#S1-3630" aria-label="Link to line 3630" title="Link to line 3630">3630</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../sys/proc.h.html#L985" data-pop="macro PROC_LOCK&#10;sys/sys/proc.h:985&#10;#define PROC_LOCK(p) mtx_lock(&amp;(p)-&gt;p_mtx)">PROC_LOCK</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable p&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:20:p" data-bind-kind="use">p</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3631">
+        <a class="diff-ln" href="#S1-3631" aria-label="Link to line 3631" title="Link to line 3631">3631</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable p&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:20:p" data-bind-kind="use">p</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../sys/proc.h.html#L670" data-pop="field p_flag (struct proc)&#10;sys/sys/proc.h:670&#10;int&#10;Offset: +0x00b8 (184 B)" data-bind="field:sys/sys/proc.h:670:p_flag" data-bind-kind="use">p_flag</a> <span class="o">&amp;</span> <a class="ref sym-ref" href="../sys/proc.h.html#L855" data-pop="macro P_TOTAL_STOP&#10;sys/sys/proc.h:855&#10;#define P_TOTAL_STOP 0x02000000 /* Stopped in stop_all_proc. */">P_TOTAL_STOP</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3632">
+        <a class="diff-ln" href="#S1-3632" aria-label="Link to line 3632" title="Link to line 3632">3632</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="../sys/sx.h.html#L236" data-pop="macro sx_xunlock&#10;sys/sys/sx.h:236&#10;#define sx_xunlock(sx) sx_xunlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xunlock</a></span><span class="p">(</span><span class="o">&amp;</span>allproc_lock<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3633">
+        <a class="diff-ln" href="#S1-3633" aria-label="Link to line 3633" title="Link to line 3633">3633</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="../sys/proc.h.html#L1026" data-pop="macro _PHOLD&#10;sys/sys/proc.h:1026&#10;#define _PHOLD(p) do { \">_PHOLD</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable p&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:20:p" data-bind-kind="use">p</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3634">
+        <a class="diff-ln" href="#S1-3634" aria-label="Link to line 3634" title="Link to line 3634">3634</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="kern_thread.c.p3.html#fn-1669" data-pop="function thread_single_end&#10;sys/kern/kern_thread.c:1669&#10;void thread_single_end(struct proc *p, int mode)">thread_single_end</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable p&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:20:p" data-bind-kind="use">p</a><span class="p">,</span> <a class="ref sym-ref" href="../sys/proc.h.html#L964" data-pop="macro SINGLE_ALLPROC&#10;sys/sys/proc.h:964&#10;#define SINGLE_ALLPROC 3">SINGLE_ALLPROC</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3635">
+        <a class="diff-ln" href="#S1-3635" aria-label="Link to line 3635" title="Link to line 3635">3635</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="../sys/proc.h.html#L1041" data-pop="macro _PRELE&#10;sys/sys/proc.h:1041&#10;#define _PRELE(p) do { \">_PRELE</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable p&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:20:p" data-bind-kind="use">p</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3636">
+        <a class="diff-ln" href="#S1-3636" aria-label="Link to line 3636" title="Link to line 3636">3636</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="../sys/proc.h.html#L987" data-pop="macro PROC_UNLOCK&#10;sys/sys/proc.h:987&#10;#define PROC_UNLOCK(p) mtx_unlock(&amp;(p)-&gt;p_mtx)">PROC_UNLOCK</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable p&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:20:p" data-bind-kind="use">p</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3637">
+        <a class="diff-ln" href="#S1-3637" aria-label="Link to line 3637" title="Link to line 3637">3637</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="../sys/sx.h.html#L234" data-pop="macro sx_xlock&#10;sys/sys/sx.h:234&#10;#define sx_xlock(sx) sx_xlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xlock</a></span><span class="p">(</span><span class="o">&amp;</span>allproc_lock<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3638">
+        <a class="diff-ln" href="#S1-3638" aria-label="Link to line 3638" title="Link to line 3638">3638</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">}</span> <span class="k">else</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3639">
+        <a class="diff-ln" href="#S1-3639" aria-label="Link to line 3639" title="Link to line 3639">3639</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="../sys/proc.h.html#L987" data-pop="macro PROC_UNLOCK&#10;sys/sys/proc.h:987&#10;#define PROC_UNLOCK(p) mtx_unlock(&amp;(p)-&gt;p_mtx)">PROC_UNLOCK</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable p&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:20:p" data-bind-kind="use">p</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3640">
+        <a class="diff-ln" href="#S1-3640" aria-label="Link to line 3640" title="Link to line 3640">3640</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3641">
+        <a class="diff-ln" href="#S1-3641" aria-label="Link to line 3641" title="Link to line 3641">3641</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3642">
+        <a class="diff-ln" href="#S1-3642" aria-label="Link to line 3642" title="Link to line 3642">3642</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/*  Did the loop above missed any stopped process ? */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S1-3643">
+        <a class="diff-ln" href="#S1-3643" aria-label="Link to line 3643" title="Link to line 3643">3643</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../sys/proc.h.html#L966" data-pop="macro FOREACH_PROC_IN_SYSTEM&#10;sys/sys/proc.h:966&#10;#define FOREACH_PROC_IN_SYSTEM(p) \">FOREACH_PROC_IN_SYSTEM</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable p&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:20:p" data-bind-kind="use">p</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>After the allproc walk, <a class="ref sym-ref" href="kern_proc.c.p7.html#fn-3615" title="resume_all_proc" data-pop="function resume_all_proc&#10;sys/kern/kern_proc.c:3615&#10;void resume_all_proc(void)">resume_all_proc</a>() re-checks the system process list with <a class="ref sym-ref" href="../sys/proc.h.html#L966" title="FOREACH_PROC_IN_SYSTEM" data-pop="macro FOREACH_PROC_IN_SYSTEM&#10;sys/sys/proc.h:966&#10;#define FOREACH_PROC_IN_SYSTEM(p) \">FOREACH_PROC_IN_SYSTEM</a>(p) to catch any process that acquired <a class="ref sym-ref" href="../sys/proc.h.html#L855" title="P_TOTAL_STOP" data-pop="macro P_TOTAL_STOP&#10;sys/sys/proc.h:855&#10;#define P_TOTAL_STOP 0x02000000 /* Stopped in stop_all_proc. */">P_TOTAL_STOP</a> after the iteration finished, for example a process that was stopped by a concurrent <a class="ref sym-ref" href="kern_thread.c.p3.html#fn-1222" title="thread_single" data-pop="function thread_single&#10;sys/kern/kern_thread.c:1222&#10;int thread_single(struct proc *p, int mode)">thread_single</a>() call. The comment notes that no <a class="ref sym-ref" href="../sys/proc.h.html#L985" title="PROC_LOCK" data-pop="macro PROC_LOCK&#10;sys/sys/proc.h:985&#10;#define PROC_LOCK(p) mtx_lock(&amp;(p)-&gt;p_mtx)">PROC_LOCK</a> is needed because only the <a class="ref sym-ref" href="../sys/proc.h.html#L855" title="P_TOTAL_STOP" data-pop="macro P_TOTAL_STOP&#10;sys/sys/proc.h:855&#10;#define P_TOTAL_STOP 0x02000000 /* Stopped in stop_all_proc. */">P_TOTAL_STOP</a> flag is read and a false negative merely delays the resume to the next pass; if a stopped process is found the code jumps back to the again label and restarts the allproc walk.</p><p>Final safety sweep of <a class="ref sym-ref" href="kern_proc.c.p7.html#fn-3615" title="resume_all_proc" data-pop="function resume_all_proc&#10;sys/kern/kern_proc.c:3615&#10;void resume_all_proc(void)">resume_all_proc</a>(). The allproc walk above only sees processes that were on the allproc list at the moment it ran; a process that acquired <a class="ref sym-ref" href="../sys/proc.h.html#L855" title="P_TOTAL_STOP" data-pop="macro P_TOTAL_STOP&#10;sys/sys/proc.h:855&#10;#define P_TOTAL_STOP 0x02000000 /* Stopped in stop_all_proc. */">P_TOTAL_STOP</a> concurrently (for example because <a class="ref sym-ref" href="kern_proc.c.p6.html#fn-3538" title="stop_all_proc" data-pop="function stop_all_proc&#10;sys/kern/kern_proc.c:3538&#10;void stop_all_proc(void)">stop_all_proc</a>() is still iterating, or a debugger-driven suspend raced in) would otherwise be left suspended forever. <a class="ref sym-ref" href="../sys/proc.h.html#L966" title="FOREACH_PROC_IN_SYSTEM" data-pop="macro FOREACH_PROC_IN_SYSTEM&#10;sys/sys/proc.h:966&#10;#define FOREACH_PROC_IN_SYSTEM(p) \">FOREACH_PROC_IN_SYSTEM</a>() walks the same allproc list under the allproc_lock we already hold exclusively, and the comment notes that <a class="ref sym-ref" href="../sys/proc.h.html#L985" title="PROC_LOCK" data-pop="macro PROC_LOCK&#10;sys/sys/proc.h:985&#10;#define PROC_LOCK(p) mtx_lock(&amp;(p)-&gt;p_mtx)">PROC_LOCK</a> is not needed because <a class="ref sym-ref" href="../sys/proc.h.html#L855" title="P_TOTAL_STOP" data-pop="macro P_TOTAL_STOP&#10;sys/sys/proc.h:855&#10;#define P_TOTAL_STOP 0x02000000 /* Stopped in stop_all_proc. */">P_TOTAL_STOP</a> is only read here and is only cleared by <a class="ref sym-ref" href="kern_thread.c.p3.html#fn-1669" title="thread_single_end" data-pop="function thread_single_end&#10;sys/kern/kern_thread.c:1669&#10;void thread_single_end(struct proc *p, int mode)">thread_single_end</a>() in the loop above. If any such process is found the code jumps back to the 'again' label, re-moves curproc to the head of the list and repeats the resume pass, so the sweep converges only when no process is left in the <a class="ref sym-ref" href="../sys/proc.h.html#L855" title="P_TOTAL_STOP" data-pop="macro P_TOTAL_STOP&#10;sys/sys/proc.h:855&#10;#define P_TOTAL_STOP 0x02000000 /* Stopped in stop_all_proc. */">P_TOTAL_STOP</a> state.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3644">
+        <a class="diff-ln" href="#S1-3644" aria-label="Link to line 3644" title="Link to line 3644">3644</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="cm">/* No need for proc lock. */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3645">
+        <a class="diff-ln" href="#S1-3645" aria-label="Link to line 3645" title="Link to line 3645">3645</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable p&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:20:p" data-bind-kind="use">p</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../sys/proc.h.html#L670" data-pop="field p_flag (struct proc)&#10;sys/sys/proc.h:670&#10;int&#10;Offset: +0x00b8 (184 B)" data-bind="field:sys/sys/proc.h:670:p_flag" data-bind-kind="use">p_flag</a> <span class="o">&amp;</span> <a class="ref sym-ref" href="../sys/proc.h.html#L855" data-pop="macro P_TOTAL_STOP&#10;sys/sys/proc.h:855&#10;#define P_TOTAL_STOP 0x02000000 /* Stopped in stop_all_proc. */">P_TOTAL_STOP</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3646">
+        <a class="diff-ln" href="#S1-3646" aria-label="Link to line 3646" title="Link to line 3646">3646</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">goto</span> again<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3647">
+        <a class="diff-ln" href="#S1-3647" aria-label="Link to line 3647" title="Link to line 3647">3647</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3648">
+        <a class="diff-ln" href="#S1-3648" aria-label="Link to line 3648" title="Link to line 3648">3648</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../sys/sx.h.html#L236" data-pop="macro sx_xunlock&#10;sys/sys/sx.h:236&#10;#define sx_xunlock(sx) sx_xunlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xunlock</a></span><span class="p">(</span><span class="o">&amp;</span>allproc_lock<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3649">
+        <a class="diff-ln" href="#S1-3649" aria-label="Link to line 3649" title="Link to line 3649">3649</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3650">
+        <a class="diff-ln" href="#S1-3650" aria-label="Link to line 3650" title="Link to line 3650">3650</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="kern_proc.c.p6.html#fn-3524" data-pop="function stop_all_proc_unblock&#10;sys/kern/kern_proc.c:3524&#10;void stop_all_proc_unblock(void)">stop_all_proc_unblock</a></span><span class="p">();</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3651">
+        <a class="diff-ln" href="#S1-3651" aria-label="Link to line 3651" title="Link to line 3651">3651</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3652">
+        <a class="diff-ln" href="#S1-3652" aria-label="Link to line 3652" title="Link to line 3652">3652</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3653">
+        <a class="diff-ln" href="#S1-3653" aria-label="Link to line 3653" title="Link to line 3653">3653</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/* #define	TOTAL_STOP_DEBUG	1 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S1-3654">
+        <a class="diff-ln" href="#S1-3654" aria-label="Link to line 3654" title="Link to line 3654">3654</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#ifdef TOTAL_STOP_DEBUG</span></code></pre></div>
+        <div class="diff-ann"><p>Optional debug interface, enabled by defining TOTAL_STOP_DEBUG. The sysctl stops all processes, suspends the syncer, then spins until the debugger writes zero to the same sysctl node, at which point the syncer is resumed and the processes released. This is a development aid for exercising the total stop path, not a supported interface.</p></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1-3655">
+        <a class="diff-ln" href="#S1-3655" aria-label="Link to line 3655" title="Link to line 3655">3655</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">volatile</span> <span class="k">static</span> <span class="kt">int</span> <span class="bind-def" data-bind="v3655:21:ap_resume" data-bind-kind="def">ap_resume</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S1-3656">
+        <a class="diff-ln" href="#S1-3656" aria-label="Link to line 3656" title="Link to line 3656">3656</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../sys/mount.h.html">sys/mount.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>#include &lt;<a class="ref file-ref" href="../sys/mount.h.html">sys/mount.h</a>&gt; is pulled in only by the TOTAL_STOP_DEBUG build below; it supplies struct mount and the <a class="ref sym-ref" href="vfs_subr.c.p6.html#fn-3212" title="syncer_suspend" data-pop="function syncer_suspend&#10;sys/kern/vfs_subr.c:3212&#10;void syncer_suspend(void)">syncer_suspend</a>()/<a class="ref sym-ref" href="vfs_subr.c.p6.html#fn-3219" title="syncer_resume" data-pop="function syncer_resume&#10;sys/kern/vfs_subr.c:3219&#10;void syncer_resume(void)">syncer_resume</a>() declarations used by <a class="ref sym-ref" href="kern_proc.c.p7.html#fn-3659" title="sysctl_debug_stop_all_proc" data-pop="function sysctl_debug_stop_all_proc&#10;sys/kern/kern_proc.c:3659&#10;static int sysctl_debug_stop_all_proc(SYSCTL_HANDLER_ARGS)">sysctl_debug_stop_all_proc</a>() to freeze and thaw the syncer thread while every user process is stopped.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3657">
+        <a class="diff-ln" href="#S1-3657" aria-label="Link to line 3657" title="Link to line 3657">3657</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation inactive" id="S1-3658">
+        <a class="diff-ln" href="#S1-3658" aria-label="Link to line 3658" title="Link to line 3658">3658</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="kern_proc.c.p7.html#fn-3659" title="sysctl_debug_stop_all_proc" data-pop="function sysctl_debug_stop_all_proc&#10;sys/kern/kern_proc.c:3659&#10;static int sysctl_debug_stop_all_proc(SYSCTL_HANDLER_ARGS)">sysctl_debug_stop_all_proc</a>() is compiled only when TOTAL_STOP_DEBUG is defined and implements the debug.kern.<a class="ref sym-ref" href="kern_proc.c.p6.html#fn-3538" title="stop_all_proc" data-pop="function stop_all_proc&#10;sys/kern/kern_proc.c:3538&#10;void stop_all_proc(void)">stop_all_proc</a> sysctl. Writing a non-zero value stops every user process with <a class="ref sym-ref" href="kern_thread.c.p3.html#fn-1222" title="thread_single" data-pop="function thread_single&#10;sys/kern/kern_thread.c:1222&#10;int thread_single(struct proc *p, int mode)">thread_single</a>(p, <a class="ref sym-ref" href="../sys/proc.h.html#L964" title="SINGLE_ALLPROC" data-pop="macro SINGLE_ALLPROC&#10;sys/sys/proc.h:964&#10;#define SINGLE_ALLPROC 3">SINGLE_ALLPROC</a>), suspends the syncer thread so that no filesystem write activity can block the stopped processes, spins until the debugger writes zero to <a class="ref sym-ref" href="kern_proc.c.p7.html#L3655" title="ap_resume" data-pop="variable ap_resume&#10;sys/kern/kern_proc.c:3655&#10;volatile static int ap_resume;">ap_resume</a>, then resumes the syncer and all processes. It is a debugging aid for inspecting a quiesced system, not a supported interface: the busy-wait loop holds the CPU, and the service is deliberately not user-callable.</p></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1-3659">
+        <a class="diff-ln" href="#S1-3659" aria-label="Link to line 3659" title="Link to line 3659">3659</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="kern_proc.c.p7.html#fn-3659">sysctl_debug_stop_all_proc</a></span><span class="p">(</span><a class="ref sym-ref" href="../sys/sysctl.h.html#L145" data-pop="macro SYSCTL_HANDLER_ARGS&#10;sys/sys/sysctl.h:145&#10;#define SYSCTL_HANDLER_ARGS struct sysctl_oid *oidp, void *arg1, \">SYSCTL_HANDLER_ARGS</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1-3660">
+        <a class="diff-ln" href="#S1-3660" aria-label="Link to line 3660" title="Link to line 3660">3660</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1-3661">
+        <a class="diff-ln" href="#S1-3661" aria-label="Link to line 3661" title="Link to line 3661">3661</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">int</span> <span class="bind-def" data-bind="v3661:6:error" data-bind-kind="def">error</span><span class="p">,</span> <span class="bind-def" data-bind="v3661:13:val" data-bind-kind="def">val</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3662">
+        <a class="diff-ln" href="#S1-3662" aria-label="Link to line 3662" title="Link to line 3662">3662</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1-3663">
+        <a class="diff-ln" href="#S1-3663" aria-label="Link to line 3663" title="Link to line 3663">3663</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="kern_proc.c.p7.html#L3661" data-pop="variable val&#10;sys/kern/kern_proc.c:3661&#10;int error, val;" data-bind="v3661:13:val" data-bind-kind="use">val</a> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1-3664">
+        <a class="diff-ln" href="#S1-3664" aria-label="Link to line 3664" title="Link to line 3664">3664</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="kern_proc.c.p7.html#L3655" data-pop="variable ap_resume&#10;sys/kern/kern_proc.c:3655&#10;volatile static int ap_resume;" data-bind="v3655:21:ap_resume" data-bind-kind="use">ap_resume</a> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1-3665">
+        <a class="diff-ln" href="#S1-3665" aria-label="Link to line 3665" title="Link to line 3665">3665</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="kern_proc.c.p7.html#L3661" data-pop="variable error&#10;sys/kern/kern_proc.c:3661&#10;int error, val;" data-bind="v3661:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="kern_sysctl.c.p3.html#fn-1775" data-pop="function sysctl_handle_int&#10;sys/kern/kern_sysctl.c:1775&#10;int sysctl_handle_int(SYSCTL_HANDLER_ARGS)">sysctl_handle_int</a></span><span class="p">(</span>oidp<span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3661" data-pop="variable val&#10;sys/kern/kern_proc.c:3661&#10;int error, val;" data-bind="v3661:13:val" data-bind-kind="use">val</a><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> req<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1-3666">
+        <a class="diff-ln" href="#S1-3666" aria-label="Link to line 3666" title="Link to line 3666">3666</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3661" data-pop="variable error&#10;sys/kern/kern_proc.c:3661&#10;int error, val;" data-bind="v3661:6:error" data-bind-kind="use">error</a> <span class="o">!=</span> <span class="mi">0</span> <span class="o">||</span> req<span class="o">-&gt;</span>newptr <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1-3667">
+        <a class="diff-ln" href="#S1-3667" aria-label="Link to line 3667" title="Link to line 3667">3667</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3661" data-pop="variable error&#10;sys/kern/kern_proc.c:3661&#10;int error, val;" data-bind="v3661:6:error" data-bind-kind="use">error</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1-3668">
+        <a class="diff-ln" href="#S1-3668" aria-label="Link to line 3668" title="Link to line 3668">3668</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3661" data-pop="variable val&#10;sys/kern/kern_proc.c:3661&#10;int error, val;" data-bind="v3661:13:val" data-bind-kind="use">val</a> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1-3669">
+        <a class="diff-ln" href="#S1-3669" aria-label="Link to line 3669" title="Link to line 3669">3669</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="kern_proc.c.p6.html#fn-3538" data-pop="function stop_all_proc&#10;sys/kern/kern_proc.c:3538&#10;void stop_all_proc(void)">stop_all_proc</a></span><span class="p">();</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1-3670">
+        <a class="diff-ln" href="#S1-3670" aria-label="Link to line 3670" title="Link to line 3670">3670</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="vfs_subr.c.p6.html#fn-3212" data-pop="function syncer_suspend&#10;sys/kern/vfs_subr.c:3212&#10;void syncer_suspend(void)">syncer_suspend</a></span><span class="p">();</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1-3671">
+        <a class="diff-ln" href="#S1-3671" aria-label="Link to line 3671" title="Link to line 3671">3671</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">while</span> <span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3655" data-pop="variable ap_resume&#10;sys/kern/kern_proc.c:3655&#10;volatile static int ap_resume;" data-bind="v3655:21:ap_resume" data-bind-kind="use">ap_resume</a> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1-3672">
+        <a class="diff-ln" href="#S1-3672" aria-label="Link to line 3672" title="Link to line 3672">3672</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1-3673">
+        <a class="diff-ln" href="#S1-3673" aria-label="Link to line 3673" title="Link to line 3673">3673</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="vfs_subr.c.p6.html#fn-3219" data-pop="function syncer_resume&#10;sys/kern/vfs_subr.c:3219&#10;void syncer_resume(void)">syncer_resume</a></span><span class="p">();</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1-3674">
+        <a class="diff-ln" href="#S1-3674" aria-label="Link to line 3674" title="Link to line 3674">3674</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="kern_proc.c.p7.html#fn-3615" data-pop="function resume_all_proc&#10;sys/kern/kern_proc.c:3615&#10;void resume_all_proc(void)">resume_all_proc</a></span><span class="p">();</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1-3675">
+        <a class="diff-ln" href="#S1-3675" aria-label="Link to line 3675" title="Link to line 3675">3675</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1-3676">
+        <a class="diff-ln" href="#S1-3676" aria-label="Link to line 3676" title="Link to line 3676">3676</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1-3677">
+        <a class="diff-ln" href="#S1-3677" aria-label="Link to line 3677" title="Link to line 3677">3677</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3678">
+        <a class="diff-ln" href="#S1-3678" aria-label="Link to line 3678" title="Link to line 3678">3678</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1-3679">
+        <a class="diff-ln" href="#S1-3679" aria-label="Link to line 3679" title="Link to line 3679">3679</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../sys/sysctl.h.html#L813" data-pop="macro SYSCTL_PROC&#10;sys/sys/sysctl.h:813&#10;#define SYSCTL_PROC(parent, nbr, name, access, ptr, arg, handler, fmt, descr) \">SYSCTL_PROC</a></span><span class="p">(</span>_debug<span class="p">,</span> <a class="ref sym-ref" href="../sys/sysctl.h.html#L127" data-pop="macro OID_AUTO&#10;sys/sys/sysctl.h:127&#10;#define OID_AUTO (-1)">OID_AUTO</a><span class="p">,</span> stop_all_proc<span class="p">,</span> <a class="ref sym-ref" href="../sys/sysctl.h.html#L65" data-pop="macro CTLTYPE_INT&#10;sys/sys/sysctl.h:65&#10;#define CTLTYPE_INT 2 /* name describes an integer */">CTLTYPE_INT</a> <span class="o">|</span> <a class="ref sym-ref" href="../sys/sysctl.h.html#L83" data-pop="macro CTLFLAG_RW&#10;sys/sys/sysctl.h:83&#10;#define CTLFLAG_RW (CTLFLAG_RD|CTLFLAG_WR)">CTLFLAG_RW</a> <span class="o">|</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1-3680">
+        <a class="diff-ln" href="#S1-3680" aria-label="Link to line 3680" title="Link to line 3680">3680</a>
+        <div class="diff-code"><pre class="line-code"><code>    <a class="ref sym-ref" href="kern_proc.c.p6.html#L3443" data-pop="variable CTLFLAG_MPSAFE&#10;sys/kern/kern_proc.c:3443&#10;static SYSCTL_NODE(_kern_proc, (KERN_PROC_GID | KERN_PROC_INC_THREAD), gid_td, CTLFLAG_RD | CTLFLAG_MPSAFE, sysctl_kern_proc, &#34;Process table&#34;);">CTLFLAG_MPSAFE</a><span class="p">,</span> <span class="nf"><a class="ref sym-ref" href="../sys/cdefs.h.html#L507" data-pop="macro __DEVOLATILE&#10;sys/sys/cdefs.h:507&#10;#define __DEVOLATILE(type, var) ((type)(__uintptr_t)(volatile void *)(var))">__DEVOLATILE</a></span><span class="p">(</span><span class="kt">int</span> <span class="o">*</span><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3655" data-pop="variable ap_resume&#10;sys/kern/kern_proc.c:3655&#10;volatile static int ap_resume;">ap_resume</a><span class="p">),</span> <span class="mi">0</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1-3681">
+        <a class="diff-ln" href="#S1-3681" aria-label="Link to line 3681" title="Link to line 3681">3681</a>
+        <div class="diff-code"><pre class="line-code"><code>    sysctl_debug_stop_all_proc<span class="p">,</span> <span class="s">"I"</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1-3682">
+        <a class="diff-ln" href="#S1-3682" aria-label="Link to line 3682" title="Link to line 3682">3682</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="s">""</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1-3683">
+        <a class="diff-ln" href="#S1-3683" aria-label="Link to line 3683" title="Link to line 3683">3683</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#endif</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+    </div>
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 3,601–3,683 of 3,683</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="kern_proc.c.p6.html?view=annotated&amp;version=Qwen4-35B-A3B" rel="prev">← Prev</a>
+    <a class="pager-num" href="kern_proc.c.html?view=annotated&amp;version=Qwen4-35B-A3B">1</a><a class="pager-num" href="kern_proc.c.p2.html?view=annotated&amp;version=Qwen4-35B-A3B">2</a><a class="pager-num" href="kern_proc.c.p3.html?view=annotated&amp;version=Qwen4-35B-A3B">3</a><a class="pager-num" href="kern_proc.c.p4.html?view=annotated&amp;version=Qwen4-35B-A3B">4</a><a class="pager-num" href="kern_proc.c.p5.html?view=annotated&amp;version=Qwen4-35B-A3B">5</a><a class="pager-num" href="kern_proc.c.p6.html?view=annotated&amp;version=Qwen4-35B-A3B">6</a><span class="pager-num current" aria-current="page">7</span>
+    
+  </div>
+</nav>
+
+  </div>
+  
+  <div class="annotation-version" data-version="default" hidden>
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 3,601–3,683 of 3,683</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="kern_proc.c.p6.html?view=annotated&amp;version=default" rel="prev">← Prev</a>
+    <a class="pager-num" href="kern_proc.c.html?view=annotated&amp;version=default">1</a><a class="pager-num" href="kern_proc.c.p2.html?view=annotated&amp;version=default">2</a><a class="pager-num" href="kern_proc.c.p3.html?view=annotated&amp;version=default">3</a><a class="pager-num" href="kern_proc.c.p4.html?view=annotated&amp;version=default">4</a><a class="pager-num" href="kern_proc.c.p5.html?view=annotated&amp;version=default">5</a><a class="pager-num" href="kern_proc.c.p6.html?view=annotated&amp;version=default">6</a><span class="pager-num current" aria-current="page">7</span>
+    
+  </div>
+</nav>
+
+    <div class="diff-view" role="table" aria-label="Source with side-by-side annotations">
+      
+      <div class="diff-row" id="S2-3601">
+        <a class="diff-ln" href="#S2-3601" aria-label="Link to line 3601" title="Link to line 3601">3601</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../sys/proc.h.html#L987" data-pop="macro PROC_UNLOCK&#10;sys/sys/proc.h:987&#10;#define PROC_UNLOCK(p) mtx_unlock(&amp;(p)-&gt;p_mtx)">PROC_UNLOCK</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p6.html#L3540" data-pop="variable p&#10;sys/kern/kern_proc.c:3540&#10;struct proc *cp, *p;" data-bind="v3540:20:p" data-bind-kind="use">p</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3602">
+        <a class="diff-ln" href="#S2-3602" aria-label="Link to line 3602" title="Link to line 3602">3602</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../sys/sx.h.html#L234" data-pop="macro sx_xlock&#10;sys/sys/sx.h:234&#10;#define sx_xlock(sx) sx_xlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xlock</a></span><span class="p">(</span><span class="o">&amp;</span>allproc_lock<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3603">
+        <a class="diff-ln" href="#S2-3603" aria-label="Link to line 3603" title="Link to line 3603">3603</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3604">
+        <a class="diff-ln" href="#S2-3604" aria-label="Link to line 3604" title="Link to line 3604">3604</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Catch forked children we did not see in iteration. */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3605">
+        <a class="diff-ln" href="#S2-3605" aria-label="Link to line 3605" title="Link to line 3605">3605</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p6.html#L3541" data-pop="variable gen&#10;sys/kern/kern_proc.c:3541&#10;int r, gen;" data-bind="v3541:9:gen" data-bind-kind="use">gen</a> <span class="o">!=</span> <a class="ref sym-ref" href="kern_proc.c.p6.html#L3529" data-pop="variable allproc_gen&#10;sys/kern/kern_proc.c:3529&#10;int allproc_gen;" data-bind="v3529:5:allproc_gen" data-bind-kind="use">allproc_gen</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3606">
+        <a class="diff-ln" href="#S2-3606" aria-label="Link to line 3606" title="Link to line 3606">3606</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="kern_proc.c.p6.html#L3542" data-pop="variable restart&#10;sys/kern/kern_proc.c:3542&#10;bool restart, seen_stopped, seen_exiting, stopped_some;" data-bind="v3542:7:restart" data-bind-kind="use">restart</a> <span class="o">=</span> <span class="nb">true</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3607">
+        <a class="diff-ln" href="#S2-3607" aria-label="Link to line 3607" title="Link to line 3607">3607</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../sys/sx.h.html#L236" data-pop="macro sx_xunlock&#10;sys/sys/sx.h:236&#10;#define sx_xunlock(sx) sx_xunlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xunlock</a></span><span class="p">(</span><span class="o">&amp;</span>allproc_lock<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3608">
+        <a class="diff-ln" href="#S2-3608" aria-label="Link to line 3608" title="Link to line 3608">3608</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p6.html#L3542" data-pop="variable restart&#10;sys/kern/kern_proc.c:3542&#10;bool restart, seen_stopped, seen_exiting, stopped_some;" data-bind="v3542:7:restart" data-bind-kind="use">restart</a> <span class="o">||</span> <a class="ref sym-ref" href="kern_proc.c.p6.html#L3542" data-pop="variable stopped_some&#10;sys/kern/kern_proc.c:3542&#10;bool restart, seen_stopped, seen_exiting, stopped_some;" data-bind="v3542:44:stopped_some" data-bind-kind="use">stopped_some</a> <span class="o">||</span> <a class="ref sym-ref" href="kern_proc.c.p6.html#L3542" data-pop="variable seen_exiting&#10;sys/kern/kern_proc.c:3542&#10;bool restart, seen_stopped, seen_exiting, stopped_some;" data-bind="v3542:30:seen_exiting" data-bind-kind="use">seen_exiting</a> <span class="o">||</span> <a class="ref sym-ref" href="kern_proc.c.p6.html#L3542" data-pop="variable seen_stopped&#10;sys/kern/kern_proc.c:3542&#10;bool restart, seen_stopped, seen_exiting, stopped_some;" data-bind="v3542:16:seen_stopped" data-bind-kind="use">seen_stopped</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3609">
+        <a class="diff-ln" href="#S2-3609" aria-label="Link to line 3609" title="Link to line 3609">3609</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="kern_synch.c.html#fn-641" data-pop="function kern_yield&#10;sys/kern/kern_synch.c:641&#10;void kern_yield(int prio)">kern_yield</a></span><span class="p">(</span><a class="ref sym-ref" href="../sys/priority.h.html#L134" data-pop="macro PRI_USER&#10;sys/sys/priority.h:134&#10;#define PRI_USER -2 /* Change to current user priority. */">PRI_USER</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3610">
+        <a class="diff-ln" href="#S2-3610" aria-label="Link to line 3610" title="Link to line 3610">3610</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">goto</span> allproc_loop<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3611">
+        <a class="diff-ln" href="#S2-3611" aria-label="Link to line 3611" title="Link to line 3611">3611</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S2-3612">
+        <a class="diff-ln" href="#S2-3612" aria-label="Link to line 3612" title="Link to line 3612">3612</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"><p>Mechanism: 1. Iterate allproc. 2. Skip system/kernel processes. 3. For user processes, call <a class="ref sym-ref" href="kern_thread.c.p3.html#fn-1222" title="thread_single" data-pop="function thread_single&#10;sys/kern/kern_thread.c:1222&#10;int thread_single(struct proc *p, int mode)">thread_single</a>(p, <a class="ref sym-ref" href="../sys/proc.h.html#L964" title="SINGLE_ALLPROC" data-pop="macro SINGLE_ALLPROC&#10;sys/sys/proc.h:964&#10;#define SINGLE_ALLPROC 3">SINGLE_ALLPROC</a>). 4. This forces threads to stop at the next user-kernel boundary.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3613">
+        <a class="diff-ln" href="#S2-3613" aria-label="Link to line 3613" title="Link to line 3613">3613</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S2-3614">
+        <a class="diff-ln" href="#S2-3614" aria-label="Link to line 3614" title="Link to line 3614">3614</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="kern_proc.c.p7.html#fn-3615" title="resume_all_proc" data-pop="function resume_all_proc&#10;sys/kern/kern_proc.c:3615&#10;void resume_all_proc(void)">resume_all_proc</a> - Reverses <a class="ref sym-ref" href="kern_proc.c.p6.html#fn-3538" title="stop_all_proc" data-pop="function stop_all_proc&#10;sys/kern/kern_proc.c:3538&#10;void stop_all_proc(void)">stop_all_proc</a>.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3615">
+        <a class="diff-ln" href="#S2-3615" aria-label="Link to line 3615" title="Link to line 3615">3615</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="kern_proc.c.p7.html#fn-3615">resume_all_proc</a></span><span class="p">(</span><span class="kt">void</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3616">
+        <a class="diff-ln" href="#S2-3616" aria-label="Link to line 3616" title="Link to line 3616">3616</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S2-3617">
+        <a class="diff-ln" href="#S2-3617" aria-label="Link to line 3617" title="Link to line 3617">3617</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="../vm/vm_extern.h.html#L36" data-pop="struct proc&#10;sys/vm/vm_extern.h:36">proc</a> <span class="o">*</span><span class="bind-def" data-bind="v3617:15:cp" data-bind-kind="def">cp</span><span class="p">,</span> <span class="o">*</span><span class="bind-def" data-bind="v3617:20:p" data-bind-kind="def">p</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p>Iterate and call <a class="ref sym-ref" href="kern_thread.c.p3.html#fn-1669" title="thread_single_end" data-pop="function thread_single_end&#10;sys/kern/kern_thread.c:1669&#10;void thread_single_end(struct proc *p, int mode)">thread_single_end</a>() for each stopped process</p></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3618">
+        <a class="diff-ln" href="#S2-3618" aria-label="Link to line 3618" title="Link to line 3618">3618</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3619">
+        <a class="diff-ln" href="#S2-3619" aria-label="Link to line 3619" title="Link to line 3619">3619</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable cp&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:15:cp" data-bind-kind="use">cp</a> <span class="o">=</span> curproc<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3620">
+        <a class="diff-ln" href="#S2-3620" aria-label="Link to line 3620" title="Link to line 3620">3620</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../sys/sx.h.html#L234" data-pop="macro sx_xlock&#10;sys/sys/sx.h:234&#10;#define sx_xlock(sx) sx_xlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xlock</a></span><span class="p">(</span><span class="o">&amp;</span>allproc_lock<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3621">
+        <a class="diff-ln" href="#S2-3621" aria-label="Link to line 3621" title="Link to line 3621">3621</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nl">again</span><span class="p">:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3622">
+        <a class="diff-ln" href="#S2-3622" aria-label="Link to line 3622" title="Link to line 3622">3622</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../sys/queue.h.html#L744" data-pop="macro LIST_REMOVE&#10;sys/sys/queue.h:744&#10;#define LIST_REMOVE(elm, field) do { \">LIST_REMOVE</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable cp&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:15:cp" data-bind-kind="use">cp</a><span class="p">,</span> <a class="ref sym-ref" href="../sys/proc.h.html#L658" data-pop="field p_list (struct proc)&#10;sys/sys/proc.h:658&#10;struct (unnamed)&#10;Offset: +0x0000 (0 B)&#10;Canonical: struct proc::(unnamed)" data-bind="field:sys/sys/proc.h:658:p_list" data-bind-kind="use">p_list</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3623">
+        <a class="diff-ln" href="#S2-3623" aria-label="Link to line 3623" title="Link to line 3623">3623</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../sys/queue.h.html#L726" data-pop="macro LIST_INSERT_HEAD&#10;sys/sys/queue.h:726&#10;#define LIST_INSERT_HEAD(head, elm, field) do { \">LIST_INSERT_HEAD</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="kern_proc.c.html#L135" data-pop="variable allproc&#10;sys/kern/kern_proc.c:135&#10;struct proclist allproc = LIST_HEAD_INITIALIZER(allproc);" data-bind="v135:17:allproc" data-bind-kind="use">allproc</a><span class="p">,</span> <a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable cp&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:15:cp" data-bind-kind="use">cp</a><span class="p">,</span> <a class="ref sym-ref" href="../sys/proc.h.html#L658" data-pop="field p_list (struct proc)&#10;sys/sys/proc.h:658&#10;struct (unnamed)&#10;Offset: +0x0000 (0 B)&#10;Canonical: struct proc::(unnamed)" data-bind="field:sys/sys/proc.h:658:p_list" data-bind-kind="use">p_list</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3624">
+        <a class="diff-ln" href="#S2-3624" aria-label="Link to line 3624" title="Link to line 3624">3624</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">for</span> <span class="p">(;;)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3625">
+        <a class="diff-ln" href="#S2-3625" aria-label="Link to line 3625" title="Link to line 3625">3625</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable p&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:20:p" data-bind-kind="use">p</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../sys/queue.h.html#L734" data-pop="macro LIST_NEXT&#10;sys/sys/queue.h:734&#10;#define LIST_NEXT(elm, field) ((elm)-&gt;field.le_next)">LIST_NEXT</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable cp&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:15:cp" data-bind-kind="use">cp</a><span class="p">,</span> <a class="ref sym-ref" href="../sys/proc.h.html#L658" data-pop="field p_list (struct proc)&#10;sys/sys/proc.h:658&#10;struct (unnamed)&#10;Offset: +0x0000 (0 B)&#10;Canonical: struct proc::(unnamed)" data-bind="field:sys/sys/proc.h:658:p_list" data-bind-kind="use">p_list</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3626">
+        <a class="diff-ln" href="#S2-3626" aria-label="Link to line 3626" title="Link to line 3626">3626</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable p&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:20:p" data-bind-kind="use">p</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3627">
+        <a class="diff-ln" href="#S2-3627" aria-label="Link to line 3627" title="Link to line 3627">3627</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">break</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3628">
+        <a class="diff-ln" href="#S2-3628" aria-label="Link to line 3628" title="Link to line 3628">3628</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../sys/queue.h.html#L744" data-pop="macro LIST_REMOVE&#10;sys/sys/queue.h:744&#10;#define LIST_REMOVE(elm, field) do { \">LIST_REMOVE</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable cp&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:15:cp" data-bind-kind="use">cp</a><span class="p">,</span> <a class="ref sym-ref" href="../sys/proc.h.html#L658" data-pop="field p_list (struct proc)&#10;sys/sys/proc.h:658&#10;struct (unnamed)&#10;Offset: +0x0000 (0 B)&#10;Canonical: struct proc::(unnamed)" data-bind="field:sys/sys/proc.h:658:p_list" data-bind-kind="use">p_list</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3629">
+        <a class="diff-ln" href="#S2-3629" aria-label="Link to line 3629" title="Link to line 3629">3629</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../sys/queue.h.html#L709" data-pop="macro LIST_INSERT_AFTER&#10;sys/sys/queue.h:709&#10;#define LIST_INSERT_AFTER(listelm, elm, field) do { \">LIST_INSERT_AFTER</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable p&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:20:p" data-bind-kind="use">p</a><span class="p">,</span> <a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable cp&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:15:cp" data-bind-kind="use">cp</a><span class="p">,</span> <a class="ref sym-ref" href="../sys/proc.h.html#L658" data-pop="field p_list (struct proc)&#10;sys/sys/proc.h:658&#10;struct (unnamed)&#10;Offset: +0x0000 (0 B)&#10;Canonical: struct proc::(unnamed)" data-bind="field:sys/sys/proc.h:658:p_list" data-bind-kind="use">p_list</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3630">
+        <a class="diff-ln" href="#S2-3630" aria-label="Link to line 3630" title="Link to line 3630">3630</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../sys/proc.h.html#L985" data-pop="macro PROC_LOCK&#10;sys/sys/proc.h:985&#10;#define PROC_LOCK(p) mtx_lock(&amp;(p)-&gt;p_mtx)">PROC_LOCK</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable p&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:20:p" data-bind-kind="use">p</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3631">
+        <a class="diff-ln" href="#S2-3631" aria-label="Link to line 3631" title="Link to line 3631">3631</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable p&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:20:p" data-bind-kind="use">p</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../sys/proc.h.html#L670" data-pop="field p_flag (struct proc)&#10;sys/sys/proc.h:670&#10;int&#10;Offset: +0x00b8 (184 B)" data-bind="field:sys/sys/proc.h:670:p_flag" data-bind-kind="use">p_flag</a> <span class="o">&amp;</span> <a class="ref sym-ref" href="../sys/proc.h.html#L855" data-pop="macro P_TOTAL_STOP&#10;sys/sys/proc.h:855&#10;#define P_TOTAL_STOP 0x02000000 /* Stopped in stop_all_proc. */">P_TOTAL_STOP</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3632">
+        <a class="diff-ln" href="#S2-3632" aria-label="Link to line 3632" title="Link to line 3632">3632</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="../sys/sx.h.html#L236" data-pop="macro sx_xunlock&#10;sys/sys/sx.h:236&#10;#define sx_xunlock(sx) sx_xunlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xunlock</a></span><span class="p">(</span><span class="o">&amp;</span>allproc_lock<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3633">
+        <a class="diff-ln" href="#S2-3633" aria-label="Link to line 3633" title="Link to line 3633">3633</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="../sys/proc.h.html#L1026" data-pop="macro _PHOLD&#10;sys/sys/proc.h:1026&#10;#define _PHOLD(p) do { \">_PHOLD</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable p&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:20:p" data-bind-kind="use">p</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3634">
+        <a class="diff-ln" href="#S2-3634" aria-label="Link to line 3634" title="Link to line 3634">3634</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="kern_thread.c.p3.html#fn-1669" data-pop="function thread_single_end&#10;sys/kern/kern_thread.c:1669&#10;void thread_single_end(struct proc *p, int mode)">thread_single_end</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable p&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:20:p" data-bind-kind="use">p</a><span class="p">,</span> <a class="ref sym-ref" href="../sys/proc.h.html#L964" data-pop="macro SINGLE_ALLPROC&#10;sys/sys/proc.h:964&#10;#define SINGLE_ALLPROC 3">SINGLE_ALLPROC</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3635">
+        <a class="diff-ln" href="#S2-3635" aria-label="Link to line 3635" title="Link to line 3635">3635</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="../sys/proc.h.html#L1041" data-pop="macro _PRELE&#10;sys/sys/proc.h:1041&#10;#define _PRELE(p) do { \">_PRELE</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable p&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:20:p" data-bind-kind="use">p</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3636">
+        <a class="diff-ln" href="#S2-3636" aria-label="Link to line 3636" title="Link to line 3636">3636</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="../sys/proc.h.html#L987" data-pop="macro PROC_UNLOCK&#10;sys/sys/proc.h:987&#10;#define PROC_UNLOCK(p) mtx_unlock(&amp;(p)-&gt;p_mtx)">PROC_UNLOCK</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable p&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:20:p" data-bind-kind="use">p</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3637">
+        <a class="diff-ln" href="#S2-3637" aria-label="Link to line 3637" title="Link to line 3637">3637</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="../sys/sx.h.html#L234" data-pop="macro sx_xlock&#10;sys/sys/sx.h:234&#10;#define sx_xlock(sx) sx_xlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xlock</a></span><span class="p">(</span><span class="o">&amp;</span>allproc_lock<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3638">
+        <a class="diff-ln" href="#S2-3638" aria-label="Link to line 3638" title="Link to line 3638">3638</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">}</span> <span class="k">else</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3639">
+        <a class="diff-ln" href="#S2-3639" aria-label="Link to line 3639" title="Link to line 3639">3639</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="../sys/proc.h.html#L987" data-pop="macro PROC_UNLOCK&#10;sys/sys/proc.h:987&#10;#define PROC_UNLOCK(p) mtx_unlock(&amp;(p)-&gt;p_mtx)">PROC_UNLOCK</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable p&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:20:p" data-bind-kind="use">p</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3640">
+        <a class="diff-ln" href="#S2-3640" aria-label="Link to line 3640" title="Link to line 3640">3640</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3641">
+        <a class="diff-ln" href="#S2-3641" aria-label="Link to line 3641" title="Link to line 3641">3641</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3642">
+        <a class="diff-ln" href="#S2-3642" aria-label="Link to line 3642" title="Link to line 3642">3642</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/*  Did the loop above missed any stopped process ? */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3643">
+        <a class="diff-ln" href="#S2-3643" aria-label="Link to line 3643" title="Link to line 3643">3643</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../sys/proc.h.html#L966" data-pop="macro FOREACH_PROC_IN_SYSTEM&#10;sys/sys/proc.h:966&#10;#define FOREACH_PROC_IN_SYSTEM(p) \">FOREACH_PROC_IN_SYSTEM</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable p&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:20:p" data-bind-kind="use">p</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3644">
+        <a class="diff-ln" href="#S2-3644" aria-label="Link to line 3644" title="Link to line 3644">3644</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="cm">/* No need for proc lock. */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3645">
+        <a class="diff-ln" href="#S2-3645" aria-label="Link to line 3645" title="Link to line 3645">3645</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3617" data-pop="variable p&#10;sys/kern/kern_proc.c:3617&#10;struct proc *cp, *p;" data-bind="v3617:20:p" data-bind-kind="use">p</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../sys/proc.h.html#L670" data-pop="field p_flag (struct proc)&#10;sys/sys/proc.h:670&#10;int&#10;Offset: +0x00b8 (184 B)" data-bind="field:sys/sys/proc.h:670:p_flag" data-bind-kind="use">p_flag</a> <span class="o">&amp;</span> <a class="ref sym-ref" href="../sys/proc.h.html#L855" data-pop="macro P_TOTAL_STOP&#10;sys/sys/proc.h:855&#10;#define P_TOTAL_STOP 0x02000000 /* Stopped in stop_all_proc. */">P_TOTAL_STOP</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3646">
+        <a class="diff-ln" href="#S2-3646" aria-label="Link to line 3646" title="Link to line 3646">3646</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">goto</span> again<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3647">
+        <a class="diff-ln" href="#S2-3647" aria-label="Link to line 3647" title="Link to line 3647">3647</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3648">
+        <a class="diff-ln" href="#S2-3648" aria-label="Link to line 3648" title="Link to line 3648">3648</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../sys/sx.h.html#L236" data-pop="macro sx_xunlock&#10;sys/sys/sx.h:236&#10;#define sx_xunlock(sx) sx_xunlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xunlock</a></span><span class="p">(</span><span class="o">&amp;</span>allproc_lock<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3649">
+        <a class="diff-ln" href="#S2-3649" aria-label="Link to line 3649" title="Link to line 3649">3649</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3650">
+        <a class="diff-ln" href="#S2-3650" aria-label="Link to line 3650" title="Link to line 3650">3650</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="kern_proc.c.p6.html#fn-3524" data-pop="function stop_all_proc_unblock&#10;sys/kern/kern_proc.c:3524&#10;void stop_all_proc_unblock(void)">stop_all_proc_unblock</a></span><span class="p">();</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3651">
+        <a class="diff-ln" href="#S2-3651" aria-label="Link to line 3651" title="Link to line 3651">3651</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3652">
+        <a class="diff-ln" href="#S2-3652" aria-label="Link to line 3652" title="Link to line 3652">3652</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3653">
+        <a class="diff-ln" href="#S2-3653" aria-label="Link to line 3653" title="Link to line 3653">3653</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/* #define	TOTAL_STOP_DEBUG	1 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3654">
+        <a class="diff-ln" href="#S2-3654" aria-label="Link to line 3654" title="Link to line 3654">3654</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#ifdef TOTAL_STOP_DEBUG</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2-3655">
+        <a class="diff-ln" href="#S2-3655" aria-label="Link to line 3655" title="Link to line 3655">3655</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">volatile</span> <span class="k">static</span> <span class="kt">int</span> <span class="bind-def" data-bind="v3655:21:ap_resume" data-bind-kind="def">ap_resume</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3656">
+        <a class="diff-ln" href="#S2-3656" aria-label="Link to line 3656" title="Link to line 3656">3656</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../sys/mount.h.html">sys/mount.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3657">
+        <a class="diff-ln" href="#S2-3657" aria-label="Link to line 3657" title="Link to line 3657">3657</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2-3658">
+        <a class="diff-ln" href="#S2-3658" aria-label="Link to line 3658" title="Link to line 3658">3658</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2-3659">
+        <a class="diff-ln" href="#S2-3659" aria-label="Link to line 3659" title="Link to line 3659">3659</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="kern_proc.c.p7.html#fn-3659">sysctl_debug_stop_all_proc</a></span><span class="p">(</span><a class="ref sym-ref" href="../sys/sysctl.h.html#L145" data-pop="macro SYSCTL_HANDLER_ARGS&#10;sys/sys/sysctl.h:145&#10;#define SYSCTL_HANDLER_ARGS struct sysctl_oid *oidp, void *arg1, \">SYSCTL_HANDLER_ARGS</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2-3660">
+        <a class="diff-ln" href="#S2-3660" aria-label="Link to line 3660" title="Link to line 3660">3660</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2-3661">
+        <a class="diff-ln" href="#S2-3661" aria-label="Link to line 3661" title="Link to line 3661">3661</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">int</span> <span class="bind-def" data-bind="v3661:6:error" data-bind-kind="def">error</span><span class="p">,</span> <span class="bind-def" data-bind="v3661:13:val" data-bind-kind="def">val</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3662">
+        <a class="diff-ln" href="#S2-3662" aria-label="Link to line 3662" title="Link to line 3662">3662</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2-3663">
+        <a class="diff-ln" href="#S2-3663" aria-label="Link to line 3663" title="Link to line 3663">3663</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="kern_proc.c.p7.html#L3661" data-pop="variable val&#10;sys/kern/kern_proc.c:3661&#10;int error, val;" data-bind="v3661:13:val" data-bind-kind="use">val</a> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2-3664">
+        <a class="diff-ln" href="#S2-3664" aria-label="Link to line 3664" title="Link to line 3664">3664</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="kern_proc.c.p7.html#L3655" data-pop="variable ap_resume&#10;sys/kern/kern_proc.c:3655&#10;volatile static int ap_resume;" data-bind="v3655:21:ap_resume" data-bind-kind="use">ap_resume</a> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2-3665">
+        <a class="diff-ln" href="#S2-3665" aria-label="Link to line 3665" title="Link to line 3665">3665</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="kern_proc.c.p7.html#L3661" data-pop="variable error&#10;sys/kern/kern_proc.c:3661&#10;int error, val;" data-bind="v3661:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="kern_sysctl.c.p3.html#fn-1775" data-pop="function sysctl_handle_int&#10;sys/kern/kern_sysctl.c:1775&#10;int sysctl_handle_int(SYSCTL_HANDLER_ARGS)">sysctl_handle_int</a></span><span class="p">(</span>oidp<span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3661" data-pop="variable val&#10;sys/kern/kern_proc.c:3661&#10;int error, val;" data-bind="v3661:13:val" data-bind-kind="use">val</a><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> req<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2-3666">
+        <a class="diff-ln" href="#S2-3666" aria-label="Link to line 3666" title="Link to line 3666">3666</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3661" data-pop="variable error&#10;sys/kern/kern_proc.c:3661&#10;int error, val;" data-bind="v3661:6:error" data-bind-kind="use">error</a> <span class="o">!=</span> <span class="mi">0</span> <span class="o">||</span> req<span class="o">-&gt;</span>newptr <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2-3667">
+        <a class="diff-ln" href="#S2-3667" aria-label="Link to line 3667" title="Link to line 3667">3667</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3661" data-pop="variable error&#10;sys/kern/kern_proc.c:3661&#10;int error, val;" data-bind="v3661:6:error" data-bind-kind="use">error</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2-3668">
+        <a class="diff-ln" href="#S2-3668" aria-label="Link to line 3668" title="Link to line 3668">3668</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3661" data-pop="variable val&#10;sys/kern/kern_proc.c:3661&#10;int error, val;" data-bind="v3661:13:val" data-bind-kind="use">val</a> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2-3669">
+        <a class="diff-ln" href="#S2-3669" aria-label="Link to line 3669" title="Link to line 3669">3669</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="kern_proc.c.p6.html#fn-3538" data-pop="function stop_all_proc&#10;sys/kern/kern_proc.c:3538&#10;void stop_all_proc(void)">stop_all_proc</a></span><span class="p">();</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2-3670">
+        <a class="diff-ln" href="#S2-3670" aria-label="Link to line 3670" title="Link to line 3670">3670</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="vfs_subr.c.p6.html#fn-3212" data-pop="function syncer_suspend&#10;sys/kern/vfs_subr.c:3212&#10;void syncer_suspend(void)">syncer_suspend</a></span><span class="p">();</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2-3671">
+        <a class="diff-ln" href="#S2-3671" aria-label="Link to line 3671" title="Link to line 3671">3671</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">while</span> <span class="p">(</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3655" data-pop="variable ap_resume&#10;sys/kern/kern_proc.c:3655&#10;volatile static int ap_resume;" data-bind="v3655:21:ap_resume" data-bind-kind="use">ap_resume</a> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2-3672">
+        <a class="diff-ln" href="#S2-3672" aria-label="Link to line 3672" title="Link to line 3672">3672</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2-3673">
+        <a class="diff-ln" href="#S2-3673" aria-label="Link to line 3673" title="Link to line 3673">3673</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="vfs_subr.c.p6.html#fn-3219" data-pop="function syncer_resume&#10;sys/kern/vfs_subr.c:3219&#10;void syncer_resume(void)">syncer_resume</a></span><span class="p">();</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2-3674">
+        <a class="diff-ln" href="#S2-3674" aria-label="Link to line 3674" title="Link to line 3674">3674</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="kern_proc.c.p7.html#fn-3615" data-pop="function resume_all_proc&#10;sys/kern/kern_proc.c:3615&#10;void resume_all_proc(void)">resume_all_proc</a></span><span class="p">();</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2-3675">
+        <a class="diff-ln" href="#S2-3675" aria-label="Link to line 3675" title="Link to line 3675">3675</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2-3676">
+        <a class="diff-ln" href="#S2-3676" aria-label="Link to line 3676" title="Link to line 3676">3676</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2-3677">
+        <a class="diff-ln" href="#S2-3677" aria-label="Link to line 3677" title="Link to line 3677">3677</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3678">
+        <a class="diff-ln" href="#S2-3678" aria-label="Link to line 3678" title="Link to line 3678">3678</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2-3679">
+        <a class="diff-ln" href="#S2-3679" aria-label="Link to line 3679" title="Link to line 3679">3679</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../sys/sysctl.h.html#L813" data-pop="macro SYSCTL_PROC&#10;sys/sys/sysctl.h:813&#10;#define SYSCTL_PROC(parent, nbr, name, access, ptr, arg, handler, fmt, descr) \">SYSCTL_PROC</a></span><span class="p">(</span>_debug<span class="p">,</span> <a class="ref sym-ref" href="../sys/sysctl.h.html#L127" data-pop="macro OID_AUTO&#10;sys/sys/sysctl.h:127&#10;#define OID_AUTO (-1)">OID_AUTO</a><span class="p">,</span> stop_all_proc<span class="p">,</span> <a class="ref sym-ref" href="../sys/sysctl.h.html#L65" data-pop="macro CTLTYPE_INT&#10;sys/sys/sysctl.h:65&#10;#define CTLTYPE_INT 2 /* name describes an integer */">CTLTYPE_INT</a> <span class="o">|</span> <a class="ref sym-ref" href="../sys/sysctl.h.html#L83" data-pop="macro CTLFLAG_RW&#10;sys/sys/sysctl.h:83&#10;#define CTLFLAG_RW (CTLFLAG_RD|CTLFLAG_WR)">CTLFLAG_RW</a> <span class="o">|</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2-3680">
+        <a class="diff-ln" href="#S2-3680" aria-label="Link to line 3680" title="Link to line 3680">3680</a>
+        <div class="diff-code"><pre class="line-code"><code>    <a class="ref sym-ref" href="kern_proc.c.p6.html#L3443" data-pop="variable CTLFLAG_MPSAFE&#10;sys/kern/kern_proc.c:3443&#10;static SYSCTL_NODE(_kern_proc, (KERN_PROC_GID | KERN_PROC_INC_THREAD), gid_td, CTLFLAG_RD | CTLFLAG_MPSAFE, sysctl_kern_proc, &#34;Process table&#34;);">CTLFLAG_MPSAFE</a><span class="p">,</span> <span class="nf"><a class="ref sym-ref" href="../sys/cdefs.h.html#L507" data-pop="macro __DEVOLATILE&#10;sys/sys/cdefs.h:507&#10;#define __DEVOLATILE(type, var) ((type)(__uintptr_t)(volatile void *)(var))">__DEVOLATILE</a></span><span class="p">(</span><span class="kt">int</span> <span class="o">*</span><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="kern_proc.c.p7.html#L3655" data-pop="variable ap_resume&#10;sys/kern/kern_proc.c:3655&#10;volatile static int ap_resume;">ap_resume</a><span class="p">),</span> <span class="mi">0</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2-3681">
+        <a class="diff-ln" href="#S2-3681" aria-label="Link to line 3681" title="Link to line 3681">3681</a>
+        <div class="diff-code"><pre class="line-code"><code>    sysctl_debug_stop_all_proc<span class="p">,</span> <span class="s">"I"</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2-3682">
+        <a class="diff-ln" href="#S2-3682" aria-label="Link to line 3682" title="Link to line 3682">3682</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="s">""</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2-3683">
+        <a class="diff-ln" href="#S2-3683" aria-label="Link to line 3683" title="Link to line 3683">3683</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#endif</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+    </div>
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 3,601–3,683 of 3,683</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="kern_proc.c.p6.html?view=annotated&amp;version=default" rel="prev">← Prev</a>
+    <a class="pager-num" href="kern_proc.c.html?view=annotated&amp;version=default">1</a><a class="pager-num" href="kern_proc.c.p2.html?view=annotated&amp;version=default">2</a><a class="pager-num" href="kern_proc.c.p3.html?view=annotated&amp;version=default">3</a><a class="pager-num" href="kern_proc.c.p4.html?view=annotated&amp;version=default">4</a><a class="pager-num" href="kern_proc.c.p5.html?view=annotated&amp;version=default">5</a><a class="pager-num" href="kern_proc.c.p6.html?view=annotated&amp;version=default">6</a><span class="pager-num current" aria-current="page">7</span>
+    
+  </div>
+</nav>
+
+  </div>
+  
+</div>
+
+
+
+<div class="code-panel" id="view-types" data-view="types" role="tabpanel" hidden data-frag="../../../_frag/sys/kern/kern_proc.c.p7.view-types.html"></div>
+
+
+
+<div class="code-panel" id="view-clang" data-view="clang" role="tabpanel" hidden data-frag="../../../_frag/sys/kern/kern_proc.c.p7.view-clang.html"></div>
+
+
+
+<div class="code-panel" id="view-functions" data-view="functions" role="tabpanel" hidden data-frag="../../../_frag/sys/kern/kern_proc.c.p7.view-functions.html"></div>
+
+
+
+<div class="code-panel" id="view-source" data-view="source" role="tabpanel" hidden data-frag="../../../_frag/sys/kern/kern_proc.c.p7.view-source.html"></div>
+<div class="code-panel" id="view-commented" data-view="commented" role="tabpanel" hidden data-frag="../../../_frag/sys/kern/kern_proc.c.p7.view-commented.html"></div>
+
+<script type="application/json" id="inactive-variants">{"amd64":[[169,170],[173,174],[178,178],[198,198],[221,221],[246,246],[258,258],[297,297],[299,305],[344,344],[347,347],[357,357],[370,370],[373,373],[588,588],[590,590],[592,592],[620,620],[623,623],[662,663],[665,665],[739,740],[1025,1033],[1035,1039],[1041,1055],[1124,1124],[1393,1393],[1395,1395],[1411,1414],[1416,1418],[1423,1426],[1428,1484],[1487,1488],[1490,1518],[1530,1532],[1537,1539],[1553,1553],[1564,1568],[1576,1580],[1662,1662],[1754,1755],[1810,1810],[1868,1878],[1880,1939],[1954,1957],[1987,1987],[2122,2124],[2420,2434],[2436,2438],[2440,2450],[2452,2456],[2458,2459],[2461,2462],[2464,2478],[2480,2488],[2490,2492],[2494,2499],[2501,2506],[2508,2509],[2511,2522],[2524,2532],[2534,2542],[2544,2546],[2548,2562],[2609,2609],[2808,2808],[2907,2907],[2914,2914],[2985,2985],[3069,3069],[3079,3079],[3084,3089],[3186,3186],[3197,3215],[3243,3243],[3257,3262],[3295,3298],[3322,3327],[3363,3364],[3366,3380],[3385,3385],[3393,3393],[3396,3397],[3400,3400],[3403,3403],[3406,3406],[3409,3409],[3412,3412],[3415,3415],[3418,3418],[3421,3421],[3424,3424],[3427,3428],[3431,3431],[3434,3434],[3437,3437],[3440,3441],[3444,3444],[3447,3447],[3450,3450],[3453,3453],[3456,3456],[3459,3459],[3462,3462],[3465,3465],[3468,3469],[3472,3473],[3477,3477],[3481,3481],[3485,3485],[3488,3489],[3492,3493],[3496,3496],[3499,3500],[3503,3504],[3507,3508],[3511,3512],[3655,3655],[3658,3661],[3663,3677],[3679,3682]],"arm64":[[169,170],[173,174],[178,178],[198,198],[221,221],[246,246],[258,258],[297,297],[299,305],[344,344],[347,347],[357,357],[370,370],[373,373],[588,588],[590,590],[592,592],[620,620],[623,623],[662,663],[665,665],[739,740],[1025,1033],[1035,1039],[1041,1055],[1100,1101],[1124,1124],[1393,1393],[1395,1395],[1411,1414],[1416,1418],[1423,1426],[1428,1484],[1487,1488],[1490,1518],[1530,1532],[1537,1539],[1553,1553],[1564,1568],[1576,1580],[1662,1662],[1754,1755],[1810,1810],[1868,1878],[1880,1939],[1954,1957],[1987,1987],[2122,2124],[2416,2416],[2420,2434],[2436,2438],[2440,2450],[2452,2456],[2458,2459],[2461,2462],[2464,2478],[2480,2488],[2490,2492],[2494,2499],[2501,2506],[2508,2509],[2511,2522],[2524,2532],[2534,2542],[2544,2546],[2548,2562],[2566,2566],[2609,2609],[2808,2808],[2862,2872],[2874,2876],[2878,2882],[2884,2885],[2887,2909],[2911,2952],[2985,2985],[3069,3069],[3079,3079],[3084,3089],[3186,3186],[3197,3215],[3243,3243],[3257,3262],[3295,3298],[3322,3327],[3363,3364],[3366,3380],[3385,3385],[3393,3393],[3396,3397],[3400,3400],[3403,3403],[3406,3406],[3409,3409],[3412,3412],[3415,3415],[3418,3418],[3421,3421],[3424,3424],[3427,3428],[3431,3431],[3434,3434],[3437,3437],[3440,3441],[3444,3444],[3447,3447],[3450,3450],[3453,3453],[3456,3456],[3459,3459],[3462,3462],[3465,3465],[3468,3469],[3472,3473],[3477,3477],[3480,3481],[3485,3485],[3488,3489],[3492,3493],[3496,3496],[3499,3500],[3503,3504],[3507,3508],[3511,3512],[3655,3655],[3658,3661],[3663,3677],[3679,3682]],"riscv":[[169,170],[173,174],[178,178],[198,198],[221,221],[246,246],[258,258],[297,297],[299,305],[344,344],[347,347],[357,357],[370,370],[373,373],[588,588],[590,590],[592,592],[620,620],[623,623],[662,663],[665,665],[739,740],[1025,1033],[1035,1039],[1041,1055],[1124,1124],[1393,1393],[1395,1395],[1411,1414],[1416,1418],[1423,1426],[1428,1484],[1487,1488],[1490,1518],[1530,1532],[1537,1539],[1553,1553],[1564,1568],[1576,1580],[1662,1662],[1754,1755],[1810,1810],[1868,1878],[1880,1939],[1954,1957],[1987,1987],[2122,2124],[2416,2416],[2420,2434],[2436,2438],[2440,2450],[2452,2456],[2458,2459],[2461,2462],[2464,2478],[2480,2488],[2490,2492],[2494,2499],[2501,2506],[2508,2509],[2511,2522],[2524,2532],[2534,2542],[2544,2546],[2548,2562],[2566,2566],[2609,2609],[2808,2808],[2907,2907],[2914,2914],[2985,2985],[3069,3069],[3079,3079],[3084,3089],[3186,3186],[3197,3215],[3243,3243],[3257,3262],[3295,3298],[3322,3327],[3363,3364],[3366,3380],[3385,3385],[3393,3393],[3396,3397],[3400,3400],[3403,3403],[3406,3406],[3409,3409],[3412,3412],[3415,3415],[3418,3418],[3421,3421],[3424,3424],[3427,3428],[3431,3431],[3434,3434],[3437,3437],[3440,3441],[3444,3444],[3447,3447],[3450,3450],[3453,3453],[3456,3456],[3459,3459],[3462,3462],[3465,3465],[3468,3469],[3472,3473],[3477,3477],[3481,3481],[3485,3485],[3488,3489],[3492,3493],[3496,3496],[3499,3500],[3503,3504],[3507,3508],[3511,3512],[3655,3655],[3658,3661],[3663,3677],[3679,3682]]}</script>
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../../../assets/app.js" defer></script>
+</body>
+</html>

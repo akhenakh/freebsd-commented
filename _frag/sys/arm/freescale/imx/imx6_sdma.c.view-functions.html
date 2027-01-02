@@ -1,0 +1,360 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-82">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">sdma_intr</h3>
+          <div class="function-sig"><code>static void sdma_intr(void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L82">line 82</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>sDMA interrupt handler, registered with <a class="ref sym-ref" href="../../../kern/subr_bus.c.p9.html#fn-4816" title="bus_setup_intr" data-pop="function bus_setup_intr&#10;sys/kern/subr_bus.c:4816&#10;int bus_setup_intr(device_t dev, struct resource *r, int flags, driver_filter_t filter, driver_intr_t handler, void *arg, void **cookiep)">bus_setup_intr</a>() as an INTR_MPSAFE handler with the softc as its argument. It reads <a class="ref sym-ref" href="imx6_sdma.h.html#L28" title="SDMAARM_INTR" data-pop="macro SDMAARM_INTR&#10;sys/arm/freescale/imx/imx6_sdma.h:28&#10;#define SDMAARM_INTR 0x04 /* Channel Interrupts */">SDMAARM_INTR</a> to learn which channels completed, immediately acks by writing the same value back (the register is write-1-to-clear), then walks the pending channel bits. For each pending channel it marks every buffer descriptor of that channel <a class="ref sym-ref" href="imx6_sdma.h.html#L81" title="BD_DONE" data-pop="macro BD_DONE&#10;sys/arm/freescale/imx/imx6_sdma.h:81&#10;#define BD_DONE 0x01">BD_DONE</a>, reports <a class="ref sym-ref" href="imx6_sdma.h.html#L85" title="BD_RROR" data-pop="macro BD_RROR&#10;sys/arm/freescale/imx/imx6_sdma.h:85&#10;#define BD_RROR 0x10">BD_RROR</a> (read/write error) conditions, invokes the client callback conf-&gt;ih(conf-&gt;ih_user, 1) -- for the SSI driver this is <a class="ref sym-ref" href="imx6_ssi.c.html#fn-406" title="ssi_dma_intr" data-pop="function ssi_dma_intr&#10;sys/arm/freescale/imx/imx6_ssi.c:406&#10;uint32_t ssi_dma_intr(void *arg, int chn)">ssi_dma_intr</a>() in <a class="ref file-ref" href="imx6_ssi.c.html">sys/arm/freescale/imx/imx6_ssi.c</a> -- and finally writes <a class="ref sym-ref" href="imx6_sdma.h.html#L30" title="SDMAARM_HSTART" data-pop="macro SDMAARM_HSTART&#10;sys/arm/freescale/imx/imx6_sdma.h:30&#10;#define SDMAARM_HSTART 0x0C /* Channel Start */">SDMAARM_HSTART</a> to restart the channel for the next period. Channels with a NULL conf are skipped, which is what protects channel 0: it is reserved for firmware boot and never has a client configuration installed.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="imx6_sdma.c.html#L492"><code>sys/arm/freescale/imx/imx6_sdma.c:492</code> · sdma_attach()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li><li><a href="../../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-120">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">sdma_probe</h3>
+          <div class="function-sig"><code>static int sdma_probe(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L120">line 120</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>DEVICE_PROBE method. Rejects the device if the device tree status property is not "okay"/"ok" or if a previous attach found no firmware, then requires the "fsl,imx6q-sdma" compatible string. On success it installs the description string and returns <a class="ref sym-ref" href="../../../sys/bus.h.html#L837" title="BUS_PROBE_DEFAULT" data-pop="macro BUS_PROBE_DEFAULT&#10;sys/sys/bus.h:837&#10;#define BUS_PROBE_DEFAULT (-20) /* Base OS default driver */">BUS_PROBE_DEFAULT</a>, the standard priority for a device tree match; <a class="ref sym-ref" href="../../../kern/subr_bus.c.p3.html#fn-1676" title="device_probe_child" data-pop="function device_probe_child&#10;sys/kern/subr_bus.c:1676&#10;int device_probe_child(device_t dev, device_t child)">device_probe_child</a>() in <a class="ref file-ref" href="../../../kern/subr_bus.c.html">sys/kern/subr_bus.c</a> uses that value to win the driver auction.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../../kern/subr_bus.c.p4.html#fn-2104" data-pop="void device_set_desc(device_t dev, const char *desc)">device_set_desc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../dev/ofw/ofw_bus_subr.c.html#fn-265" data-pop="int ofw_bus_is_compatible(device_t dev, const char *onecompat)">ofw_bus_is_compatible</a> <code>sys/dev/ofw/ofw_bus_subr.c</code></li><li><a href="../../../dev/ofw/ofw_bus_subr.c.html#fn-189" data-pop="int ofw_bus_status_okay(device_t dev)">ofw_bus_status_okay</a> <code>sys/dev/ofw/ofw_bus_subr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-134">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">sdma_start</h3>
+          <div class="function-sig"><code>int sdma_start(int chn)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L134">line 134</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Start a previously configured channel by setting its bit in <a class="ref sym-ref" href="imx6_sdma.h.html#L30" title="SDMAARM_HSTART" data-pop="macro SDMAARM_HSTART&#10;sys/arm/freescale/imx/imx6_sdma.h:30&#10;#define SDMAARM_HSTART 0x0C /* Channel Start */">SDMAARM_HSTART</a>. Called by <a class="ref sym-ref" href="imx6_ssi.c.html#fn-518" title="ssi_start" data-pop="function ssi_start&#10;sys/arm/freescale/imx/imx6_ssi.c:518&#10;static int ssi_start(struct sc_pcminfo *scp)">ssi_start</a>() in <a class="ref file-ref" href="imx6_ssi.c.html">sys/arm/freescale/imx/imx6_ssi.c</a> after <a class="ref sym-ref" href="imx6_sdma.c.html#fn-241" title="sdma_configure" data-pop="function sdma_configure&#10;sys/arm/freescale/imx/imx6_sdma.c:241&#10;int sdma_configure(int chn, struct sdma_conf *conf)">sdma_configure</a>() has installed the buffer descriptors and enabled the channel. There is no bounds check on chn and no locking, so the caller must serialise against other users of the same channel; the return value is always 0.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="imx6_sdma.h.html#L240"><code>sys/arm/freescale/imx/imx6_sdma.h:240</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="imx6_ssi.c.html#fn-518" data-pop="static int ssi_start(struct sc_pcminfo *scp)">ssi_start</a> <code>sys/arm/freescale/imx/imx6_ssi.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-146">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">sdma_stop</h3>
+          <div class="function-sig"><code>int sdma_stop(int chn)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L146">line 146</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Stop a channel by writing its bit to <a class="ref sym-ref" href="imx6_sdma.h.html#L29" title="SDMAARM_STOP_STAT" data-pop="macro SDMAARM_STOP_STAT&#10;sys/arm/freescale/imx/imx6_sdma.h:29&#10;#define SDMAARM_STOP_STAT 0x08 /* Channel Stop/Channel Status */">SDMAARM_STOP_STAT</a>, which requests a graceful halt at the end of the current buffer descriptor. Called from <a class="ref sym-ref" href="imx6_ssi.c.html#fn-540" title="ssi_stop" data-pop="function ssi_stop&#10;sys/arm/freescale/imx/imx6_ssi.c:540&#10;static int ssi_stop(struct sc_pcminfo *scp)">ssi_stop</a>() and from <a class="ref sym-ref" href="imx6_sdma.c.html#fn-241" title="sdma_configure" data-pop="function sdma_configure&#10;sys/arm/freescale/imx/imx6_sdma.c:241&#10;int sdma_configure(int chn, struct sdma_conf *conf)">sdma_configure</a>() before reprogramming a channel. As with <a class="ref sym-ref" href="imx6_sdma.c.html#fn-134" title="sdma_start" data-pop="function sdma_start&#10;sys/arm/freescale/imx/imx6_sdma.c:134&#10;int sdma_start(int chn)">sdma_start</a>() there is no validation of chn and the return value is always 0.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="imx6_sdma.h.html#L241"><code>sys/arm/freescale/imx/imx6_sdma.h:241</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="imx6_sdma.c.html#fn-241" data-pop="int sdma_configure(int chn, struct sdma_conf *conf)">sdma_configure</a> <code>sys/arm/freescale/imx/imx6_sdma.c</code></li><li><a href="imx6_ssi.c.html#fn-540" data-pop="static int ssi_stop(struct sc_pcminfo *scp)">ssi_stop</a> <code>sys/arm/freescale/imx/imx6_ssi.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-158">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">sdma_alloc</h3>
+          <div class="function-sig"><code>int sdma_alloc(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L158">line 158</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Allocate a free sDMA channel and its buffer descriptor page. Channel 0 is reserved for firmware boot and is never handed out. The search marks the first idle channel in use, then allocates one page of uncached, physically contiguous kernel memory for the descriptor array. Note that the allocation is passed only <a class="ref sym-ref" href="../../../sys/malloc.h.html#L55" title="M_ZERO" data-pop="macro M_ZERO&#10;sys/sys/malloc.h:55&#10;#define M_ZERO 0x0100 /* bzero the allocation */">M_ZERO</a>, so <a class="ref sym-ref" href="../../../vm/vm_kern.c.html#fn-402" title="kmem_alloc_contig" data-pop="function kmem_alloc_contig&#10;sys/vm/vm_kern.c:402&#10;void * kmem_alloc_contig(vm_size_t size, int flags, vm_paddr_t low, vm_paddr_t high, u_long alignment, vm_paddr_t boundary, vm_memattr_t memattr)">kmem_alloc_contig</a>() makes a single non-reclaiming attempt and can return NULL, and that result is not checked here; the caller (<a class="ref sym-ref" href="imx6_ssi.c.html#fn-727" title="ssi_attach" data-pop="function ssi_attach&#10;sys/arm/freescale/imx/imx6_ssi.c:727&#10;static int ssi_attach(device_t dev)">ssi_attach</a>()) only tests the returned channel number for negativity. Returns the channel index, or -1 if all channels are busy.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="imx6_sdma.h.html#L242"><code>sys/arm/freescale/imx/imx6_sdma.h:242</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="imx6_ssi.c.html#fn-727" data-pop="static int ssi_attach(device_t dev)">ssi_attach</a> <code>sys/arm/freescale/imx/imx6_ssi.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../vm/vm_kern.c.html#fn-402" data-pop="void * kmem_alloc_contig(vm_size_t size, int flags, vm_paddr_t low, vm_paddr_t high, u_long alignment, vm_paddr_t boundary, vm_memattr_t memattr)">kmem_alloc_contig</a> <code>sys/vm/vm_kern.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-192">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">sdma_free</h3>
+          <div class="function-sig"><code>int sdma_free(int chn)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L192">line 192</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Release a channel: clear the in_use flag and free the descriptor page. There is no validation that chn is in range or that the channel is currently allocated, and channel-&gt;bd is passed to <a class="ref sym-ref" href="../../../vm/vm_kern.c.html#fn-699" title="kmem_free" data-pop="function kmem_free&#10;sys/vm/vm_kern.c:699&#10;void kmem_free(void *addr, vm_size_t size)">kmem_free</a>() unconditionally, so this must only be called with a channel previously returned by <a class="ref sym-ref" href="imx6_sdma.c.html#fn-158" title="sdma_alloc" data-pop="function sdma_alloc&#10;sys/arm/freescale/imx/imx6_sdma.c:158&#10;int sdma_alloc(void)">sdma_alloc</a>(). The channel-&gt;conf pointer installed by <a class="ref sym-ref" href="imx6_sdma.c.html#fn-241" title="sdma_configure" data-pop="function sdma_configure&#10;sys/arm/freescale/imx/imx6_sdma.c:241&#10;int sdma_configure(int chn, struct sdma_conf *conf)">sdma_configure</a>() is left dangling, so a client must not leave a configuration attached across free/realloc.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="imx6_sdma.h.html#L243"><code>sys/arm/freescale/imx/imx6_sdma.h:243</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../vm/vm_kern.c.html#fn-699" data-pop="void kmem_free(void *addr, vm_size_t size)">kmem_free</a> <code>sys/vm/vm_kern.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-208">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">sdma_overrides</h3>
+          <div class="function-sig"><code>static int sdma_overrides(struct <a class="ref sym-ref" href="imx6_sdma.h.html#L209" title="sdma_softc" data-pop="struct sdma_softc&#10;sys/arm/freescale/imx/imx6_sdma.h:209&#10;struct sdma_softc { ... }">sdma_softc</a> *sc, int chn, int evt, int host, int dsp)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L208">line 208</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Program the three per-channel override registers. EVTOVR and HOSTOVR control whether the channel is driven by an sDMA event or by a host (CPU) request, and DSPOVR is inverted: setting the bit prevents the channel from being started by the DSP/microengine side. Each register is read-modify-written for a single channel bit, so this function is not safe to call concurrently for different channels. <a class="ref sym-ref" href="imx6_sdma.c.html#fn-241" title="sdma_configure" data-pop="function sdma_configure&#10;sys/arm/freescale/imx/imx6_sdma.c:241&#10;int sdma_configure(int chn, struct sdma_conf *conf)">sdma_configure</a>() uses (0, 0, 0) to hand the channel to normal event-driven operation, while <a class="ref sym-ref" href="imx6_sdma.c.html#fn-378" title="boot_firmware" data-pop="function boot_firmware&#10;sys/arm/freescale/imx/imx6_sdma.c:378&#10;static int boot_firmware(struct sdma_softc *sc)">boot_firmware</a>() uses (1, 0, 0) to force channel 0 to run under microengine control for the firmware load.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="imx6_sdma.c.html#fn-378" data-pop="static int boot_firmware(struct sdma_softc *sc)">boot_firmware</a> <code>sys/arm/freescale/imx/imx6_sdma.c</code></li><li><a href="imx6_sdma.c.html#fn-241" data-pop="int sdma_configure(int chn, struct sdma_conf *conf)">sdma_configure</a> <code>sys/arm/freescale/imx/imx6_sdma.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-241">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">sdma_configure</h3>
+          <div class="function-sig"><code>int sdma_configure(int chn, struct <a class="ref sym-ref" href="imx6_sdma.h.html#L226" title="sdma_conf" data-pop="struct sdma_conf&#10;sys/arm/freescale/imx/imx6_sdma.h:226&#10;struct sdma_conf { ... }&#10;Layout: sizeof 48 B, align 8, 10 fields">sdma_conf</a> *<a class="ref sym-ref" href="../../../security/mac_do/mac_do.c.html#L223" title="conf" data-pop="struct conf&#10;sys/security/mac_do/mac_do.c:223&#10;struct conf { ... }&#10;Layout: sizeof 11392 B, align 64, 3 fields">conf</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L241">line 241</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Program a channel for a transfer described by struct <a class="ref sym-ref" href="imx6_sdma.h.html#L226" title="sdma_conf" data-pop="struct sdma_conf&#10;sys/arm/freescale/imx/imx6_sdma.h:226&#10;struct sdma_conf { ... }&#10;Layout: sizeof 48 B, align 8, 10 fields">sdma_conf</a> and leave it ready to run. The sequence is: stop the channel, give it priority 1 and enable it for the requested event, clear the overrides, validate and fill the buffer descriptors, point the channel control block at the first descriptor, build a context that loads the per-channel parameters into the microengine's registers, and finally kick channel 0 with a <a class="ref sym-ref" href="imx6_sdma.h.html#L76" title="C0_SETDM" data-pop="macro C0_SETDM&#10;sys/arm/freescale/imx/imx6_sdma.h:76&#10;#define C0_SETDM 0x01">C0_SETDM</a> descriptor to load that context. The caller (<a class="ref sym-ref" href="imx6_ssi.c.html#fn-518" title="ssi_start" data-pop="function ssi_start&#10;sys/arm/freescale/imx/imx6_ssi.c:518&#10;static int ssi_start(struct sc_pcminfo *scp)">ssi_start</a>() in <a class="ref file-ref" href="imx6_ssi.c.html">sys/arm/freescale/imx/imx6_ssi.c</a>) then calls <a class="ref sym-ref" href="imx6_sdma.c.html#fn-134" title="sdma_start" data-pop="function sdma_start&#10;sys/arm/freescale/imx/imx6_sdma.c:134&#10;int sdma_start(int chn)">sdma_start</a>(). Returns 0 on success or -1 if too many descriptors were requested.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="imx6_sdma.h.html#L239"><code>sys/arm/freescale/imx/imx6_sdma.h:239</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="imx6_ssi.c.html#fn-518" data-pop="static int ssi_start(struct sc_pcminfo *scp)">ssi_start</a> <code>sys/arm/freescale/imx/imx6_ssi.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../../arm/generic_timer.c.html#fn-889" data-pop="void DELAY(int usec)">DELAY</a> <code>sys/arm/arm/generic_timer.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../amd64/amd64/machdep.c.p4.html#fn-2063" data-pop="void * memset(void *buf, int c, size_t len)">memset</a> <code>sys/amd64/amd64/machdep.c</code></li><li><a href="../../../i386/i386/pmap_base.c.html#fn-483" data-pop="vm_paddr_t pmap_kextract(vm_offset_t va)">pmap_kextract</a> <code>sys/i386/i386/pmap_base.c</code></li><li><a href="imx6_sdma.c.html#fn-208" data-pop="static int sdma_overrides(struct sdma_softc *sc, int chn, int evt, int host, int dsp)">sdma_overrides</a> <code>sys/arm/freescale/imx/imx6_sdma.c</code></li><li><a href="imx6_sdma.c.html#fn-146" data-pop="int sdma_stop(int chn)">sdma_stop</a> <code>sys/arm/freescale/imx/imx6_sdma.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-353">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">load_firmware</h3>
+          <div class="function-sig"><code>static int load_firmware(struct <a class="ref sym-ref" href="imx6_sdma.h.html#L209" title="sdma_softc" data-pop="struct sdma_softc&#10;sys/arm/freescale/imx/imx6_sdma.h:209&#10;struct sdma_softc { ... }">sdma_softc</a> *sc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L353">line 353</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Fetch the sDMA firmware image named "sdma-imx6q" through <a class="ref sym-ref" href="../../../kern/subr_firmware.c.html#fn-441" title="firmware_get" data-pop="function firmware_get&#10;sys/kern/subr_firmware.c:441&#10;const struct firmware * firmware_get(const char *imagename)">firmware_get</a>() and validate it. <a class="ref sym-ref" href="../../../kern/subr_firmware.c.html#fn-441" title="firmware_get" data-pop="function firmware_get&#10;sys/kern/subr_firmware.c:441&#10;const struct firmware * firmware_get(const char *imagename)">firmware_get</a>() may autoload a kernel module or read a file under /boot/firmware/, so it can fail; on failure -1 is returned and <a class="ref sym-ref" href="imx6_sdma.c.html#fn-466" title="sdma_attach" data-pop="function sdma_attach&#10;sys/arm/freescale/imx/imx6_sdma.c:466&#10;static int sdma_attach(device_t dev)">sdma_attach</a>() latches <a class="ref sym-ref" href="imx6_sdma.c.html#L79" title="firmware_unavailable" data-pop="variable firmware_unavailable&#10;sys/arm/freescale/imx/imx6_sdma.c:79&#10;static bool firmware_unavailable;">firmware_unavailable</a> so the device is not retried. The image is not released with <a class="ref sym-ref" href="../../../kern/subr_firmware.c.html#fn-457" title="firmware_put" data-pop="function firmware_put&#10;sys/kern/subr_firmware.c:457&#10;void firmware_put(const struct firmware *p, int flags)">firmware_put</a>(), so the reference is held for the lifetime of the driver. On success the header pointer and the script table pointer (header plus script_addrs_start) are cached in the softc for <a class="ref sym-ref" href="imx6_sdma.c.html#fn-378" title="boot_firmware" data-pop="function boot_firmware&#10;sys/arm/freescale/imx/imx6_sdma.c:378&#10;static int boot_firmware(struct sdma_softc *sc)">boot_firmware</a>() and <a class="ref sym-ref" href="imx6_sdma.c.html#fn-241" title="sdma_configure" data-pop="function sdma_configure&#10;sys/arm/freescale/imx/imx6_sdma.c:241&#10;int sdma_configure(int chn, struct sdma_conf *conf)">sdma_configure</a>().</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="imx6_sdma.c.html#fn-466" data-pop="static int sdma_attach(device_t dev)">sdma_attach</a> <code>sys/arm/freescale/imx/imx6_sdma.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_firmware.c.html#fn-441" data-pop="const struct firmware * firmware_get(const char *imagename)">firmware_get</a> <code>sys/kern/subr_firmware.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-378">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">boot_firmware</h3>
+          <div class="function-sig"><code>static int boot_firmware(struct <a class="ref sym-ref" href="imx6_sdma.h.html#L209" title="sdma_softc" data-pop="struct sdma_softc&#10;sys/arm/freescale/imx/imx6_sdma.h:209&#10;struct sdma_softc { ... }">sdma_softc</a> *sc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L378">line 378</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Boot the sDMA microengine using channel 0. It allocates one uncached page holding <a class="ref sym-ref" href="imx6_sdma.h.html#L199" title="SDMA_N_CHANNELS" data-pop="macro SDMA_N_CHANNELS&#10;sys/arm/freescale/imx/imx6_sdma.h:199&#10;#define SDMA_N_CHANNELS 32">SDMA_N_CHANNELS</a> channel control blocks followed by a single struct <a class="ref sym-ref" href="imx6_sdma.h.html#L137" title="sdma_context_data" data-pop="struct sdma_context_data&#10;sys/arm/freescale/imx/imx6_sdma.h:137&#10;struct sdma_context_data { ... }&#10;Attributes: packed&#10;Layout: sizeof 128 B, align 4, 17 fields">sdma_context_data</a>, disables every channel/event and resets all priorities, then builds a channel 0 buffer descriptor with the <a class="ref sym-ref" href="imx6_sdma.h.html#L77" title="C0_SETPM" data-pop="macro C0_SETPM&#10;sys/arm/freescale/imx/imx6_sdma.h:77&#10;#define C0_SETPM 0x04">C0_SETPM</a> command that copies the firmware's RAM code into the microengine's program memory. Channel 0 is started and the code polls <a class="ref sym-ref" href="imx6_sdma.h.html#L28" title="SDMAARM_INTR" data-pop="macro SDMAARM_INTR&#10;sys/arm/freescale/imx/imx6_sdma.h:28&#10;#define SDMAARM_INTR 0x04 /* Channel Interrupts */">SDMAARM_INTR</a> for the completion bit with DELAY(10) between reads, giving up after 100 iterations. Note that this runs after <a class="ref sym-ref" href="../../../kern/subr_bus.c.p9.html#fn-4816" title="bus_setup_intr" data-pop="function bus_setup_intr&#10;sys/kern/subr_bus.c:4816&#10;int bus_setup_intr(device_t dev, struct resource *r, int flags, driver_filter_t filter, driver_intr_t handler, void *arg, void **cookiep)">bus_setup_intr</a>(), so <a class="ref sym-ref" href="imx6_sdma.c.html#fn-82" title="sdma_intr" data-pop="function sdma_intr&#10;sys/arm/freescale/imx/imx6_sdma.c:82&#10;static void sdma_intr(void *arg)">sdma_intr</a>() may also observe the interrupt; because channel 0 has no conf, the handler simply skips it. Returns 0 on success or -1 if the microengine did not signal completion.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="imx6_sdma.c.html#fn-466" data-pop="static int sdma_attach(device_t dev)">sdma_attach</a> <code>sys/arm/freescale/imx/imx6_sdma.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">7</span></div>
+          <ul><li><a href="../../arm/generic_timer.c.html#fn-889" data-pop="void DELAY(int usec)">DELAY</a> <code>sys/arm/arm/generic_timer.c</code></li><li><a href="../../../x86/x86/delay.c.html#fn-109" data-pop="void DELAY(int n)">DELAY</a> <code>sys/x86/x86/delay.c</code></li><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../vm/vm_kern.c.html#fn-402" data-pop="void * kmem_alloc_contig(vm_size_t size, int flags, vm_paddr_t low, vm_paddr_t high, u_long alignment, vm_paddr_t boundary, vm_memattr_t memattr)">kmem_alloc_contig</a> <code>sys/vm/vm_kern.c</code></li><li><a href="../../../i386/i386/pmap_base.c.html#fn-483" data-pop="vm_paddr_t pmap_kextract(vm_offset_t va)">pmap_kextract</a> <code>sys/i386/i386/pmap_base.c</code></li><li><a href="imx6_sdma.c.html#fn-208" data-pop="static int sdma_overrides(struct sdma_softc *sc, int chn, int evt, int host, int dsp)">sdma_overrides</a> <code>sys/arm/freescale/imx/imx6_sdma.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-466">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">sdma_attach</h3>
+          <div class="function-sig"><code>static int sdma_attach(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L466">line 466</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>DEVICE_ATTACH method. It obtains the softc, loads the firmware (latching <a class="ref sym-ref" href="imx6_sdma.c.html#L79" title="firmware_unavailable" data-pop="variable firmware_unavailable&#10;sys/arm/freescale/imx/imx6_sdma.c:79&#10;static bool firmware_unavailable;">firmware_unavailable</a> and failing with ENXIO if that is impossible), allocates the memory and interrupt resources described by <a class="ref sym-ref" href="imx6_sdma.c.html#L69" title="sdma_spec" data-pop="variable sdma_spec&#10;sys/arm/freescale/imx/imx6_sdma.c:69&#10;static struct resource_spec sdma_spec[] = { { SYS_RES_MEMORY, 0, RF_ACTIVE }, { SYS_RES_IRQ, 0, RF_ACTIVE }, { -1, 0 } };">sdma_spec</a>[], caches the bus space tag and handle from resource 0, publishes the softc in <a class="ref sym-ref" href="imx6_sdma.c.html#L67" title="sdma_sc" data-pop="variable sdma_sc&#10;sys/arm/freescale/imx/imx6_sdma.c:67&#10;struct sdma_softc *sdma_sc;">sdma_sc</a>, installs <a class="ref sym-ref" href="imx6_sdma.c.html#fn-82" title="sdma_intr" data-pop="function sdma_intr&#10;sys/arm/freescale/imx/imx6_sdma.c:82&#10;static void sdma_intr(void *arg)">sdma_intr</a>() as an INTR_MPSAFE handler, and finally boots the microcode. Note that there is no <a class="ref sym-ref" href="../../../kern/subr_bus.c.p5.html#fn-2692" title="device_detach" data-pop="function device_detach&#10;sys/kern/subr_bus.c:2692&#10;int device_detach(device_t dev)">device_detach</a> method for this driver and the failure paths do not release the resources or tear down the interrupt, so a failed attach leaves them claimed.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">8</span></div>
+          <ul><li><a href="imx6_sdma.c.html#fn-378" data-pop="static int boot_firmware(struct sdma_softc *sc)">boot_firmware</a> <code>sys/arm/freescale/imx/imx6_sdma.c</code></li><li><a href="../../../kern/subr_bus.c.p8.html#fn-4615" data-pop="int bus_alloc_resources(device_t dev, struct resource_spec *rs, struct resource **res)">bus_alloc_resources</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p9.html#fn-4816" data-pop="int bus_setup_intr(device_t dev, struct resource *r, int flags, driver_filter_t filter, driver_intr_t handler, void *arg, void **cookiep)">bus_setup_intr</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li><li><a href="imx6_sdma.c.html#fn-353" data-pop="static int load_firmware(struct sdma_softc *sc)">load_firmware</a> <code>sys/arm/freescale/imx/imx6_sdma.c</code></li><li><a href="../../../kern/subr_rman.c.html#fn-861" data-pop="bus_space_handle_t rman_get_bushandle(const struct resource *r)">rman_get_bushandle</a> <code>sys/kern/subr_rman.c</code></li><li><a href="../../../kern/subr_rman.c.html#fn-847" data-pop="bus_space_tag_t rman_get_bustag(const struct resource *r)">rman_get_bustag</a> <code>sys/kern/subr_rman.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

@@ -1,0 +1,1488 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-197">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_probe</h3>
+          <div class="function-sig"><code>static int mv_gpio_probe(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L197">line 197</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>DEVICE_PROBE method. It first rejects nodes whose status property is not okay via <a class="ref sym-ref" href="../../dev/ofw/ofw_bus_subr.c.html#fn-189" title="ofw_bus_status_okay" data-pop="function ofw_bus_status_okay&#10;sys/dev/ofw/ofw_bus_subr.c:189&#10;int ofw_bus_status_okay(device_t dev)">ofw_bus_status_okay</a>(), then requires a positive match in <a class="ref sym-ref" href="gpio.c.html#L190" title="compat_data" data-pop="variable compat_data&#10;sys/arm/mv/gpio.c:190&#10;struct ofw_compat_data compat_data[] = { { &quot;mrvl,gpio&quot;, 1 }, { &quot;marvell,orion-gpio&quot;, 1 }, { NULL, 0 } };">compat_data</a>[]; <a class="ref sym-ref" href="../../dev/ofw/ofw_bus_subr.c.html#fn-302" title="ofw_bus_search_compatible" data-pop="function ofw_bus_search_compatible&#10;sys/dev/ofw/ofw_bus_subr.c:302&#10;const struct ofw_compat_data * ofw_bus_search_compatible(device_t dev, const struct ofw_compat_data *compat)">ofw_bus_search_compatible</a>() returns the terminating entry when nothing matches, so ocd_data == 0 means no match. On success it sets the description used in boot messages and returns 0, which is a full match for the probe auction in <a class="ref sym-ref" href="../../kern/subr_bus.c.p3.html#fn-1676" title="device_probe_child" data-pop="function device_probe_child&#10;sys/kern/subr_bus.c:1676&#10;int device_probe_child(device_t dev, device_t child)">device_probe_child</a>().</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L102"><code>sys/arm/mv/gpio.c:102</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../kern/subr_bus.c.p4.html#fn-2104" data-pop="void device_set_desc(device_t dev, const char *desc)">device_set_desc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../dev/ofw/ofw_bus_subr.c.html#fn-302" data-pop="const struct ofw_compat_data * ofw_bus_search_compatible(device_t dev, const struct ofw_compat_data *compat)">ofw_bus_search_compatible</a> <code>sys/dev/ofw/ofw_bus_subr.c</code></li><li><a href="../../dev/ofw/ofw_bus_subr.c.html#fn-189" data-pop="int ofw_bus_status_okay(device_t dev)">ofw_bus_status_okay</a> <code>sys/dev/ofw/ofw_bus_subr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-210">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_setup_interrupts</h3>
+          <div class="function-sig"><code>static int mv_gpio_setup_interrupts(struct <a class="ref sym-ref" href="gpio.c.html#L73" title="mv_gpio_softc" data-pop="struct mv_gpio_softc&#10;sys/arm/mv/gpio.c:73&#10;struct mv_gpio_softc { ... }&#10;Layout: sizeof 5656 B, align 8, 19 fields">mv_gpio_softc</a> *sc, <a class="ref sym-ref" href="../../dev/ofw/openfirm.h.html#L71" title="phandle_t" data-pop="typedef phandle_t&#10;sys/dev/ofw/openfirm.h:71&#10;typedef uint32_t phandle_t;&#10;Alias: phandle_t → uint32_t&#10;Canonical: unsigned int (sizeof 4 B, align 4 B)">phandle_t</a> node)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L210">line 210</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Allocate and wire up the controller's upstream interrupts. It resolves the interrupt parent from the device tree, reads #interrupt-cells from that parent to learn how many cells each interrupts property entry occupies, and derives the number of IRQ lines from the length of the node's interrupts property. Each line is then reserved with <a class="ref sym-ref" href="../../sys/bus.h.html#L647" title="bus_alloc_resource_any" data-pop="macro bus_alloc_resource_any&#10;sys/sys/bus.h:647&#10;#define bus_alloc_resource_any(dev, type, rid, flags) \">bus_alloc_resource_any</a>() and given a filter-only handler via <a class="ref sym-ref" href="../../kern/subr_bus.c.p9.html#fn-4816" title="bus_setup_intr" data-pop="function bus_setup_intr&#10;sys/kern/subr_bus.c:4816&#10;int bus_setup_intr(device_t dev, struct resource *r, int flags, driver_filter_t filter, driver_intr_t handler, void *arg, void **cookiep)">bus_setup_intr</a>(); no threaded interrupt handler is installed, so all per-pin work happens in filter context. Finally the edge and level enable masks are cleared, <a class="ref sym-ref" href="mvreg.h.html#L220" title="GPIO_INT_CAUSE" data-pop="macro GPIO_INT_CAUSE&#10;sys/arm/mv/mvreg.h:220&#10;#define GPIO_INT_CAUSE 0x14">GPIO_INT_CAUSE</a> is cleared, and the debounce callout and counter arrays are allocated. Note that the error paths destroy the mutex but do not release the IRQ resources already allocated by earlier iterations of the loop, and that the <a class="ref sym-ref" href="../../sys/malloc.h.html#L53" title="M_WAITOK" data-pop="macro M_WAITOK&#10;sys/sys/malloc.h:53&#10;#define M_WAITOK 0x0002 /* ok to block */">M_WAITOK</a> allocations at the end cannot return NULL, so those NULL tests are unreachable.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="gpio.c.html#fn-293" data-pop="static int mv_gpio_attach(device_t dev)">mv_gpio_attach</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">13</span></div>
+          <ul><li><a href="../../dev/ofw/openfirm.c.html#fn-374" data-pop="ssize_t OF_getproplen(phandle_t package, const char *propname)">OF_getproplen</a> <code>sys/dev/ofw/openfirm.c</code></li><li><a href="../../dev/ofw/openfirm.c.html#fn-633" data-pop="phandle_t OF_node_from_xref(phandle_t xref)">OF_node_from_xref</a> <code>sys/dev/ofw/openfirm.c</code></li><li><a href="../../dev/ofw/openfirm.c.html#fn-437" data-pop="ssize_t OF_searchencprop(phandle_t node, const char *propname, pcell_t *buf, size_t len)">OF_searchencprop</a> <code>sys/dev/ofw/openfirm.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1201" data-pop="void _mtx_destroy(volatile uintptr_t *c)">_mtx_destroy</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../stand/kshim/bsd_kernel.c.html#fn-120" data-pop="struct resource * bus_alloc_resource_any(device_t dev, int type, int *rid, unsigned int flags)">bus_alloc_resource_any</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../../kern/subr_bus.c.p8.html#fn-4793" data-pop="int bus_release_resource(device_t dev, struct resource *r)">bus_release_resource</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../kern/subr_bus.c.p9.html#fn-4804" data-pop="int bus_release_resource_old(device_t dev, int type, int rid, struct resource *r)">bus_release_resource_old</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../kern/subr_bus.c.p9.html#fn-4816" data-pop="int bus_setup_intr(device_t dev, struct resource *r, int flags, driver_filter_t filter, driver_intr_t handler, void *arg, void **cookiep)">bus_setup_intr</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../stand/kshim/bsd_busspace.c.html#fn-125" data-pop="void bus_space_write_4(bus_space_tag_t t, bus_space_handle_t h, bus_size_t offset, uint32_t data)">bus_space_write_4</a> <code>stand/kshim/bsd_busspace.c</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../kern/kern_malloc.c.p2.html#fn-643" data-pop="void * (malloc)(size_t size, struct malloc_type *mtp, int flags)">malloc</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="../../../lib/libstdthreads/mtx.c.html#fn-36" data-pop="void mtx_destroy(mtx_t *mtx)">mtx_destroy</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="../../dev/ofw/ofw_bus_subr.c.html#fn-633" data-pop="phandle_t ofw_bus_find_iparent(phandle_t node)">ofw_bus_find_iparent</a> <code>sys/dev/ofw/ofw_bus_subr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-293">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_attach</h3>
+          <div class="function-sig"><code>static int mv_gpio_attach(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L293">line 293</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>DEVICE_ATTACH method. It reads pin-count (or the older ngpios) and the optional offset property from the device tree, initialises the per-pin capability array, creates the spin mutex, maps the register window with <a class="ref sym-ref" href="../../sys/rman.h.html#L43" title="RF_ACTIVE" data-pop="macro RF_ACTIVE&#10;sys/sys/rman.h:43&#10;#define RF_ACTIVE 0x0002 /* resource allocation has been activated */">RF_ACTIVE</a> | <a class="ref sym-ref" href="../../sys/rman.h.html#L44" title="RF_SHAREABLE" data-pop="macro RF_SHAREABLE&#10;sys/sys/rman.h:44&#10;#define RF_SHAREABLE 0x0004 /* resource permits contemporaneous sharing */">RF_SHAREABLE</a>, sets up the interrupts, and finally creates the gpiobus child and attaches its children. The offset property exists because some SoCs place the GPIO block at a non-zero displacement inside the register window described by reg.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L103"><code>sys/arm/mv/gpio.c:103</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">17</span></div>
+          <ul><li><a href="../../dev/ofw/openfirm.c.html#fn-403" data-pop="ssize_t OF_getencprop(phandle_t node, const char *propname, pcell_t *buf, size_t len)">OF_getencprop</a> <code>sys/dev/ofw/openfirm.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1201" data-pop="void _mtx_destroy(volatile uintptr_t *c)">_mtx_destroy</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1154" data-pop="void _mtx_init(volatile uintptr_t *c, const char *name, const char *type, int opts)">_mtx_init</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../stand/kshim/bsd_kernel.c.html#fn-120" data-pop="struct resource * bus_alloc_resource_any(device_t dev, int type, int *rid, unsigned int flags)">bus_alloc_resource_any</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../../kern/subr_bus.c.p6.html#fn-3485" data-pop="void bus_attach_children(device_t dev)">bus_attach_children</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../kern/subr_bus.c.p8.html#fn-4793" data-pop="int bus_release_resource(device_t dev, struct resource *r)">bus_release_resource</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../kern/subr_bus.c.p9.html#fn-4804" data-pop="int bus_release_resource_old(device_t dev, int type, int rid, struct resource *r)">bus_release_resource_old</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-1939" data-pop="const char * device_get_nameunit(device_t dev)">device_get_nameunit</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../dev/gpio/gpiobus.c.html#fn-315" data-pop="device_t gpiobus_add_bus(device_t dev)">gpiobus_add_bus</a> <code>sys/dev/gpio/gpiobus.c</code></li><li><a href="../../../lib/libstdthreads/mtx.c.html#fn-36" data-pop="void mtx_destroy(mtx_t *mtx)">mtx_destroy</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="../../../lib/libstdthreads/mtx.c.html#fn-43" data-pop="int mtx_init(mtx_t *mtx, int type)">mtx_init</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="gpio.c.html#fn-210" data-pop="static int mv_gpio_setup_interrupts(struct mv_gpio_softc *sc, phandle_t node)">mv_gpio_setup_interrupts</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="../../dev/ofw/ofw_bus.h.html#fn-60" data-pop="static __inline phandle_t ofw_bus_get_node(device_t dev)">ofw_bus_get_node</a> <code>sys/dev/ofw/ofw_bus.h</code></li><li><a href="../../kern/subr_rman.c.html#fn-861" data-pop="bus_space_handle_t rman_get_bushandle(const struct resource *r)">rman_get_bushandle</a> <code>sys/kern/subr_rman.c</code></li><li><a href="../../kern/subr_rman.c.html#fn-847" data-pop="bus_space_tag_t rman_get_bustag(const struct resource *r)">rman_get_bustag</a> <code>sys/kern/subr_rman.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-356">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_intr</h3>
+          <div class="function-sig"><code>static int mv_gpio_intr(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L356">line 356</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Interrupt filter installed on every upstream GPIO IRQ. It runs inside the critical section that <a class="ref sym-ref" href="../../kern/kern_intr.c.p3.html#fn-1345" title="intr_event_handle" data-pop="function intr_event_handle&#10;sys/kern/kern_intr.c:1345&#10;int intr_event_handle(struct intr_event *ie, struct trapframe *frame)">intr_event_handle</a>() establishes, so taking the spin mutex here is legal but sleeping would not be. It always returns <a class="ref sym-ref" href="../../sys/bus.h.html#L232" title="FILTER_HANDLED" data-pop="macro FILTER_HANDLED&#10;sys/sys/bus.h:232&#10;#define FILTER_HANDLED 0x02">FILTER_HANDLED</a>, which tells the framework the interrupt was not stray and that no interrupt thread should be scheduled; all per-pin dispatch happens synchronously in this context.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L104"><code>sys/arm/mv/gpio.c:104</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="gpio.c.html#L265"><code>sys/arm/mv/gpio.c:265</code> · mv_gpio_setup_interrupts()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="gpio.c.html#fn-498" data-pop="static void mv_gpio_exec_intr_handlers(device_t dev, uint32_t status, int high)">mv_gpio_exec_intr_handlers</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-863" data-pop="static uint32_t mv_gpio_reg_read(device_t dev, uint32_t reg)">mv_gpio_reg_read</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="../../riscv/riscv/machdep.c.html#fn-240" data-pop="void spinlock_enter(void)">spinlock_enter</a> <code>sys/riscv/riscv/machdep.c</code></li><li><a href="../../riscv/riscv/machdep.c.html#fn-256" data-pop="void spinlock_exit(void)">spinlock_exit</a> <code>sys/riscv/riscv/machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-390">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_finish_intrhandler</h3>
+          <div class="function-sig"><code>void mv_gpio_finish_intrhandler(struct <a class="ref sym-ref" href="gpio.c.html#L97" title="mv_gpio_pindev" data-pop="struct mv_gpio_pindev&#10;sys/arm/mv/gpio.c:97&#10;struct mv_gpio_pindev { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">mv_gpio_pindev</a> *s)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L390">line 390</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Exported counterpart to <a class="ref sym-ref" href="gpio.c.html#fn-405" title="mv_gpio_setup_intrhandler" data-pop="function mv_gpio_setup_intrhandler&#10;sys/arm/mv/gpio.c:405&#10;int mv_gpio_setup_intrhandler(device_t dev, const char *name, driver_filter_t *filt, void (*hand)(void *), void *arg, int pin, int flags, void **cookiep)">mv_gpio_setup_intrhandler</a>(). It currently only frees the per-pin descriptor, existing as the place where the interrupt event and any other per-pin state would be torn down once full interrupt support is implemented.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L135"><code>sys/arm/mv/gpio.c:135</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/kern_malloc.c.p2.html#fn-958" data-pop="void free(void *addr, struct malloc_type *mtp)">free</a> <code>sys/kern/kern_malloc.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-405">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_setup_intrhandler</h3>
+          <div class="function-sig"><code>int mv_gpio_setup_intrhandler(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, const char *name, <a class="ref sym-ref" href="../../sys/bus.h.html#L250" title="driver_filter_t" data-pop="typedef driver_filter_t&#10;sys/sys/bus.h:250&#10;typedef int driver_filter_t(void *);&#10;Canonical: int (void *) (sizeof 1 B, align 4 B)">driver_filter_t</a> *filt, void (*hand)(void *), void *arg, int pin, int flags, void **cookiep)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L405">line 405</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Exported helper that gives a caller a threaded interrupt event for a single GPIO pin. The first caller for a pin creates the event, optionally priming the debounce or double-edge state under the spin mutex, and registers <a class="ref sym-ref" href="gpio.c.html#fn-446" title="mv_gpio_intr_mask" data-pop="function mv_gpio_intr_mask&#10;sys/arm/mv/gpio.c:446&#10;static void mv_gpio_intr_mask(struct mv_gpio_pindev *s)">mv_gpio_intr_mask</a>(), <a class="ref sym-ref" href="gpio.c.html#fn-476" title="mv_gpio_intr_unmask" data-pop="function mv_gpio_intr_unmask&#10;sys/arm/mv/gpio.c:476&#10;static void mv_gpio_intr_unmask(struct mv_gpio_pindev *s)">mv_gpio_intr_unmask</a>() and <a class="ref sym-ref" href="gpio.c.html#fn-997" title="mv_gpio_int_ack" data-pop="function mv_gpio_int_ack&#10;sys/arm/mv/gpio.c:997&#10;static void mv_gpio_int_ack(struct mv_gpio_pindev *s)">mv_gpio_int_ack</a>() as the pre-thread, post-thread and post-filter callbacks with the per-pin descriptor as ie_source. Subsequent callers simply add another handler to the existing event. Note that the <a class="ref sym-ref" href="../../sys/malloc.h.html#L52" title="M_NOWAIT" data-pop="macro M_NOWAIT&#10;sys/sys/malloc.h:52&#10;#define M_NOWAIT 0x0001 /* do not block */">M_NOWAIT</a> allocation of the descriptor is not checked for NULL before it is used as the event source.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L136"><code>sys/arm/mv/gpio.c:136</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">10</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../kern/kern_intr.c.p2.html#fn-602" data-pop="int intr_event_add_handler(struct intr_event *ie, const char *name, driver_filter_t filter, driver_intr_t handler, void *arg, u_char pri, enum intr_type flags, void **cookiep)">intr_event_add_handler</a> <code>sys/kern/kern_intr.c</code></li><li><a href="../../kern/kern_intr.c.html#fn-279" data-pop="int intr_event_create(struct intr_event **event, void *source, int flags, u_int irq, void (*pre_ithread)(void *), void (*post_ithread)(void *), void (*post_filter)(void *), int (*assign_cpu)(void *, int), const char *fmt, ...)">intr_event_create</a> <code>sys/kern/kern_intr.c</code></li><li><a href="../../kern/kern_intr.c.html#fn-143" data-pop="u_char intr_priority(enum intr_type flags)">intr_priority</a> <code>sys/kern/kern_intr.c</code></li><li><a href="../../kern/kern_malloc.c.p2.html#fn-643" data-pop="void * (malloc)(size_t size, struct malloc_type *mtp, int flags)">malloc</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="gpio.c.html#fn-661" data-pop="static int mv_gpio_debounce_init(device_t dev, int pin)">mv_gpio_debounce_init</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-601" data-pop="static void mv_gpio_double_edge_init(device_t dev, int pin)">mv_gpio_double_edge_init</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="../../riscv/riscv/machdep.c.html#fn-240" data-pop="void spinlock_enter(void)">spinlock_enter</a> <code>sys/riscv/riscv/machdep.c</code></li><li><a href="../../riscv/riscv/machdep.c.html#fn-256" data-pop="void spinlock_exit(void)">spinlock_exit</a> <code>sys/riscv/riscv/machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-446">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_intr_mask</h3>
+          <div class="function-sig"><code>static void mv_gpio_intr_mask(struct <a class="ref sym-ref" href="gpio.c.html#L97" title="mv_gpio_pindev" data-pop="struct mv_gpio_pindev&#10;sys/arm/mv/gpio.c:97&#10;struct mv_gpio_pindev { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">mv_gpio_pindev</a> *s)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L446">line 446</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>pre_ithread callback for a pin's interrupt event, invoked from <a class="ref sym-ref" href="../../kern/kern_intr.c.p3.html#fn-1345" title="intr_event_handle" data-pop="function intr_event_handle&#10;sys/kern/kern_intr.c:1345&#10;int intr_event_handle(struct intr_event *ie, struct trapframe *frame)">intr_event_handle</a>() before the interrupt thread is scheduled. It clears the edge or level enable bit for the pin depending on how the pin was configured, then acknowledges <a class="ref sym-ref" href="mvreg.h.html#L220" title="GPIO_INT_CAUSE" data-pop="macro GPIO_INT_CAUSE&#10;sys/arm/mv/mvreg.h:220&#10;#define GPIO_INT_CAUSE 0x14">GPIO_INT_CAUSE</a> so that the source can fire again while the thread runs. This is what allows a shared upstream IRQ to be re-asserted during handling.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L132"><code>sys/arm/mv/gpio.c:132</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="gpio.c.html#L430"><code>sys/arm/mv/gpio.c:430</code> · mv_gpio_setup_intrhandler()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">7</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="gpio.c.html#fn-979" data-pop="static void mv_gpio_edge(device_t dev, uint32_t pin, uint8_t enable)">mv_gpio_edge</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-997" data-pop="static void mv_gpio_int_ack(struct mv_gpio_pindev *s)">mv_gpio_int_ack</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-961" data-pop="static void mv_gpio_level(device_t dev, uint32_t pin, uint8_t enable)">mv_gpio_level</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="../../riscv/riscv/machdep.c.html#fn-240" data-pop="void spinlock_enter(void)">spinlock_enter</a> <code>sys/riscv/riscv/machdep.c</code></li><li><a href="../../riscv/riscv/machdep.c.html#fn-256" data-pop="void spinlock_exit(void)">spinlock_exit</a> <code>sys/riscv/riscv/machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-476">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_intr_unmask</h3>
+          <div class="function-sig"><code>static void mv_gpio_intr_unmask(struct <a class="ref sym-ref" href="gpio.c.html#L97" title="mv_gpio_pindev" data-pop="struct mv_gpio_pindev&#10;sys/arm/mv/gpio.c:97&#10;struct mv_gpio_pindev { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">mv_gpio_pindev</a> *s)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L476">line 476</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>post_ithread callback for a pin's interrupt event, invoked after the interrupt thread has run the handlers. It re-enables the edge or level detection bit that <a class="ref sym-ref" href="gpio.c.html#fn-446" title="mv_gpio_intr_mask" data-pop="function mv_gpio_intr_mask&#10;sys/arm/mv/gpio.c:446&#10;static void mv_gpio_intr_mask(struct mv_gpio_pindev *s)">mv_gpio_intr_mask</a>() cleared, again under the spin mutex.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L133"><code>sys/arm/mv/gpio.c:133</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="gpio.c.html#L431"><code>sys/arm/mv/gpio.c:431</code> · mv_gpio_setup_intrhandler()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="gpio.c.html#fn-979" data-pop="static void mv_gpio_edge(device_t dev, uint32_t pin, uint8_t enable)">mv_gpio_edge</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-961" data-pop="static void mv_gpio_level(device_t dev, uint32_t pin, uint8_t enable)">mv_gpio_level</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="../../riscv/riscv/machdep.c.html#fn-240" data-pop="void spinlock_enter(void)">spinlock_enter</a> <code>sys/riscv/riscv/machdep.c</code></li><li><a href="../../riscv/riscv/machdep.c.html#fn-256" data-pop="void spinlock_exit(void)">spinlock_exit</a> <code>sys/riscv/riscv/machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-498">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_exec_intr_handlers</h3>
+          <div class="function-sig"><code>static void mv_gpio_exec_intr_handlers(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, uint32_t status, int high)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L498">line 498</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Walk the bits of a 32-bit interrupt status word and dispatch each set pin. The high parameter selects whether bit i refers to pin i or to pin i + <a class="ref sym-ref" href="gpio.c.html#L61" title="GPIO_PINS_PER_REG" data-pop="macro GPIO_PINS_PER_REG&#10;sys/arm/mv/gpio.c:61&#10;#define GPIO_PINS_PER_REG 32">GPIO_PINS_PER_REG</a>. Pins configured for debouncing start a callout instead of dispatching immediately; pins configured for double-edge detection first flip the polarity so the opposite edge will be seen next, then dispatch. Requires the spin mutex, which the caller holds.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L116"><code>sys/arm/mv/gpio.c:116</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="gpio.c.html#fn-356" data-pop="static int mv_gpio_intr(device_t dev, void *arg)">mv_gpio_intr</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="gpio.c.html#fn-687" data-pop="static void mv_gpio_debounce_start(device_t dev, int pin)">mv_gpio_debounce_start</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-524" data-pop="static void mv_gpio_intr_handler(device_t dev, int pin)">mv_gpio_intr_handler</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-937" data-pop="static void mv_gpio_polarity(device_t dev, uint32_t pin, uint8_t enable, uint8_t toggle)">mv_gpio_polarity</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-524">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_intr_handler</h3>
+          <div class="function-sig"><code>static void mv_gpio_intr_handler(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, int pin)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L524">line 524</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Dispatch a single pin by handing its interrupt event to <a class="ref sym-ref" href="../../kern/subr_intr.c.html#fn-390" title="intr_isrc_dispatch" data-pop="function intr_isrc_dispatch&#10;sys/kern/subr_intr.c:390&#10;int intr_isrc_dispatch(struct intr_irqsrc *isrc, struct trapframe *tf)">intr_isrc_dispatch</a>(). The struct <a class="ref sym-ref" href="../../sys/intr.h.html#L83" title="intr_irqsrc" data-pop="struct intr_irqsrc&#10;sys/sys/intr.h:83&#10;struct intr_irqsrc { ... }&#10;Layout: sizeof 80 B, align 8, 10 fields">intr_irqsrc</a> is a stack temporary in which only isrc_event (and isrc_filter under <a class="ref sym-ref" href="../../sys/intr.h.html#L67" title="INTR_SOLO" data-pop="macro INTR_SOLO&#10;sys/sys/intr.h:67&#10;#define INTR_SOLO INTR_MD1">INTR_SOLO</a>) is initialised; <a class="ref sym-ref" href="../../kern/subr_intr.c.html#fn-390" title="intr_isrc_dispatch" data-pop="function intr_isrc_dispatch&#10;sys/kern/subr_intr.c:390&#10;int intr_isrc_dispatch(struct intr_irqsrc *isrc, struct trapframe *tf)">intr_isrc_dispatch</a>() also reads isrc_flags and updates isrc_count, so the remaining fields of this local structure are whatever the stack happened to contain. Pins with no event, or with an event that has no handlers left, are silently skipped.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L117"><code>sys/arm/mv/gpio.c:117</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="gpio.c.html#fn-721" data-pop="static void mv_gpio_debounce(void *arg)">mv_gpio_debounce</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-498" data-pop="static void mv_gpio_exec_intr_handlers(device_t dev, uint32_t status, int high)">mv_gpio_exec_intr_handlers</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../kern/subr_intr.c.html#fn-390" data-pop="int intr_isrc_dispatch(struct intr_irqsrc *isrc, struct trapframe *tf)">intr_isrc_dispatch</a> <code>sys/kern/subr_intr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-545">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_configure</h3>
+          <div class="function-sig"><code>int mv_gpio_configure(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, uint32_t pin, uint32_t flags, uint32_t mask)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L545">line 545</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Exported pin configuration entry point used by <a class="ref sym-ref" href="gpio.c.html#fn-1123" title="mv_gpio_pin_setflags" data-pop="function mv_gpio_pin_setflags&#10;sys/arm/mv/gpio.c:1123&#10;static int mv_gpio_pin_setflags(device_t dev, uint32_t pin, uint32_t flags)">mv_gpio_pin_setflags</a>() and <a class="ref sym-ref" href="gpio.c.html#fn-1196" title="mv_gpio_map_gpios" data-pop="function mv_gpio_map_gpios&#10;sys/arm/mv/gpio.c:1196&#10;static int mv_gpio_map_gpios(device_t bus, phandle_t dev, phandle_t gparent, int gcells, pcell_t *gpios, uint32_t *pin, uint32_t *flags)">mv_gpio_map_gpios</a>(). flags is the desired state and mask selects which bits of flags are to be applied; the bits outside mask in sc-&gt;gpio_setup[pin].gp_flags are preserved. It rejects a request that asks for input and output simultaneously, prepares the debounce callout before taking the lock (because that path may allocate with <a class="ref sym-ref" href="../../sys/malloc.h.html#L53" title="M_WAITOK" data-pop="macro M_WAITOK&#10;sys/sys/malloc.h:53&#10;#define M_WAITOK 0x0002 /* ok to block */">M_WAITOK</a>), then programs direction, initial output value, blink, polarity and debounce state under the spin mutex.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L139"><code>sys/arm/mv/gpio.c:139</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="gpio.c.html#fn-1196" data-pop="static int mv_gpio_map_gpios(device_t bus, phandle_t dev, phandle_t gparent, int gcells, pcell_t *gpios, uint32_t *pin, uint32_t *flags)">mv_gpio_map_gpios</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-1123" data-pop="static int mv_gpio_pin_setflags(device_t dev, uint32_t pin, uint32_t flags)">mv_gpio_pin_setflags</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">10</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="gpio.c.html#fn-919" data-pop="static void mv_gpio_blink(device_t dev, uint32_t pin, uint8_t enable)">mv_gpio_blink</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-640" data-pop="static int mv_gpio_debounce_prepare(device_t dev, int pin)">mv_gpio_debounce_prepare</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-618" data-pop="static int mv_gpio_debounce_setup(device_t dev, int pin)">mv_gpio_debounce_setup</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-901" data-pop="static void mv_gpio_out_en(device_t dev, uint32_t pin, uint8_t enable)">mv_gpio_out_en</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-937" data-pop="static void mv_gpio_polarity(device_t dev, uint32_t pin, uint8_t enable, uint8_t toggle)">mv_gpio_polarity</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-1035" data-pop="static void mv_gpio_value_set(device_t dev, uint32_t pin, uint8_t val)">mv_gpio_value_set</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="../../riscv/riscv/machdep.c.html#fn-240" data-pop="void spinlock_enter(void)">spinlock_enter</a> <code>sys/riscv/riscv/machdep.c</code></li><li><a href="../../riscv/riscv/machdep.c.html#fn-256" data-pop="void spinlock_exit(void)">spinlock_exit</a> <code>sys/riscv/riscv/machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-601">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_double_edge_init</h3>
+          <div class="function-sig"><code>static void mv_gpio_double_edge_init(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, int pin)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L601">line 601</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Prime the polarity bit for a pin configured for double-edge detection. It samples the current raw input level with the polarity bit excluded and sets the polarity so that the next transition is the one the caller has not yet seen. Requires the spin mutex.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L106"><code>sys/arm/mv/gpio.c:106</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="gpio.c.html#fn-405" data-pop="int mv_gpio_setup_intrhandler(device_t dev, const char *name, driver_filter_t *filt, void (*hand)(void *), void *arg, int pin, int flags, void **cookiep)">mv_gpio_setup_intrhandler</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="gpio.c.html#fn-937" data-pop="static void mv_gpio_polarity(device_t dev, uint32_t pin, uint8_t enable, uint8_t toggle)">mv_gpio_polarity</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-1013" data-pop="static uint32_t mv_gpio_value_get(device_t dev, uint32_t pin, uint8_t exclude_polar)">mv_gpio_value_get</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-618">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_debounce_setup</h3>
+          <div class="function-sig"><code>static int mv_gpio_debounce_setup(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, int pin)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L618">line 618</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Stop any in-flight debounce timer for a pin. It deactivates and stops the callout so that a pending sample cannot fire after the pin has been reconfigured. Requires the spin mutex, and fails with ENXIO if no callout was ever prepared for this pin.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L108"><code>sys/arm/mv/gpio.c:108</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="gpio.c.html#fn-545" data-pop="int mv_gpio_configure(device_t dev, uint32_t pin, uint32_t flags, uint32_t mask)">mv_gpio_configure</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../kern/kern_timeout.c.p2.html#fn-1105" data-pop="int _callout_stop_safe(struct callout *c, int flags)">_callout_stop_safe</a> <code>sys/kern/kern_timeout.c</code></li><li><a href="../../../stand/kshim/bsd_kernel.c.html#fn-512" data-pop="void callout_stop(struct callout *c)">callout_stop</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-640">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_debounce_prepare</h3>
+          <div class="function-sig"><code>static int mv_gpio_debounce_prepare(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, int pin)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L640">line 640</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Allocate the callout for a pin the first time debouncing is requested. <a class="ref sym-ref" href="../../kern/kern_timeout.c.p3.html#fn-1350" title="callout_init" data-pop="function callout_init&#10;sys/kern/kern_timeout.c:1350&#10;void callout_init(struct callout *c, int mpsafe)">callout_init</a>(c, 1) marks it MPSAFE, which is why <a class="ref sym-ref" href="gpio.c.html#fn-721" title="mv_gpio_debounce" data-pop="function mv_gpio_debounce&#10;sys/arm/mv/gpio.c:721&#10;static void mv_gpio_debounce(void *arg)">mv_gpio_debounce</a>() takes sc-&gt;mutex itself rather than relying on the callout thread holding a lock. This runs before the spin mutex is taken in <a class="ref sym-ref" href="gpio.c.html#fn-545" title="mv_gpio_configure" data-pop="function mv_gpio_configure&#10;sys/arm/mv/gpio.c:545&#10;int mv_gpio_configure(device_t dev, uint32_t pin, uint32_t flags, uint32_t mask)">mv_gpio_configure</a>() because the allocation uses <a class="ref sym-ref" href="../../sys/malloc.h.html#L53" title="M_WAITOK" data-pop="macro M_WAITOK&#10;sys/sys/malloc.h:53&#10;#define M_WAITOK 0x0002 /* ok to block */">M_WAITOK</a>.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L109"><code>sys/arm/mv/gpio.c:109</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="gpio.c.html#fn-545" data-pop="int mv_gpio_configure(device_t dev, uint32_t pin, uint32_t flags, uint32_t mask)">mv_gpio_configure</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../kern/kern_timeout.c.p3.html#fn-1350" data-pop="void callout_init(struct callout *c, int mpsafe)">callout_init</a> <code>sys/kern/kern_timeout.c</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../kern/kern_malloc.c.p2.html#fn-643" data-pop="void * (malloc)(size_t size, struct malloc_type *mtp, int flags)">malloc</a> <code>sys/kern/kern_malloc.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-661">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_debounce_init</h3>
+          <div class="function-sig"><code>static int mv_gpio_debounce_init(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, int pin)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L661">line 661</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Initialise debounce state for a pin when its interrupt event is first created. It samples the raw input level, sets the polarity so the opposite edge triggers, and seeds the per-pin counter with the number of polling intervals corresponding to the configured low-to-high or high-to-low debounce window. The accepted state cache is seeded with the current raw level so that the first comparison is against reality. Requires the spin mutex.</p><p>(see above)</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L110"><code>sys/arm/mv/gpio.c:110</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="gpio.c.html#fn-405" data-pop="int mv_gpio_setup_intrhandler(device_t dev, const char *name, driver_filter_t *filt, void (*hand)(void *), void *arg, int pin, int flags, void **cookiep)">mv_gpio_setup_intrhandler</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="gpio.c.html#fn-785" data-pop="static void mv_gpio_debounced_state_set(device_t dev, int pin, uint8_t new_state)">mv_gpio_debounced_state_set</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-937" data-pop="static void mv_gpio_polarity(device_t dev, uint32_t pin, uint8_t enable, uint8_t toggle)">mv_gpio_polarity</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-1013" data-pop="static uint32_t mv_gpio_value_get(device_t dev, uint32_t pin, uint8_t exclude_polar)">mv_gpio_value_get</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-687">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_debounce_start</h3>
+          <div class="function-sig"><code>static void mv_gpio_debounce_start(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, int pin)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L687">line 687</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Start debouncing a pin after an interrupt. If no callout exists, or one is already pending or active, the interrupt is simply acknowledged and the sample dropped, since an in-flight timer will re-read the pin anyway. Otherwise a fresh per-pin descriptor is allocated and the callout is armed for <a class="ref sym-ref" href="gpio.c.html#L71" title="DEBOUNCE_CHECK_TICKS" data-pop="macro DEBOUNCE_CHECK_TICKS&#10;sys/arm/mv/gpio.c:71&#10;#define DEBOUNCE_CHECK_TICKS ((hz / 1000) * DEBOUNCE_CHECK_MS)">DEBOUNCE_CHECK_TICKS</a>. Note that this allocation uses <a class="ref sym-ref" href="../../sys/malloc.h.html#L53" title="M_WAITOK" data-pop="macro M_WAITOK&#10;sys/sys/malloc.h:53&#10;#define M_WAITOK 0x0002 /* ok to block */">M_WAITOK</a> while the caller holds the spin mutex, which malloc(9) explicitly forbids; <a class="ref sym-ref" href="../../sys/malloc.h.html#L52" title="M_NOWAIT" data-pop="macro M_NOWAIT&#10;sys/sys/malloc.h:52&#10;#define M_NOWAIT 0x0001 /* do not block */">M_NOWAIT</a> would be the consistent choice here.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L111"><code>sys/arm/mv/gpio.c:111</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="gpio.c.html#fn-498" data-pop="static void mv_gpio_exec_intr_handlers(device_t dev, uint32_t status, int high)">mv_gpio_exec_intr_handlers</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../../../stand/kshim/bsd_kernel.c.html#fn-538" data-pop="int callout_pending(struct callout *c)">callout_pending</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../../../stand/kshim/bsd_kernel.c.html#fn-497" data-pop="void callout_reset(struct callout *c, int to_ticks, void (*func) (void *), void *arg)">callout_reset</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../../kern/kern_timeout.c.p2.html#fn-956" data-pop="int callout_reset_sbt_on(struct callout *c, sbintime_t sbt, sbintime_t prec, callout_func_t *ftn, void *arg, int cpu, int flags)">callout_reset_sbt_on</a> <code>sys/kern/kern_timeout.c</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../kern/kern_malloc.c.p2.html#fn-643" data-pop="void * (malloc)(size_t size, struct malloc_type *mtp, int flags)">malloc</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="gpio.c.html#fn-997" data-pop="static void mv_gpio_int_ack(struct mv_gpio_pindev *s)">mv_gpio_int_ack</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-721">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_debounce</h3>
+          <div class="function-sig"><code>static void mv_gpio_debounce(void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L721">line 721</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Debounce callout handler, running in callout thread context with the MPSAFE flag set, so it takes sc-&gt;mutex itself. It compares the raw input level with the last accepted level: if they agree the counter is reset and the timer re-armed; if they disagree the counter is decremented and the timer re-armed until it reaches zero, at which point the new level is accepted, an interrupt is dispatched if the polarity and configuration say the transition is interesting, the polarity bit is flipped for the next edge, the descriptor is freed and the callout deactivated. The counter is per pin and is seeded by <a class="ref sym-ref" href="gpio.c.html#fn-661" title="mv_gpio_debounce_init" data-pop="function mv_gpio_debounce_init&#10;sys/arm/mv/gpio.c:661&#10;static int mv_gpio_debounce_init(device_t dev, int pin)">mv_gpio_debounce_init</a>().</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L112"><code>sys/arm/mv/gpio.c:112</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">12</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../stand/kshim/bsd_kernel.c.html#fn-497" data-pop="void callout_reset(struct callout *c, int to_ticks, void (*func) (void *), void *arg)">callout_reset</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../../kern/kern_timeout.c.p2.html#fn-956" data-pop="int callout_reset_sbt_on(struct callout *c, sbintime_t sbt, sbintime_t prec, callout_func_t *ftn, void *arg, int cpu, int flags)">callout_reset_sbt_on</a> <code>sys/kern/kern_timeout.c</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../kern/kern_malloc.c.p2.html#fn-958" data-pop="void free(void *addr, struct malloc_type *mtp)">free</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="gpio.c.html#fn-806" data-pop="static uint32_t mv_gpio_debounced_state_get(device_t dev, int pin)">mv_gpio_debounced_state_get</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-785" data-pop="static void mv_gpio_debounced_state_set(device_t dev, int pin, uint8_t new_state)">mv_gpio_debounced_state_set</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-524" data-pop="static void mv_gpio_intr_handler(device_t dev, int pin)">mv_gpio_intr_handler</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-937" data-pop="static void mv_gpio_polarity(device_t dev, uint32_t pin, uint8_t enable, uint8_t toggle)">mv_gpio_polarity</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-1013" data-pop="static uint32_t mv_gpio_value_get(device_t dev, uint32_t pin, uint8_t exclude_polar)">mv_gpio_value_get</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="../../riscv/riscv/machdep.c.html#fn-240" data-pop="void spinlock_enter(void)">spinlock_enter</a> <code>sys/riscv/riscv/machdep.c</code></li><li><a href="../../riscv/riscv/machdep.c.html#fn-256" data-pop="void spinlock_exit(void)">spinlock_exit</a> <code>sys/riscv/riscv/machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-785">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_debounced_state_set</h3>
+          <div class="function-sig"><code>static void mv_gpio_debounced_state_set(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, int pin, uint8_t new_state)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L785">line 785</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Set or clear one bit of the accepted-state cache. Pins 0-31 live in debounced_state_lo and pins 32 and above in debounced_state_hi, which is why the pin number is reduced by <a class="ref sym-ref" href="gpio.c.html#L61" title="GPIO_PINS_PER_REG" data-pop="macro GPIO_PINS_PER_REG&#10;sys/arm/mv/gpio.c:61&#10;#define GPIO_PINS_PER_REG 32">GPIO_PINS_PER_REG</a> for the high word. Requires the spin mutex.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L113"><code>sys/arm/mv/gpio.c:113</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="gpio.c.html#fn-721" data-pop="static void mv_gpio_debounce(void *arg)">mv_gpio_debounce</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-661" data-pop="static int mv_gpio_debounce_init(device_t dev, int pin)">mv_gpio_debounce_init</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-806">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_debounced_state_get</h3>
+          <div class="function-sig"><code>static uint32_t mv_gpio_debounced_state_get(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, int pin)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L806">line 806</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Read one bit of the accepted-state cache, returning the masked bit rather than a normalised 0 or 1; callers therefore test the result for non-zero. Uses the same low/high word split as <a class="ref sym-ref" href="gpio.c.html#fn-785" title="mv_gpio_debounced_state_set" data-pop="function mv_gpio_debounced_state_set&#10;sys/arm/mv/gpio.c:785&#10;static void mv_gpio_debounced_state_set(device_t dev, int pin, uint8_t new_state)">mv_gpio_debounced_state_set</a>().</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L114"><code>sys/arm/mv/gpio.c:114</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="gpio.c.html#fn-721" data-pop="static void mv_gpio_debounce(void *arg)">mv_gpio_debounce</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-838" data-pop="uint8_t mv_gpio_in(device_t dev, uint32_t pin)">mv_gpio_in</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-824">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_out</h3>
+          <div class="function-sig"><code>void mv_gpio_out(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, uint32_t pin, uint8_t val, uint8_t enable)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L824">line 824</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Exported helper that drives a pin: set the output value and then the output-enable state, both under the spin mutex so the pin never briefly drives an undefined level. Other Marvell SoC code uses this instead of the gpio(9) protocol when it already knows the pin number.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L140"><code>sys/arm/mv/gpio.c:140</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="gpio.c.html#fn-901" data-pop="static void mv_gpio_out_en(device_t dev, uint32_t pin, uint8_t enable)">mv_gpio_out_en</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-1035" data-pop="static void mv_gpio_value_set(device_t dev, uint32_t pin, uint8_t val)">mv_gpio_value_set</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="../../riscv/riscv/machdep.c.html#fn-240" data-pop="void spinlock_enter(void)">spinlock_enter</a> <code>sys/riscv/riscv/machdep.c</code></li><li><a href="../../riscv/riscv/machdep.c.html#fn-256" data-pop="void spinlock_exit(void)">spinlock_exit</a> <code>sys/riscv/riscv/machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-838">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_in</h3>
+          <div class="function-sig"><code>uint8_t mv_gpio_in(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, uint32_t pin)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L838">line 838</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Exported helper that reads a pin, returning the logical level rather than the raw register bit. Debounced pins report the accepted state, double-edge pins report the raw level with polarity applied, and all other pins report the raw level. Requires the spin mutex, which its callers hold.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L141"><code>sys/arm/mv/gpio.c:141</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="gpio.c.html#fn-1154" data-pop="static int mv_gpio_pin_get(device_t dev, uint32_t pin, unsigned int *value)">mv_gpio_pin_get</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-1171" data-pop="static int mv_gpio_pin_toggle(device_t dev, uint32_t pin)">mv_gpio_pin_toggle</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="gpio.c.html#fn-806" data-pop="static uint32_t mv_gpio_debounced_state_get(device_t dev, int pin)">mv_gpio_debounced_state_get</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-1013" data-pop="static uint32_t mv_gpio_value_get(device_t dev, uint32_t pin, uint8_t exclude_polar)">mv_gpio_value_get</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-863">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_reg_read</h3>
+          <div class="function-sig"><code>static uint32_t mv_gpio_reg_read(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, uint32_t <a class="ref sym-ref" href="../include/reg.h.html#L7" title="reg" data-pop="struct reg&#10;sys/arm/include/reg.h:7&#10;struct reg { ... }&#10;Layout: sizeof 68 B, align 4, 5 fields">reg</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L863">line 863</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Read a 32-bit controller register. Every access adds sc-&gt;offset, the displacement from the device tree offset property, to the register index defined in <a class="ref file-ref" href="mvreg.h.html">arm/mv/mvreg.h</a>.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L118"><code>sys/arm/mv/gpio.c:118</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">5</span></div>
+          <ul><li><a href="gpio.c.html#fn-356" data-pop="static int mv_gpio_intr(device_t dev, void *arg)">mv_gpio_intr</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-937" data-pop="static void mv_gpio_polarity(device_t dev, uint32_t pin, uint8_t enable, uint8_t toggle)">mv_gpio_polarity</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-891" data-pop="static void mv_gpio_reg_clear(device_t dev, uint32_t reg, uint32_t pin)">mv_gpio_reg_clear</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-881" data-pop="static void mv_gpio_reg_set(device_t dev, uint32_t reg, uint32_t pin)">mv_gpio_reg_set</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-1013" data-pop="static uint32_t mv_gpio_value_get(device_t dev, uint32_t pin, uint8_t exclude_polar)">mv_gpio_value_get</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../../stand/kshim/bsd_busspace.c.html#fn-144" data-pop="uint32_t bus_space_read_4(bus_space_tag_t t, bus_space_handle_t h, bus_size_t offset)">bus_space_read_4</a> <code>stand/kshim/bsd_busspace.c</code></li><li><a href="../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-872">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_reg_write</h3>
+          <div class="function-sig"><code>static void mv_gpio_reg_write(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, uint32_t <a class="ref sym-ref" href="../include/reg.h.html#L7" title="reg" data-pop="struct reg&#10;sys/arm/include/reg.h:7&#10;struct reg { ... }&#10;Layout: sizeof 68 B, align 4, 5 fields">reg</a>, uint32_t val)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L872">line 872</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Write a 32-bit controller register, applying sc-&gt;offset in the same way as <a class="ref sym-ref" href="gpio.c.html#fn-863" title="mv_gpio_reg_read" data-pop="function mv_gpio_reg_read&#10;sys/arm/mv/gpio.c:863&#10;static uint32_t mv_gpio_reg_read(device_t dev, uint32_t reg)">mv_gpio_reg_read</a>().</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L119"><code>sys/arm/mv/gpio.c:119</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="gpio.c.html#fn-891" data-pop="static void mv_gpio_reg_clear(device_t dev, uint32_t reg, uint32_t pin)">mv_gpio_reg_clear</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-881" data-pop="static void mv_gpio_reg_set(device_t dev, uint32_t reg, uint32_t pin)">mv_gpio_reg_set</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../stand/kshim/bsd_busspace.c.html#fn-125" data-pop="void bus_space_write_4(bus_space_tag_t t, bus_space_handle_t h, bus_size_t offset, uint32_t data)">bus_space_write_4</a> <code>stand/kshim/bsd_busspace.c</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-881">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_reg_set</h3>
+          <div class="function-sig"><code>static void mv_gpio_reg_set(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, uint32_t <a class="ref sym-ref" href="../include/reg.h.html#L7" title="reg" data-pop="struct reg&#10;sys/arm/include/reg.h:7&#10;struct reg { ... }&#10;Layout: sizeof 68 B, align 4, 5 fields">reg</a>, uint32_t pin)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L881">line 881</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Set the bit for pin in reg by read-modify-write. These helpers are not atomic with respect to other pins, which is why every caller holds sc-&gt;mutex across the whole operation.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L120"><code>sys/arm/mv/gpio.c:120</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">6</span></div>
+          <ul><li><a href="gpio.c.html#fn-919" data-pop="static void mv_gpio_blink(device_t dev, uint32_t pin, uint8_t enable)">mv_gpio_blink</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-979" data-pop="static void mv_gpio_edge(device_t dev, uint32_t pin, uint8_t enable)">mv_gpio_edge</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-961" data-pop="static void mv_gpio_level(device_t dev, uint32_t pin, uint8_t enable)">mv_gpio_level</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-901" data-pop="static void mv_gpio_out_en(device_t dev, uint32_t pin, uint8_t enable)">mv_gpio_out_en</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-937" data-pop="static void mv_gpio_polarity(device_t dev, uint32_t pin, uint8_t enable, uint8_t toggle)">mv_gpio_polarity</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-1035" data-pop="static void mv_gpio_value_set(device_t dev, uint32_t pin, uint8_t val)">mv_gpio_value_set</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="gpio.c.html#fn-863" data-pop="static uint32_t mv_gpio_reg_read(device_t dev, uint32_t reg)">mv_gpio_reg_read</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-872" data-pop="static void mv_gpio_reg_write(device_t dev, uint32_t reg, uint32_t val)">mv_gpio_reg_write</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-891">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_reg_clear</h3>
+          <div class="function-sig"><code>static void mv_gpio_reg_clear(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, uint32_t <a class="ref sym-ref" href="../include/reg.h.html#L7" title="reg" data-pop="struct reg&#10;sys/arm/include/reg.h:7&#10;struct reg { ... }&#10;Layout: sizeof 68 B, align 4, 5 fields">reg</a>, uint32_t pin)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L891">line 891</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Clear the bit for pin in reg by read-modify-write; the complement of <a class="ref sym-ref" href="gpio.c.html#fn-881" title="mv_gpio_reg_set" data-pop="function mv_gpio_reg_set&#10;sys/arm/mv/gpio.c:881&#10;static void mv_gpio_reg_set(device_t dev, uint32_t reg, uint32_t pin)">mv_gpio_reg_set</a>().</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L121"><code>sys/arm/mv/gpio.c:121</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">7</span></div>
+          <ul><li><a href="gpio.c.html#fn-919" data-pop="static void mv_gpio_blink(device_t dev, uint32_t pin, uint8_t enable)">mv_gpio_blink</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-979" data-pop="static void mv_gpio_edge(device_t dev, uint32_t pin, uint8_t enable)">mv_gpio_edge</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-997" data-pop="static void mv_gpio_int_ack(struct mv_gpio_pindev *s)">mv_gpio_int_ack</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-961" data-pop="static void mv_gpio_level(device_t dev, uint32_t pin, uint8_t enable)">mv_gpio_level</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-901" data-pop="static void mv_gpio_out_en(device_t dev, uint32_t pin, uint8_t enable)">mv_gpio_out_en</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-937" data-pop="static void mv_gpio_polarity(device_t dev, uint32_t pin, uint8_t enable, uint8_t toggle)">mv_gpio_polarity</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-1035" data-pop="static void mv_gpio_value_set(device_t dev, uint32_t pin, uint8_t val)">mv_gpio_value_set</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="gpio.c.html#fn-863" data-pop="static uint32_t mv_gpio_reg_read(device_t dev, uint32_t reg)">mv_gpio_reg_read</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-872" data-pop="static void mv_gpio_reg_write(device_t dev, uint32_t reg, uint32_t val)">mv_gpio_reg_write</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-901">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_out_en</h3>
+          <div class="function-sig"><code>static void mv_gpio_out_en(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, uint32_t pin, uint8_t enable)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L901">line 901</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Enable or disable the output driver for a pin. The logic is inverted with respect to the enable argument because <a class="ref sym-ref" href="mvreg.h.html#L216" title="GPIO_DATA_OUT_EN_CTRL" data-pop="macro GPIO_DATA_OUT_EN_CTRL&#10;sys/arm/mv/mvreg.h:216&#10;#define GPIO_DATA_OUT_EN_CTRL 0x04">GPIO_DATA_OUT_EN_CTRL</a> is active-low: clearing the bit enables the output and setting it puts the pin in input mode.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L127"><code>sys/arm/mv/gpio.c:127</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="gpio.c.html#fn-545" data-pop="int mv_gpio_configure(device_t dev, uint32_t pin, uint32_t flags, uint32_t mask)">mv_gpio_configure</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-824" data-pop="void mv_gpio_out(device_t dev, uint32_t pin, uint8_t val, uint8_t enable)">mv_gpio_out</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="gpio.c.html#fn-891" data-pop="static void mv_gpio_reg_clear(device_t dev, uint32_t reg, uint32_t pin)">mv_gpio_reg_clear</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-881" data-pop="static void mv_gpio_reg_set(device_t dev, uint32_t reg, uint32_t pin)">mv_gpio_reg_set</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-919">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_blink</h3>
+          <div class="function-sig"><code>static void mv_gpio_blink(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, uint32_t pin, uint8_t enable)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L919">line 919</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Enable or disable hardware blinking for a pin by setting or clearing its bit in <a class="ref sym-ref" href="mvreg.h.html#L217" title="GPIO_BLINK_EN" data-pop="macro GPIO_BLINK_EN&#10;sys/arm/mv/mvreg.h:217&#10;#define GPIO_BLINK_EN 0x08">GPIO_BLINK_EN</a>. The controller, not the driver, generates the blink waveform once this bit is set.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L123"><code>sys/arm/mv/gpio.c:123</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="gpio.c.html#fn-545" data-pop="int mv_gpio_configure(device_t dev, uint32_t pin, uint32_t flags, uint32_t mask)">mv_gpio_configure</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="gpio.c.html#fn-891" data-pop="static void mv_gpio_reg_clear(device_t dev, uint32_t reg, uint32_t pin)">mv_gpio_reg_clear</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-881" data-pop="static void mv_gpio_reg_set(device_t dev, uint32_t reg, uint32_t pin)">mv_gpio_reg_set</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-937">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_polarity</h3>
+          <div class="function-sig"><code>static void mv_gpio_polarity(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, uint32_t pin, uint8_t enable, uint8_t toggle)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L937">line 937</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Program the input polarity bit for a pin in <a class="ref sym-ref" href="mvreg.h.html#L218" title="GPIO_DATA_IN_POLAR" data-pop="macro GPIO_DATA_IN_POLAR&#10;sys/arm/mv/mvreg.h:218&#10;#define GPIO_DATA_IN_POLAR 0x0c">GPIO_DATA_IN_POLAR</a>. With toggle set the current bit is inverted instead of assigned, which is how double-edge detection arranges to see the opposite edge next; otherwise enable selects the bit directly.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L124"><code>sys/arm/mv/gpio.c:124</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">5</span></div>
+          <ul><li><a href="gpio.c.html#fn-545" data-pop="int mv_gpio_configure(device_t dev, uint32_t pin, uint32_t flags, uint32_t mask)">mv_gpio_configure</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-721" data-pop="static void mv_gpio_debounce(void *arg)">mv_gpio_debounce</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-661" data-pop="static int mv_gpio_debounce_init(device_t dev, int pin)">mv_gpio_debounce_init</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-601" data-pop="static void mv_gpio_double_edge_init(device_t dev, int pin)">mv_gpio_double_edge_init</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-498" data-pop="static void mv_gpio_exec_intr_handlers(device_t dev, uint32_t status, int high)">mv_gpio_exec_intr_handlers</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="gpio.c.html#fn-891" data-pop="static void mv_gpio_reg_clear(device_t dev, uint32_t reg, uint32_t pin)">mv_gpio_reg_clear</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-863" data-pop="static uint32_t mv_gpio_reg_read(device_t dev, uint32_t reg)">mv_gpio_reg_read</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-881" data-pop="static void mv_gpio_reg_set(device_t dev, uint32_t reg, uint32_t pin)">mv_gpio_reg_set</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-961">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_level</h3>
+          <div class="function-sig"><code>static void mv_gpio_level(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, uint32_t pin, uint8_t enable)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L961">line 961</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Enable or disable level-sensitive interrupt detection for a pin by setting or clearing its bit in <a class="ref sym-ref" href="mvreg.h.html#L222" title="GPIO_INT_LEV_MASK" data-pop="macro GPIO_INT_LEV_MASK&#10;sys/arm/mv/mvreg.h:222&#10;#define GPIO_INT_LEV_MASK 0x1c">GPIO_INT_LEV_MASK</a>. Used by <a class="ref sym-ref" href="gpio.c.html#fn-446" title="mv_gpio_intr_mask" data-pop="function mv_gpio_intr_mask&#10;sys/arm/mv/gpio.c:446&#10;static void mv_gpio_intr_mask(struct mv_gpio_pindev *s)">mv_gpio_intr_mask</a>() and <a class="ref sym-ref" href="gpio.c.html#fn-476" title="mv_gpio_intr_unmask" data-pop="function mv_gpio_intr_unmask&#10;sys/arm/mv/gpio.c:476&#10;static void mv_gpio_intr_unmask(struct mv_gpio_pindev *s)">mv_gpio_intr_unmask</a>() for pins not configured for edge detection.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L125"><code>sys/arm/mv/gpio.c:125</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="gpio.c.html#fn-446" data-pop="static void mv_gpio_intr_mask(struct mv_gpio_pindev *s)">mv_gpio_intr_mask</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-476" data-pop="static void mv_gpio_intr_unmask(struct mv_gpio_pindev *s)">mv_gpio_intr_unmask</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="gpio.c.html#fn-891" data-pop="static void mv_gpio_reg_clear(device_t dev, uint32_t reg, uint32_t pin)">mv_gpio_reg_clear</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-881" data-pop="static void mv_gpio_reg_set(device_t dev, uint32_t reg, uint32_t pin)">mv_gpio_reg_set</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-979">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_edge</h3>
+          <div class="function-sig"><code>static void mv_gpio_edge(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, uint32_t pin, uint8_t enable)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L979">line 979</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Enable or disable edge-sensitive interrupt detection for a pin by setting or clearing its bit in <a class="ref sym-ref" href="mvreg.h.html#L221" title="GPIO_INT_EDGE_MASK" data-pop="macro GPIO_INT_EDGE_MASK&#10;sys/arm/mv/mvreg.h:221&#10;#define GPIO_INT_EDGE_MASK 0x18">GPIO_INT_EDGE_MASK</a>.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L126"><code>sys/arm/mv/gpio.c:126</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="gpio.c.html#fn-446" data-pop="static void mv_gpio_intr_mask(struct mv_gpio_pindev *s)">mv_gpio_intr_mask</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-476" data-pop="static void mv_gpio_intr_unmask(struct mv_gpio_pindev *s)">mv_gpio_intr_unmask</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="gpio.c.html#fn-891" data-pop="static void mv_gpio_reg_clear(device_t dev, uint32_t reg, uint32_t pin)">mv_gpio_reg_clear</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-881" data-pop="static void mv_gpio_reg_set(device_t dev, uint32_t reg, uint32_t pin)">mv_gpio_reg_set</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-997">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_int_ack</h3>
+          <div class="function-sig"><code>static void mv_gpio_int_ack(struct <a class="ref sym-ref" href="gpio.c.html#L97" title="mv_gpio_pindev" data-pop="struct mv_gpio_pindev&#10;sys/arm/mv/gpio.c:97&#10;struct mv_gpio_pindev { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">mv_gpio_pindev</a> *s)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L997">line 997</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Acknowledge a pending interrupt for one pin by clearing its bit in <a class="ref sym-ref" href="mvreg.h.html#L220" title="GPIO_INT_CAUSE" data-pop="macro GPIO_INT_CAUSE&#10;sys/arm/mv/mvreg.h:220&#10;#define GPIO_INT_CAUSE 0x14">GPIO_INT_CAUSE</a>. Called both from <a class="ref sym-ref" href="gpio.c.html#fn-446" title="mv_gpio_intr_mask" data-pop="function mv_gpio_intr_mask&#10;sys/arm/mv/gpio.c:446&#10;static void mv_gpio_intr_mask(struct mv_gpio_pindev *s)">mv_gpio_intr_mask</a>() before scheduling the interrupt thread and from <a class="ref sym-ref" href="gpio.c.html#fn-687" title="mv_gpio_debounce_start" data-pop="function mv_gpio_debounce_start&#10;sys/arm/mv/gpio.c:687&#10;static void mv_gpio_debounce_start(device_t dev, int pin)">mv_gpio_debounce_start</a>() when a debounce sample is dropped, so that a discarded event does not leave the line asserted.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L128"><code>sys/arm/mv/gpio.c:128</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="gpio.c.html#L432"><code>sys/arm/mv/gpio.c:432</code> · mv_gpio_setup_intrhandler()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="gpio.c.html#fn-687" data-pop="static void mv_gpio_debounce_start(device_t dev, int pin)">mv_gpio_debounce_start</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-446" data-pop="static void mv_gpio_intr_mask(struct mv_gpio_pindev *s)">mv_gpio_intr_mask</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="gpio.c.html#fn-891" data-pop="static void mv_gpio_reg_clear(device_t dev, uint32_t reg, uint32_t pin)">mv_gpio_reg_clear</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1013">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_value_get</h3>
+          <div class="function-sig"><code>static uint32_t mv_gpio_value_get(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, uint32_t pin, uint8_t exclude_polar)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1013">line 1013</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Read the input level of a pin from <a class="ref sym-ref" href="mvreg.h.html#L219" title="GPIO_DATA_IN" data-pop="macro GPIO_DATA_IN&#10;sys/arm/mv/mvreg.h:219&#10;#define GPIO_DATA_IN 0x10">GPIO_DATA_IN</a>. With <a class="ref sym-ref" href="gpio.c.html#L1013" title="exclude_polar" data-pop="variable exclude_polar&#10;sys/arm/mv/gpio.c:1013&#10;uint8_t exclude_polar">exclude_polar</a> set the raw bit is XOR-ed with the corresponding polarity bit, which yields the logical level independent of how the pin is currently configured to trigger; without it the raw register bit is returned. Out-of-range pins read as 0.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L130"><code>sys/arm/mv/gpio.c:130</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">4</span></div>
+          <ul><li><a href="gpio.c.html#fn-721" data-pop="static void mv_gpio_debounce(void *arg)">mv_gpio_debounce</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-661" data-pop="static int mv_gpio_debounce_init(device_t dev, int pin)">mv_gpio_debounce_init</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-601" data-pop="static void mv_gpio_double_edge_init(device_t dev, int pin)">mv_gpio_double_edge_init</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-838" data-pop="uint8_t mv_gpio_in(device_t dev, uint32_t pin)">mv_gpio_in</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="gpio.c.html#fn-863" data-pop="static uint32_t mv_gpio_reg_read(device_t dev, uint32_t reg)">mv_gpio_reg_read</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1035">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_value_set</h3>
+          <div class="function-sig"><code>static void mv_gpio_value_set(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, uint32_t pin, uint8_t val)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1035">line 1035</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Set the output latch bit for a pin in <a class="ref sym-ref" href="mvreg.h.html#L215" title="GPIO_DATA_OUT" data-pop="macro GPIO_DATA_OUT&#10;sys/arm/mv/mvreg.h:215&#10;#define GPIO_DATA_OUT 0x00">GPIO_DATA_OUT</a>. Requires the spin mutex, since it is a read-modify-write on a register shared by all pins.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L129"><code>sys/arm/mv/gpio.c:129</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">4</span></div>
+          <ul><li><a href="gpio.c.html#fn-545" data-pop="int mv_gpio_configure(device_t dev, uint32_t pin, uint32_t flags, uint32_t mask)">mv_gpio_configure</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-824" data-pop="void mv_gpio_out(device_t dev, uint32_t pin, uint8_t val, uint8_t enable)">mv_gpio_out</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-1140" data-pop="static int mv_gpio_pin_set(device_t dev, uint32_t pin, unsigned int value)">mv_gpio_pin_set</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-1171" data-pop="static int mv_gpio_pin_toggle(device_t dev, uint32_t pin)">mv_gpio_pin_toggle</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="gpio.c.html#fn-891" data-pop="static void mv_gpio_reg_clear(device_t dev, uint32_t reg, uint32_t pin)">mv_gpio_reg_clear</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-881" data-pop="static void mv_gpio_reg_set(device_t dev, uint32_t reg, uint32_t pin)">mv_gpio_reg_set</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1059">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_pin_max</h3>
+          <div class="function-sig"><code>static int mv_gpio_pin_max(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, int *maxpin)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1059">line 1059</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>gpio_pin_max: report the number of pins this controller provides, taken from the pin-count or ngpios device tree property clamped to <a class="ref sym-ref" href="mvreg.h.html#L225" title="MV_GPIO_MAX_NPINS" data-pop="macro MV_GPIO_MAX_NPINS&#10;sys/arm/mv/mvreg.h:225&#10;#define MV_GPIO_MAX_NPINS 64">MV_GPIO_MAX_NPINS</a>.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L147"><code>sys/arm/mv/gpio.c:147</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1072">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_pin_getcaps</h3>
+          <div class="function-sig"><code>static int mv_gpio_pin_getcaps(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, uint32_t pin, uint32_t *caps)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1072">line 1072</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="../../dev/gpio/gpiobus.c.html#fn-187" title="gpio_pin_getcaps" data-pop="function gpio_pin_getcaps&#10;sys/dev/gpio/gpiobus.c:187&#10;int gpio_pin_getcaps(gpio_pin_t pin, uint32_t *caps)">gpio_pin_getcaps</a>: report the capability mask for a pin. Every pin is given the same <a class="ref sym-ref" href="gpio.c.html#L62" title="GPIO_GENERIC_CAP" data-pop="macro GPIO_GENERIC_CAP&#10;sys/arm/mv/gpio.c:62&#10;#define GPIO_GENERIC_CAP (GPIO_PIN_INPUT | GPIO_PIN_OUTPUT | \">GPIO_GENERIC_CAP</a> at attach, so this always returns the same value; the lock is taken for consistency with the flag accessors.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L148"><code>sys/arm/mv/gpio.c:148</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../riscv/riscv/machdep.c.html#fn-240" data-pop="void spinlock_enter(void)">spinlock_enter</a> <code>sys/riscv/riscv/machdep.c</code></li><li><a href="../../riscv/riscv/machdep.c.html#fn-256" data-pop="void spinlock_exit(void)">spinlock_exit</a> <code>sys/riscv/riscv/machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1089">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_pin_getflags</h3>
+          <div class="function-sig"><code>static int mv_gpio_pin_getflags(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, uint32_t pin, uint32_t *flags)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1089">line 1089</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>gpio_pin_getflags: return the currently programmed software flags for a pin, which record the driver's view of direction, polarity, blink and debounce configuration rather than raw register state.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L149"><code>sys/arm/mv/gpio.c:149</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../riscv/riscv/machdep.c.html#fn-240" data-pop="void spinlock_enter(void)">spinlock_enter</a> <code>sys/riscv/riscv/machdep.c</code></li><li><a href="../../riscv/riscv/machdep.c.html#fn-256" data-pop="void spinlock_exit(void)">spinlock_exit</a> <code>sys/riscv/riscv/machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1106">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_pin_getname</h3>
+          <div class="function-sig"><code>static int mv_gpio_pin_getname(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, uint32_t pin, char *name)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1106">line 1106</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>gpio_pin_getname: copy the pin name into the caller's GPIOMAXNAME-byte buffer. The names in gpio_setup[] are never populated by this driver, so callers see the zeroed array unless something else fills them in.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L150"><code>sys/arm/mv/gpio.c:150</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../amd64/amd64/machdep.c.p4.html#fn-2077" data-pop="void * memcpy(void * _Nonnull dst, const void * _Nonnull src, size_t len)">memcpy</a> <code>sys/amd64/amd64/machdep.c</code></li><li><a href="../../riscv/riscv/machdep.c.html#fn-240" data-pop="void spinlock_enter(void)">spinlock_enter</a> <code>sys/riscv/riscv/machdep.c</code></li><li><a href="../../riscv/riscv/machdep.c.html#fn-256" data-pop="void spinlock_exit(void)">spinlock_exit</a> <code>sys/riscv/riscv/machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1123">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_pin_setflags</h3>
+          <div class="function-sig"><code>static int mv_gpio_pin_setflags(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, uint32_t pin, uint32_t flags)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1123">line 1123</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="../../dev/gpio/gpiobus.c.html#fn-270" title="gpio_pin_setflags" data-pop="function gpio_pin_setflags&#10;sys/dev/gpio/gpiobus.c:270&#10;int gpio_pin_setflags(gpio_pin_t pin, uint32_t flags)">gpio_pin_setflags</a>: validate the request against the pin capabilities and then delegate to <a class="ref sym-ref" href="gpio.c.html#fn-545" title="mv_gpio_configure" data-pop="function mv_gpio_configure&#10;sys/arm/mv/gpio.c:545&#10;int mv_gpio_configure(device_t dev, uint32_t pin, uint32_t flags, uint32_t mask)">mv_gpio_configure</a>() with mask set to ~0, meaning every bit of flags is applied. This is the entry point used by consumers that go through the GPIO protocol rather than the exported <a class="ref sym-ref" href="gpio.c.html#fn-545" title="mv_gpio_configure" data-pop="function mv_gpio_configure&#10;sys/arm/mv/gpio.c:545&#10;int mv_gpio_configure(device_t dev, uint32_t pin, uint32_t flags, uint32_t mask)">mv_gpio_configure</a>() API.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L151"><code>sys/arm/mv/gpio.c:151</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="gpio.c.html#fn-545" data-pop="int mv_gpio_configure(device_t dev, uint32_t pin, uint32_t flags, uint32_t mask)">mv_gpio_configure</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1140">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_pin_set</h3>
+          <div class="function-sig"><code>static int mv_gpio_pin_set(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, uint32_t pin, unsigned int value)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1140">line 1140</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>gpio_pin_set: drive the output latch for a pin to value. It does not check that the pin is configured as an output, so a caller that sets a value on an input pin changes the latch that will be driven if the direction is later changed.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L152"><code>sys/arm/mv/gpio.c:152</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="gpio.c.html#fn-1035" data-pop="static void mv_gpio_value_set(device_t dev, uint32_t pin, uint8_t val)">mv_gpio_value_set</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="../../riscv/riscv/machdep.c.html#fn-240" data-pop="void spinlock_enter(void)">spinlock_enter</a> <code>sys/riscv/riscv/machdep.c</code></li><li><a href="../../riscv/riscv/machdep.c.html#fn-256" data-pop="void spinlock_exit(void)">spinlock_exit</a> <code>sys/riscv/riscv/machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1154">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_pin_get</h3>
+          <div class="function-sig"><code>static int mv_gpio_pin_get(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, uint32_t pin, unsigned int *value)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1154">line 1154</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>gpio_pin_get: read a pin through <a class="ref sym-ref" href="gpio.c.html#fn-838" title="mv_gpio_in" data-pop="function mv_gpio_in&#10;sys/arm/mv/gpio.c:838&#10;uint8_t mv_gpio_in(device_t dev, uint32_t pin)">mv_gpio_in</a>(), so the returned value honours debouncing and polarity configuration rather than being the raw register bit.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L153"><code>sys/arm/mv/gpio.c:153</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="gpio.c.html#fn-838" data-pop="uint8_t mv_gpio_in(device_t dev, uint32_t pin)">mv_gpio_in</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="../../riscv/riscv/machdep.c.html#fn-240" data-pop="void spinlock_enter(void)">spinlock_enter</a> <code>sys/riscv/riscv/machdep.c</code></li><li><a href="../../riscv/riscv/machdep.c.html#fn-256" data-pop="void spinlock_exit(void)">spinlock_exit</a> <code>sys/riscv/riscv/machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1171">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_pin_toggle</h3>
+          <div class="function-sig"><code>static int mv_gpio_pin_toggle(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, uint32_t pin)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1171">line 1171</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>gpio_pin_toggle: invert the pin. It reads the current logical level with <a class="ref sym-ref" href="gpio.c.html#fn-838" title="mv_gpio_in" data-pop="function mv_gpio_in&#10;sys/arm/mv/gpio.c:838&#10;uint8_t mv_gpio_in(device_t dev, uint32_t pin)">mv_gpio_in</a>() and writes the complement to the output latch, so toggling a debounced or polarity-inverted pin operates on the logical level, not the raw one.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L154"><code>sys/arm/mv/gpio.c:154</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="gpio.c.html#fn-838" data-pop="uint8_t mv_gpio_in(device_t dev, uint32_t pin)">mv_gpio_in</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="gpio.c.html#fn-1035" data-pop="static void mv_gpio_value_set(device_t dev, uint32_t pin, uint8_t val)">mv_gpio_value_set</a> <code>sys/arm/mv/gpio.c</code></li><li><a href="../../riscv/riscv/machdep.c.html#fn-240" data-pop="void spinlock_enter(void)">spinlock_enter</a> <code>sys/riscv/riscv/machdep.c</code></li><li><a href="../../riscv/riscv/machdep.c.html#fn-256" data-pop="void spinlock_exit(void)">spinlock_exit</a> <code>sys/riscv/riscv/machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1188">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_get_bus</h3>
+          <div class="function-sig"><code>static <a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> mv_gpio_get_bus(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1188">line 1188</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>gpio_get_bus: return the gpiobus child created during attach. Consumers that obtain a <a class="ref sym-ref" href="../../dev/gpio/gpiobusvar.h.html#L102" title="gpio_pin_t" data-pop="typedef gpio_pin_t&#10;sys/dev/gpio/gpiobusvar.h:102&#10;typedef struct gpiobus_pin *gpio_pin_t;&#10;Canonical: struct gpiobus_pin * (sizeof 8 B, align 8 B)">gpio_pin_t</a> from this controller use it to reach the gpiobus that owns the pin.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L146"><code>sys/arm/mv/gpio.c:146</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1196">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mv_gpio_map_gpios</h3>
+          <div class="function-sig"><code>static int mv_gpio_map_gpios(<a class="ref sym-ref" href="../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> bus, <a class="ref sym-ref" href="../../dev/ofw/openfirm.h.html#L71" title="phandle_t" data-pop="typedef phandle_t&#10;sys/dev/ofw/openfirm.h:71&#10;typedef uint32_t phandle_t;&#10;Alias: phandle_t → uint32_t&#10;Canonical: unsigned int (sizeof 4 B, align 4 B)">phandle_t</a> dev, <a class="ref sym-ref" href="../../dev/ofw/openfirm.h.html#L71" title="phandle_t" data-pop="typedef phandle_t&#10;sys/dev/ofw/openfirm.h:71&#10;typedef uint32_t phandle_t;&#10;Alias: phandle_t → uint32_t&#10;Canonical: unsigned int (sizeof 4 B, align 4 B)">phandle_t</a> gparent, int gcells, <a class="ref sym-ref" href="../../dev/ofw/openfirm.h.html#L72" title="pcell_t" data-pop="typedef pcell_t&#10;sys/dev/ofw/openfirm.h:72&#10;typedef uint32_t pcell_t;&#10;Alias: pcell_t → uint32_t&#10;Canonical: unsigned int (sizeof 4 B, align 4 B)">pcell_t</a> *gpios, uint32_t *pin, uint32_t *flags)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1196">line 1196</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="../../dev/gpio/gpiobusvar.h.html#fn-131" title="gpio_map_gpios" data-pop="function gpio_map_gpios&#10;sys/dev/gpio/gpiobusvar.h:131&#10;static __inline int gpio_map_gpios(device_t bus, phandle_t dev, phandle_t gparent, int gcells, pcell_t *gpios, uint32_t *pin, uint32_t *flags)">gpio_map_gpios</a>: decode one entry of a consumer's gpios device tree property, which is a pair of cells holding the pin number and the flags to apply. The pin is validated, the outputs are filled in, and <a class="ref sym-ref" href="gpio.c.html#fn-545" title="mv_gpio_configure" data-pop="function mv_gpio_configure&#10;sys/arm/mv/gpio.c:545&#10;int mv_gpio_configure(device_t dev, uint32_t pin, uint32_t flags, uint32_t mask)">mv_gpio_configure</a>() is called with mask ~0 so the flags are applied in full. The return value of <a class="ref sym-ref" href="gpio.c.html#fn-545" title="mv_gpio_configure" data-pop="function mv_gpio_configure&#10;sys/arm/mv/gpio.c:545&#10;int mv_gpio_configure(device_t dev, uint32_t pin, uint32_t flags, uint32_t mask)">mv_gpio_configure</a>() is not checked, so a configuration failure is reported to the caller as success.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="gpio.c.html#L155"><code>sys/arm/mv/gpio.c:155</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="gpio.c.html#fn-545" data-pop="int mv_gpio_configure(device_t dev, uint32_t pin, uint32_t flags, uint32_t mask)">mv_gpio_configure</a> <code>sys/arm/mv/gpio.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

@@ -1,0 +1,79 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-109">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">icp_fini</h3>
+          <div class="function-sig"><code>void icp_fini(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L109">line 109</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Porting notes describing how the Illumos crypto layer differs here. Two items explain the shape of the code below: item (3), the removal of the Illumos kernel-module loading subsystem, which is why all provider initialization and destruction is funnelled through <a class="ref sym-ref" href="illumos-crypto.c.html#fn-120" title="icp_init" data-pop="function icp_init&#10;sys/contrib/openzfs/module/icp/illumos-crypto.c:120&#10;int __init icp_init(void)">icp_init</a>() and <a class="ref sym-ref" href="illumos-crypto.c.html#fn-109" title="icp_fini" data-pop="function icp_fini&#10;sys/contrib/openzfs/module/icp/illumos-crypto.c:109&#10;void icp_fini(void)">icp_fini</a>() in this file; and item (4), the addition of destructors, which is why <a class="ref sym-ref" href="illumos-crypto.c.html#fn-109" title="icp_fini" data-pop="function icp_fini&#10;sys/contrib/openzfs/module/icp/illumos-crypto.c:109&#10;void icp_fini(void)">icp_fini</a>() exists even though the Illumos layer was never unloaded. Item (5) accounts for the absence of CRYPTO_DATA_MBLK handling in the providers, item (6) for the cpuid-based amd64 capability detection, and item (8) for the <a class="ref sym-ref" href="../../include/os/freebsd/spl/sys/kmem.h.html#L101" title="kmem_alloc" data-pop="macro kmem_alloc&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/kmem.h:101&#10;#define kmem_alloc(size, kmflags) zfs_kmem_alloc((size), (kmflags))">kmem_alloc</a>() to <a class="ref sym-ref" href="../../include/os/freebsd/spl/sys/ccompile.h.html#L99" title="vmem_alloc" data-pop="macro vmem_alloc&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h:99&#10;#define vmem_alloc kmem_zalloc">vmem_alloc</a>() conversions.</p><p>Teardown counterpart of <a class="ref sym-ref" href="illumos-crypto.c.html#fn-120" title="icp_init" data-pop="function icp_init&#10;sys/contrib/openzfs/module/icp/illumos-crypto.c:120&#10;int __init icp_init(void)">icp_init</a>(), declared in <a class="ref file-ref" href="../../include/sys/crypto/icp.h.html">sys/contrib/openzfs/include/sys/crypto/icp.h</a> and called from <a class="ref sym-ref" href="../../lib/libzpool/kernel.c.p2.html#fn-961" title="kernel_fini" data-pop="function kernel_fini&#10;sys/contrib/openzfs/lib/libzpool/kernel.c:961&#10;void kernel_fini(void)">kernel_fini</a>() in <a class="ref file-ref" href="../../lib/libzpool/kernel.c.html">sys/contrib/openzfs/lib/libzpool/kernel.c</a>. It unwinds the framework in the reverse order of construction: providers unregister themselves from the KCF first, then the scheduler cache, the provider-table mutex and the mechanism-table name index are destroyed. All of the state touched here is file-static, so exactly one <a class="ref sym-ref" href="illumos-crypto.c.html#fn-120" title="icp_init" data-pop="function icp_init&#10;sys/contrib/openzfs/module/icp/illumos-crypto.c:120&#10;int __init icp_init(void)">icp_init</a>()/<a class="ref sym-ref" href="illumos-crypto.c.html#fn-109" title="icp_fini" data-pop="function icp_fini&#10;sys/contrib/openzfs/module/icp/illumos-crypto.c:109&#10;void icp_fini(void)">icp_fini</a>() pair may be in flight per process or module instance; running <a class="ref sym-ref" href="illumos-crypto.c.html#fn-109" title="icp_fini" data-pop="function icp_fini&#10;sys/contrib/openzfs/module/icp/illumos-crypto.c:109&#10;void icp_fini(void)">icp_fini</a>() without a matching <a class="ref sym-ref" href="illumos-crypto.c.html#fn-120" title="icp_init" data-pop="function icp_init&#10;sys/contrib/openzfs/module/icp/illumos-crypto.c:120&#10;int __init icp_init(void)">icp_init</a>() would destroy an uninitialized mutex and AVL tree.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../include/sys/crypto/icp.h.html#L37"><code>sys/contrib/openzfs/include/sys/crypto/icp.h:37</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../../lib/libzpool/kernel.c.p2.html#fn-961" data-pop="void kernel_fini(void)">kernel_fini</a> <code>sys/contrib/openzfs/lib/libzpool/kernel.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="io/aes.c.html#fn-105" data-pop="int aes_mod_fini(void)">aes_mod_fini</a> <code>sys/contrib/openzfs/module/icp/io/aes.c</code></li><li><a href="core/kcf_mech_tabs.c.html#fn-98" data-pop="void kcf_destroy_mech_tabs(void)">kcf_destroy_mech_tabs</a> <code>sys/contrib/openzfs/module/icp/core/kcf_mech_tabs.c</code></li><li><a href="core/kcf_prov_tabs.c.html#fn-68" data-pop="void kcf_prov_tab_destroy(void)">kcf_prov_tab_destroy</a> <code>sys/contrib/openzfs/module/icp/core/kcf_prov_tabs.c</code></li><li><a href="core/kcf_sched.c.html#fn-131" data-pop="void kcf_sched_destroy(void)">kcf_sched_destroy</a> <code>sys/contrib/openzfs/module/icp/core/kcf_sched.c</code></li><li><a href="io/sha2_mod.c.html#fn-130" data-pop="int sha2_mod_fini(void)">sha2_mod_fini</a> <code>sys/contrib/openzfs/module/icp/io/sha2_mod.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-120">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">icp_init</h3>
+          <div class="function-sig"><code>int __init icp_init(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L120">line 120</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>roughly equivalent to kcf.c: <a class="ref sym-ref" href="../../../../cddl/contrib/opensolaris/uts/common/ctf/ctf_mod.c.html#fn-48" title="_init" data-pop="function _init&#10;sys/cddl/contrib/opensolaris/uts/common/ctf/ctf_mod.c:48&#10;int _init(void)">_init</a>()</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../include/sys/crypto/icp.h.html#L36"><code>sys/contrib/openzfs/include/sys/crypto/icp.h:36</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../../lib/libzpool/kernel.c.p2.html#fn-930" data-pop="void kernel_init(int mode)">kernel_init</a> <code>sys/contrib/openzfs/lib/libzpool/kernel.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="io/aes.c.html#fn-91" data-pop="int aes_mod_init(void)">aes_mod_init</a> <code>sys/contrib/openzfs/module/icp/io/aes.c</code></li><li><a href="core/kcf_mech_tabs.c.html#fn-112" data-pop="void kcf_init_mech_tabs(void)">kcf_init_mech_tabs</a> <code>sys/contrib/openzfs/module/icp/core/kcf_mech_tabs.c</code></li><li><a href="core/kcf_prov_tabs.c.html#fn-79" data-pop="void kcf_prov_tab_init(void)">kcf_prov_tab_init</a> <code>sys/contrib/openzfs/module/icp/core/kcf_prov_tabs.c</code></li><li><a href="core/kcf_sched.c.html#fn-141" data-pop="void kcf_sched_init(void)">kcf_sched_init</a> <code>sys/contrib/openzfs/module/icp/core/kcf_sched.c</code></li><li><a href="io/sha2_mod.c.html#fn-112" data-pop="int sha2_mod_init(void)">sha2_mod_init</a> <code>sys/contrib/openzfs/module/icp/io/sha2_mod.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

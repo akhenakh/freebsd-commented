@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mi_switch(9) · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../assets/chroma.css">
+<link rel="stylesheet" href="../assets/chroma-light.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-search-src="../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../index.html">Home</a>
+      <a class="" href="../boot.html">Boot Guide</a>
+      <a class="" href="../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="" href="../files.html">Source Files</a>
+      <a class="active" href="../manpages.html">Man Pages</a>
+      <a class="" href="../handbook.html">Developer Handbook</a>
+      <a class="" href="../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../index.html">Home</a><span class="sep">/</span><a href="../manpages.html">Man Pages</a><span class="sep">/</span><span>mi_switch(9)</span>
+</nav>
+<header class="page-head man-head">
+  <div class="eyebrow">FreeBSD kernel developer manual · section 9</div>
+  <h1>MI_SWITCH(9)</h1>
+  <p class="page-lede">switch to another thread context</p>
+  <div class="page-meta">
+    <span class="pill">January 7, 2025</span>
+    <span class="pill">6 documented names</span>
+    <a class="pill pill-link" href="../manpages.html">All man pages</a>
+  </div>
+</header>
+
+<article class="man-page">
+<h2 id="name">NAME</h2><p><strong><a class="ref sym-ref" href="../file/sys/kern/kern_synch.c.html#fn-467" title="mi_switch" data-pop="function mi_switch&#10;sys/kern/kern_synch.c:467&#10;void mi_switch(int flags)">mi_switch</a></strong> — switch to another thread context</p><h2 id="synopsis">SYNOPSIS</h2><div class="man-synopsis-line"><code>#include &lt;<a class="ref file-ref" href="../file/sys/sys/param.h.html">sys/param.h</a>&gt;</code></div><div class="man-synopsis-line"><code>#include &lt;<a class="ref file-ref" href="../file/sys/sys/proc.h.html">sys/proc.h</a>&gt;</code></div><div class="man-synopsis-line"><span class="man-type">void</span> <a class="ref sym-ref" href="../file/sys/kern/kern_synch.c.html#fn-467" data-pop="function mi_switch&#10;sys/kern/kern_synch.c:467&#10;void mi_switch(int flags)">mi_switch</a>(<var>int flags</var>)</div><h2 id="description">DESCRIPTION</h2><p>The <a class="ref sym-ref" href="../file/sys/kern/kern_synch.c.html#fn-467" data-pop="function mi_switch&#10;sys/kern/kern_synch.c:467&#10;void mi_switch(int flags)">mi_switch</a>() function implements the machine-independent prelude to a thread context switch. It is the single entry point for every context switch and is called from only a few distinguished places in the kernel. The context switch is, by necessity, always performed by the switched thread, even when the switch is initiated from elsewhere; e.g. preemption requested via Inter-Processor Interrupt (IPI).</p><p>The various major uses of <a class="ref sym-ref" href="../file/sys/kern/kern_synch.c.html#fn-467" data-pop="function mi_switch&#10;sys/kern/kern_synch.c:467&#10;void mi_switch(int flags)">mi_switch</a>() can be enumerated as follows:</p><ol><li><p>From within a function such as <span class="man-xref">sleepq_wait(9)</span> or <a class="ref sym-ref" href="../file/sys/kern/subr_turnstile.c.html#fn-739" data-pop="function turnstile_wait&#10;sys/kern/subr_turnstile.c:739&#10;void turnstile_wait(struct turnstile *ts, struct thread *owner, int queue)">turnstile_wait</a>() when the current thread voluntarily relinquishes the CPU to wait for some resource or lock to become available.</p></li><li><p>Involuntary preemption due to arrival of a higher-priority thread.</p></li><li><p>At the tail end of <span class="man-xref">critical_exit(9)</span> if preemption was deferred due to the critical section.</p></li><li><p>Within the TDA_SCHED AST handler, when rescheduling before the return to usermode was requested. There are several reasons for this, a notable one coming from <code class="man-fn">sched_clock</code>() when the running thread has exceeded its time slice.</p></li><li><p>In the signal handling code (see <span class="man-xref">issignal(9)</span> if a signal is delivered that causes a process to stop.</p></li><li><p>In <a class="ref sym-ref" href="../file/sys/kern/kern_thread.c.p3.html#fn-1409" data-pop="function thread_suspend_check&#10;sys/kern/kern_thread.c:1409&#10;int thread_suspend_check(int return_instead)">thread_suspend_check</a>() where a thread needs to stop execution due to the suspension state of the process as a whole.</p></li><li><p>In <a class="man-xref" href="kern_yield.html">kern_yield(9)</a> when a thread wants to voluntarily relinquish the processor.</p></li></ol><p>The <var>flags</var> argument to <a class="ref sym-ref" href="../file/sys/kern/kern_synch.c.html#fn-467" data-pop="function mi_switch&#10;sys/kern/kern_synch.c:467&#10;void mi_switch(int flags)">mi_switch</a>() indicates the context switch type. One of the following must be passed:</p><dl><dt><code><a class="ref sym-ref" href="../file/sys/sys/proc.h.html#L943" title="SWT_OWEPREEMPT" data-pop="macro SWT_OWEPREEMPT&#10;sys/sys/proc.h:943&#10;#define SWT_OWEPREEMPT 1 /* Switching due to owepreempt. */">SWT_OWEPREEMPT</a></code></dt><dd><p>Switch due to delayed preemption after exiting a critical section.</p></dd><dt><code><a class="ref sym-ref" href="../file/sys/sys/proc.h.html#L944" title="SWT_TURNSTILE" data-pop="macro SWT_TURNSTILE&#10;sys/sys/proc.h:944&#10;#define SWT_TURNSTILE 2 /* Turnstile contention. */">SWT_TURNSTILE</a></code></dt><dd><p>Switch after propagating scheduling priority to the owner of a resource.</p></dd><dt><code><a class="ref sym-ref" href="../file/sys/sys/proc.h.html#L945" title="SWT_SLEEPQ" data-pop="macro SWT_SLEEPQ&#10;sys/sys/proc.h:945&#10;#define SWT_SLEEPQ 3 /* Sleepq wait. */">SWT_SLEEPQ</a></code></dt><dd><p>Begin waiting on a <a class="man-xref" href="sleepqueue.html">sleepqueue(9)</a></p></dd><dt><code><a class="ref sym-ref" href="../file/sys/sys/proc.h.html#L946" title="SWT_RELINQUISH" data-pop="macro SWT_RELINQUISH&#10;sys/sys/proc.h:946&#10;#define SWT_RELINQUISH 4 /* yield call. */">SWT_RELINQUISH</a></code></dt><dd><p>Yield call.</p></dd><dt><code><a class="ref sym-ref" href="../file/sys/sys/proc.h.html#L947" title="SWT_NEEDRESCHED" data-pop="macro SWT_NEEDRESCHED&#10;sys/sys/proc.h:947&#10;#define SWT_NEEDRESCHED 5 /* NEEDRESCHED was set. */">SWT_NEEDRESCHED</a></code></dt><dd><p>Rescheduling was requested.</p></dd><dt><code><a class="ref sym-ref" href="../file/sys/sys/proc.h.html#L948" title="SWT_IDLE" data-pop="macro SWT_IDLE&#10;sys/sys/proc.h:948&#10;#define SWT_IDLE 6 /* Switching from the idle thread. */">SWT_IDLE</a></code></dt><dd><p>Switch from the idle thread.</p></dd><dt><code><a class="ref sym-ref" href="../file/sys/sys/proc.h.html#L949" title="SWT_IWAIT" data-pop="macro SWT_IWAIT&#10;sys/sys/proc.h:949&#10;#define SWT_IWAIT 7 /* Waiting for interrupts. */">SWT_IWAIT</a></code></dt><dd><p>A kernel thread which handles interrupts has finished work and must wait for interrupts to schedule additional work.</p></dd><dt><code><a class="ref sym-ref" href="../file/sys/sys/proc.h.html#L950" title="SWT_SUSPEND" data-pop="macro SWT_SUSPEND&#10;sys/sys/proc.h:950&#10;#define SWT_SUSPEND 8 /* Thread suspended. */">SWT_SUSPEND</a></code></dt><dd><p>Thread suspended.</p></dd><dt><code><a class="ref sym-ref" href="../file/sys/sys/proc.h.html#L951" title="SWT_REMOTEPREEMPT" data-pop="macro SWT_REMOTEPREEMPT&#10;sys/sys/proc.h:951&#10;#define SWT_REMOTEPREEMPT 9 /* Remote processor preempted. */">SWT_REMOTEPREEMPT</a></code></dt><dd><p>Preemption by a higher-priority thread, initiated by a remote processor.</p></dd><dt><code><a class="ref sym-ref" href="../file/sys/sys/proc.h.html#L952" title="SWT_REMOTEWAKEIDLE" data-pop="macro SWT_REMOTEWAKEIDLE&#10;sys/sys/proc.h:952&#10;#define SWT_REMOTEWAKEIDLE 10 /* Remote processor preempted idle. */">SWT_REMOTEWAKEIDLE</a></code></dt><dd><p>Idle thread preempted, initiated by a remote processor.</p></dd><dt><code><a class="ref sym-ref" href="../file/sys/sys/proc.h.html#L953" title="SWT_BIND" data-pop="macro SWT_BIND&#10;sys/sys/proc.h:953&#10;#define SWT_BIND 11 /* Thread bound to a new CPU. */">SWT_BIND</a></code></dt><dd><p>The running thread has been bound to another processor and must be switched out.</p></dd></dl><p>In addition to the switch type, callers must specify the nature of the switch by performing a bitwise OR with one of the <code><a class="ref sym-ref" href="../file/sys/sys/proc.h.html#L956" title="SW_VOL" data-pop="macro SW_VOL&#10;sys/sys/proc.h:956&#10;#define SW_VOL 0x0100 /* Voluntary switch. */">SW_VOL</a></code> or <code><a class="ref sym-ref" href="../file/sys/sys/proc.h.html#L957" title="SW_INVOL" data-pop="macro SW_INVOL&#10;sys/sys/proc.h:957&#10;#define SW_INVOL 0x0200 /* Involuntary switch. */">SW_INVOL</a></code> flags, but not both. Respectively, these flags denote whether the context switch is voluntary or involuntary on the part of the current thread. For an involuntary context switch in which the running thread is being preempted, the caller should also pass the <code><a class="ref sym-ref" href="../file/sys/sys/proc.h.html#L958" title="SW_PREEMPT" data-pop="macro SW_PREEMPT&#10;sys/sys/proc.h:958&#10;#define SW_PREEMPT 0x0400 /* The invol switch is a preemption */">SW_PREEMPT</a></code> flag.</p><p>Upon entry to <a class="ref sym-ref" href="../file/sys/kern/kern_synch.c.html#fn-467" data-pop="function mi_switch&#10;sys/kern/kern_synch.c:467&#10;void mi_switch(int flags)">mi_switch</a>(<var>,</var>) the current thread must be holding its assigned thread lock. It may be unlocked as part of the context switch. After they have been rescheduled and execution resumes, threads will exit <a class="ref sym-ref" href="../file/sys/kern/kern_synch.c.html#fn-467" data-pop="function mi_switch&#10;sys/kern/kern_synch.c:467&#10;void mi_switch(int flags)">mi_switch</a>() with their thread lock unlocked.</p><p><a class="ref sym-ref" href="../file/sys/kern/kern_synch.c.html#fn-467" data-pop="function mi_switch&#10;sys/kern/kern_synch.c:467&#10;void mi_switch(int flags)">mi_switch</a>() records the amount of time the current thread has been running before handing control over to the scheduler, via <code class="man-fn">sched_switch</code>(<var>.</var>) After selecting a new thread to run, the scheduler will call <code class="man-fn">cpu_switch</code>() to perform the low-level context switch.</p><p><code class="man-fn">cpu_switch</code>() is the machine-dependent function that performs the actual switch from the running thread <var>oldtd</var> to the chosen thread <var>newtd .</var></p><h2 id="see-also">SEE ALSO</h2><p><span class="man-xref">cpu_switch(9)</span> <span class="man-xref">cpu_throw(9)</span> <span class="man-xref">critical_exit(9)</span> <span class="man-xref">issignal(9)</span> <a class="man-xref" href="kern_yield.html">kern_yield(9)</a> <a class="man-xref" href="mutex.html">mutex(9)</a> <a class="man-xref" href="pmap.html">pmap(9)</a> <a class="man-xref" href="sleepqueue.html">sleepqueue(9)</a> <a class="man-xref" href="thread_exit.html">thread_exit(9)</a></p>
+</article>
+
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,456 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-101">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">map_signum</h3>
+          <div class="function-sig"><code>static int map_signum(int lsig, int *bsigp)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L101">line 101</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Translate a signal number supplied by the tracer into a FreeBSD signal number. Linux uses signal 0 to mean 'continue without delivering a signal', and also uses SIGSTOP as a no-op in PTRACE_CONT and PTRACE_STEP, so both are mapped to 0 here; every other value is range-checked against <a class="ref sym-ref" href="linux.h.html#L184" title="LINUX_SIGRTMAX" data-pop="macro LINUX_SIGRTMAX&#10;sys/compat/linux/linux.h:184&#10;#define LINUX_SIGRTMAX 64">LINUX_SIGRTMAX</a> and converted with <a class="ref sym-ref" href="linux.c.html#fn-166" title="linux_to_bsd_signal" data-pop="function linux_to_bsd_signal&#10;sys/compat/linux/linux.c:166&#10;int linux_to_bsd_signal(int sig)">linux_to_bsd_signal</a>(). Returns EINVAL for out-of-range input, which the caller propagates as the syscall result.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="linux_ptrace.c.html#fn-523" data-pop="int linux_ptrace(struct thread *td, struct linux_ptrace_args *uap)">linux_ptrace</a> <code>sys/compat/linux/linux_ptrace.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="linux.c.html#fn-166" data-pop="int linux_to_bsd_signal(int sig)">linux_to_bsd_signal</a> <code>sys/compat/linux/linux.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-122">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linux_ptrace_status</h3>
+          <div class="function-sig"><code>int linux_ptrace_status(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, pid_t pid, int status)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L122">line 122</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Convert a FreeBSD wait status into the Linux ptrace-stop encoding for a tracee stopped by SIGTRAP. Called from <a class="ref sym-ref" href="linux_misc.c.p2.html#fn-723" title="linux_common_wait" data-pop="function linux_common_wait&#10;sys/compat/linux/linux_misc.c:723&#10;static int linux_common_wait(struct thread *td, idtype_t idtype, int id, int *statusp, int options, void *rup, l_siginfo_t *infop)">linux_common_wait</a>() in <a class="ref file-ref" href="linux_misc.c.html">sys/compat/linux/linux_misc.c</a> when WSTOPSIG(status) is SIGTRAP, with the tracee's process lock held. <a class="ref sym-ref" href="../../sys/ptrace.h.html#L53" title="PT_LWPINFO" data-pop="macro PT_LWPINFO&#10;sys/sys/ptrace.h:53&#10;#define PT_LWPINFO 13 /* Info about the LWP that stopped. */">PT_LWPINFO</a> reports which event caused the stop, and the pem-&gt;ptrace_flags bits installed by PTRACE_SETOPTIONS decide whether it is presented as a syscall-entry trap (SIGTRAP plus the 0x80 marker), an exec (<a class="ref sym-ref" href="linux_ptrace.c.html#L71" title="LINUX_PTRACE_EVENT_EXEC" data-pop="macro LINUX_PTRACE_EVENT_EXEC&#10;sys/compat/linux/linux_ptrace.c:71&#10;#define LINUX_PTRACE_EVENT_EXEC 4">LINUX_PTRACE_EVENT_EXEC</a>) or an exit (<a class="ref sym-ref" href="linux_ptrace.c.html#L72" title="LINUX_PTRACE_EVENT_EXIT" data-pop="macro LINUX_PTRACE_EVENT_EXIT&#10;sys/compat/linux/linux_ptrace.c:72&#10;#define LINUX_PTRACE_EVENT_EXIT 6">LINUX_PTRACE_EVENT_EXIT</a>). <a class="ref sym-ref" href="../../sys/proc.h.html#L365" title="td_retval" data-pop="macro td_retval&#10;sys/sys/proc.h:365&#10;#define td_retval td_uretoff.tdu_retval">td_retval</a>[0] is saved and restored because <a class="ref sym-ref" href="../../kern/sys_process.c.p4.html#fn-2057" title="kern_ptrace" data-pop="function kern_ptrace&#10;sys/kern/sys_process.c:2057&#10;int kern_ptrace(struct thread *td, int req, pid_t pid, void *addr, int data)">kern_ptrace</a>() writes the request result there and the caller's return value must survive. If <a class="ref sym-ref" href="../../sys/ptrace.h.html#L53" title="PT_LWPINFO" data-pop="macro PT_LWPINFO&#10;sys/sys/ptrace.h:53&#10;#define PT_LWPINFO 13 /* Info about the LWP that stopped. */">PT_LWPINFO</a> fails the original status is returned unchanged rather than an error, so wait(2) still reports the stop.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="linux_misc.h.html#L170"><code>sys/compat/linux/linux_misc.h:170</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="linux_misc.c.p2.html#fn-723" data-pop="static int linux_common_wait(struct thread *td, idtype_t idtype, int id, int *statusp, int options, void *rup, l_siginfo_t *infop)">linux_common_wait</a> <code>sys/compat/linux/linux_misc.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../kern/kern_sx.c.p3.html#fn-1260" data-pop="int _sx_slock_int(struct sx *sx, int opts LOCK_FILE_LINE_ARG_DEF)">_sx_slock_int</a> <code>sys/kern/kern_sx.c</code></li><li><a href="../../kern/kern_sx.c.p3.html#fn-1367" data-pop="void _sx_sunlock_int(struct sx *sx LOCK_FILE_LINE_ARG_DEF)">_sx_sunlock_int</a> <code>sys/kern/kern_sx.c</code></li><li><a href="../../kern/sys_process.c.p4.html#fn-2057" data-pop="int kern_ptrace(struct thread *td, int req, pid_t pid, void *addr, int data)">kern_ptrace</a> <code>sys/kern/sys_process.c</code></li><li><a href="linux_util.c.html#fn-104" data-pop="void linux_msg(const struct thread *td, const char *fmt, ...)">linux_msg</a> <code>sys/compat/linux/linux_util.c</code></li><li><a href="linux_emul.c.html#fn-78" data-pop="struct linux_pemuldata * pem_find(struct proc *p)">pem_find</a> <code>sys/compat/linux/linux_emul.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-160">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linux_ptrace_peek</h3>
+          <div class="function-sig"><code>static int linux_ptrace_peek(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, pid_t pid, void *addr, void *data)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L160">line 160</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Implement PTRACE_PEEKTEXT and PTRACE_PEEKDATA. <a class="ref sym-ref" href="../../sys/ptrace.h.html#L40" title="PT_READ_I" data-pop="macro PT_READ_I&#10;sys/sys/ptrace.h:40&#10;#define PT_READ_I 1 /* read word in child's I space */">PT_READ_I</a> in <a class="ref file-ref" href="../../kern/sys_process.c.html">sys/kern/sys_process.c</a> faults one word of the tracee's address space into <a class="ref sym-ref" href="../../sys/proc.h.html#L365" title="td_retval" data-pop="macro td_retval&#10;sys/sys/proc.h:365&#10;#define td_retval td_uretoff.tdu_retval">td_retval</a>[0] and returns ENOMEM when the page cannot be read; here that word is copied out to the tracer and the Linux errno convention is applied, mapping ENOMEM to EIO and storing the result in <a class="ref sym-ref" href="../../sys/proc.h.html#L365" title="td_retval" data-pop="macro td_retval&#10;sys/sys/proc.h:365&#10;#define td_retval td_uretoff.tdu_retval">td_retval</a>[0] so the syscall returns it.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="linux_ptrace.c.html#fn-523" data-pop="int linux_ptrace(struct thread *td, struct linux_ptrace_args *uap)">linux_ptrace</a> <code>sys/compat/linux/linux_ptrace.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../i386/i386/copyout.c.html#fn-237" data-pop="int copyout(const void *kaddr, void *udaddr, size_t len)">copyout</a> <code>sys/i386/i386/copyout.c</code></li><li><a href="../../kern/sys_process.c.p4.html#fn-2057" data-pop="int kern_ptrace(struct thread *td, int req, pid_t pid, void *addr, int data)">kern_ptrace</a> <code>sys/kern/sys_process.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-175">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linux_ptrace_setoptions</h3>
+          <div class="function-sig"><code>static int linux_ptrace_setoptions(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, pid_t pid, <a class="ref sym-ref" href="../../amd64/linux/linux.h.html#L49" title="l_ulong" data-pop="typedef l_ulong&#10;sys/amd64/linux/linux.h:49&#10;typedef uint64_t l_ulong;&#10;Alias: l_ulong → uint64_t&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">l_ulong</a> data)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L175">line 175</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Implement PTRACE_SETOPTIONS. The option word is validated against <a class="ref sym-ref" href="linux_ptrace.c.html#L89" title="LINUX_PTRACE_O_MASK" data-pop="macro LINUX_PTRACE_O_MASK&#10;sys/compat/linux/linux_ptrace.c:89&#10;#define LINUX_PTRACE_O_MASK (LINUX_PTRACE_O_TRACESYSGOOD | \">LINUX_PTRACE_O_MASK</a> first so unknown bits are rejected with EINVAL and logged. TRACESYSGOOD and TRACEEXIT have no p_ptevents equivalent and are cached in pem-&gt;ptrace_flags for <a class="ref sym-ref" href="linux_ptrace.c.html#fn-122" title="linux_ptrace_status" data-pop="function linux_ptrace_status&#10;sys/compat/linux/linux_ptrace.c:122&#10;int linux_ptrace_status(struct thread *td, pid_t pid, int status)">linux_ptrace_status</a>() to consult, while the fork, vfork, clone and exec options are translated into the FreeBSD PTRACE_FORK/PTRACE_VFORK/PTRACE_EXEC bits and installed with <a class="ref sym-ref" href="../../sys/ptrace.h.html#L69" title="PT_SET_EVENT_MASK" data-pop="macro PT_SET_EVENT_MASK&#10;sys/sys/ptrace.h:69&#10;#define PT_SET_EVENT_MASK 26 /* set mask of optional events */">PT_SET_EVENT_MASK</a>, which replaces p-&gt;p_ptevents wholesale, so options that are not requested are cleared. PTRACE_O_EXITKILL is accepted but ignored. Note that the TRACEEXIT update happens after <a class="ref sym-ref" href="linux_emul.h.html#L76" title="LINUX_PEM_XUNLOCK" data-pop="macro LINUX_PEM_XUNLOCK&#10;sys/compat/linux/linux_emul.h:76&#10;#define LINUX_PEM_XUNLOCK(p) sx_xunlock(&amp;(p)-&gt;pem_sx)">LINUX_PEM_XUNLOCK</a>(), unlike the TRACESYSGOOD update above it.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="linux_ptrace.c.html#fn-523" data-pop="int linux_ptrace(struct thread *td, struct linux_ptrace_args *uap)">linux_ptrace</a> <code>sys/compat/linux/linux_ptrace.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../sys/sx.h.html#fn-157" data-pop="static __inline int __sx_xlock(struct sx *sx, struct thread *td, int opts, const char *file, int line)">__sx_xlock</a> <code>sys/sys/sx.h</code></li><li><a href="../../sys/sx.h.html#fn-173" data-pop="static __inline void __sx_xunlock(struct sx *sx, struct thread *td, const char *file, int line)">__sx_xunlock</a> <code>sys/sys/sx.h</code></li><li><a href="../../kern/sys_process.c.p4.html#fn-2057" data-pop="int kern_ptrace(struct thread *td, int req, pid_t pid, void *addr, int data)">kern_ptrace</a> <code>sys/kern/sys_process.c</code></li><li><a href="linux_util.c.html#fn-104" data-pop="void linux_msg(const struct thread *td, const char *fmt, ...)">linux_msg</a> <code>sys/compat/linux/linux_util.c</code></li><li><a href="linux_emul.c.html#fn-78" data-pop="struct linux_pemuldata * pem_find(struct proc *p)">pem_find</a> <code>sys/compat/linux/linux_emul.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-229">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linux_ptrace_geteventmsg</h3>
+          <div class="function-sig"><code>static int linux_ptrace_geteventmsg(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, pid_t pid, <a class="ref sym-ref" href="../../amd64/linux/linux.h.html#L49" title="l_ulong" data-pop="typedef l_ulong&#10;sys/amd64/linux/linux.h:49&#10;typedef uint64_t l_ulong;&#10;Alias: l_ulong → uint64_t&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">l_ulong</a> data)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L229">line 229</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>PTRACE_GETEVENTMSG is not implemented: the event message that Linux returns for fork, vfork, exec and seccomp stops (child pid, fork id, seccomp data) is not tracked here, so EINVAL is returned and logged when <a class="ref sym-ref" href="linux_mib.c.html#L59" title="linux_debug" data-pop="variable linux_debug&#10;sys/compat/linux/linux_mib.c:59&#10;int linux_debug = 3;">linux_debug</a> is enabled.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="linux_ptrace.c.html#fn-523" data-pop="int linux_ptrace(struct thread *td, struct linux_ptrace_args *uap)">linux_ptrace</a> <code>sys/compat/linux/linux_ptrace.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="linux_util.c.html#fn-104" data-pop="void linux_msg(const struct thread *td, const char *fmt, ...)">linux_msg</a> <code>sys/compat/linux/linux_util.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-237">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linux_ptrace_getsiginfo</h3>
+          <div class="function-sig"><code>static int linux_ptrace_getsiginfo(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, pid_t pid, <a class="ref sym-ref" href="../../amd64/linux/linux.h.html#L49" title="l_ulong" data-pop="typedef l_ulong&#10;sys/amd64/linux/linux.h:49&#10;typedef uint64_t l_ulong;&#10;Alias: l_ulong → uint64_t&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">l_ulong</a> data)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L237">line 237</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Implement PTRACE_GETSIGINFO. <a class="ref sym-ref" href="../../sys/ptrace.h.html#L53" title="PT_LWPINFO" data-pop="macro PT_LWPINFO&#10;sys/sys/ptrace.h:53&#10;#define PT_LWPINFO 13 /* Info about the LWP that stopped. */">PT_LWPINFO</a> returns the siginfo of the signal that stopped the tracee, and <a class="ref sym-ref" href="../../sys/ptrace.h.html#L141" title="PL_FLAG_SI" data-pop="macro PL_FLAG_SI&#10;sys/sys/ptrace.h:141&#10;#define PL_FLAG_SI 0x20 /* siginfo is valid */">PL_FLAG_SI</a> indicates that pl_siginfo is valid; without it Linux expects EINVAL. The FreeBSD siginfo is translated with <a class="ref sym-ref" href="linux.c.html#fn-178" title="bsd_to_linux_signal" data-pop="function bsd_to_linux_signal&#10;sys/compat/linux/linux.c:178&#10;int bsd_to_linux_signal(int sig)">bsd_to_linux_signal</a>() for the signal number and <a class="ref sym-ref" href="linux_signal.c.html#fn-710" title="siginfo_to_lsiginfo" data-pop="function siginfo_to_lsiginfo&#10;sys/compat/linux/linux_signal.c:710&#10;void siginfo_to_lsiginfo(const siginfo_t *si, l_siginfo_t *lsi, l_int sig)">siginfo_to_lsiginfo</a>() for the payload, after zeroing the destination so unused fields are not leaked to the tracer, and then copied out to the user address passed in data.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="linux_ptrace.c.html#fn-523" data-pop="int linux_ptrace(struct thread *td, struct linux_ptrace_args *uap)">linux_ptrace</a> <code>sys/compat/linux/linux_ptrace.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="linux.c.html#fn-178" data-pop="int bsd_to_linux_signal(int sig)">bsd_to_linux_signal</a> <code>sys/compat/linux/linux.c</code></li><li><a href="../../i386/i386/copyout.c.html#fn-237" data-pop="int copyout(const void *kaddr, void *udaddr, size_t len)">copyout</a> <code>sys/i386/i386/copyout.c</code></li><li><a href="../../kern/sys_process.c.p4.html#fn-2057" data-pop="int kern_ptrace(struct thread *td, int req, pid_t pid, void *addr, int data)">kern_ptrace</a> <code>sys/kern/sys_process.c</code></li><li><a href="linux_util.c.html#fn-104" data-pop="void linux_msg(const struct thread *td, const char *fmt, ...)">linux_msg</a> <code>sys/compat/linux/linux_util.c</code></li><li><a href="../../amd64/amd64/machdep.c.p4.html#fn-2063" data-pop="void * memset(void *buf, int c, size_t len)">memset</a> <code>sys/amd64/amd64/machdep.c</code></li><li><a href="linux_signal.c.html#fn-710" data-pop="void siginfo_to_lsiginfo(const siginfo_t *si, l_siginfo_t *lsi, l_int sig)">siginfo_to_lsiginfo</a> <code>sys/compat/linux/linux_signal.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-263">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linux_ptrace_getregs</h3>
+          <div class="function-sig"><code>static int linux_ptrace_getregs(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, pid_t pid, void *data)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L263">line 263</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Implement PTRACE_GETREGS. <a class="ref sym-ref" href="../../sys/ptrace.h.html#L76" title="PT_GETREGS" data-pop="macro PT_GETREGS&#10;sys/sys/ptrace.h:76&#10;#define PT_GETREGS 33 /* get general-purpose registers */">PT_GETREGS</a> fills the FreeBSD struct reg, <a class="ref sym-ref" href="../../amd64/linux/linux_machdep.c.html#fn-224" title="bsd_to_linux_regset" data-pop="function bsd_to_linux_regset&#10;sys/amd64/linux/linux_machdep.c:224&#10;void bsd_to_linux_regset(const struct reg *b_reg, struct linux_pt_regset *l_regset)">bsd_to_linux_regset</a>() reorders it into the Linux user_regset layout, and <a class="ref sym-ref" href="../../amd64/linux/linux_machdep.c.html#fn-318" title="linux_ptrace_getregs_machdep" data-pop="function linux_ptrace_getregs_machdep&#10;sys/amd64/linux/linux_machdep.c:318&#10;int linux_ptrace_getregs_machdep(struct thread *td, pid_t pid, struct linux_pt_regset *l_regset)">linux_ptrace_getregs_machdep</a>() in <a class="ref file-ref" href="../../amd64/linux/linux_machdep.c.html">sys/amd64/linux/linux_machdep.c</a> supplies the fields only the architecture layer can produce (fs_base and gs_base from the tracee's PCB, and orig_rax from the syscall code when the tracee is at a syscall boundary). The result is copied out to the tracer's buffer.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="linux_ptrace.c.html#fn-523" data-pop="int linux_ptrace(struct thread *td, struct linux_ptrace_args *uap)">linux_ptrace</a> <code>sys/compat/linux/linux_ptrace.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../../amd64/linux/linux_machdep.c.html#fn-224" data-pop="void bsd_to_linux_regset(const struct reg *b_reg, struct linux_pt_regset *l_regset)">bsd_to_linux_regset</a> <code>sys/amd64/linux/linux_machdep.c</code></li><li><a href="../../arm64/linux/linux_machdep.c.html#fn-71" data-pop="void bsd_to_linux_regset(const struct reg *b_reg, struct linux_pt_regset *l_regset)">bsd_to_linux_regset</a> <code>sys/arm64/linux/linux_machdep.c</code></li><li><a href="../../i386/i386/copyout.c.html#fn-237" data-pop="int copyout(const void *kaddr, void *udaddr, size_t len)">copyout</a> <code>sys/i386/i386/copyout.c</code></li><li><a href="../../kern/sys_process.c.p4.html#fn-2057" data-pop="int kern_ptrace(struct thread *td, int req, pid_t pid, void *addr, int data)">kern_ptrace</a> <code>sys/kern/sys_process.c</code></li><li><a href="../../amd64/linux/linux_machdep.c.html#fn-318" data-pop="int linux_ptrace_getregs_machdep(struct thread *td, pid_t pid, struct linux_pt_regset *l_regset)">linux_ptrace_getregs_machdep</a> <code>sys/amd64/linux/linux_machdep.c</code></li><li><a href="../../arm64/linux/linux_machdep.c.html#fn-108" data-pop="int linux_ptrace_getregs_machdep(struct thread *td __unused, pid_t pid __unused, struct linux_pt_regset *l_regset __unused)">linux_ptrace_getregs_machdep</a> <code>sys/arm64/linux/linux_machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-283">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linux_ptrace_setregs</h3>
+          <div class="function-sig"><code>static int linux_ptrace_setregs(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, pid_t pid, void *data)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L283">line 283</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Implement PTRACE_SETREGS: copy the Linux register set in from the tracer, convert it with <a class="ref sym-ref" href="../../amd64/linux/linux_machdep.c.html#fn-257" title="linux_to_bsd_regset" data-pop="function linux_to_bsd_regset&#10;sys/amd64/linux/linux_machdep.c:257&#10;void linux_to_bsd_regset(struct reg *b_reg, const struct linux_pt_regset *l_regset)">linux_to_bsd_regset</a>(), and hand it to <a class="ref sym-ref" href="../../sys/ptrace.h.html#L77" title="PT_SETREGS" data-pop="macro PT_SETREGS&#10;sys/sys/ptrace.h:77&#10;#define PT_SETREGS 34 /* set general-purpose registers */">PT_SETREGS</a>, which writes it into the stopped tracee's trapframe.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="linux_ptrace.c.html#fn-523" data-pop="int linux_ptrace(struct thread *td, struct linux_ptrace_args *uap)">linux_ptrace</a> <code>sys/compat/linux/linux_ptrace.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../powerpc/powerpc/copyinout.c.html#fn-198" data-pop="int REMAP(copyin)(const void *udaddr, void *kaddr, size_t len)">REMAP</a> <code>sys/powerpc/powerpc/copyinout.c</code></li><li><a href="../../i386/i386/copyout.c.html#fn-202" data-pop="int copyin(const void *udaddr, void *kaddr, size_t len)">copyin</a> <code>sys/i386/i386/copyout.c</code></li><li><a href="../../kern/sys_process.c.p4.html#fn-2057" data-pop="int kern_ptrace(struct thread *td, int req, pid_t pid, void *addr, int data)">kern_ptrace</a> <code>sys/kern/sys_process.c</code></li><li><a href="../../amd64/linux/linux_machdep.c.html#fn-257" data-pop="void linux_to_bsd_regset(struct reg *b_reg, const struct linux_pt_regset *l_regset)">linux_to_bsd_regset</a> <code>sys/amd64/linux/linux_machdep.c</code></li><li><a href="../../arm64/linux/linux_machdep.c.html#fn-85" data-pop="void linux_to_bsd_regset(struct reg *b_reg, const struct linux_pt_regset *l_regset)">linux_to_bsd_regset</a> <code>sys/arm64/linux/linux_machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-298">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linux_ptrace_getregset_prstatus</h3>
+          <div class="function-sig"><code>static int linux_ptrace_getregset_prstatus(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, pid_t pid, <a class="ref sym-ref" href="../../amd64/linux/linux.h.html#L49" title="l_ulong" data-pop="typedef l_ulong&#10;sys/amd64/linux/linux.h:49&#10;typedef uint64_t l_ulong;&#10;Alias: l_ulong → uint64_t&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">l_ulong</a> data)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L298">line 298</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Implement the <a class="ref sym-ref" href="../../sys/elf_common.h.p2.html#L845" title="NT_PRSTATUS" data-pop="macro NT_PRSTATUS&#10;sys/sys/elf_common.h:845&#10;#define NT_PRSTATUS 1 /* Process status. */">NT_PRSTATUS</a> note of PTRACE_GETREGSET. Linux passes a struct iovec in user memory rather than a plain buffer, so the iovec is copied in first, the registers are fetched and converted exactly as in <a class="ref sym-ref" href="linux_ptrace.c.html#fn-263" title="linux_ptrace_getregs" data-pop="function linux_ptrace_getregs&#10;sys/compat/linux/linux_ptrace.c:263&#10;static int linux_ptrace_getregs(struct thread *td, pid_t pid, void *data)">linux_ptrace_getregs</a>(), and at most min(iov_len, sizeof(l_regset)) bytes are written. The iovec is then copied back with iov_len updated to the number of bytes actually written, which is the Linux contract for regset requests; a failing copyout is reported as an error and the iovec is left as the tracer supplied it.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="linux_ptrace.c.html#fn-420" data-pop="static int linux_ptrace_getregset(struct thread *td, pid_t pid, l_ulong addr, l_ulong data)">linux_ptrace_getregset</a> <code>sys/compat/linux/linux_ptrace.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">9</span></div>
+          <ul><li><a href="../../powerpc/powerpc/copyinout.c.html#fn-198" data-pop="int REMAP(copyin)(const void *udaddr, void *kaddr, size_t len)">REMAP</a> <code>sys/powerpc/powerpc/copyinout.c</code></li><li><a href="../../amd64/linux/linux_machdep.c.html#fn-224" data-pop="void bsd_to_linux_regset(const struct reg *b_reg, struct linux_pt_regset *l_regset)">bsd_to_linux_regset</a> <code>sys/amd64/linux/linux_machdep.c</code></li><li><a href="../../arm64/linux/linux_machdep.c.html#fn-71" data-pop="void bsd_to_linux_regset(const struct reg *b_reg, struct linux_pt_regset *l_regset)">bsd_to_linux_regset</a> <code>sys/arm64/linux/linux_machdep.c</code></li><li><a href="../../i386/i386/copyout.c.html#fn-202" data-pop="int copyin(const void *udaddr, void *kaddr, size_t len)">copyin</a> <code>sys/i386/i386/copyout.c</code></li><li><a href="../../i386/i386/copyout.c.html#fn-237" data-pop="int copyout(const void *kaddr, void *udaddr, size_t len)">copyout</a> <code>sys/i386/i386/copyout.c</code></li><li><a href="../../kern/sys_process.c.p4.html#fn-2057" data-pop="int kern_ptrace(struct thread *td, int req, pid_t pid, void *addr, int data)">kern_ptrace</a> <code>sys/kern/sys_process.c</code></li><li><a href="linux_util.c.html#fn-104" data-pop="void linux_msg(const struct thread *td, const char *fmt, ...)">linux_msg</a> <code>sys/compat/linux/linux_util.c</code></li><li><a href="../../amd64/linux/linux_machdep.c.html#fn-318" data-pop="int linux_ptrace_getregs_machdep(struct thread *td, pid_t pid, struct linux_pt_regset *l_regset)">linux_ptrace_getregs_machdep</a> <code>sys/amd64/linux/linux_machdep.c</code></li><li><a href="../../arm64/linux/linux_machdep.c.html#fn-108" data-pop="int linux_ptrace_getregs_machdep(struct thread *td __unused, pid_t pid __unused, struct linux_pt_regset *l_regset __unused)">linux_ptrace_getregs_machdep</a> <code>sys/arm64/linux/linux_machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-340">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linux_ptrace_getregset_prfpreg</h3>
+          <div class="function-sig"><code>static int linux_ptrace_getregset_prfpreg(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, pid_t pid, <a class="ref sym-ref" href="../../amd64/linux/linux.h.html#L49" title="l_ulong" data-pop="typedef l_ulong&#10;sys/amd64/linux/linux.h:49&#10;typedef uint64_t l_ulong;&#10;Alias: l_ulong → uint64_t&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">l_ulong</a> data)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L340">line 340</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Implement the NT_PRFPREG note, amd64 only. It follows the same iovec protocol as <a class="ref sym-ref" href="../../sys/elf_common.h.p2.html#L845" title="NT_PRSTATUS" data-pop="macro NT_PRSTATUS&#10;sys/sys/elf_common.h:845&#10;#define NT_PRSTATUS 1 /* Process status. */">NT_PRSTATUS</a>, but the payload is the x87 and SSE state: <a class="ref sym-ref" href="../../sys/ptrace.h.html#L78" title="PT_GETFPREGS" data-pop="macro PT_GETFPREGS&#10;sys/sys/ptrace.h:78&#10;#define PT_GETFPREGS 35 /* get floating-point registers */">PT_GETFPREGS</a> fills the FreeBSD struct fpreg and <a class="ref sym-ref" href="../../amd64/linux/linux_machdep.c.html#fn-288" title="bsd_to_linux_fpregset" data-pop="function bsd_to_linux_fpregset&#10;sys/amd64/linux/linux_machdep.c:288&#10;void bsd_to_linux_fpregset(const struct fpreg *b_fpreg, struct linux_pt_fpregset *l_fpregset)">bsd_to_linux_fpregset</a>() in <a class="ref file-ref" href="../../amd64/linux/linux_machdep.c.html">sys/amd64/linux/linux_machdep.c</a> unpacks it into the Linux layout, splitting fpr_env into cwd, swd, twd and fop and copying fpr_acc and fpr_xacc into st_space and xmm_space.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="linux_ptrace.c.html#fn-420" data-pop="static int linux_ptrace_getregset(struct thread *td, pid_t pid, l_ulong addr, l_ulong data)">linux_ptrace_getregset</a> <code>sys/compat/linux/linux_ptrace.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../../powerpc/powerpc/copyinout.c.html#fn-198" data-pop="int REMAP(copyin)(const void *udaddr, void *kaddr, size_t len)">REMAP</a> <code>sys/powerpc/powerpc/copyinout.c</code></li><li><a href="../../amd64/linux/linux_machdep.c.html#fn-288" data-pop="void bsd_to_linux_fpregset(const struct fpreg *b_fpreg, struct linux_pt_fpregset *l_fpregset)">bsd_to_linux_fpregset</a> <code>sys/amd64/linux/linux_machdep.c</code></li><li><a href="../../i386/i386/copyout.c.html#fn-202" data-pop="int copyin(const void *udaddr, void *kaddr, size_t len)">copyin</a> <code>sys/i386/i386/copyout.c</code></li><li><a href="../../i386/i386/copyout.c.html#fn-237" data-pop="int copyout(const void *kaddr, void *udaddr, size_t len)">copyout</a> <code>sys/i386/i386/copyout.c</code></li><li><a href="../../kern/sys_process.c.p4.html#fn-2057" data-pop="int kern_ptrace(struct thread *td, int req, pid_t pid, void *addr, int data)">kern_ptrace</a> <code>sys/kern/sys_process.c</code></li><li><a href="linux_util.c.html#fn-104" data-pop="void linux_msg(const struct thread *td, const char *fmt, ...)">linux_msg</a> <code>sys/compat/linux/linux_util.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-376">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linux_ptrace_getregset_xstate</h3>
+          <div class="function-sig"><code>static int linux_ptrace_getregset_xstate(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, pid_t pid, <a class="ref sym-ref" href="../../amd64/linux/linux.h.html#L49" title="l_ulong" data-pop="typedef l_ulong&#10;sys/amd64/linux/linux.h:49&#10;typedef uint64_t l_ulong;&#10;Alias: l_ulong → uint64_t&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">l_ulong</a> data)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L376">line 376</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Implement the <a class="ref sym-ref" href="../../sys/elf_common.h.p2.html#L863" title="NT_X86_XSTATE" data-pop="macro NT_X86_XSTATE&#10;sys/sys/elf_common.h:863&#10;#define NT_X86_XSTATE 0x202 /* x86 XSAVE extended state. */">NT_X86_XSTATE</a> note, amd64 only. <a class="ref sym-ref" href="../../x86/include/ptrace.h.html#L50" title="PT_GETXSTATE_INFO" data-pop="macro PT_GETXSTATE_INFO&#10;sys/x86/include/ptrace.h:50&#10;#define PT_GETXSTATE_INFO (PT_FIRSTMACH + 4)">PT_GETXSTATE_INFO</a> reports the size of the tracee's XSAVE area, so the buffer cannot live on the stack: it is allocated with <a class="ref sym-ref" href="../../sys/malloc.h.html#L53" title="M_WAITOK" data-pop="macro M_WAITOK&#10;sys/sys/malloc.h:53&#10;#define M_WAITOK 0x0002 /* ok to block */">M_WAITOK</a>|<a class="ref sym-ref" href="../../sys/malloc.h.html#L55" title="M_ZERO" data-pop="macro M_ZERO&#10;sys/sys/malloc.h:55&#10;#define M_ZERO 0x0100 /* bzero the allocation */">M_ZERO</a> from the M_LINUX malloc type (no NULL check is needed because <a class="ref sym-ref" href="../../sys/malloc.h.html#L53" title="M_WAITOK" data-pop="macro M_WAITOK&#10;sys/sys/malloc.h:53&#10;#define M_WAITOK 0x0002 /* ok to block */">M_WAITOK</a> never fails), filled by <a class="ref sym-ref" href="../../x86/include/ptrace.h.html#L51" title="PT_GETXSTATE" data-pop="macro PT_GETXSTATE&#10;sys/x86/include/ptrace.h:51&#10;#define PT_GETXSTATE (PT_FIRSTMACH + 5)">PT_GETXSTATE</a>, and the first min(iov_len, xsave_len) bytes are copied out before the buffer is freed on every exit path.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="linux_ptrace.c.html#fn-420" data-pop="static int linux_ptrace_getregset(struct thread *td, pid_t pid, l_ulong addr, l_ulong data)">linux_ptrace_getregset</a> <code>sys/compat/linux/linux_ptrace.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">7</span></div>
+          <ul><li><a href="../../powerpc/powerpc/copyinout.c.html#fn-198" data-pop="int REMAP(copyin)(const void *udaddr, void *kaddr, size_t len)">REMAP</a> <code>sys/powerpc/powerpc/copyinout.c</code></li><li><a href="../../i386/i386/copyout.c.html#fn-202" data-pop="int copyin(const void *udaddr, void *kaddr, size_t len)">copyin</a> <code>sys/i386/i386/copyout.c</code></li><li><a href="../../i386/i386/copyout.c.html#fn-237" data-pop="int copyout(const void *kaddr, void *udaddr, size_t len)">copyout</a> <code>sys/i386/i386/copyout.c</code></li><li><a href="../../kern/kern_malloc.c.p2.html#fn-958" data-pop="void free(void *addr, struct malloc_type *mtp)">free</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="../../kern/sys_process.c.p4.html#fn-2057" data-pop="int kern_ptrace(struct thread *td, int req, pid_t pid, void *addr, int data)">kern_ptrace</a> <code>sys/kern/sys_process.c</code></li><li><a href="linux_util.c.html#fn-104" data-pop="void linux_msg(const struct thread *td, const char *fmt, ...)">linux_msg</a> <code>sys/compat/linux/linux_util.c</code></li><li><a href="../../kern/kern_malloc.c.p2.html#fn-643" data-pop="void * (malloc)(size_t size, struct malloc_type *mtp, int flags)">malloc</a> <code>sys/kern/kern_malloc.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-420">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linux_ptrace_getregset</h3>
+          <div class="function-sig"><code>static int linux_ptrace_getregset(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, pid_t pid, <a class="ref sym-ref" href="../../amd64/linux/linux.h.html#L49" title="l_ulong" data-pop="typedef l_ulong&#10;sys/amd64/linux/linux.h:49&#10;typedef uint64_t l_ulong;&#10;Alias: l_ulong → uint64_t&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">l_ulong</a> addr, <a class="ref sym-ref" href="../../amd64/linux/linux.h.html#L49" title="l_ulong" data-pop="typedef l_ulong&#10;sys/amd64/linux/linux.h:49&#10;typedef uint64_t l_ulong;&#10;Alias: l_ulong → uint64_t&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">l_ulong</a> data)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L420">line 420</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Dispatch PTRACE_GETREGSET on the note type supplied in addr. Only the three notes Linux commonly requests are supported; anything else is rejected with EINVAL and logged.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="linux_ptrace.c.html#fn-523" data-pop="int linux_ptrace(struct thread *td, struct linux_ptrace_args *uap)">linux_ptrace</a> <code>sys/compat/linux/linux_ptrace.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="linux_util.c.html#fn-104" data-pop="void linux_msg(const struct thread *td, const char *fmt, ...)">linux_msg</a> <code>sys/compat/linux/linux_util.c</code></li><li><a href="linux_ptrace.c.html#fn-340" data-pop="static int linux_ptrace_getregset_prfpreg(struct thread *td, pid_t pid, l_ulong data)">linux_ptrace_getregset_prfpreg</a> <code>sys/compat/linux/linux_ptrace.c</code></li><li><a href="linux_ptrace.c.html#fn-298" data-pop="static int linux_ptrace_getregset_prstatus(struct thread *td, pid_t pid, l_ulong data)">linux_ptrace_getregset_prstatus</a> <code>sys/compat/linux/linux_ptrace.c</code></li><li><a href="linux_ptrace.c.html#fn-376" data-pop="static int linux_ptrace_getregset_xstate(struct thread *td, pid_t pid, l_ulong data)">linux_ptrace_getregset_xstate</a> <code>sys/compat/linux/linux_ptrace.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-440">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linux_ptrace_seize</h3>
+          <div class="function-sig"><code>static int linux_ptrace_seize(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, pid_t pid, <a class="ref sym-ref" href="../../amd64/linux/linux.h.html#L49" title="l_ulong" data-pop="typedef l_ulong&#10;sys/amd64/linux/linux.h:49&#10;typedef uint64_t l_ulong;&#10;Alias: l_ulong → uint64_t&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">l_ulong</a> addr, <a class="ref sym-ref" href="../../amd64/linux/linux.h.html#L49" title="l_ulong" data-pop="typedef l_ulong&#10;sys/amd64/linux/linux.h:49&#10;typedef uint64_t l_ulong;&#10;Alias: l_ulong → uint64_t&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">l_ulong</a> data)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L440">line 440</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>PTRACE_SEIZE is not implemented and is rejected with EINVAL, logged when <a class="ref sym-ref" href="linux_mib.c.html#L59" title="linux_debug" data-pop="variable linux_debug&#10;sys/compat/linux/linux_mib.c:59&#10;int linux_debug = 3;">linux_debug</a> is enabled. Tracers that rely on seize-then-attach semantics, where the tracee is not stopped and not reparented at attach time, therefore cannot use this path.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="linux_ptrace.c.html#fn-523" data-pop="int linux_ptrace(struct thread *td, struct linux_ptrace_args *uap)">linux_ptrace</a> <code>sys/compat/linux/linux_ptrace.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="linux_util.c.html#fn-104" data-pop="void linux_msg(const struct thread *td, const char *fmt, ...)">linux_msg</a> <code>sys/compat/linux/linux_util.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-448">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linux_ptrace_get_syscall_info</h3>
+          <div class="function-sig"><code>static int linux_ptrace_get_syscall_info(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, pid_t pid, <a class="ref sym-ref" href="../../amd64/linux/linux.h.html#L49" title="l_ulong" data-pop="typedef l_ulong&#10;sys/amd64/linux/linux.h:49&#10;typedef uint64_t l_ulong;&#10;Alias: l_ulong → uint64_t&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">l_ulong</a> len, <a class="ref sym-ref" href="../../amd64/linux/linux.h.html#L49" title="l_ulong" data-pop="typedef l_ulong&#10;sys/amd64/linux/linux.h:49&#10;typedef uint64_t l_ulong;&#10;Alias: l_ulong → uint64_t&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">l_ulong</a> data)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L448">line 448</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Implement PTRACE_GET_SYSCALL_INFO, the modern interface for syscall tracing. <a class="ref sym-ref" href="../../sys/ptrace.h.html#L53" title="PT_LWPINFO" data-pop="macro PT_LWPINFO&#10;sys/sys/ptrace.h:53&#10;#define PT_LWPINFO 13 /* Info about the LWP that stopped. */">PT_LWPINFO</a> decides whether the tracee stopped at syscall entry (<a class="ref sym-ref" href="../../sys/ptrace.h.html#L138" title="PL_FLAG_SCE" data-pop="macro PL_FLAG_SCE&#10;sys/sys/ptrace.h:138&#10;#define PL_FLAG_SCE 0x04 /* syscall enter point */">PL_FLAG_SCE</a>) or exit (<a class="ref sym-ref" href="../../sys/ptrace.h.html#L139" title="PL_FLAG_SCX" data-pop="macro PL_FLAG_SCX&#10;sys/sys/ptrace.h:139&#10;#define PL_FLAG_SCX 0x08 /* syscall leave point */">PL_FLAG_SCX</a>): entry fetches the arguments with <a class="ref sym-ref" href="../../sys/ptrace.h.html#L100" title="PTLINUX_GET_SC_ARGS" data-pop="macro PTLINUX_GET_SC_ARGS&#10;sys/sys/ptrace.h:100&#10;#define PTLINUX_GET_SC_ARGS (PTINTERNAL_FIRST + 0)">PTLINUX_GET_SC_ARGS</a>, exit fetches the return value and errno with <a class="ref sym-ref" href="../../sys/ptrace.h.html#L72" title="PT_GET_SC_RET" data-pop="macro PT_GET_SC_RET&#10;sys/sys/ptrace.h:72&#10;#define PT_GET_SC_RET 28 /* fetch syscall results */">PT_GET_SC_RET</a>. The FreeBSD errno is translated with <a class="ref sym-ref" href="linux_errno.c.html#fn-10" title="bsd_to_linux_errno" data-pop="function bsd_to_linux_errno&#10;sys/compat/linux/linux_errno.c:10&#10;int bsd_to_linux_errno(int error)">bsd_to_linux_errno</a>(), except ERESTART, which is reported as -<a class="ref sym-ref" href="linux_errno.h.html#L187" title="LINUX_ERESTARTSYS" data-pop="macro LINUX_ERESTARTSYS&#10;sys/compat/linux/linux_errno.h:187&#10;#define LINUX_ERESTARTSYS 512">LINUX_ERESTARTSYS</a>, and EJUSTRETURN, where the real return value already lives in the tracee's trapframe and cannot be interpreted here, so the report is downgraded to <a class="ref sym-ref" href="linux_ptrace.c.html#L96" title="LINUX_PTRACE_SYSCALL_INFO_NONE" data-pop="macro LINUX_PTRACE_SYSCALL_INFO_NONE&#10;sys/compat/linux/linux_ptrace.c:96&#10;#define LINUX_PTRACE_SYSCALL_INFO_NONE 0">LINUX_PTRACE_SYSCALL_INFO_NONE</a> and the tracer is expected to fall back to another method. The architecture helper fills the instruction pointer and stack pointer, and the structure is copied out truncated to the length the tracer supplied while <a class="ref sym-ref" href="../../sys/proc.h.html#L365" title="td_retval" data-pop="macro td_retval&#10;sys/sys/proc.h:365&#10;#define td_retval td_uretoff.tdu_retval">td_retval</a>[0] reports the full size of the structure, as Linux requires.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="linux_ptrace.c.html#fn-523" data-pop="int linux_ptrace(struct thread *td, struct linux_ptrace_args *uap)">linux_ptrace</a> <code>sys/compat/linux/linux_ptrace.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">7</span></div>
+          <ul><li><a href="linux_errno.c.html#fn-10" data-pop="int bsd_to_linux_errno(int error)">bsd_to_linux_errno</a> <code>sys/compat/linux/linux_errno.c</code></li><li><a href="../../i386/i386/copyout.c.html#fn-237" data-pop="int copyout(const void *kaddr, void *udaddr, size_t len)">copyout</a> <code>sys/i386/i386/copyout.c</code></li><li><a href="../../kern/sys_process.c.p4.html#fn-2057" data-pop="int kern_ptrace(struct thread *td, int req, pid_t pid, void *addr, int data)">kern_ptrace</a> <code>sys/kern/sys_process.c</code></li><li><a href="linux_util.c.html#fn-104" data-pop="void linux_msg(const struct thread *td, const char *fmt, ...)">linux_msg</a> <code>sys/compat/linux/linux_util.c</code></li><li><a href="../../amd64/linux/linux_machdep.c.html#fn-308" data-pop="void linux_ptrace_get_syscall_info_machdep(const struct reg *reg, struct syscall_info *si)">linux_ptrace_get_syscall_info_machdep</a> <code>sys/amd64/linux/linux_machdep.c</code></li><li><a href="../../arm64/linux/linux_machdep.c.html#fn-98" data-pop="void linux_ptrace_get_syscall_info_machdep(const struct reg *reg, struct syscall_info *si)">linux_ptrace_get_syscall_info_machdep</a> <code>sys/arm64/linux/linux_machdep.c</code></li><li><a href="../../amd64/amd64/machdep.c.p4.html#fn-2063" data-pop="void * memset(void *buf, int c, size_t len)">memset</a> <code>sys/amd64/amd64/machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-523">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linux_ptrace</h3>
+          <div class="function-sig"><code>int linux_ptrace(struct <a class="ref sym-ref" href="../../sys/proc.h.html#L234" title="thread" data-pop="struct thread&#10;sys/sys/proc.h:234&#10;struct thread { ... }&#10;Layout: sizeof 1848 B, align 8, 126 fields">thread</a> *td, struct <a class="ref sym-ref" href="../../amd64/linux/linux_proto.h.html#L437" title="linux_ptrace_args" data-pop="struct linux_ptrace_args&#10;sys/amd64/linux/linux_proto.h:437&#10;struct linux_ptrace_args { ... }">linux_ptrace_args</a> *uap)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L523">line 523</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Linux ptrace(2) syscall entry point, reached from the generated Linux syscall table declared in <a class="ref file-ref" href="../../amd64/linux/linux_proto.h.html">sys/amd64/linux/linux_proto.h</a>. The entire request space is dispatched here onto <a class="ref sym-ref" href="../../kern/sys_process.c.p4.html#fn-2057" title="kern_ptrace" data-pop="function kern_ptrace&#10;sys/kern/sys_process.c:2057&#10;int kern_ptrace(struct thread *td, int req, pid_t pid, void *addr, int data)">kern_ptrace</a>() in <a class="ref file-ref" href="../../kern/sys_process.c.html">sys/kern/sys_process.c</a> or onto one of the conversion helpers above. allow_ptrace is the same sysctl that gates native ptrace(2), so the emulation is disabled along with it.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../amd64/linux/linux_proto.h.p3.html#L1528"><code>sys/amd64/linux/linux_proto.h:1528</code></a><a class="man-link" href="../../amd64/linux32/linux32_proto.h.p3.html#L1763"><code>sys/amd64/linux32/linux32_proto.h:1763</code></a><a class="man-link" href="../../arm64/linux/linux_proto.h.p3.html#L1347"><code>sys/arm64/linux/linux_proto.h:1347</code></a><a class="man-link" href="../../i386/linux/linux_proto.h.p3.html#L1757"><code>sys/i386/linux/linux_proto.h:1757</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">16</span></div>
+          <ul><li><a href="../../kern/sys_process.c.p4.html#fn-2057" data-pop="int kern_ptrace(struct thread *td, int req, pid_t pid, void *addr, int data)">kern_ptrace</a> <code>sys/kern/sys_process.c</code></li><li><a href="linux_util.c.html#fn-104" data-pop="void linux_msg(const struct thread *td, const char *fmt, ...)">linux_msg</a> <code>sys/compat/linux/linux_util.c</code></li><li><a href="linux_ptrace.c.html#fn-448" data-pop="static int linux_ptrace_get_syscall_info(struct thread *td, pid_t pid, l_ulong len, l_ulong data)">linux_ptrace_get_syscall_info</a> <code>sys/compat/linux/linux_ptrace.c</code></li><li><a href="linux_ptrace.c.html#fn-229" data-pop="static int linux_ptrace_geteventmsg(struct thread *td, pid_t pid, l_ulong data)">linux_ptrace_geteventmsg</a> <code>sys/compat/linux/linux_ptrace.c</code></li><li><a href="linux_ptrace.c.html#fn-263" data-pop="static int linux_ptrace_getregs(struct thread *td, pid_t pid, void *data)">linux_ptrace_getregs</a> <code>sys/compat/linux/linux_ptrace.c</code></li><li><a href="linux_ptrace.c.html#fn-420" data-pop="static int linux_ptrace_getregset(struct thread *td, pid_t pid, l_ulong addr, l_ulong data)">linux_ptrace_getregset</a> <code>sys/compat/linux/linux_ptrace.c</code></li><li><a href="linux_ptrace.c.html#fn-237" data-pop="static int linux_ptrace_getsiginfo(struct thread *td, pid_t pid, l_ulong data)">linux_ptrace_getsiginfo</a> <code>sys/compat/linux/linux_ptrace.c</code></li><li><a href="linux_ptrace.c.html#fn-160" data-pop="static int linux_ptrace_peek(struct thread *td, pid_t pid, void *addr, void *data)">linux_ptrace_peek</a> <code>sys/compat/linux/linux_ptrace.c</code></li><li><a href="../../amd64/linux/linux_machdep.c.html#fn-352" data-pop="int linux_ptrace_peekuser(struct thread *td, pid_t pid, void *addr, void *data)">linux_ptrace_peekuser</a> <code>sys/amd64/linux/linux_machdep.c</code></li><li><a href="../../arm64/linux/linux_machdep.c.html#fn-116" data-pop="int linux_ptrace_peekuser(struct thread *td, pid_t pid, void *addr, void *data)">linux_ptrace_peekuser</a> <code>sys/arm64/linux/linux_machdep.c</code></li><li><a href="../../amd64/linux/linux_machdep.c.html#fn-418" data-pop="int linux_ptrace_pokeuser(struct thread *td, pid_t pid, void *addr, void *data)">linux_ptrace_pokeuser</a> <code>sys/amd64/linux/linux_machdep.c</code></li><li><a href="../../arm64/linux/linux_machdep.c.html#fn-125" data-pop="int linux_ptrace_pokeuser(struct thread *td, pid_t pid, void *addr, void *data)">linux_ptrace_pokeuser</a> <code>sys/arm64/linux/linux_machdep.c</code></li><li><a href="linux_ptrace.c.html#fn-440" data-pop="static int linux_ptrace_seize(struct thread *td, pid_t pid, l_ulong addr, l_ulong data)">linux_ptrace_seize</a> <code>sys/compat/linux/linux_ptrace.c</code></li><li><a href="linux_ptrace.c.html#fn-175" data-pop="static int linux_ptrace_setoptions(struct thread *td, pid_t pid, l_ulong data)">linux_ptrace_setoptions</a> <code>sys/compat/linux/linux_ptrace.c</code></li><li><a href="linux_ptrace.c.html#fn-283" data-pop="static int linux_ptrace_setregs(struct thread *td, pid_t pid, void *data)">linux_ptrace_setregs</a> <code>sys/compat/linux/linux_ptrace.c</code></li><li><a href="linux_ptrace.c.html#fn-101" data-pop="static int map_signum(int lsig, int *bsigp)">map_signum</a> <code>sys/compat/linux/linux_ptrace.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

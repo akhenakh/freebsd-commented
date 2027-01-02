@@ -1,0 +1,505 @@
+
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">14 of 120 functions on lines 5,401–6,000</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="nfs_nfsdstate.c.p9.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="nfs_nfsdstate.c.html?view=functions">1</a><span class="pager-gap" aria-hidden="true">…</span><a class="pager-num" href="nfs_nfsdstate.c.p8.html?view=functions">8</a><a class="pager-num" href="nfs_nfsdstate.c.p9.html?view=functions">9</a><span class="pager-num current" aria-current="page">10</span><a class="pager-num" href="nfs_nfsdstate.c.p11.html?view=functions">11</a><a class="pager-num" href="nfs_nfsdstate.c.p12.html?view=functions">12</a><span class="pager-gap" aria-hidden="true">…</span><a class="pager-num" href="nfs_nfsdstate.c.p15.html?view=functions">15</a>
+    <a class="pager-btn" href="nfs_nfsdstate.c.p11.html?view=functions" rel="next">Next →</a>
+  </div>
+</nav>
+
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-5407">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">nfsd_recalldelegation</h3>
+          <div class="function-sig"><code>void nfsd_recalldelegation(<a class="ref sym-ref" href="../../cddl/dev/dtrace/dtrace_test.c.html#L50" title="vnode_t" data-pop="typedef vnode_t&#10;sys/cddl/dev/dtrace/dtrace_test.c:50&#10;typedef struct vnode vnode_t;&#10;Alias: vnode_t → struct vnode&#10;Canonical: struct vnode (sizeof 440 B, align 8 B)">vnode_t</a> vp, NFSPROC_T *p)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L5407">line 5407</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>There are certain operations that, when being done outside of NFSv4, require that any NFSv4 delegation for the file be recalled. This function is to be called for those cases: VOP_RENAME() - When a delegation is being recalled for any reason, the client may have to do Opens against the server, using the file's final component name. If the file has been renamed on the server, that component name will be incorrect and the Open will fail. VOP_REMOVE() - Theoretically, a client could Open a file after it has been removed on the server, if there is a delegation issued to that client for the file. I say "theoretically" since clients normally do an Access Op before the Open and that Access Op will fail with ESTALE. Note that NFSv2 and 3 don't even do Opens, so they will detect the file's removal in the same manner. (There is one case where RFC3530 allows a client to do an Open without first doing an Access Op, which is passage of a check against the ACE returned with a Write delegation, but current practice is to ignore the ACE and always do an Access Op.) Since the functions can only be called with an unlocked vnode, this can't be done at this time. VOP_ADVLOCK() - When a client holds a delegation, it can issue byte range locks locally in the client, which are not visible to the server. To deal with this, issuing of delegations for a vnode must be disabled and all delegations for the vnode recalled. This is done via the second function, using the VV_DISABLEDELEG vflag on the vnode.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../nfs/nfs_var.h.html#L130"><code>sys/fs/nfs/nfs_var.h:130</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="nfs_nfsdstate.c.p10.html#fn-5454" data-pop="void nfsd_disabledelegation(vnode_t vp, NFSPROC_T *p)">nfsd_disabledelegation</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li><li><a href="nfs_nfsdport.c.p3.html#fn-1597" data-pop="int nfsvno_rename(struct nameidata *fromndp, struct nameidata *tondp, struct nfsrv_descript *nd, struct thread *p)">nfsvno_rename</a> <code>sys/fs/nfsserver/nfs_nfsdport.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">9</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/vfs_vnops.c.p4.html#fn-2087" data-pop="int _vn_lock(struct vnode *vp, int flags, const char *file, int line)">_vn_lock</a> <code>sys/kern/vfs_vnops.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../nfs/nfs_commonport.c.html#fn-402" data-pop="int nfs_catnap(int prio, int errval, const char *wmesg)">nfs_catnap</a> <code>sys/fs/nfs/nfs_commonport.c</code></li><li><a href="nfs_nfsdstate.c.p9.html#fn-5262" data-pop="int nfsrv_checkremove(vnode_t vp, int remove, struct nfsrv_descript *nd, nfsquad_t clientid, NFSPROC_T *p)">nfsrv_checkremove</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li><li><a href="../nfs/nfs_commonsubs.c.p5.html#fn-2711" data-pop="void nfsv4_getref(struct nfsv4lock *lp, int *isleptp, struct mtx *mutex, struct mount *mp)">nfsv4_getref</a> <code>sys/fs/nfs/nfs_commonsubs.c</code></li><li><a href="../nfs/nfs_commonsubs.c.p5.html#fn-2691" data-pop="void nfsv4_relref(struct nfsv4lock *lp)">nfsv4_relref</a> <code>sys/fs/nfs/nfs_commonsubs.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5454">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">nfsd_disabledelegation</h3>
+          <div class="function-sig"><code>void nfsd_disabledelegation(<a class="ref sym-ref" href="../../cddl/dev/dtrace/dtrace_test.c.html#L50" title="vnode_t" data-pop="typedef vnode_t&#10;sys/cddl/dev/dtrace/dtrace_test.c:50&#10;typedef struct vnode vnode_t;&#10;Alias: vnode_t → struct vnode&#10;Canonical: struct vnode (sizeof 440 B, align 8 B)">vnode_t</a> vp, NFSPROC_T *p)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L5454">line 5454</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../nfs/nfs_var.h.html#L131"><code>sys/fs/nfs/nfs_var.h:131</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="nfs_nfsdstate.c.p10.html#fn-5407" data-pop="void nfsd_recalldelegation(vnode_t vp, NFSPROC_T *p)">nfsd_recalldelegation</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5484">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">nfsrv_checksetattr</h3>
+          <div class="function-sig"><code>int nfsrv_checksetattr(<a class="ref sym-ref" href="../../cddl/dev/dtrace/dtrace_test.c.html#L50" title="vnode_t" data-pop="typedef vnode_t&#10;sys/cddl/dev/dtrace/dtrace_test.c:50&#10;typedef struct vnode vnode_t;&#10;Alias: vnode_t → struct vnode&#10;Canonical: struct vnode (sizeof 440 B, align 8 B)">vnode_t</a> vp, struct <a class="ref sym-ref" href="../nfs/nfs.h.html#L659" title="nfsrv_descript" data-pop="struct nfsrv_descript&#10;sys/fs/nfs/nfs.h:659&#10;struct nfsrv_descript { ... }">nfsrv_descript</a> *nd, <a class="ref sym-ref" href="../nfs/nfsproto.h.p3.html#L1696" title="nfsv4stateid_t" data-pop="typedef nfsv4stateid_t&#10;sys/fs/nfs/nfsproto.h:1696&#10;typedef struct nfsv4stateid nfsv4stateid_t;&#10;Alias: nfsv4stateid_t → struct nfsv4stateid&#10;Canonical: struct nfsv4stateid (sizeof 16 B, align 4 B)">nfsv4stateid_t</a> *stateidp, struct <a class="ref sym-ref" href="../nfs/nfsport.h.html#L659" title="nfsvattr" data-pop="struct nfsvattr&#10;sys/fs/nfs/nfsport.h:659&#10;struct nfsvattr { ... }&#10;Layout: sizeof 216 B, align 8, 4 fields">nfsvattr</a> *nvap, <a class="ref sym-ref" href="../nfs/nfs.h.html#L397" title="nfsattrbit_t" data-pop="typedef nfsattrbit_t&#10;sys/fs/nfs/nfs.h:397&#10;typedef struct { u_int32_t bits[NFSATTRBIT_MAXWORDS]; } nfsattrbit_t;&#10;Canonical: nfsattrbit_t (sizeof 12 B, align 4 B)">nfsattrbit_t</a> *attrbitp, struct <a class="ref sym-ref" href="../nfs/nfsdport.h.html#L56" title="nfsexstuff" data-pop="struct nfsexstuff&#10;sys/fs/nfs/nfsdport.h:56&#10;struct nfsexstuff { ... }">nfsexstuff</a> *exp, NFSPROC_T *p)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L5484">line 5484</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Check for conflicting locks, etc. and then get rid of delegations. (At one point I thought that I should get rid of delegations for any Setattr, since it could potentially disallow the I/O op (read or write) allowed by the delegation. However, Setattr Ops that aren't changing the size get a stateid of all 0s, so you can't tell if it is a delegation for the same client or a different one, so I decided to only get rid of delegations for other clients when the size is being changed.) In general, a Setattr can disable NFS I/O Ops that are outstanding, such as Write backs, even if there is no delegation, so it really isn't any different?)</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../nfs/nfs_var.h.html#L132"><code>sys/fs/nfs/nfs_var.h:132</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="nfs_nfsdserv.c.html#fn-402" data-pop="int nfsrvd_setattr(struct nfsrv_descript *nd, __unused int isdgram, vnode_t vp, struct nfsexstuff *exp)">nfsrvd_setattr</a> <code>sys/fs/nfsserver/nfs_nfsdserv.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="nfs_nfsdstate.c.p4.html#fn-1807" data-pop="int nfsrv_lockctrl(vnode_t vp, struct nfsstate **new_stpp, struct nfslock **new_lopp, struct nfslockconflict *cfp, nfsquad_t clientid, nfsv4stateid_t *stateidp, __unused struct nfsexstuff *exp, struct nfsrv_descript *nd, NFSPROC_T *p)">nfsrv_lockctrl</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5531">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">nfsrv_checkgetattr</h3>
+          <div class="function-sig"><code>int nfsrv_checkgetattr(struct <a class="ref sym-ref" href="../nfs/nfs.h.html#L659" title="nfsrv_descript" data-pop="struct nfsrv_descript&#10;sys/fs/nfs/nfs.h:659&#10;struct nfsrv_descript { ... }">nfsrv_descript</a> *nd, <a class="ref sym-ref" href="../../cddl/dev/dtrace/dtrace_test.c.html#L50" title="vnode_t" data-pop="typedef vnode_t&#10;sys/cddl/dev/dtrace/dtrace_test.c:50&#10;typedef struct vnode vnode_t;&#10;Alias: vnode_t → struct vnode&#10;Canonical: struct vnode (sizeof 440 B, align 8 B)">vnode_t</a> vp, struct <a class="ref sym-ref" href="../nfs/nfsport.h.html#L659" title="nfsvattr" data-pop="struct nfsvattr&#10;sys/fs/nfs/nfsport.h:659&#10;struct nfsvattr { ... }&#10;Layout: sizeof 216 B, align 8, 4 fields">nfsvattr</a> *nvap, <a class="ref sym-ref" href="../nfs/nfs.h.html#L397" title="nfsattrbit_t" data-pop="typedef nfsattrbit_t&#10;sys/fs/nfs/nfs.h:397&#10;typedef struct { u_int32_t bits[NFSATTRBIT_MAXWORDS]; } nfsattrbit_t;&#10;Canonical: nfsattrbit_t (sizeof 12 B, align 4 B)">nfsattrbit_t</a> *attrbitp, NFSPROC_T *p)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L5531">line 5531</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Check for a write delegation and do a CBGETATTR if there is one, updating the attributes, as required. Should I return an error if I can't get the attributes? (For now, I'll just return ok.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../nfs/nfs_var.h.html#L135"><code>sys/fs/nfs/nfs_var.h:135</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="nfs_nfsdserv.c.html#fn-239" data-pop="int nfsrvd_getattr(struct nfsrv_descript *nd, int isdgram, vnode_t vp, __unused struct nfsexstuff *exp)">nfsrvd_getattr</a> <code>sys/fs/nfsserver/nfs_nfsdserv.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">9</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../nfs/nfs_commonsubs.c.p2.html#fn-1097" data-pop="int nfsaddr2_match(NFSSOCKADDR_T nam1, NFSSOCKADDR_T nam2)">nfsaddr2_match</a> <code>sys/fs/nfs/nfs_commonsubs.c</code></li><li><a href="nfs_nfsdstate.c.p8.html#fn-4247" data-pop="static int nfsrv_docallback(struct nfsclient *clp, int procnum, nfsv4stateid_t *stateidp, int trunc, fhandle_t *fhp, struct nfsvattr *nap, nfsattrbit_t *attrbitp, int laytype, NFSPROC_T *p)">nfsrv_docallback</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li><li><a href="nfs_nfsdstate.c.p7.html#fn-3746" data-pop="static int nfsrv_getlockfh(vnode_t vp, u_short flags, struct nfslockfile *new_lfp, fhandle_t *nfhp, NFSPROC_T *p)">nfsrv_getlockfh</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li><li><a href="nfs_nfsdstate.c.p7.html#fn-3775" data-pop="static int nfsrv_getlockfile(u_short flags, struct nfslockfile **new_lfpp, struct nfslockfile **lfpp, fhandle_t *nfhp, int lockit)">nfsrv_getlockfile</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li><li><a href="nfs_nfsdport.c.p4.html#fn-2134" data-pop="int nfsvno_updfilerev(struct vnode *vp, struct nfsvattr *nvap, struct nfsrv_descript *nd, struct thread *p)">nfsvno_updfilerev</a> <code>sys/fs/nfsserver/nfs_nfsdport.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5643">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">nfsrv_throwawayopens</h3>
+          <div class="function-sig"><code>void nfsrv_throwawayopens(NFSPROC_T *p)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L5643">line 5643</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>This function looks for openowners that haven't had any opens for a while and throws them away. Called by an nfsd when <a class="ref sym-ref" href="../nfs/nfsport.h.html#L709" title="NFSNSF_NOOPENS" data-pop="macro NFSNSF_NOOPENS&#10;sys/fs/nfs/nfsport.h:709&#10;#define NFSNSF_NOOPENS 0x10">NFSNSF_NOOPENS</a> is set.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../nfs/nfs_var.h.html#L127"><code>sys/fs/nfs/nfs_var.h:127</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="nfs_nfsdsocket.c.html#fn-711" data-pop="static void nfsrvd_compound(struct nfsrv_descript *nd, int isdgram, u_char *tag, int taglen, u_int32_t minorvers)">nfsrvd_compound</a> <code>sys/fs/nfsserver/nfs_nfsdsocket.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="nfs_nfsdstate.c.p3.html#fn-1556" data-pop="static void nfsrv_freeopenowner(struct nfsstate *stp, int cansleep, NFSPROC_T *p)">nfsrv_freeopenowner</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5677">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">nfsrv_notsamecredname</h3>
+          <div class="function-sig"><code>static int nfsrv_notsamecredname(int op, struct <a class="ref sym-ref" href="../nfs/nfs.h.html#L659" title="nfsrv_descript" data-pop="struct nfsrv_descript&#10;sys/fs/nfs/nfs.h:659&#10;struct nfsrv_descript { ... }">nfsrv_descript</a> *nd, struct <a class="ref sym-ref" href="../nfs/nfsrvstate.h.html#L94" title="nfsclient" data-pop="struct nfsclient&#10;sys/fs/nfs/nfsrvstate.h:94&#10;struct nfsclient { ... }">nfsclient</a> *clp)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L5677">line 5677</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>This function checks to see if the credentials are the same. The check for same credentials is needed for state management operations for NFSv4.0 or NFSv4.1/4.2 when SP4_MACH_CRED is configured via ExchangeID. Returns 1 for not same, 0 otherwise.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="nfs_nfsdstate.c.html#L189"><code>sys/fs/nfsserver/nfs_nfsdstate.c:189</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="nfs_nfsdstate.c.p2.html#fn-661" data-pop="int nfsrv_getclient(nfsquad_t clientid, int opflags, struct nfsclient **clpp, struct nfsdsession *nsep, nfsquad_t confirm, uint32_t cbprogram, struct nfsrv_descript *nd, NFSPROC_T *p)">nfsrv_getclient</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li><li><a href="nfs_nfsdstate.c.html#fn-300" data-pop="int nfsrv_setclient(struct nfsrv_descript *nd, struct nfsclient **new_clpp, nfsquad_t *clientidp, nfsquad_t *confirmp, NFSPROC_T *p)">nfsrv_setclient</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="nfs_nfsdstate.c.p15.html#fn-8728" data-pop="static int nfsrv_checkmachcred(int op, struct nfsrv_descript *nd, struct nfsclient *clp)">nfsrv_checkmachcred</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5720">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">nfsrv_leaseexpiry</h3>
+          <div class="function-sig"><code>static time_t nfsrv_leaseexpiry(void)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L5720">line 5720</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Calculate the lease expiry time.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="nfs_nfsdstate.c.html#L191"><code>sys/fs/nfsserver/nfs_nfsdstate.c:191</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">3</span></div>
+          <ul><li><a href="nfs_nfsdstate.c.p11.html#fn-6074" data-pop="int nfsrv_checksequence(struct nfsrv_descript *nd, uint32_t sequenceid, uint32_t *highest_slotidp, uint32_t *target_highest_slotidp, int cache_this, uint32_t *sflagsp, NFSPROC_T *p)">nfsrv_checksequence</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li><li><a href="nfs_nfsdstate.c.p2.html#fn-661" data-pop="int nfsrv_getclient(nfsquad_t clientid, int opflags, struct nfsclient **clpp, struct nfsdsession *nsep, nfsquad_t confirm, uint32_t cbprogram, struct nfsrv_descript *nd, NFSPROC_T *p)">nfsrv_getclient</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li><li><a href="nfs_nfsdstate.c.html#fn-300" data-pop="int nfsrv_setclient(struct nfsrv_descript *nd, struct nfsclient **new_clpp, nfsquad_t *clientidp, nfsquad_t *confirmp, NFSPROC_T *p)">nfsrv_setclient</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5732">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">nfsrv_delaydelegtimeout</h3>
+          <div class="function-sig"><code>static void nfsrv_delaydelegtimeout(struct <a class="ref sym-ref" href="../nfs/nfsrvstate.h.html#L206" title="nfsstate" data-pop="struct nfsstate&#10;sys/fs/nfs/nfsrvstate.h:206&#10;struct nfsstate { ... }">nfsstate</a> *stp)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L5732">line 5732</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Delay the delegation timeout as far as <a class="ref sym-ref" href="../nfs/nfsrvstate.h.html#L244" title="ls_delegtimelimit" data-pop="macro ls_delegtimelimit&#10;sys/fs/nfs/nfsrvstate.h:244&#10;#define ls_delegtimelimit ls_un.deleg.limit">ls_delegtimelimit</a>, as required.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="nfs_nfsdstate.c.html#L192"><code>sys/fs/nfsserver/nfs_nfsdstate.c:192</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="nfs_nfsdstate.c.p4.html#fn-1807" data-pop="int nfsrv_lockctrl(vnode_t vp, struct nfsstate **new_stpp, struct nfslock **new_lopp, struct nfslockconflict *cfp, nfsquad_t clientid, nfsv4stateid_t *stateidp, __unused struct nfsexstuff *exp, struct nfsrv_descript *nd, NFSPROC_T *p)">nfsrv_lockctrl</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li><li><a href="nfs_nfsdstate.c.p5.html#fn-2803" data-pop="int nfsrv_openctrl(struct nfsrv_descript *nd, vnode_t vp, struct nfsstate **new_stpp, nfsquad_t clientid, nfsv4stateid_t *stateidp, nfsv4stateid_t *delegstateidp, u_int32_t *rflagsp, struct nfsexstuff *exp, NFSPROC_T *p, u_quad_t filerev)">nfsrv_openctrl</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5752">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">nfsrv_nootherstate</h3>
+          <div class="function-sig"><code>static int nfsrv_nootherstate(struct <a class="ref sym-ref" href="../nfs/nfsrvstate.h.html#L206" title="nfsstate" data-pop="struct nfsstate&#10;sys/fs/nfs/nfsrvstate.h:206&#10;struct nfsstate { ... }">nfsstate</a> *stp)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L5752">line 5752</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>This function checks to see if there is any other state associated with the openowner for this Open. It returns 1 if there is no other state, 0 otherwise.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="nfs_nfsdstate.c.html#L195"><code>sys/fs/nfsserver/nfs_nfsdstate.c:195</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="nfs_nfsdstate.c.p6.html#fn-3447" data-pop="int nfsrv_openupdate(vnode_t vp, struct nfsstate *new_stp, nfsquad_t clientid, nfsv4stateid_t *stateidp, struct nfsrv_descript *nd, NFSPROC_T *p, int *retwriteaccessp)">nfsrv_openupdate</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5772">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">nfsrv_locallock</h3>
+          <div class="function-sig"><code>static int nfsrv_locallock(<a class="ref sym-ref" href="../../cddl/dev/dtrace/dtrace_test.c.html#L50" title="vnode_t" data-pop="typedef vnode_t&#10;sys/cddl/dev/dtrace/dtrace_test.c:50&#10;typedef struct vnode vnode_t;&#10;Alias: vnode_t → struct vnode&#10;Canonical: struct vnode (sizeof 440 B, align 8 B)">vnode_t</a> vp, struct <a class="ref sym-ref" href="../nfs/nfsrvstate.h.html#L294" title="nfslockfile" data-pop="struct nfslockfile&#10;sys/fs/nfs/nfsrvstate.h:294&#10;struct nfslockfile { ... }">nfslockfile</a> *lfp, int flags, uint64_t first, uint64_t end, struct <a class="ref sym-ref" href="../nfs/nfsrvstate.h.html#L269" title="nfslockconflict" data-pop="struct nfslockconflict&#10;sys/fs/nfs/nfsrvstate.h:269&#10;struct nfslockconflict { ... }">nfslockconflict</a> *cfp, NFSPROC_T *p)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L5772">line 5772</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Create a list of lock deltas (changes to local byte range locking that can be rolled back using the list) and apply the changes via <a class="ref sym-ref" href="nfs_nfsdport.c.p7.html#fn-3954" title="nfsvno_advlock" data-pop="function nfsvno_advlock&#10;sys/fs/nfsserver/nfs_nfsdport.c:3954&#10;int nfsvno_advlock(struct vnode *vp, int ftype, u_int64_t first, u_int64_t end, struct thread *td)">nfsvno_advlock</a>(). Optionally, lock the list. It is expected that either the rollback or update function will be called after this. It returns an error (and rolls back, as required), if any <a class="ref sym-ref" href="nfs_nfsdport.c.p7.html#fn-3954" title="nfsvno_advlock" data-pop="function nfsvno_advlock&#10;sys/fs/nfsserver/nfs_nfsdport.c:3954&#10;int nfsvno_advlock(struct vnode *vp, int ftype, u_int64_t first, u_int64_t end, struct thread *td)">nfsvno_advlock</a>() call fails. If it returns an error, it will unlock the list.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="nfs_nfsdstate.c.html#L196"><code>sys/fs/nfsserver/nfs_nfsdstate.c:196</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="nfs_nfsdstate.c.p4.html#fn-1807" data-pop="int nfsrv_lockctrl(vnode_t vp, struct nfsstate **new_stpp, struct nfslock **new_lopp, struct nfslockconflict *cfp, nfsquad_t clientid, nfsv4stateid_t *stateidp, __unused struct nfsexstuff *exp, struct nfsrv_descript *nd, NFSPROC_T *p)">nfsrv_lockctrl</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="nfs_nfsdstate.c.p10.html#fn-5907" data-pop="static int nfsrv_dolocal(vnode_t vp, struct nfslockfile *lfp, int flags, int oldflags, uint64_t first, uint64_t end, struct nfslockconflict *cfp, NFSPROC_T *p)">nfsrv_dolocal</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5842">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">nfsrv_localunlock</h3>
+          <div class="function-sig"><code>static void nfsrv_localunlock(<a class="ref sym-ref" href="../../cddl/dev/dtrace/dtrace_test.c.html#L50" title="vnode_t" data-pop="typedef vnode_t&#10;sys/cddl/dev/dtrace/dtrace_test.c:50&#10;typedef struct vnode vnode_t;&#10;Alias: vnode_t → struct vnode&#10;Canonical: struct vnode (sizeof 440 B, align 8 B)">vnode_t</a> vp, struct <a class="ref sym-ref" href="../nfs/nfsrvstate.h.html#L294" title="nfslockfile" data-pop="struct nfslockfile&#10;sys/fs/nfs/nfsrvstate.h:294&#10;struct nfslockfile { ... }">nfslockfile</a> *lfp, uint64_t init_first, uint64_t init_end, NFSPROC_T *p)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L5842">line 5842</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Local lock unlock. Unlock all byte ranges that are no longer locked by NFSv4. To do this, unlock any subranges of first--&gt;end that do not overlap with the byte ranges of any lock in the lfp-&gt;lf_lock list. This list has all locks for the file held by other &lt;clientid, lockowner&gt; tuples. The list is ordered by increasing lo_first value, but may have entries that overlap each other, for the case of read locks.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="nfs_nfsdstate.c.html#L198"><code>sys/fs/nfsserver/nfs_nfsdstate.c:198</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="nfs_nfsdstate.c.p3.html#fn-1656" data-pop="static void nfsrv_freeallnfslocks(struct nfsstate *stp, vnode_t vp, int cansleep, NFSPROC_T *p)">nfsrv_freeallnfslocks</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li><li><a href="nfs_nfsdstate.c.p4.html#fn-1807" data-pop="int nfsrv_lockctrl(vnode_t vp, struct nfsstate **new_stpp, struct nfslock **new_lopp, struct nfslockconflict *cfp, nfsquad_t clientid, nfsv4stateid_t *stateidp, __unused struct nfsexstuff *exp, struct nfsrv_descript *nd, NFSPROC_T *p)">nfsrv_lockctrl</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="nfs_nfsdstate.c.p10.html#fn-5907" data-pop="static int nfsrv_dolocal(vnode_t vp, struct nfslockfile *lfp, int flags, int oldflags, uint64_t first, uint64_t end, struct nfslockconflict *cfp, NFSPROC_T *p)">nfsrv_dolocal</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li><li><a href="nfs_nfsdstate.c.p10.html#fn-5975" data-pop="static void nfsrv_locallock_commit(struct nfslockfile *lfp, int flags, uint64_t first, uint64_t end)">nfsrv_locallock_commit</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5907">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">nfsrv_dolocal</h3>
+          <div class="function-sig"><code>static int nfsrv_dolocal(<a class="ref sym-ref" href="../../cddl/dev/dtrace/dtrace_test.c.html#L50" title="vnode_t" data-pop="typedef vnode_t&#10;sys/cddl/dev/dtrace/dtrace_test.c:50&#10;typedef struct vnode vnode_t;&#10;Alias: vnode_t → struct vnode&#10;Canonical: struct vnode (sizeof 440 B, align 8 B)">vnode_t</a> vp, struct <a class="ref sym-ref" href="../nfs/nfsrvstate.h.html#L294" title="nfslockfile" data-pop="struct nfslockfile&#10;sys/fs/nfs/nfsrvstate.h:294&#10;struct nfslockfile { ... }">nfslockfile</a> *lfp, int flags, int oldflags, uint64_t first, uint64_t end, struct <a class="ref sym-ref" href="../nfs/nfsrvstate.h.html#L269" title="nfslockconflict" data-pop="struct nfslockconflict&#10;sys/fs/nfs/nfsrvstate.h:269&#10;struct nfslockconflict { ... }">nfslockconflict</a> *cfp, NFSPROC_T *p)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L5907">line 5907</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Do the local lock operation and update the rollback list, as required. Perform the rollback and return the error if <a class="ref sym-ref" href="nfs_nfsdport.c.p7.html#fn-3954" title="nfsvno_advlock" data-pop="function nfsvno_advlock&#10;sys/fs/nfsserver/nfs_nfsdport.c:3954&#10;int nfsvno_advlock(struct vnode *vp, int ftype, u_int64_t first, u_int64_t end, struct thread *td)">nfsvno_advlock</a>() fails.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="nfs_nfsdstate.c.html#L200"><code>sys/fs/nfsserver/nfs_nfsdstate.c:200</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="nfs_nfsdstate.c.p10.html#fn-5772" data-pop="static int nfsrv_locallock(vnode_t vp, struct nfslockfile *lfp, int flags, uint64_t first, uint64_t end, struct nfslockconflict *cfp, NFSPROC_T *p)">nfsrv_locallock</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li><li><a href="nfs_nfsdstate.c.p10.html#fn-5842" data-pop="static void nfsrv_localunlock(vnode_t vp, struct nfslockfile *lfp, uint64_t init_first, uint64_t init_end, NFSPROC_T *p)">nfsrv_localunlock</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../kern/kern_malloc.c.p2.html#fn-643" data-pop="void * (malloc)(size_t size, struct malloc_type *mtp, int flags)">malloc</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="nfs_nfsdstate.c.p10.html#fn-5958" data-pop="static void nfsrv_locallock_rollback(vnode_t vp, struct nfslockfile *lfp, NFSPROC_T *p)">nfsrv_locallock_rollback</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li><li><a href="nfs_nfsdport.c.p7.html#fn-3954" data-pop="int nfsvno_advlock(struct vnode *vp, int ftype, u_int64_t first, u_int64_t end, struct thread *td)">nfsvno_advlock</a> <code>sys/fs/nfsserver/nfs_nfsdport.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5958">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">nfsrv_locallock_rollback</h3>
+          <div class="function-sig"><code>static void nfsrv_locallock_rollback(<a class="ref sym-ref" href="../../cddl/dev/dtrace/dtrace_test.c.html#L50" title="vnode_t" data-pop="typedef vnode_t&#10;sys/cddl/dev/dtrace/dtrace_test.c:50&#10;typedef struct vnode vnode_t;&#10;Alias: vnode_t → struct vnode&#10;Canonical: struct vnode (sizeof 440 B, align 8 B)">vnode_t</a> vp, struct <a class="ref sym-ref" href="../nfs/nfsrvstate.h.html#L294" title="nfslockfile" data-pop="struct nfslockfile&#10;sys/fs/nfs/nfsrvstate.h:294&#10;struct nfslockfile { ... }">nfslockfile</a> *lfp, NFSPROC_T *p)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L5958">line 5958</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Roll back local lock changes and free up the rollback list.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="nfs_nfsdstate.c.html#L203"><code>sys/fs/nfsserver/nfs_nfsdstate.c:203</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="nfs_nfsdstate.c.p10.html#fn-5907" data-pop="static int nfsrv_dolocal(vnode_t vp, struct nfslockfile *lfp, int flags, int oldflags, uint64_t first, uint64_t end, struct nfslockconflict *cfp, NFSPROC_T *p)">nfsrv_dolocal</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li><li><a href="nfs_nfsdstate.c.p4.html#fn-1807" data-pop="int nfsrv_lockctrl(vnode_t vp, struct nfsstate **new_stpp, struct nfslock **new_lopp, struct nfslockconflict *cfp, nfsquad_t clientid, nfsv4stateid_t *stateidp, __unused struct nfsexstuff *exp, struct nfsrv_descript *nd, NFSPROC_T *p)">nfsrv_lockctrl</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../kern/kern_malloc.c.p2.html#fn-958" data-pop="void free(void *addr, struct malloc_type *mtp)">free</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="nfs_nfsdport.c.p7.html#fn-3954" data-pop="int nfsvno_advlock(struct vnode *vp, int ftype, u_int64_t first, u_int64_t end, struct thread *td)">nfsvno_advlock</a> <code>sys/fs/nfsserver/nfs_nfsdport.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-5975">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">nfsrv_locallock_commit</h3>
+          <div class="function-sig"><code>static void nfsrv_locallock_commit(struct <a class="ref sym-ref" href="../nfs/nfsrvstate.h.html#L294" title="nfslockfile" data-pop="struct nfslockfile&#10;sys/fs/nfs/nfsrvstate.h:294&#10;struct nfslockfile { ... }">nfslockfile</a> *lfp, int flags, uint64_t first, uint64_t end)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L5975">line 5975</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Update local lock list and delete rollback list (ie now committed to the local locks). Most of the work is done by the internal function.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="nfs_nfsdstate.c.html#L205"><code>sys/fs/nfsserver/nfs_nfsdstate.c:205</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="nfs_nfsdstate.c.p10.html#fn-5842" data-pop="static void nfsrv_localunlock(vnode_t vp, struct nfslockfile *lfp, uint64_t init_first, uint64_t init_end, NFSPROC_T *p)">nfsrv_localunlock</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li><li><a href="nfs_nfsdstate.c.p4.html#fn-1807" data-pop="int nfsrv_lockctrl(vnode_t vp, struct nfsstate **new_stpp, struct nfslock **new_lopp, struct nfslockconflict *cfp, nfsquad_t clientid, nfsv4stateid_t *stateidp, __unused struct nfsexstuff *exp, struct nfsrv_descript *nd, NFSPROC_T *p)">nfsrv_lockctrl</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../kern/kern_malloc.c.p2.html#fn-958" data-pop="void free(void *addr, struct malloc_type *mtp)">free</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="../../kern/kern_malloc.c.p2.html#fn-643" data-pop="void * (malloc)(size_t size, struct malloc_type *mtp, int flags)">malloc</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="nfs_nfsdstate.c.p7.html#fn-3883" data-pop="static void nfsrv_updatelock(struct nfsstate *stp, struct nfslock **new_lopp, struct nfslock **other_lopp, struct nfslockfile *lfp)">nfsrv_updatelock</a> <code>sys/fs/nfsserver/nfs_nfsdstate.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">14 of 120 functions on lines 5,401–6,000</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="nfs_nfsdstate.c.p9.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="nfs_nfsdstate.c.html?view=functions">1</a><span class="pager-gap" aria-hidden="true">…</span><a class="pager-num" href="nfs_nfsdstate.c.p8.html?view=functions">8</a><a class="pager-num" href="nfs_nfsdstate.c.p9.html?view=functions">9</a><span class="pager-num current" aria-current="page">10</span><a class="pager-num" href="nfs_nfsdstate.c.p11.html?view=functions">11</a><a class="pager-num" href="nfs_nfsdstate.c.p12.html?view=functions">12</a><span class="pager-gap" aria-hidden="true">…</span><a class="pager-num" href="nfs_nfsdstate.c.p15.html?view=functions">15</a>
+    <a class="pager-btn" href="nfs_nfsdstate.c.p11.html?view=functions" rel="next">Next →</a>
+  </div>
+</nav>
+

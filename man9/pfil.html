@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pfil(9) · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../assets/chroma.css">
+<link rel="stylesheet" href="../assets/chroma-light.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-search-src="../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../index.html">Home</a>
+      <a class="" href="../boot.html">Boot Guide</a>
+      <a class="" href="../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="" href="../files.html">Source Files</a>
+      <a class="active" href="../manpages.html">Man Pages</a>
+      <a class="" href="../handbook.html">Developer Handbook</a>
+      <a class="" href="../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../index.html">Home</a><span class="sep">/</span><a href="../manpages.html">Man Pages</a><span class="sep">/</span><span>pfil(9)</span>
+</nav>
+<header class="page-head man-head">
+  <div class="eyebrow">FreeBSD kernel developer manual · section 9</div>
+  <h1>PFIL(9)</h1>
+  <p class="page-lede">packet filter interface</p>
+  <div class="page-meta">
+    <span class="pill">January 28, 2019</span>
+    <span class="pill">7 documented names</span>
+    <a class="pill pill-link" href="../manpages.html">All man pages</a>
+  </div>
+</header>
+
+<article class="man-page">
+<h2 id="name">NAME</h2><p><strong>pfil,</strong> <strong><a class="ref sym-ref" href="../file/sys/net/pfil.c.html#fn-256" title="pfil_head_register" data-pop="function pfil_head_register&#10;sys/net/pfil.c:256&#10;pfil_head_t pfil_head_register(struct pfil_head_args *pa)">pfil_head_register</a>,</strong> <strong><a class="ref sym-ref" href="../file/sys/net/pfil.c.html#fn-289" title="pfil_head_unregister" data-pop="function pfil_head_unregister&#10;sys/net/pfil.c:289&#10;void pfil_head_unregister(pfil_head_t ph)">pfil_head_unregister</a>,</strong> <strong><a class="ref sym-ref" href="../file/sys/net/pfil.c.html#fn-374" title="pfil_link" data-pop="function pfil_link&#10;sys/net/pfil.c:374&#10;int pfil_link(struct pfil_link_args *pa)">pfil_link</a>,</strong> <strong>pfil_run_hooks</strong> — packet filter interface</p><h2 id="synopsis">SYNOPSIS</h2><div class="man-synopsis-line"><code>#include &lt;<a class="ref file-ref" href="../file/sys/sys/param.h.html">sys/param.h</a>&gt;</code></div><div class="man-synopsis-line"><code>#include &lt;<a class="ref file-ref" href="../file/sys/sys/mbuf.h.html">sys/mbuf.h</a>&gt;</code></div><div class="man-synopsis-line"><code>#include &lt;<a class="ref file-ref" href="../file/sys/net/pfil.h.html">net/pfil.h</a>&gt;</code></div><div class="man-synopsis-line"><span class="man-type"><a class="ref sym-ref" href="../file/sys/net/pfil.h.html#L117" title="pfil_head_t" data-pop="typedef pfil_head_t&#10;sys/net/pfil.h:117&#10;typedef struct pfil_head * pfil_head_t;&#10;Canonical: struct pfil_head * (sizeof 8 B, align 8 B)">pfil_head_t</a></span> <a class="ref sym-ref" href="../file/sys/net/pfil.c.html#fn-256" data-pop="function pfil_head_register&#10;sys/net/pfil.c:256&#10;pfil_head_t pfil_head_register(struct pfil_head_args *pa)">pfil_head_register</a>(<var>struct <a class="ref sym-ref" href="../file/sys/net/pfil.h.html#L161" title="pfil_head_args" data-pop="struct pfil_head_args&#10;sys/net/pfil.h:161&#10;struct pfil_head_args { ... }&#10;Layout: sizeof 24 B, align 8, 4 fields">pfil_head_args</a> *args</var>)</div><div class="man-synopsis-line"><span class="man-type">void</span> <a class="ref sym-ref" href="../file/sys/net/pfil.c.html#fn-289" data-pop="function pfil_head_unregister&#10;sys/net/pfil.c:289&#10;void pfil_head_unregister(pfil_head_t ph)">pfil_head_unregister</a>(<var>struct <a class="ref sym-ref" href="../file/sys/net/pfil.h.html#L117" title="pfil_head_t" data-pop="typedef pfil_head_t&#10;sys/net/pfil.h:117&#10;typedef struct pfil_head * pfil_head_t;&#10;Canonical: struct pfil_head * (sizeof 8 B, align 8 B)">pfil_head_t</a> *head</var>)</div><div class="man-synopsis-line"><span class="man-type"><a class="ref sym-ref" href="../file/sys/net/pfil.h.html#L116" title="pfil_hook_t" data-pop="typedef pfil_hook_t&#10;sys/net/pfil.h:116&#10;typedef struct pfil_hook * pfil_hook_t;&#10;Canonical: struct pfil_hook * (sizeof 8 B, align 8 B)">pfil_hook_t</a></span> <a class="ref sym-ref" href="../file/sys/net/pfil.c.html#fn-309" data-pop="function pfil_add_hook&#10;sys/net/pfil.c:309&#10;pfil_hook_t pfil_add_hook(struct pfil_hook_args *pa)">pfil_add_hook</a>(<var>struct <a class="ref sym-ref" href="../file/sys/net/pfil.h.html#L125" title="pfil_hook_args" data-pop="struct pfil_hook_args&#10;sys/net/pfil.h:125&#10;struct pfil_hook_args { ... }&#10;Layout: sizeof 56 B, align 8, 8 fields">pfil_hook_args</a> *</var>)</div><div class="man-synopsis-line"><span class="man-type">void</span> <a class="ref sym-ref" href="../file/sys/net/pfil.c.html#fn-483" data-pop="function pfil_remove_hook&#10;sys/net/pfil.c:483&#10;void pfil_remove_hook(pfil_hook_t hook)">pfil_remove_hook</a>(<var><a class="ref sym-ref" href="../file/sys/net/pfil.h.html#L116" title="pfil_hook_t" data-pop="typedef pfil_hook_t&#10;sys/net/pfil.h:116&#10;typedef struct pfil_hook * pfil_hook_t;&#10;Canonical: struct pfil_hook * (sizeof 8 B, align 8 B)">pfil_hook_t</a></var>)</div><div class="man-synopsis-line"><span class="man-type">int</span> <a class="ref sym-ref" href="../file/sys/net/pfil.c.html#fn-374" data-pop="function pfil_link&#10;sys/net/pfil.c:374&#10;int pfil_link(struct pfil_link_args *pa)">pfil_link</a>(<var>struct <a class="ref sym-ref" href="../file/sys/net/pfil.h.html#L141" title="pfil_link_args" data-pop="struct pfil_link_args&#10;sys/net/pfil.h:141&#10;struct pfil_link_args { ... }&#10;Layout: sizeof 32 B, align 8, 7 fields">pfil_link_args</a> *args</var>)</div><div class="man-synopsis-line"><span class="man-type">int</span> <code class="man-fn">pfil_run_hooks</code>(<var>phil_head_t *</var>, <var>pfil_packet_t</var>, <var>struct ifnet *</var>, <var>int</var>, <var>struct inpcb *</var>)</div><h2 id="description">DESCRIPTION</h2><p>The <strong>pfil</strong> framework allows for a specified function or a list of functions to be invoked for every incoming or outgoing packet for a particular network I/O stream. These hooks may be used to implement a firewall or perform packet transformations.</p><p>Packet filtering points, for historical reasons named <em>heads ,</em> are registered with <a class="ref sym-ref" href="../file/sys/net/pfil.c.html#fn-256" data-pop="function pfil_head_register&#10;sys/net/pfil.c:256&#10;pfil_head_t pfil_head_register(struct pfil_head_args *pa)">pfil_head_register</a>(<var>.</var>) The function is supplied with special versioned <span class="man-type">struct <a class="ref sym-ref" href="../file/sys/net/pfil.h.html#L161" title="pfil_head_args" data-pop="struct pfil_head_args&#10;sys/net/pfil.h:161&#10;struct pfil_head_args { ... }&#10;Layout: sizeof 24 B, align 8, 4 fields">pfil_head_args</a></span> structure that specifies type and features of the head as well as human readable name. If the filtering point to be ever destroyed, the subsystem that created it must unregister it with call to <a class="ref sym-ref" href="../file/sys/net/pfil.c.html#fn-289" data-pop="function pfil_head_unregister&#10;sys/net/pfil.c:289&#10;void pfil_head_unregister(pfil_head_t ph)">pfil_head_unregister</a>(<var>.</var>)</p><p>Packet filtering systems may register arbitrary number of filters, for historical reasons named <em>hooks .</em> To register a new hook <a class="ref sym-ref" href="../file/sys/net/pfil.c.html#fn-309" data-pop="function pfil_add_hook&#10;sys/net/pfil.c:309&#10;pfil_hook_t pfil_add_hook(struct pfil_hook_args *pa)">pfil_add_hook</a>() with special versioned <span class="man-type">struct <a class="ref sym-ref" href="../file/sys/net/pfil.h.html#L125" title="pfil_hook_args" data-pop="struct pfil_hook_args&#10;sys/net/pfil.h:125&#10;struct pfil_hook_args { ... }&#10;Layout: sizeof 56 B, align 8, 8 fields">pfil_hook_args</a></span> structure is called. The structure specifies type and features of the hook, pointer to the actual filtering function and user readable name of the filtering module and ruleset name. Later hooks can be removed with <a class="ref sym-ref" href="../file/sys/net/pfil.c.html#fn-483" data-pop="function pfil_remove_hook&#10;sys/net/pfil.c:483&#10;void pfil_remove_hook(pfil_hook_t hook)">pfil_remove_hook</a>() functions.</p><p>To connect existing <em>hook</em> to an existing <em>head</em> function <a class="ref sym-ref" href="../file/sys/net/pfil.c.html#fn-374" data-pop="function pfil_link&#10;sys/net/pfil.c:374&#10;int pfil_link(struct pfil_link_args *pa)">pfil_link</a>() shall be used. The function is supplied with versioned <span class="man-type">struct <a class="ref sym-ref" href="../file/sys/net/pfil.h.html#L141" title="pfil_link_args" data-pop="struct pfil_link_args&#10;sys/net/pfil.h:141&#10;struct pfil_link_args { ... }&#10;Layout: sizeof 32 B, align 8, 7 fields">pfil_link_args</a></span> structure that specifies either literal names of hook and head or pointers to them. Typically <a class="ref sym-ref" href="../file/sys/net/pfil.c.html#fn-374" data-pop="function pfil_link&#10;sys/net/pfil.c:374&#10;int pfil_link(struct pfil_link_args *pa)">pfil_link</a>() is called by filtering modules to autoregister their default ruleset and default filtering points. It also serves on the kernel side of <span class="man-xref">ioctl(2)</span> when user changes <strong>pfil</strong> configuration with help of <span class="man-xref">pfilctl(8)</span> utility.</p><p>For every packet traveling through a <em>head</em> the latter shall invoke <code class="man-fn">pfil_run_hooks</code>(<var>.</var>) The function can accept either <span class="man-type">struct mbuf *</span> pointer or a <span class="man-type">void *</span> pointer and length. In case if a hooked filtering module cannot understand <span class="man-type">void *</span> pointer <strong>pfil</strong> will provide it with a fake one. All calls to <code class="man-fn">pfil_run_hooks</code>() are performed in network <a class="man-xref" href="epoch.html">epoch(9)</a></p><h2 id="heads-filtering-points">HEADS (filtering points)</h2><p>By default kernel creates the following heads:</p><dl><dt>inet</dt><dd><p>IPv4 packets.</p></dd><dt>inet6</dt><dd><p>IPv6 packets.</p></dd><dt>ethernet</dt><dd><p>Link-layer packets.</p></dd></dl><p>Default rulesets are automatically linked to these heads to preserve historical behaviour.</p><h2 id="see-also">SEE ALSO</h2><p><span class="man-xref">ipfilter(4)</span> <span class="man-xref">ipfw(4)</span> <span class="man-xref">pf(4)</span> <span class="man-xref">pfilctl(8)</span></p><h2 id="history">HISTORY</h2><p>The <strong>pfil</strong> interface first appeared in 1.3 . The <strong>pfil</strong> interface was imported into 5.2 . In 13.0 the interface was significantly rewritten.</p>
+</article>
+
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

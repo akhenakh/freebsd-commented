@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kern_testfrwk(9) · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../assets/chroma.css">
+<link rel="stylesheet" href="../assets/chroma-light.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-search-src="../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../index.html">Home</a>
+      <a class="" href="../boot.html">Boot Guide</a>
+      <a class="" href="../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="" href="../files.html">Source Files</a>
+      <a class="active" href="../manpages.html">Man Pages</a>
+      <a class="" href="../handbook.html">Developer Handbook</a>
+      <a class="" href="../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../index.html">Home</a><span class="sep">/</span><a href="../manpages.html">Man Pages</a><span class="sep">/</span><span>kern_testfrwk(9)</span>
+</nav>
+<header class="page-head man-head">
+  <div class="eyebrow">FreeBSD kernel developer manual · section 9</div>
+  <h1>KERN_TESTFRWK(9)</h1>
+  <p class="page-lede">A kernel testing framework</p>
+  <div class="page-meta">
+    <span class="pill">November 12, 2015</span>
+    <span class="pill">4 documented names</span>
+    <a class="pill pill-link" href="../manpages.html">All man pages</a>
+  </div>
+</header>
+
+<article class="man-page">
+<h2 id="name">NAME</h2><p><strong>kern_testfrwk</strong> — A kernel testing framework</p><h2 id="synopsis">SYNOPSIS</h2><p>kldload kern_testfrwk</p><h2 id="description">DESCRIPTION</h2><p>So what is this sys/tests directory in the kernel all about?</p><p>Have you ever wanted to test a part of the kernel in some way and you had no real way from user-land to make what you want to occur happen? Say an error path or situation where locking occurs in a particular manner that happens only once in a blue moon?</p><p>If so, then the kernel test framework is just what you are looking for. It is designed to help you create the situation you want.</p><p>There are two components to the system: the test framework and your test. This document will describe both components and use the test submitted with the initial commit of this code to discuss the test <span class="man-xref">((callout_test)</span> All of the tests become kernel loadable modules. The test you write should have a dependency on the test framework. That way it will be loaded automatically with your test. For example, you can see how to do this in the bottom of callout_test.c in <code>sys/tests/callout_test/callout_test.c .</code></p><p>The framework itself is in <code><a class="ref file-ref" href="../file/sys/tests/framework/kern_testfrwk.c.html">sys/tests/framework/kern_testfrwk.c</a> .</code> Its job is to manage the tests that are loaded. (More than one can be loaded.) The idea is pretty simple; you load the test framework and then load your test.</p><p>When your test loads, you register your tests with the kernel test framework. You do that through a call to <a class="ref sym-ref" href="../file/sys/tests/framework/kern_testfrwk.c.html#fn-232" data-pop="function kern_testframework_register&#10;sys/tests/framework/kern_testfrwk.c:232&#10;int kern_testframework_register(const char *name, kerntfunc func)">kern_testframework_register</a>(<var>.</var>) Usually this is done at the module load event as shown below:</p><div class="man-display"><div class="man-display-line">switch (type) {</div><div class="man-display-line">case <a class="ref sym-ref" href="../file/stand/kshim/bsd_kernel.h.html#L86" title="MOD_LOAD" data-pop="macro MOD_LOAD&#10;stand/kshim/bsd_kernel.h:86&#10;#define MOD_LOAD 1">MOD_LOAD</a>:</div><div class="man-display-line">err = <a class="ref sym-ref" href="../file/sys/tests/framework/kern_testfrwk.c.html#fn-232" title="kern_testframework_register" data-pop="function kern_testframework_register&#10;sys/tests/framework/kern_testfrwk.c:232&#10;int kern_testframework_register(const char *name, kerntfunc func)">kern_testframework_register</a>("<a class="ref sym-ref" href="../file/sys/tests/runtest/runtest.c.html#L45" title="callout_test" data-pop="variable callout_test&#10;sys/tests/runtest/runtest.c:45&#10;static struct callout_test callout_test = { .number_of_callouts = 1, .test_number = 0, };">callout_test</a>",</div><div class="man-display-line">run_callout_test);</div></div><p>Here the test is "<a class="ref sym-ref" href="../file/sys/tests/runtest/runtest.c.html#L45" title="callout_test" data-pop="variable callout_test&#10;sys/tests/runtest/runtest.c:45&#10;static struct callout_test callout_test = { .number_of_callouts = 1, .test_number = 0, };">callout_test</a>" and it is registered to run the function <code class="man-fn">run_callout_test</code>() passing it a <var>struct <a class="ref sym-ref" href="../file/sys/tests/kern_testfrwk.h.html#L32" title="kern_test" data-pop="struct kern_test&#10;sys/tests/kern_testfrwk.h:32&#10;struct kern_test { ... }&#10;Layout: sizeof 296 B, align 4, 4 fields">kern_test</a> *ptr .</var> The <span class="man-type"><a class="ref sym-ref" href="../file/sys/tests/kern_testfrwk.h.html#L32" title="kern_test" data-pop="struct kern_test&#10;sys/tests/kern_testfrwk.h:32&#10;struct kern_test { ... }&#10;Layout: sizeof 296 B, align 4, 4 fields">kern_test</a></span> structure is defined in <code><a class="ref file-ref" href="../file/sys/tests/kern_testfrwk.h.html">kern_testfrwk.h</a> .</code></p><div class="man-display"><div class="man-display-line">struct <a class="ref sym-ref" href="../file/sys/tests/kern_testfrwk.h.html#L32" title="kern_test" data-pop="struct kern_test&#10;sys/tests/kern_testfrwk.h:32&#10;struct kern_test { ... }&#10;Layout: sizeof 296 B, align 4, 4 fields">kern_test</a> {</div><div class="man-display-line">char name[<a class="ref sym-ref" href="../file/sys/tests/kern_testfrwk.h.html#L29" title="TEST_NAME_LEN" data-pop="macro TEST_NAME_LEN&#10;sys/tests/kern_testfrwk.h:29&#10;#define TEST_NAME_LEN 32">TEST_NAME_LEN</a>];</div><div class="man-display-line">int num_threads;  /* Fill in how many threads you want */</div><div class="man-display-line">int tot_threads_running;       /* Private to framework */</div><div class="man-display-line">uint8_t test_options[<a class="ref sym-ref" href="../file/sys/tests/kern_testfrwk.h.html#L30" title="TEST_OPTION_SPACE" data-pop="macro TEST_OPTION_SPACE&#10;sys/tests/kern_testfrwk.h:30&#10;#define TEST_OPTION_SPACE 256">TEST_OPTION_SPACE</a>];</div><div class="man-display-line">};</div></div><p>The user sends this structure down via a sysctl to start your test. He or she places the same name you registered ("<a class="ref sym-ref" href="../file/sys/tests/runtest/runtest.c.html#L45" title="callout_test" data-pop="variable callout_test&#10;sys/tests/runtest/runtest.c:45&#10;static struct callout_test callout_test = { .number_of_callouts = 1, .test_number = 0, };">callout_test</a>" in our example) in the <var>name</var> field. The user can also set the number of threads to run with <var>num_threads .</var></p><p>The framework will start the requested number of kernel threads, all running your test at the same time. The user does not specify anything in <var>tot_threads_running ;</var> it is private to the framework. As the framework calls each of your tests, it will set the <var>tot_threads_running</var> to the index of the thread that your call is made from. For example, if the user sets <var>num_threads</var> to 2, then the function <code class="man-fn">run_callout_test</code>() will be called once with <var>tot_threads_running</var> to 0, and a second time with <var>tot_threads_running</var> set to 1.</p><p>The <var>test_options</var> field is a test-specific set of information that is an opaque blob. It is passed in from user space and has a maximum size of 256 bytes. You can pass arbitrary test input in the space. In the case of <a class="ref sym-ref" href="../file/sys/tests/runtest/runtest.c.html#L45" title="callout_test" data-pop="variable callout_test&#10;sys/tests/runtest/runtest.c:45&#10;static struct callout_test callout_test = { .number_of_callouts = 1, .test_number = 0, };">callout_test</a> we reshape that to:</p><div class="man-display"><div class="man-display-line">struct <a class="ref sym-ref" href="../file/sys/tests/runtest/runtest.c.html#L45" title="callout_test" data-pop="variable callout_test&#10;sys/tests/runtest/runtest.c:45&#10;static struct callout_test callout_test = { .number_of_callouts = 1, .test_number = 0, };">callout_test</a> {</div><div class="man-display-line">int number_of_callouts;</div><div class="man-display-line">int test_number;</div><div class="man-display-line">};</div></div><p>So the first lines of <code class="man-fn">run_callout_test</code>() does the following to get at the user specific data:</p><div class="man-display"><div class="man-display-line">struct <a class="ref sym-ref" href="../file/sys/tests/runtest/runtest.c.html#L45" title="callout_test" data-pop="variable callout_test&#10;sys/tests/runtest/runtest.c:45&#10;static struct callout_test callout_test = { .number_of_callouts = 1, .test_number = 0, };">callout_test</a> *u;</div><div class="man-display-line">size_t sz;</div><div class="man-display-line">int i;</div><div class="man-display-line">struct callout_run *rn;</div><div class="man-display-line">int index = test-&gt;tot_threads_running;</div><div class="man-display-line">u = (struct <a class="ref sym-ref" href="../file/sys/tests/runtest/runtest.c.html#L45" title="callout_test" data-pop="variable callout_test&#10;sys/tests/runtest/runtest.c:45&#10;static struct callout_test callout_test = { .number_of_callouts = 1, .test_number = 0, };">callout_test</a> *)test-&gt;test_options;</div></div><p>That way it can access: <var>u-&gt;test_number</var> (there are two types of tests provided with this test) and <var>u-&gt;number_of_callouts</var> (how many simultaneous callouts to run).</p><p>Your test can do anything with these bytes. So the <a class="ref sym-ref" href="../file/sys/tests/runtest/runtest.c.html#L45" title="callout_test" data-pop="variable callout_test&#10;sys/tests/runtest/runtest.c:45&#10;static struct callout_test callout_test = { .number_of_callouts = 1, .test_number = 0, };">callout_test</a> in question wants to create a situation where multiple callouts are all run, that is the <var>number_of_callouts ,</var> and it tries to cancel the callout with the new <code class="man-fn">callout_async_drain</code>(<var>.</var>) The threads do this by acquiring the lock in question, and then starting each of the callouts. It waits for the callouts to all go off (the executor spins waits). This forces the situation that the callouts have expired and are all waiting on the lock that the executor holds. After the callouts are all blocked, the executor calls <code class="man-fn">callout_async_drain</code>() on each callout and releases the lock.</p><p>After all the callouts are done, a total status is printed showing the results via <a class="man-xref" href="printf.html">printf(9)</a> The human tester can run <span class="man-xref">dmesg(8)</span> to see the results. In this case it is expected that if you are running test 0, all the callouts expire on the same CPU so only one <a class="ref sym-ref" href="../file/stand/kshim/bsd_kernel.c.html#fn-527" title="callout_drain" data-pop="function callout_drain&#10;stand/kshim/bsd_kernel.c:527&#10;void callout_drain(struct callout *c)">callout_drain</a> function would have been called. the number of zero_returns should match the number of callout_drains that were called, i.e., 1. The one_returns should be the remainder of the callouts. If the test number was 1, the callouts were spread across all CPUs. The number of zero_returns will again match the number of drain calls made which matches the number of CPUs that were put in use.</p><p>More than one thread can be used with this test, though in the example case it is probably not necessary.</p><p>You should not need to change the framework. Just add tests and register them after loading.</p><h2 id="authors">AUTHORS</h2><p>The kernel test framework was written by Randall Stewart Aq Mt rrs@FreeBSD.org with help from John Mark Gurney Aq Mt jmg@FreeBSD.org .</p>
+</article>
+
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

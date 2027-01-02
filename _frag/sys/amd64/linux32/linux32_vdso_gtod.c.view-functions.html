@@ -1,0 +1,219 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-57">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">write</h3>
+          <div class="function-sig"><code>static int write(int <a class="ref sym-ref" href="../../compat/linuxkpi/common/include/linux/file.h.html#L172" title="fd" data-pop="struct fd&#10;sys/compat/linuxkpi/common/include/linux/file.h:172&#10;struct fd { ... }&#10;Layout: sizeof 8 B, align 8, 1 fields">fd</a>, const void *<a class="ref sym-ref" href="../../sys/buf.h.html#L97" title="buf" data-pop="struct buf&#10;sys/sys/buf.h:97&#10;struct buf { ... }&#10;Layout: sizeof 344 B, align 8, 43 fields">buf</a>, size_t size)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L57">line 57</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Static helper that issues the 32-bit Linux write(2) syscall directly from inside the vDSO using a raw int $0x80 trap. The vDSO is a self-contained blob with no libc, so anything it needs to output has to be trapped this way; the call graph shows no callers because the only caller lives inside <a class="ref file-ref" href="../../compat/linux/linux_vdso_gtod.inc.html">sys/compat/linux/linux_vdso_gtod.inc</a>, which is textually included at line 161. Register convention: the Linux/i386 syscall ABI passes arguments in %ebx, %ecx, %edx, %esi, %edi and %ebp, so fd is bound to the "b" constraint (%ebx), buf to "c" (%ecx) and size to "d" (%edx), with <a class="ref sym-ref" href="linux32_syscall.h.html#L10" title="LINUX32_SYS_linux_write" data-pop="macro LINUX32_SYS_linux_write&#10;sys/amd64/linux32/linux32_syscall.h:10&#10;#define LINUX32_SYS_linux_write 4">LINUX32_SYS_linux_write</a> loaded into %eax by the "a" input constraint. The "=a"(res) output captures the kernel result, and the "cc" and "memory" clobbers stop the compiler from keeping values in flags or registers across the trap or reordering memory accesses around it. This code only ever executes in user mode at CPL 3 inside a 32-bit Linux process; the trap is delivered through the linux32 int $0x80 gate and dispatched to the <a class="ref sym-ref" href="../../compat/linux/linux_file.c.p4.html#fn-1931" title="linux_write" data-pop="function linux_write&#10;sys/compat/linux/linux_file.c:1931&#10;int linux_write(struct thread *td, struct linux_write_args *args)">linux_write</a>() emulation handler.</p></div>
+      
+      <div class="function-man">
+        <span class="call-title">Man page</span>
+        <a class="man-link" href="../../../../man9/physio.html" title="initiate I/O on raw devices">physio(9)</a>
+      </div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-72">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">__vdso_clock_gettime_fallback</h3>
+          <div class="function-sig"><code>static int __vdso_clock_gettime_fallback(clockid_t clock_id, struct <a class="ref sym-ref" href="linux.h.html#L172" title="l_timespec" data-pop="struct l_timespec&#10;sys/amd64/linux32/linux.h:172&#10;struct l_timespec { ... }&#10;Layout: sizeof 8 B, align 4, 2 fields">l_timespec</a> *ts)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L72">line 72</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Slow-path stub for the vDSO's __vdso_clock_gettime(). The vDSO normally answers clock_gettime() entirely in user mode from the timekeep snapshot; whenever that is not possible -- the snapshot is mid-update (<a class="ref sym-ref" href="../../sys/vdso.h.html#L52" title="VDSO_TK_CURRENT_BUSY" data-pop="macro VDSO_TK_CURRENT_BUSY&#10;sys/sys/vdso.h:52&#10;#define VDSO_TK_CURRENT_BUSY 0xffffffff">VDSO_TK_CURRENT_BUSY</a>), the version is not <a class="ref sym-ref" href="../../sys/vdso.h.html#L53" title="VDSO_TK_VER_1" data-pop="macro VDSO_TK_VER_1&#10;sys/sys/vdso.h:53&#10;#define VDSO_TK_VER_1 0x1">VDSO_TK_VER_1</a>, the requested <a class="ref sym-ref" href="linux32_vdso_gtod.c.html#L72" title="clock_id" data-pop="variable clock_id&#10;sys/amd64/linux32/linux32_vdso_gtod.c:72&#10;clockid_t clock_id">clock_id</a> is not one the vDSO handles, or the current CPU has no usable entry -- it transfers control here and makes the real syscall instead. <a class="ref sym-ref" href="linux32_syscall.h.html#L237" title="LINUX32_SYS_linux_clock_gettime" data-pop="macro LINUX32_SYS_linux_clock_gettime&#10;sys/amd64/linux32/linux32_syscall.h:237&#10;#define LINUX32_SYS_linux_clock_gettime 265">LINUX32_SYS_linux_clock_gettime</a> goes into %eax, <a class="ref sym-ref" href="linux32_vdso_gtod.c.html#L72" title="clock_id" data-pop="variable clock_id&#10;sys/amd64/linux32/linux32_vdso_gtod.c:72&#10;clockid_t clock_id">clock_id</a> into %ebx and the struct <a class="ref sym-ref" href="linux.h.html#L172" title="l_timespec" data-pop="struct l_timespec&#10;sys/amd64/linux32/linux.h:172&#10;struct l_timespec { ... }&#10;Layout: sizeof 8 B, align 4, 2 fields">l_timespec</a> pointer into %ecx, following the Linux/i386 register convention; the linux32 emulation layer then runs the corresponding <a class="ref sym-ref" href="../../compat/linux/linux_time.c.html#fn-459" title="linux_clock_gettime" data-pop="function linux_clock_gettime&#10;sys/compat/linux/linux_time.c:459&#10;int linux_clock_gettime(struct thread *td, struct linux_clock_gettime_args *args)">linux_clock_gettime</a>() handler from <a class="ref file-ref" href="../../compat/linux/linux_time.c.html">sys/compat/linux/linux_time.c</a>. The value returned in %eax is passed straight back to the caller unchanged, so the program sees exactly the result a normal int $0x80 would have produced.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-87">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">__vdso_clock_gettime64_fallback</h3>
+          <div class="function-sig"><code>static int __vdso_clock_gettime64_fallback(clockid_t clock_id, struct <a class="ref sym-ref" href="linux.h.html#L178" title="l_timespec64" data-pop="struct l_timespec64&#10;sys/amd64/linux32/linux.h:178&#10;struct l_timespec64 { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">l_timespec64</a> *ts)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L87">line 87</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Same pattern as <a class="ref sym-ref" href="linux32_vdso_gtod.c.html#fn-72" title="__vdso_clock_gettime_fallback" data-pop="function __vdso_clock_gettime_fallback&#10;sys/amd64/linux32/linux32_vdso_gtod.c:72&#10;static int __vdso_clock_gettime_fallback(clockid_t clock_id, struct l_timespec *ts)">__vdso_clock_gettime_fallback</a>() but for the 64-bit timespec variant. 32-bit Linux programs built with a 64-bit time_t use struct <a class="ref sym-ref" href="linux.h.html#L178" title="l_timespec64" data-pop="struct l_timespec64&#10;sys/amd64/linux32/linux.h:178&#10;struct l_timespec64 { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">l_timespec64</a>, whose seconds field is 64 bits wide, and the corresponding <a class="ref sym-ref" href="linux32_syscall.h.html#L367" title="LINUX32_SYS_linux_clock_gettime64" data-pop="macro LINUX32_SYS_linux_clock_gettime64&#10;sys/amd64/linux32/linux32_syscall.h:367&#10;#define LINUX32_SYS_linux_clock_gettime64 403">LINUX32_SYS_linux_clock_gettime64</a> syscall; the vDSO must offer both because which one glibc calls depends on how the application was compiled. The struct <a class="ref sym-ref" href="linux.h.html#L178" title="l_timespec64" data-pop="struct l_timespec64&#10;sys/amd64/linux32/linux.h:178&#10;struct l_timespec64 { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">l_timespec64</a> pointer is passed in %ecx exactly as for the 32-bit variant, so the kernel side is responsible for interpreting the wider field.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-102">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">__vdso_gettimeofday_fallback</h3>
+          <div class="function-sig"><code>static int __vdso_gettimeofday_fallback(<a class="ref sym-ref" href="linux.h.html#L95" title="l_timeval" data-pop="typedef l_timeval&#10;sys/amd64/linux32/linux.h:95&#10;typedef struct { l_time_t tv_sec; l_suseconds_t tv_usec; } l_timeval;&#10;Canonical: l_timeval (sizeof 8 B, align 4 B)">l_timeval</a> *tv, struct <a class="ref sym-ref" href="../../sys/time.h.html#L40" title="timezone" data-pop="struct timezone&#10;sys/sys/time.h:40&#10;struct timezone { ... }&#10;Layout: sizeof 8 B, align 4, 2 fields">timezone</a> *tz)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L102">line 102</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Slow-path stub for __vdso_gettimeofday(). Note the mixed argument types: tv is a linux32 <a class="ref sym-ref" href="linux.h.html#L95" title="l_timeval" data-pop="typedef l_timeval&#10;sys/amd64/linux32/linux.h:95&#10;typedef struct { l_time_t tv_sec; l_suseconds_t tv_usec; } l_timeval;&#10;Canonical: l_timeval (sizeof 8 B, align 4 B)">l_timeval</a> with the Linux ABI layout, while tz is the native struct timezone declared in <a class="ref file-ref" href="../../sys/time.h.html">sys/time.h</a>. <a class="ref sym-ref" href="linux32_syscall.h.html#L75" title="LINUX32_SYS_linux_gettimeofday" data-pop="macro LINUX32_SYS_linux_gettimeofday&#10;sys/amd64/linux32/linux32_syscall.h:75&#10;#define LINUX32_SYS_linux_gettimeofday 78">LINUX32_SYS_linux_gettimeofday</a> is loaded into %eax with tv in %ebx and tz in %ecx; passing NULL for tz is legal in the Linux ABI and the pointer is forwarded unchanged to the emulation handler.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-117">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">__vdso_clock_getres_fallback</h3>
+          <div class="function-sig"><code>static int __vdso_clock_getres_fallback(clockid_t clock_id, struct <a class="ref sym-ref" href="linux.h.html#L172" title="l_timespec" data-pop="struct l_timespec&#10;sys/amd64/linux32/linux.h:172&#10;struct l_timespec { ... }&#10;Layout: sizeof 8 B, align 4, 2 fields">l_timespec</a> *ts)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L117">line 117</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Slow-path stub for __vdso_clock_getres(). Resolution queries are rare and cheap, so the vDSO does not try to cache them; it simply forwards to <a class="ref sym-ref" href="linux32_syscall.h.html#L238" title="LINUX32_SYS_linux_clock_getres" data-pop="macro LINUX32_SYS_linux_clock_getres&#10;sys/amd64/linux32/linux32_syscall.h:238&#10;#define LINUX32_SYS_linux_clock_getres 266">LINUX32_SYS_linux_clock_getres</a> with <a class="ref sym-ref" href="linux32_vdso_gtod.c.html#L117" title="clock_id" data-pop="variable clock_id&#10;sys/amd64/linux32/linux32_vdso_gtod.c:117&#10;clockid_t clock_id">clock_id</a> in %ebx and the struct <a class="ref sym-ref" href="linux.h.html#L172" title="l_timespec" data-pop="struct l_timespec&#10;sys/amd64/linux32/linux.h:172&#10;struct l_timespec { ... }&#10;Layout: sizeof 8 B, align 4, 2 fields">l_timespec</a> output pointer in %ecx. The handler in <a class="ref file-ref" href="../../compat/linux/linux_time.c.html">sys/compat/linux/linux_time.c</a> fills in the resolution of the requested clock into the caller's structure.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-132">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">__vdso_getcpu_fallback</h3>
+          <div class="function-sig"><code>static int __vdso_getcpu_fallback(uint32_t *cpu, uint32_t *node, void *cache)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L132">line 132</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Slow-path stub for <a class="ref sym-ref" href="../../compat/linux/linux_vdso_gtod.inc.html#fn-365" title="__vdso_getcpu" data-pop="function __vdso_getcpu&#10;sys/compat/linux/linux_vdso_gtod.inc:365&#10;int __vdso_getcpu(uint32_t *cpu, uint32_t *node, void *cache)">__vdso_getcpu</a>(), the entry point behind Linux CPU and NUMA node queries. It is the only stub in this file that does not use the "b"/"c" constraints for its first two arguments: cpu is bound to "D" (%edi), node to "S" (%esi) and cache to "d" (%edx), with <a class="ref sym-ref" href="linux32_syscall.h.html#L288" title="LINUX32_SYS_linux_getcpu" data-pop="macro LINUX32_SYS_linux_getcpu&#10;sys/amd64/linux32/linux32_syscall.h:288&#10;#define LINUX32_SYS_linux_getcpu 318">LINUX32_SYS_linux_getcpu</a> in %eax. Keep that mapping in mind when reading a trace of a failing getcpu(), because the values reach the kernel in those registers. The fast path for this call lives in <a class="ref file-ref" href="../../x86/linux/linux_vdso_getcpu_x86.inc.html">sys/x86/linux/linux_vdso_getcpu_x86.inc</a>, included above.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-147">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">__vdso_time_fallback</h3>
+          <div class="function-sig"><code>static int __vdso_time_fallback(long *tm)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L147">line 147</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Slow-path stub for <a class="ref sym-ref" href="../../compat/linux/linux_vdso_gtod.inc.html#fn-381" title="__vdso_time" data-pop="function __vdso_time&#10;sys/compat/linux/linux_vdso_gtod.inc:381&#10;int __vdso_time(long *tm)">__vdso_time</a>(), the oldest of the clock interfaces: it returns whole seconds since the Unix epoch through the long pointed to by tm. Only one argument is needed, so it is bound to "b" (%ebx) and <a class="ref sym-ref" href="linux32_syscall.h.html#L19" title="LINUX32_SYS_linux_time" data-pop="macro LINUX32_SYS_linux_time&#10;sys/amd64/linux32/linux32_syscall.h:19&#10;#define LINUX32_SYS_linux_time 13">LINUX32_SYS_linux_time</a> is loaded into %eax. glibc routes time() here when the vDSO provides <a class="ref sym-ref" href="../../compat/linux/linux_vdso_gtod.inc.html#fn-381" title="__vdso_time" data-pop="function __vdso_time&#10;sys/compat/linux/linux_vdso_gtod.inc:381&#10;int __vdso_time(long *tm)">__vdso_time</a>, so this stub is what a 32-bit Linux program actually reaches when the fast path declines to answer.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

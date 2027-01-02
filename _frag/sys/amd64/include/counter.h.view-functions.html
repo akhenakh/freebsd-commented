@@ -1,0 +1,161 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-46">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">counter_u64_read_one</h3>
+          <div class="function-sig"><code>static inline uint64_t counter_u64_read_one(<a class="ref sym-ref" href="../../sys/counter.h.html#L32" title="counter_u64_t" data-pop="typedef counter_u64_t&#10;sys/sys/counter.h:32&#10;typedef uint64_t *counter_u64_t;&#10;Canonical: unsigned long * (sizeof 8 B, align 8 B)">counter_u64_t</a> c, int cpu)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L46">line 46</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Returns the counter value held by a single CPU. <a class="ref sym-ref" href="../../sys/pcpu.h.html#L254" title="zpcpu_get_cpu" data-pop="macro zpcpu_get_cpu&#10;sys/sys/pcpu.h:254&#10;#define zpcpu_get_cpu(base, cpu) ({ \">zpcpu_get_cpu</a>(c, cpu) resolves that CPU's per-CPU slot and dereferences it. The MPASS rejects <a class="ref sym-ref" href="counter.h.html#L39" title="EARLY_COUNTER" data-pop="macro EARLY_COUNTER&#10;sys/amd64/include/counter.h:39&#10;#define EARLY_COUNTER (void *)__offsetof(struct pcpu, pc_early_dummy_counter)">EARLY_COUNTER</a>, which has no valid per-CPU storage for an arbitrary CPU. This is the per-CPU primitive that <a class="ref sym-ref" href="counter.h.html#fn-54" title="counter_u64_fetch_inline" data-pop="function counter_u64_fetch_inline&#10;sys/amd64/include/counter.h:54&#10;static inline uint64_t counter_u64_fetch_inline(uint64_t *c)">counter_u64_fetch_inline</a>() accumulates over.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-54">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">counter_u64_fetch_inline</h3>
+          <div class="function-sig"><code>static inline uint64_t counter_u64_fetch_inline(uint64_t *c)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L54">line 54</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>The machine implementation behind <a class="ref sym-ref" href="../../kern/subr_counter.c.html#fn-53" title="counter_u64_fetch" data-pop="function counter_u64_fetch&#10;sys/kern/subr_counter.c:53&#10;uint64_t counter_u64_fetch(counter_u64_t c)">counter_u64_fetch</a>(): it walks every CPU with <a class="ref sym-ref" href="../../sys/smp.h.html#L199" title="CPU_FOREACH" data-pop="macro CPU_FOREACH&#10;sys/sys/smp.h:199&#10;#define CPU_FOREACH(i) \">CPU_FOREACH</a> and sums each CPU's slot via <a class="ref sym-ref" href="counter.h.html#fn-46" title="counter_u64_read_one" data-pop="function counter_u64_read_one&#10;sys/amd64/include/counter.h:46&#10;static inline uint64_t counter_u64_read_one(counter_u64_t c, int cpu)">counter_u64_read_one</a>(). No locking or atomics are needed because each CPU only ever increments its own slot; the total is a snapshot that may be momentarily inconsistent under concurrent updates, which is acceptable for statistics.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-67">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">counter_u64_zero_one_cpu</h3>
+          <div class="function-sig"><code>static void counter_u64_zero_one_cpu(void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L67">line 67</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Rendezvous action that clears one CPU's counter slot. <a class="ref sym-ref" href="counter.h.html#fn-77" title="counter_u64_zero_inline" data-pop="function counter_u64_zero_inline&#10;sys/amd64/include/counter.h:77&#10;static inline void counter_u64_zero_inline(counter_u64_t c)">counter_u64_zero_inline</a>() runs it on every CPU through <a class="ref sym-ref" href="../../kern/subr_smp.c.html#fn-652" title="smp_rendezvous" data-pop="function smp_rendezvous&#10;sys/kern/subr_smp.c:652&#10;void smp_rendezvous(void (* setup_func)(void *), void (* action_func)(void *), void (* teardown_func)(void *), void *arg)">smp_rendezvous</a>(), passing the counter handle as the void *arg. The MPASS rejects <a class="ref sym-ref" href="counter.h.html#L39" title="EARLY_COUNTER" data-pop="macro EARLY_COUNTER&#10;sys/amd64/include/counter.h:39&#10;#define EARLY_COUNTER (void *)__offsetof(struct pcpu, pc_early_dummy_counter)">EARLY_COUNTER</a>, and *(<a class="ref sym-ref" href="../../sys/pcpu.h.html#L249" title="zpcpu_get" data-pop="macro zpcpu_get&#10;sys/sys/pcpu.h:249&#10;#define zpcpu_get(base) ({ \">zpcpu_get</a>(c)) = 0 zeroes only the current CPU's slot.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-77">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">counter_u64_zero_inline</h3>
+          <div class="function-sig"><code>static inline void counter_u64_zero_inline(<a class="ref sym-ref" href="../../sys/counter.h.html#L32" title="counter_u64_t" data-pop="typedef counter_u64_t&#10;sys/sys/counter.h:32&#10;typedef uint64_t *counter_u64_t;&#10;Canonical: unsigned long * (sizeof 8 B, align 8 B)">counter_u64_t</a> c)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L77">line 77</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Zeros the counter on all CPUs by running <a class="ref sym-ref" href="counter.h.html#fn-67" title="counter_u64_zero_one_cpu" data-pop="function counter_u64_zero_one_cpu&#10;sys/amd64/include/counter.h:67&#10;static void counter_u64_zero_one_cpu(void *arg)">counter_u64_zero_one_cpu</a>() on each via <a class="ref sym-ref" href="../../kern/subr_smp.c.html#fn-652" title="smp_rendezvous" data-pop="function smp_rendezvous&#10;sys/kern/subr_smp.c:652&#10;void smp_rendezvous(void (* setup_func)(void *), void (* action_func)(void *), void (* teardown_func)(void *), void *arg)">smp_rendezvous</a>(). The setup and teardown callbacks are <a class="ref sym-ref" href="../../kern/subr_smp.c.html#fn-912" title="smp_no_rendezvous_barrier" data-pop="function smp_no_rendezvous_barrier&#10;sys/kern/subr_smp.c:912&#10;void smp_no_rendezvous_barrier(void *dummy)">smp_no_rendezvous_barrier</a> (no extra synchronisation is needed around a per-CPU store) and the counter handle c is the rendezvous argument. This backs <a class="ref sym-ref" href="../../kern/subr_counter.c.html#fn-46" title="counter_u64_zero" data-pop="function counter_u64_zero&#10;sys/kern/subr_counter.c:46&#10;void counter_u64_zero(counter_u64_t c)">counter_u64_zero</a>().</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/subr_smp.c.html#fn-652" data-pop="void smp_rendezvous(void (* setup_func)(void *), void (* action_func)(void *), void (* teardown_func)(void *), void *arg)">smp_rendezvous</a> <code>sys/kern/subr_smp.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-88">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">counter_u64_add</h3>
+          <div class="function-sig"><code>static inline void counter_u64_add(<a class="ref sym-ref" href="../../sys/counter.h.html#L32" title="counter_u64_t" data-pop="typedef counter_u64_t&#10;sys/sys/counter.h:32&#10;typedef uint64_t *counter_u64_t;&#10;Canonical: unsigned long * (sizeof 8 B, align 8 B)">counter_u64_t</a> c, int64_t inc)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L88">line 88</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>The hot-path increment, inlined into every caller. It first KASSERTs that the <a class="ref sym-ref" href="counter.h.html#L39" title="EARLY_COUNTER" data-pop="macro EARLY_COUNTER&#10;sys/amd64/include/counter.h:39&#10;#define EARLY_COUNTER (void *)__offsetof(struct pcpu, pc_early_dummy_counter)">EARLY_COUNTER</a> sentinel is used only on the bootstrap processor (<a class="ref sym-ref" href="pcpu.h.html#L268" title="IS_BSP" data-pop="macro IS_BSP&#10;sys/amd64/include/pcpu.h:268&#10;#define IS_BSP() (PCPU_GET(cpuid) == 0)">IS_BSP</a>()), because before the per-CPU area is up only the BSP has a valid pcpu to write into. It then calls <a class="ref sym-ref" href="pcpu.h.html#L296" title="zpcpu_add" data-pop="macro zpcpu_add&#10;sys/amd64/include/pcpu.h:296&#10;#define zpcpu_add(base, n) do { \">zpcpu_add</a>(c, inc), which adds inc to the current CPU's slot with no atomic operation -- the property that makes the counter SMP-friendly.</p></div>
+      
+      <div class="function-man">
+        <span class="call-title">Man page</span>
+        <a class="man-link" href="../../../../man9/counter.html" title="SMP-friendly kernel counter implementation">counter(9)</a>
+      </div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

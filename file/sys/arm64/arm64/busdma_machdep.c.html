@@ -1,0 +1,1306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sys/arm64/arm64/busdma_machdep.c · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../../../../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../../../../assets/chroma.css">
+<link rel="stylesheet" href="../../../../assets/chroma-light.css">
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body data-root="../../../../" data-search-src="../../../../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../../../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../../../../index.html">Home</a>
+      <a class="" href="../../../../boot.html">Boot Guide</a>
+      <a class="" href="../../../../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="active" href="../../../../files.html">Source Files</a>
+      <a class="" href="../../../../manpages.html">Man Pages</a>
+      <a class="" href="../../../../handbook.html">Developer Handbook</a>
+      <a class="" href="../../../../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../../../files.html">Source Files</a><span class="sep">/</span><a href="../../../../file/sys/">sys</a><span class="sep">/</span><a href="../../../../file/sys/arm64/">arm64</a><span class="sep">/</span><a href="../../../../file/sys/arm64/arm64/">arm64</a><span class="sep">/</span><span>busdma_machdep.c</span>
+</nav>
+
+<header class="file-head">
+  <div>
+    <h1 class="file-title">busdma_machdep.c</h1>
+    <div class="file-path"><code>sys/arm64/arm64/busdma_machdep.c</code></div>
+    
+  </div>
+  <div class="file-stats">
+    <span class="badge annotated">Annotated</span>
+    <span class="pill">C</span>
+    <span class="pill">190 lines</span>
+    <span class="pill">5.9 KiB</span>
+    
+    <label class="arch-select file-arch-select" title="Kernel architecture used to compute inactive #if branches in this source viewer">
+      <span class="arch-select-label">inactive #if</span>
+      <select id="arch-select" aria-label="Preprocessor architecture for inactive #if branches">
+        <option value="amd64">amd64</option>
+        <option value="arm64">arm64</option>
+        <option value="riscv">riscv</option>
+      </select>
+    </label>
+    
+  </div>
+</header>
+
+
+
+
+
+
+<div class="tabs" role="tablist" aria-label="File views">
+  <button class="tab active" type="button" data-tab="annotated" role="tab" aria-selected="true">Side by side</button>
+  <button class="tab" type="button" data-tab="functions" role="tab" aria-selected="false">Functions <span class="tab-count">5</span></button>
+  
+  <button class="tab" type="button" data-tab="clang" role="tab" aria-selected="false">Clang facts</button>
+  <button class="tab" type="button" data-tab="source" role="tab" aria-selected="false">Source</button>
+  <button class="tab" type="button" data-tab="commented" role="tab" aria-selected="false">Commented code</button>
+</div>
+
+
+
+
+<div class="code-panel" id="view-annotated" data-view="annotated" role="tabpanel">
+  <div class="annotation-note">
+    <span><strong>AI-assisted annotations</strong>, aligned to the original source by line diff. Click any linked symbol, function or file reference to jump to its definition, call graph or man page; switch tabs for plain source or the full commented copy.</span>
+    <a class="btn btn-small" href="#source">Plain source view</a>
+  </div>
+  
+  <div class="annotation-version" data-version="Qwen4-35B-A3B">
+    
+    <div class="diff-view" role="table" aria-label="Source with side-by-side annotations">
+      
+      <div class="diff-row" id="S1">
+        <a class="diff-ln" href="#S1" aria-label="Link to line 1" title="Link to line 1">1</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*-</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2">
+        <a class="diff-ln" href="#S2" aria-label="Link to line 2" title="Link to line 2">2</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Copyright (c) 1997, 1998 Justin T. Gibbs.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3">
+        <a class="diff-ln" href="#S3" aria-label="Link to line 3" title="Link to line 3">3</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Copyright (c) 2013, 2015 The FreeBSD Foundation</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4">
+        <a class="diff-ln" href="#S4" aria-label="Link to line 4" title="Link to line 4">4</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * All rights reserved.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5">
+        <a class="diff-ln" href="#S5" aria-label="Link to line 5" title="Link to line 5">5</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S6">
+        <a class="diff-ln" href="#S6" aria-label="Link to line 6" title="Link to line 6">6</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * This software was developed by Konstantin Belousov &lt;kib@FreeBSD.org&gt;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S7">
+        <a class="diff-ln" href="#S7" aria-label="Link to line 7" title="Link to line 7">7</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * under sponsorship from the FreeBSD Foundation.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S8">
+        <a class="diff-ln" href="#S8" aria-label="Link to line 8" title="Link to line 8">8</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S9">
+        <a class="diff-ln" href="#S9" aria-label="Link to line 9" title="Link to line 9">9</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Portions of this software were developed by Semihalf</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S10">
+        <a class="diff-ln" href="#S10" aria-label="Link to line 10" title="Link to line 10">10</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * under sponsorship of the FreeBSD Foundation.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S11">
+        <a class="diff-ln" href="#S11" aria-label="Link to line 11" title="Link to line 11">11</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S12">
+        <a class="diff-ln" href="#S12" aria-label="Link to line 12" title="Link to line 12">12</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Redistribution and use in source and binary forms, with or without</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S13">
+        <a class="diff-ln" href="#S13" aria-label="Link to line 13" title="Link to line 13">13</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * modification, are permitted provided that the following conditions</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14">
+        <a class="diff-ln" href="#S14" aria-label="Link to line 14" title="Link to line 14">14</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * are met:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S15">
+        <a class="diff-ln" href="#S15" aria-label="Link to line 15" title="Link to line 15">15</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * 1. Redistributions of source code must retain the above copyright</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S16">
+        <a class="diff-ln" href="#S16" aria-label="Link to line 16" title="Link to line 16">16</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    notice, this list of conditions, and the following disclaimer,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S17">
+        <a class="diff-ln" href="#S17" aria-label="Link to line 17" title="Link to line 17">17</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    without modification, immediately at the beginning of the file.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S18">
+        <a class="diff-ln" href="#S18" aria-label="Link to line 18" title="Link to line 18">18</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * 2. The name of the author may not be used to endorse or promote products</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S19">
+        <a class="diff-ln" href="#S19" aria-label="Link to line 19" title="Link to line 19">19</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    derived from this software without specific prior written permission.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S20">
+        <a class="diff-ln" href="#S20" aria-label="Link to line 20" title="Link to line 20">20</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S21">
+        <a class="diff-ln" href="#S21" aria-label="Link to line 21" title="Link to line 21">21</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S22">
+        <a class="diff-ln" href="#S22" aria-label="Link to line 22" title="Link to line 22">22</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S23">
+        <a class="diff-ln" href="#S23" aria-label="Link to line 23" title="Link to line 23">23</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S24">
+        <a class="diff-ln" href="#S24" aria-label="Link to line 24" title="Link to line 24">24</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * ARE DISCLAIMED. IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE FOR</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S25">
+        <a class="diff-ln" href="#S25" aria-label="Link to line 25" title="Link to line 25">25</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S26">
+        <a class="diff-ln" href="#S26" aria-label="Link to line 26" title="Link to line 26">26</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S27">
+        <a class="diff-ln" href="#S27" aria-label="Link to line 27" title="Link to line 27">27</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S28">
+        <a class="diff-ln" href="#S28" aria-label="Link to line 28" title="Link to line 28">28</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S29">
+        <a class="diff-ln" href="#S29" aria-label="Link to line 29" title="Link to line 29">29</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S30">
+        <a class="diff-ln" href="#S30" aria-label="Link to line 30" title="Link to line 30">30</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S31">
+        <a class="diff-ln" href="#S31" aria-label="Link to line 31" title="Link to line 31">31</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * SUCH DAMAGE.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S32">
+        <a class="diff-ln" href="#S32" aria-label="Link to line 32" title="Link to line 32">32</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S33">
+        <a class="diff-ln" href="#S33" aria-label="Link to line 33" title="Link to line 33">33</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S34">
+        <a class="diff-ln" href="#S34" aria-label="Link to line 34" title="Link to line 34">34</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/param.h.html">sys/param.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>arm64 machine-dependent half of the bus_dma(9) implementation. It provides the portable core of the bus DMA tag machinery -- <a class="ref sym-ref" href="busdma_machdep.c.html#fn-53" title="common_bus_dma_tag_create" data-pop="function common_bus_dma_tag_create&#10;sys/arm64/arm64/busdma_machdep.c:53&#10;int common_bus_dma_tag_create(struct bus_dma_tag_common *parent, bus_size_t alignment, bus_addr_t boundary, bus_addr_t lowaddr, bus_addr_t highaddr, bus_size_t maxsize, int nsegments, bus_size_t maxsegsz, int flags, bus_dma_lock_t *lockf...">common_bus_dma_tag_create</a>(), which validates the caller's constraints and allocates the tag -- together with the architecture entry points <a class="ref sym-ref" href="busdma_machdep.c.html#fn-121" title="bus_dma_tag_create" data-pop="function bus_dma_tag_create&#10;sys/arm64/arm64/busdma_machdep.c:121&#10;int bus_dma_tag_create(bus_dma_tag_t parent, bus_size_t alignment, bus_addr_t boundary, bus_addr_t lowaddr, bus_addr_t highaddr, bus_dma_filter_t *filter, void *filterarg, bus_size_t maxsize, int nsegments, bus_size_t maxsegsz, int flags...">bus_dma_tag_create</a>(), <a class="ref sym-ref" href="busdma_machdep.c.html#fn-170" title="bus_dma_tag_destroy" data-pop="function bus_dma_tag_destroy&#10;sys/arm64/arm64/busdma_machdep.c:170&#10;int bus_dma_tag_destroy(bus_dma_tag_t dmat)">bus_dma_tag_destroy</a>(), <a class="ref sym-ref" href="busdma_machdep.c.html#fn-179" title="bus_dma_tag_set_domain" data-pop="function bus_dma_tag_set_domain&#10;sys/arm64/arm64/busdma_machdep.c:179&#10;int bus_dma_tag_set_domain(bus_dma_tag_t dmat, int domain)">bus_dma_tag_set_domain</a>() and <a class="ref sym-ref" href="busdma_machdep.c.html#fn-148" title="bus_dma_template_clone" data-pop="function bus_dma_template_clone&#10;sys/arm64/arm64/busdma_machdep.c:148&#10;void bus_dma_template_clone(bus_dma_template_t *t, bus_dma_tag_t dmat)">bus_dma_template_clone</a>() whose prototypes live in <a class="ref file-ref" href="../../sys/bus_dma.h.html">sys/sys/bus_dma.h</a>. The actual mapping work is delegated through a struct <a class="ref sym-ref" href="../include/bus_dma_impl.h.html#L47" title="bus_dma_impl" data-pop="struct bus_dma_impl&#10;sys/arm64/include/bus_dma_impl.h:47&#10;struct bus_dma_impl { ... }">bus_dma_impl</a> function table: the bounce backend in <a class="ref file-ref" href="busdma_bounce.c.html">sys/arm64/arm64/busdma_bounce.c</a>, or the IOMMU backend in <a class="ref file-ref" href="../../dev/iommu/busdma_iommu.c.html">sys/dev/iommu/busdma_iommu.c</a> when the platform has an SMMU and the device is given an IOMMU-backed bus tag.</p><p>#include &lt;<a class="ref file-ref" href="../../sys/param.h.html">sys/param.h</a>&gt; supplies the rounding and comparison macros used to normalize tag constraints: <a class="ref sym-ref" href="../../sys/param.h.html#L211" title="trunc_page" data-pop="macro trunc_page&#10;sys/sys/param.h:211&#10;#define trunc_page(x) rounddown2(x, PAGE_SIZE)">trunc_page</a>() for lowaddr/highaddr and <a class="ref sym-ref" href="../../sys/param.h.html#L324" title="MIN" data-pop="macro MIN&#10;sys/sys/param.h:324&#10;#define MIN(a,b) (((a)&lt;(b))?(a):(b))">MIN</a>()/<a class="ref sym-ref" href="../../sys/param.h.html#L325" title="MAX" data-pop="macro MAX&#10;sys/sys/param.h:325&#10;#define MAX(a,b) (((a)&gt;(b))?(a):(b))">MAX</a>() when merging restrictions inherited from a parent tag.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S35">
+        <a class="diff-ln" href="#S35" aria-label="Link to line 35" title="Link to line 35">35</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/systm.h.html">sys/systm.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>#include &lt;<a class="ref file-ref" href="../../sys/systm.h.html">sys/systm.h</a>&gt; pulls in the basic kernel prototypes and types that the rest of the kernel headers assume.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S36">
+        <a class="diff-ln" href="#S36" aria-label="Link to line 36" title="Link to line 36">36</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/malloc.h.html">sys/malloc.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>#include &lt;<a class="ref file-ref" href="../../sys/malloc.h.html">sys/malloc.h</a>&gt; provides <a class="ref sym-ref" href="../../kern/kern_malloc.c.p2.html#fn-643" title="malloc" data-pop="function malloc&#10;sys/kern/kern_malloc.c:643&#10;void * (malloc)(size_t size, struct malloc_type *mtp, int flags)&#10;Attributes: UnexposedAttr, warn_unused_result">malloc</a>() together with the M_DEVBUF memory type and the <a class="ref sym-ref" href="../../sys/malloc.h.html#L55" title="M_ZERO" data-pop="macro M_ZERO&#10;sys/sys/malloc.h:55&#10;#define M_ZERO 0x0100 /* bzero the allocation */">M_ZERO</a>|<a class="ref sym-ref" href="../../sys/malloc.h.html#L52" title="M_NOWAIT" data-pop="macro M_NOWAIT&#10;sys/sys/malloc.h:52&#10;#define M_NOWAIT 0x0001 /* do not block */">M_NOWAIT</a> flags used to allocate tag storage below.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S37">
+        <a class="diff-ln" href="#S37" aria-label="Link to line 37" title="Link to line 37">37</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/bus.h.html">sys/bus.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>#include &lt;<a class="ref file-ref" href="../../sys/bus.h.html">sys/bus.h</a>&gt; brings in the bus_dma(9) KPI declarations from <a class="ref file-ref" href="../../sys/bus_dma.h.html">sys/sys/bus_dma.h</a>: <a class="ref sym-ref" href="../../sys/_bus_dma.h.html#L43" title="bus_dma_tag_t" data-pop="typedef bus_dma_tag_t&#10;sys/sys/_bus_dma.h:43&#10;typedef struct bus_dma_tag *bus_dma_tag_t;&#10;Canonical: struct bus_dma_tag * (sizeof 8 B, align 8 B)">bus_dma_tag_t</a>, <a class="ref sym-ref" href="../../sys/bus_dma.h.html#L205" title="bus_dma_template_t" data-pop="typedef bus_dma_template_t&#10;sys/sys/bus_dma.h:205&#10;typedef struct { bus_dma_tag_t parent; bus_size_t alignment; bus_addr_t boundary; bus_addr_t lowaddr; bus_addr_t highaddr; bus_size_t maxsize; int nsegments; bus_size_t maxsegsize; int flags; bus_dma_lock_t *lockfunc; void *lockfuncarg; ...&#10;Canonical: struct (unnamed) (sizeof 1 B, align 1 B)">bus_dma_template_t</a>, <a class="ref sym-ref" href="../../sys/bus_dma.h.html#L144" title="bus_dma_filter_t" data-pop="typedef bus_dma_filter_t&#10;sys/sys/bus_dma.h:144&#10;typedef int bus_dma_filter_t(void *, bus_addr_t);&#10;Canonical: int (void *, int) (sizeof 1 B, align 4 B)">bus_dma_filter_t</a>, <a class="ref sym-ref" href="../../sys/_bus_dma.h.html#L61" title="bus_dma_lock_t" data-pop="typedef bus_dma_lock_t&#10;sys/sys/_bus_dma.h:61&#10;typedef void bus_dma_lock_t(void *, bus_dma_lock_op_t);&#10;Canonical: void (void *, bus_dma_lock_op_t) (sizeof 1 B, align 4 B)">bus_dma_lock_t</a> and the default lock callback <a class="ref sym-ref" href="../../kern/subr_bus_dma.c.html#fn-89" title="_busdma_dflt_lock" data-pop="function _busdma_dflt_lock&#10;sys/kern/subr_bus_dma.c:89&#10;void _busdma_dflt_lock(void *arg, bus_dma_lock_op_t op)">_busdma_dflt_lock</a>().</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S38">
+        <a class="diff-ln" href="#S38" aria-label="Link to line 38" title="Link to line 38">38</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/kernel.h.html">sys/kernel.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>#include &lt;<a class="ref file-ref" href="../../sys/kernel.h.html">sys/kernel.h</a>&gt; supplies the core kernel declarations (sysinit ordering, kernel types) that the bus and bus_dma headers depend on.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S39">
+        <a class="diff-ln" href="#S39" aria-label="Link to line 39" title="Link to line 39">39</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/ktr.h.html">sys/ktr.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>#include &lt;<a class="ref file-ref" href="../../sys/ktr.h.html">sys/ktr.h</a>&gt; enables the <a class="ref sym-ref" href="../../sys/ktr_class.h.html#L71" title="KTR_BUSDMA" data-pop="macro KTR_BUSDMA&#10;sys/sys/ktr_class.h:71&#10;#define KTR_BUSDMA 0x08000000 /* busdma(9) events */">KTR_BUSDMA</a> trace class; <a class="ref sym-ref" href="../../sys/ktr.h.html#L89" title="CTR4" data-pop="macro CTR4&#10;sys/sys/ktr.h:89&#10;#define CTR4(m, format, p1, p2, p3, p4) CTR6(m, format, p1, p2, p3, p4, 0, 0)">CTR4</a>() is used below to report tag allocation failure.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S40">
+        <a class="diff-ln" href="#S40" aria-label="Link to line 40" title="Link to line 40">40</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/lock.h.html">sys/lock.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>#include &lt;<a class="ref file-ref" href="../../sys/lock.h.html">sys/lock.h</a>&gt; provides the generic lock primitives and lock manager classes used by the bus_dma locking helpers.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S41">
+        <a class="diff-ln" href="#S41" aria-label="Link to line 41" title="Link to line 41">41</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/memdesc.h.html">sys/memdesc.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>#include &lt;<a class="ref file-ref" href="../../sys/memdesc.h.html">sys/memdesc.h</a>&gt; defines struct memdesc, the physical/virtual memory descriptor embedded in <a class="ref sym-ref" href="busdma_bounce.c.html#L95" title="bus_dmamap" data-pop="struct bus_dmamap&#10;sys/arm64/arm64/busdma_bounce.c:95&#10;struct bus_dmamap { ... }&#10;Layout: sizeof 96 B, align 8, 12 fields">bus_dmamap</a> structures and used by the memdesc-based bus_dma(9) load entry points.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S42">
+        <a class="diff-ln" href="#S42" aria-label="Link to line 42" title="Link to line 42">42</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/mutex.h.html">sys/mutex.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>#include &lt;<a class="ref file-ref" href="../../sys/mutex.h.html">sys/mutex.h</a>&gt; provides <a class="ref sym-ref" href="../../dev/random/fortuna.h.html#L35" title="mtx_t" data-pop="typedef mtx_t&#10;sys/dev/random/fortuna.h:35&#10;typedef struct mtx mtx_t;&#10;Alias: mtx_t → struct mtx&#10;Canonical: struct mtx">mtx_t</a> and the MTX_DEF/MTX_SPIN flags used by the bus_dma lock helpers and by the implementations this file dispatches to.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S43">
+        <a class="diff-ln" href="#S43" aria-label="Link to line 43" title="Link to line 43">43</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/uio.h.html">sys/uio.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>#include &lt;<a class="ref file-ref" href="../../sys/uio.h.html">sys/uio.h</a>&gt; provides struct uio and the iovec types referenced by the bus_dma(9) KPI headers included through <a class="ref file-ref" href="../../sys/bus.h.html">sys/bus.h</a>.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S44">
+        <a class="diff-ln" href="#S44" aria-label="Link to line 44" title="Link to line 44">44</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../vm/vm.h.html">vm/vm.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>#include &lt;<a class="ref file-ref" href="../../vm/vm.h.html">vm/vm.h</a>&gt; supplies <a class="ref sym-ref" href="../include/param.h.html#L95" title="PAGE_SIZE" data-pop="macro PAGE_SIZE&#10;sys/arm64/include/param.h:95&#10;#define PAGE_SIZE (1 &lt;&lt; PAGE_SHIFT)">PAGE_SIZE</a>, <a class="ref sym-ref" href="../../sys/types.h.html#L264" title="vm_paddr_t" data-pop="typedef vm_paddr_t&#10;sys/sys/types.h:264&#10;typedef __vm_paddr_t vm_paddr_t;&#10;Alias: vm_paddr_t → __vm_paddr_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_paddr_t</a> and <a class="ref sym-ref" href="../../sys/types.h.html#L262" title="vm_offset_t" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a>, used to round the lowaddr/highaddr constraints to page granularity.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S45">
+        <a class="diff-ln" href="#S45" aria-label="Link to line 45" title="Link to line 45">45</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../vm/vm_extern.h.html">vm/vm_extern.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>#include &lt;<a class="ref file-ref" href="../../vm/vm_extern.h.html">vm/vm_extern.h</a>&gt; declares the machine-independent VM helpers (<a class="ref sym-ref" href="../../vm/vm_extern.h.html#fn-141" title="vm_addr_align_ok" data-pop="function vm_addr_align_ok&#10;sys/vm/vm_extern.h:141&#10;static inline bool vm_addr_align_ok(vm_paddr_t pa, u_long alignment)">vm_addr_align_ok</a>(), <a class="ref sym-ref" href="../../vm/vm_extern.h.html#fn-153" title="vm_addr_bound_ok" data-pop="function vm_addr_bound_ok&#10;sys/vm/vm_extern.h:153&#10;static inline bool vm_addr_bound_ok(vm_paddr_t pa, vm_paddr_t size, vm_paddr_t boundary)">vm_addr_bound_ok</a>()) that the bounce and IOMMU implementations use to validate addresses against tag constraints.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S46">
+        <a class="diff-ln" href="#S46" aria-label="Link to line 46" title="Link to line 46">46</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../vm/vm_phys.h.html">vm/vm_phys.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>#include &lt;<a class="ref file-ref" href="../../vm/vm_phys.h.html">vm/vm_phys.h</a>&gt; provides <a class="ref sym-ref" href="../../vm/vm_phys.c.html#fn-247" title="vm_phys_domain_match" data-pop="function vm_phys_domain_match&#10;sys/vm/vm_phys.c:247&#10;int vm_phys_domain_match(int prefer __numa_used, vm_paddr_t low __numa_used, vm_paddr_t high __numa_used)">vm_phys_domain_match</a>(), called below to select the NUMA domain that owns the physical memory below a tag's lowaddr.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S47">
+        <a class="diff-ln" href="#S47" aria-label="Link to line 47" title="Link to line 47">47</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../vm/pmap.h.html">vm/pmap.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>#include &lt;<a class="ref file-ref" href="../../vm/pmap.h.html">vm/pmap.h</a>&gt; provides the pmap interface (<a class="ref sym-ref" href="pmap.c.p4.html#fn-2164" title="pmap_extract" data-pop="function pmap_extract&#10;sys/arm64/arm64/pmap.c:2164&#10;vm_paddr_t pmap_extract(pmap_t pmap, vm_offset_t va)">pmap_extract</a>(), <a class="ref sym-ref" href="pmap.c.p4.html#fn-2400" title="pmap_kextract" data-pop="function pmap_kextract&#10;sys/arm64/arm64/pmap.c:2400&#10;vm_paddr_t pmap_kextract(vm_offset_t va)">pmap_kextract</a>()) used by the bus_dma backends to translate DMA buffer addresses to physical addresses.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S48">
+        <a class="diff-ln" href="#S48" aria-label="Link to line 48" title="Link to line 48">48</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S49">
+        <a class="diff-ln" href="#S49" aria-label="Link to line 49" title="Link to line 49">49</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../include/bus.h.html">machine/bus.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>#include &lt;<a class="ref file-ref" href="../include/bus.h.html">machine/bus.h</a>&gt; resolves to <a class="ref file-ref" href="../include/bus.h.html">sys/arm64/include/bus.h</a> and supplies the arm64 bus space types and constants: <a class="ref sym-ref" href="../include/_bus.h.html#L19" title="bus_addr_t" data-pop="typedef bus_addr_t&#10;sys/arm64/include/_bus.h:19&#10;typedef u_long bus_addr_t;&#10;Alias: bus_addr_t → u_long → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">bus_addr_t</a>, <a class="ref sym-ref" href="../include/_bus.h.html#L20" title="bus_size_t" data-pop="typedef bus_size_t&#10;sys/arm64/include/_bus.h:20&#10;typedef u_long bus_size_t;&#10;Alias: bus_size_t → u_long → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">bus_size_t</a>, BUS_SPACE_MAXADDR_* and the bus space accessor declarations.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S50">
+        <a class="diff-ln" href="#S50" aria-label="Link to line 50" title="Link to line 50">50</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../include/bus_dma_impl.h.html">arm64/include/bus_dma_impl.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>#include &lt;<a class="ref file-ref" href="../include/bus_dma_impl.h.html">arm64/include/bus_dma_impl.h</a>&gt; defines struct <a class="ref sym-ref" href="../include/bus_dma_impl.h.html#L32" title="bus_dma_tag_common" data-pop="struct bus_dma_tag_common&#10;sys/arm64/include/bus_dma_impl.h:32&#10;struct bus_dma_tag_common { ... }">bus_dma_tag_common</a> and struct <a class="ref sym-ref" href="../include/bus_dma_impl.h.html#L47" title="bus_dma_impl" data-pop="struct bus_dma_impl&#10;sys/arm64/include/bus_dma_impl.h:47&#10;struct bus_dma_impl { ... }">bus_dma_impl</a> and declares <a class="ref sym-ref" href="busdma_bounce.c.html#L1133" title="bus_dma_bounce_impl" data-pop="variable bus_dma_bounce_impl&#10;sys/arm64/arm64/busdma_bounce.c:1133&#10;struct bus_dma_impl bus_dma_bounce_impl = { .tag_create = bounce_bus_dma_tag_create, .tag_destroy = bounce_bus_dma_tag_destroy, .tag_set_domain = bounce_bus_dma_tag_set_domain, .id_mapped = bounce_bus_dma_id_mapped, .map_create = bounce_...">bus_dma_bounce_impl</a>, the arm64 bounce backend that this file dispatches through.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S51">
+        <a class="diff-ln" href="#S51" aria-label="Link to line 51" title="Link to line 51">51</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S52">
+        <a class="diff-ln" href="#S52" aria-label="Link to line 52" title="Link to line 52">52</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Portable core of <a class="ref sym-ref" href="busdma_machdep.c.html#fn-121" title="bus_dma_tag_create" data-pop="function bus_dma_tag_create&#10;sys/arm64/arm64/busdma_machdep.c:121&#10;int bus_dma_tag_create(bus_dma_tag_t parent, bus_size_t alignment, bus_addr_t boundary, bus_addr_t lowaddr, bus_addr_t highaddr, bus_dma_filter_t *filter, void *filterarg, bus_size_t maxsize, int nsegments, bus_size_t maxsegsz, int flags...">bus_dma_tag_create</a>(), shared by every architecture. It validates the caller's constraints, allocates sz bytes of tag storage from M_DEVBUF with <a class="ref sym-ref" href="../../sys/malloc.h.html#L55" title="M_ZERO" data-pop="macro M_ZERO&#10;sys/sys/malloc.h:55&#10;#define M_ZERO 0x0100 /* bzero the allocation */">M_ZERO</a>|<a class="ref sym-ref" href="../../sys/malloc.h.html#L52" title="M_NOWAIT" data-pop="macro M_NOWAIT&#10;sys/sys/malloc.h:52&#10;#define M_NOWAIT 0x0001 /* do not block */">M_NOWAIT</a>, fills in struct <a class="ref sym-ref" href="../include/bus_dma_impl.h.html#L32" title="bus_dma_tag_common" data-pop="struct bus_dma_tag_common&#10;sys/arm64/include/bus_dma_impl.h:32&#10;struct bus_dma_tag_common { ... }">bus_dma_tag_common</a>, and merges any restrictions inherited from parent. Callers are the per-architecture bounce backends (<a class="ref sym-ref" href="busdma_bounce.c.html#fn-249" title="bounce_bus_dma_tag_create" data-pop="function bounce_bus_dma_tag_create&#10;sys/arm64/arm64/busdma_bounce.c:249&#10;static int bounce_bus_dma_tag_create(bus_dma_tag_t parent, bus_size_t alignment, bus_addr_t boundary, bus_addr_t lowaddr, bus_addr_t highaddr, bus_size_t maxsize, int nsegments, bus_size_t maxsegsz, int flags, bus_dma_lock_t *lockfunc, v...">bounce_bus_dma_tag_create</a>() in <a class="ref file-ref" href="busdma_bounce.c.html">sys/arm64/arm64/busdma_bounce.c</a>, <a class="ref file-ref" href="../../x86/x86/busdma_bounce.c.html">sys/x86/x86/busdma_bounce.c</a> and <a class="ref file-ref" href="../../riscv/riscv/busdma_bounce.c.html">sys/riscv/riscv/busdma_bounce.c</a>) and <a class="ref sym-ref" href="../../dev/iommu/busdma_iommu.c.html#fn-374" title="iommu_bus_dma_tag_create" data-pop="function iommu_bus_dma_tag_create&#10;sys/dev/iommu/busdma_iommu.c:374&#10;static int iommu_bus_dma_tag_create(bus_dma_tag_t parent, bus_size_t alignment, bus_addr_t boundary, bus_addr_t lowaddr, bus_addr_t highaddr, bus_size_t maxsize, int nsegments, bus_size_t maxsegsz, int flags, bus_dma_lock_t *lockfunc, vo...">iommu_bus_dma_tag_create</a>() in <a class="ref file-ref" href="../../dev/iommu/busdma_iommu.c.html">sys/dev/iommu/busdma_iommu.c</a>. sz is always at least sizeof(struct <a class="ref sym-ref" href="../include/bus_dma_impl.h.html#L32" title="bus_dma_tag_common" data-pop="struct bus_dma_tag_common&#10;sys/arm64/include/bus_dma_impl.h:32&#10;struct bus_dma_tag_common { ... }">bus_dma_tag_common</a>), so the caller's private extension fields (struct <a class="ref sym-ref" href="busdma_bounce.c.html#L75" title="bus_dma_tag" data-pop="struct bus_dma_tag&#10;sys/arm64/arm64/busdma_bounce.c:75&#10;struct bus_dma_tag { ... }&#10;Layout: sizeof 136 B, align 8, 7 fields">bus_dma_tag</a> in <a class="ref file-ref" href="busdma_bounce.c.html">sys/arm64/arm64/busdma_bounce.c</a>, struct <a class="ref sym-ref" href="../../dev/iommu/busdma_iommu.h.html#L37" title="bus_dma_tag_iommu" data-pop="struct bus_dma_tag_iommu&#10;sys/dev/iommu/busdma_iommu.h:37&#10;struct bus_dma_tag_iommu { ... }">bus_dma_tag_iommu</a> in <a class="ref file-ref" href="../../dev/iommu/busdma_iommu.c.html">sys/dev/iommu/busdma_iommu.c</a>) live immediately after the common header. On failure *dmat is left NULL and EINVAL or ENOMEM is returned; because the allocation is <a class="ref sym-ref" href="../../sys/malloc.h.html#L52" title="M_NOWAIT" data-pop="macro M_NOWAIT&#10;sys/sys/malloc.h:52&#10;#define M_NOWAIT 0x0001 /* do not block */">M_NOWAIT</a> the function never sleeps and can be called from contexts that cannot block.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S53">
+        <a class="diff-ln" href="#S53" aria-label="Link to line 53" title="Link to line 53">53</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="busdma_machdep.c.html#fn-53">common_bus_dma_tag_create</a></span><span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="../include/bus_dma_impl.h.html#L32" data-pop="struct bus_dma_tag_common&#10;sys/arm64/include/bus_dma_impl.h:32&#10;struct bus_dma_tag_common { ... }">bus_dma_tag_common</a> <span class="o">*</span><span class="bind-def" data-bind="v53:54:parent" data-bind-kind="def">parent</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S54">
+        <a class="diff-ln" href="#S54" aria-label="Link to line 54" title="Link to line 54">54</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="kt"><a class="ref sym-ref" href="../include/_bus.h.html#L20" data-pop="typedef bus_size_t&#10;sys/arm64/include/_bus.h:20&#10;typedef u_long bus_size_t;&#10;Alias: bus_size_t → u_long → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">bus_size_t</a></span> <span class="bind-def" data-bind="v54:16:alignment" data-bind-kind="def">alignment</span><span class="p">,</span> <span class="kt"><a class="ref sym-ref" href="../include/_bus.h.html#L19" data-pop="typedef bus_addr_t&#10;sys/arm64/include/_bus.h:19&#10;typedef u_long bus_addr_t;&#10;Alias: bus_addr_t → u_long → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">bus_addr_t</a></span> <span class="bind-def" data-bind="v54:38:boundary" data-bind-kind="def">boundary</span><span class="p">,</span> <span class="kt"><a class="ref sym-ref" href="../include/_bus.h.html#L19" data-pop="typedef bus_addr_t&#10;sys/arm64/include/_bus.h:19&#10;typedef u_long bus_addr_t;&#10;Alias: bus_addr_t → u_long → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">bus_addr_t</a></span> <span class="bind-def" data-bind="v54:59:lowaddr" data-bind-kind="def">lowaddr</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S55">
+        <a class="diff-ln" href="#S55" aria-label="Link to line 55" title="Link to line 55">55</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="kt"><a class="ref sym-ref" href="../include/_bus.h.html#L19" data-pop="typedef bus_addr_t&#10;sys/arm64/include/_bus.h:19&#10;typedef u_long bus_addr_t;&#10;Alias: bus_addr_t → u_long → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">bus_addr_t</a></span> <span class="bind-def" data-bind="v55:16:highaddr" data-bind-kind="def">highaddr</span><span class="p">,</span> <span class="kt"><a class="ref sym-ref" href="../include/_bus.h.html#L20" data-pop="typedef bus_size_t&#10;sys/arm64/include/_bus.h:20&#10;typedef u_long bus_size_t;&#10;Alias: bus_size_t → u_long → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">bus_size_t</a></span> <span class="bind-def" data-bind="v55:37:maxsize" data-bind-kind="def">maxsize</span><span class="p">,</span> <span class="kt">int</span> <span class="bind-def" data-bind="v55:50:nsegments" data-bind-kind="def">nsegments</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S56">
+        <a class="diff-ln" href="#S56" aria-label="Link to line 56" title="Link to line 56">56</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="kt"><a class="ref sym-ref" href="../include/_bus.h.html#L20" data-pop="typedef bus_size_t&#10;sys/arm64/include/_bus.h:20&#10;typedef u_long bus_size_t;&#10;Alias: bus_size_t → u_long → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">bus_size_t</a></span> <span class="bind-def" data-bind="v56:16:maxsegsz" data-bind-kind="def">maxsegsz</span><span class="p">,</span> <span class="kt">int</span> <span class="bind-def" data-bind="v56:30:flags" data-bind-kind="def">flags</span><span class="p">,</span> <span class="kt"><a class="ref sym-ref" href="../../sys/_bus_dma.h.html#L61" data-pop="typedef bus_dma_lock_t&#10;sys/sys/_bus_dma.h:61&#10;typedef void bus_dma_lock_t(void *, bus_dma_lock_op_t);&#10;Canonical: void (void *, bus_dma_lock_op_t) (sizeof 1 B, align 4 B)">bus_dma_lock_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v56:53:lockfunc" data-bind-kind="def">lockfunc</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S57">
+        <a class="diff-ln" href="#S57" aria-label="Link to line 57" title="Link to line 57">57</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="kt">void</span> <span class="o">*</span><span class="bind-def" data-bind="v57:11:lockfuncarg" data-bind-kind="def">lockfuncarg</span><span class="p">,</span> <span class="kt">size_t</span> <span class="bind-def" data-bind="v57:31:sz" data-bind-kind="def">sz</span><span class="p">,</span> <span class="kt">void</span> <span class="o">**</span><span class="bind-def" data-bind="v57:42:dmat" data-bind-kind="def">dmat</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S58">
+        <a class="diff-ln" href="#S58" aria-label="Link to line 58" title="Link to line 58">58</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S59">
+        <a class="diff-ln" href="#S59" aria-label="Link to line 59" title="Link to line 59">59</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">void</span> <span class="o">*</span><span class="bind-def" data-bind="v59:8:newtag" data-bind-kind="def">newtag</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S60">
+        <a class="diff-ln" href="#S60" aria-label="Link to line 60" title="Link to line 60">60</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="../include/bus_dma_impl.h.html#L32" data-pop="struct bus_dma_tag_common&#10;sys/arm64/include/bus_dma_impl.h:32&#10;struct bus_dma_tag_common { ... }">bus_dma_tag_common</a> <span class="o">*</span><span class="bind-def" data-bind="v60:29:common" data-bind-kind="def">common</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S61">
+        <a class="diff-ln" href="#S61" aria-label="Link to line 61" title="Link to line 61">61</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S62">
+        <a class="diff-ln" href="#S62" aria-label="Link to line 62" title="Link to line 62">62</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/kassert.h.html#L144" data-pop="macro KASSERT&#10;sys/sys/kassert.h:144&#10;#define KASSERT(exp,msg) do { \">KASSERT</a></span><span class="p">(</span><a class="ref sym-ref" href="busdma_machdep.c.html#L57" data-pop="variable sz&#10;sys/arm64/arm64/busdma_machdep.c:57&#10;size_t sz" data-bind="v57:31:sz" data-bind-kind="use">sz</a> <span class="o">&gt;=</span> <span class="k">sizeof</span><span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="../include/bus_dma_impl.h.html#L32" data-pop="struct bus_dma_tag_common&#10;sys/arm64/include/bus_dma_impl.h:32&#10;struct bus_dma_tag_common { ... }">bus_dma_tag_common</a><span class="p">),</span> <span class="p">(</span><span class="s">"sz"</span><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"><p>The only requirement on the caller-supplied size is that it be large enough to hold the common header; the remaining bytes are the caller's private tag extension and are zeroed by <a class="ref sym-ref" href="../../sys/malloc.h.html#L55" title="M_ZERO" data-pop="macro M_ZERO&#10;sys/sys/malloc.h:55&#10;#define M_ZERO 0x0100 /* bzero the allocation */">M_ZERO</a> below.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S63">
+        <a class="diff-ln" href="#S63" aria-label="Link to line 63" title="Link to line 63">63</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Return a NULL tag on failure */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S64">
+        <a class="diff-ln" href="#S64" aria-label="Link to line 64" title="Link to line 64">64</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="o">*</span><a class="ref sym-ref" href="busdma_machdep.c.html#L57" data-pop="variable dmat&#10;sys/arm64/arm64/busdma_machdep.c:57&#10;void **dmat" data-bind="v57:42:dmat" data-bind-kind="use">dmat</a> <span class="o">=</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S65">
+        <a class="diff-ln" href="#S65" aria-label="Link to line 65" title="Link to line 65">65</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Basic sanity checking */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S66">
+        <a class="diff-ln" href="#S66" aria-label="Link to line 66" title="Link to line 66">66</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="busdma_machdep.c.html#L54" data-pop="variable boundary&#10;sys/arm64/arm64/busdma_machdep.c:54&#10;bus_addr_t boundary" data-bind="v54:38:boundary" data-bind-kind="use">boundary</a> <span class="o">!=</span> <span class="mi">0</span> <span class="o">&amp;&amp;</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L54" data-pop="variable boundary&#10;sys/arm64/arm64/busdma_machdep.c:54&#10;bus_addr_t boundary" data-bind="v54:38:boundary" data-bind-kind="use">boundary</a> <span class="o">&lt;</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L56" data-pop="variable maxsegsz&#10;sys/arm64/arm64/busdma_machdep.c:56&#10;bus_size_t maxsegsz" data-bind="v56:16:maxsegsz" data-bind-kind="use">maxsegsz</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>A DMA segment can never cross the tag's boundary, so a boundary smaller than maxsegsz implicitly caps the segment size. Clamping maxsegsz here keeps the two constraints consistent for the backends; maxsegsz == 0 would make every load fail, so it is rejected outright with EINVAL.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S67">
+        <a class="diff-ln" href="#S67" aria-label="Link to line 67" title="Link to line 67">67</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="busdma_machdep.c.html#L56" data-pop="variable maxsegsz&#10;sys/arm64/arm64/busdma_machdep.c:56&#10;bus_size_t maxsegsz" data-bind="v56:16:maxsegsz" data-bind-kind="use">maxsegsz</a> <span class="o">=</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L54" data-pop="variable boundary&#10;sys/arm64/arm64/busdma_machdep.c:54&#10;bus_addr_t boundary" data-bind="v54:38:boundary" data-bind-kind="use">boundary</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S68">
+        <a class="diff-ln" href="#S68" aria-label="Link to line 68" title="Link to line 68">68</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="busdma_machdep.c.html#L56" data-pop="variable maxsegsz&#10;sys/arm64/arm64/busdma_machdep.c:56&#10;bus_size_t maxsegsz" data-bind="v56:16:maxsegsz" data-bind-kind="use">maxsegsz</a> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S69">
+        <a class="diff-ln" href="#S69" aria-label="Link to line 69" title="Link to line 69">69</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/errno.h.html#L72" data-pop="macro EINVAL&#10;sys/sys/errno.h:72&#10;#define EINVAL 22 /* Invalid argument */">EINVAL</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S70">
+        <a class="diff-ln" href="#S70" aria-label="Link to line 70" title="Link to line 70">70</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S71">
+        <a class="diff-ln" href="#S71" aria-label="Link to line 71" title="Link to line 71">71</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="busdma_machdep.c.html#L59" data-pop="variable newtag&#10;sys/arm64/arm64/busdma_machdep.c:59&#10;void *newtag;" data-bind="v59:8:newtag" data-bind-kind="use">newtag</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../kern/kern_malloc.c.p2.html#fn-643" data-pop="function malloc&#10;sys/kern/kern_malloc.c:643&#10;void * (malloc)(size_t size, struct malloc_type *mtp, int flags)&#10;Attributes: UnexposedAttr, warn_unused_result">malloc</a></span><span class="p">(</span><a class="ref sym-ref" href="busdma_machdep.c.html#L57" data-pop="variable sz&#10;sys/arm64/arm64/busdma_machdep.c:57&#10;size_t sz" data-bind="v57:31:sz" data-bind-kind="use">sz</a><span class="p">,</span> M_DEVBUF<span class="p">,</span> <a class="ref sym-ref" href="../../sys/malloc.h.html#L55" data-pop="macro M_ZERO&#10;sys/sys/malloc.h:55&#10;#define M_ZERO 0x0100 /* bzero the allocation */">M_ZERO</a> <span class="o">|</span> <a class="ref sym-ref" href="../../sys/malloc.h.html#L52" data-pop="macro M_NOWAIT&#10;sys/sys/malloc.h:52&#10;#define M_NOWAIT 0x0001 /* do not block */">M_NOWAIT</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p>Tag storage comes from M_DEVBUF and is zeroed, so fields the code does not set explicitly (notably domain) start at zero. <a class="ref sym-ref" href="../../sys/malloc.h.html#L52" title="M_NOWAIT" data-pop="macro M_NOWAIT&#10;sys/sys/malloc.h:52&#10;#define M_NOWAIT 0x0001 /* do not block */">M_NOWAIT</a> means tag creation can fail under memory pressure, so drivers creating tags at attach time must handle the ENOMEM return.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S72">
+        <a class="diff-ln" href="#S72" aria-label="Link to line 72" title="Link to line 72">72</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="busdma_machdep.c.html#L59" data-pop="variable newtag&#10;sys/arm64/arm64/busdma_machdep.c:59&#10;void *newtag;" data-bind="v59:8:newtag" data-bind-kind="use">newtag</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S73">
+        <a class="diff-ln" href="#S73" aria-label="Link to line 73" title="Link to line 73">73</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../../sys/ktr.h.html#L89" data-pop="macro CTR4&#10;sys/sys/ktr.h:89&#10;#define CTR4(m, format, p1, p2, p3, p4) CTR6(m, format, p1, p2, p3, p4, 0, 0)">CTR4</a></span><span class="p">(</span><a class="ref sym-ref" href="../../sys/ktr_class.h.html#L71" data-pop="macro KTR_BUSDMA&#10;sys/sys/ktr_class.h:71&#10;#define KTR_BUSDMA 0x08000000 /* busdma(9) events */">KTR_BUSDMA</a><span class="p">,</span> <span class="s">"%s returned tag %p tag flags 0x%x error %d"</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S74">
+        <a class="diff-ln" href="#S74" aria-label="Link to line 74" title="Link to line 74">74</a>
+        <div class="diff-code"><pre class="line-code"><code>		    __func__<span class="p">,</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L59" data-pop="variable newtag&#10;sys/arm64/arm64/busdma_machdep.c:59&#10;void *newtag;" data-bind="v59:8:newtag" data-bind-kind="use">newtag</a><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <a class="ref sym-ref" href="../../sys/errno.h.html#L60" data-pop="macro ENOMEM&#10;sys/sys/errno.h:60&#10;#define ENOMEM 12 /* Cannot allocate memory */">ENOMEM</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S75">
+        <a class="diff-ln" href="#S75" aria-label="Link to line 75" title="Link to line 75">75</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/errno.h.html#L60" data-pop="macro ENOMEM&#10;sys/sys/errno.h:60&#10;#define ENOMEM 12 /* Cannot allocate memory */">ENOMEM</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S76">
+        <a class="diff-ln" href="#S76" aria-label="Link to line 76" title="Link to line 76">76</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S77">
+        <a class="diff-ln" href="#S77" aria-label="Link to line 77" title="Link to line 77">77</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S78">
+        <a class="diff-ln" href="#S78" aria-label="Link to line 78" title="Link to line 78">78</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a> <span class="o">=</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L59" data-pop="variable newtag&#10;sys/arm64/arm64/busdma_machdep.c:59&#10;void *newtag;" data-bind="v59:8:newtag" data-bind-kind="use">newtag</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p>struct <a class="ref sym-ref" href="../include/bus_dma_impl.h.html#L32" title="bus_dma_tag_common" data-pop="struct bus_dma_tag_common&#10;sys/arm64/include/bus_dma_impl.h:32&#10;struct bus_dma_tag_common { ... }">bus_dma_tag_common</a> is the first member of every tag, so 'common' is simply the allocation reinterpreted. The default implementation is the arm64 bounce backend; it is replaced by the parent's implementation below when a parent tag exists, which is how a device inherits an IOMMU-backed tag from its bus tag.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S79">
+        <a class="diff-ln" href="#S79" aria-label="Link to line 79" title="Link to line 79">79</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span>impl <span class="o">=</span> <span class="o">&amp;</span><a class="ref sym-ref" href="busdma_bounce.c.html#L1133" data-pop="variable bus_dma_bounce_impl&#10;sys/arm64/arm64/busdma_bounce.c:1133&#10;struct bus_dma_impl bus_dma_bounce_impl = { .tag_create = bounce_bus_dma_tag_create, .tag_destroy = bounce_bus_dma_tag_destroy, .tag_set_domain = bounce_bus_dma_tag_set_domain, .id_mapped = bounce_bus_dma_id_mapped, .map_create = bounce_...">bus_dma_bounce_impl</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S80">
+        <a class="diff-ln" href="#S80" aria-label="Link to line 80" title="Link to line 80">80</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L54" data-pop="variable alignment&#10;sys/arm64/arm64/busdma_machdep.c:54&#10;bus_size_t alignment">alignment</a> <span class="o">=</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L54" data-pop="variable alignment&#10;sys/arm64/arm64/busdma_machdep.c:54&#10;bus_size_t alignment" data-bind="v54:16:alignment" data-bind-kind="use">alignment</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S81">
+        <a class="diff-ln" href="#S81" aria-label="Link to line 81" title="Link to line 81">81</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L54" data-pop="variable boundary&#10;sys/arm64/arm64/busdma_machdep.c:54&#10;bus_addr_t boundary">boundary</a> <span class="o">=</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L54" data-pop="variable boundary&#10;sys/arm64/arm64/busdma_machdep.c:54&#10;bus_addr_t boundary" data-bind="v54:38:boundary" data-bind-kind="use">boundary</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S82">
+        <a class="diff-ln" href="#S82" aria-label="Link to line 82" title="Link to line 82">82</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L54" data-pop="variable lowaddr&#10;sys/arm64/arm64/busdma_machdep.c:54&#10;bus_addr_t lowaddr">lowaddr</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../sys/param.h.html#L211" data-pop="macro trunc_page&#10;sys/sys/param.h:211&#10;#define trunc_page(x) rounddown2(x, PAGE_SIZE)">trunc_page</a></span><span class="p">((</span><span class="kt"><a class="ref sym-ref" href="../../sys/types.h.html#L264" data-pop="typedef vm_paddr_t&#10;sys/sys/types.h:264&#10;typedef __vm_paddr_t vm_paddr_t;&#10;Alias: vm_paddr_t → __vm_paddr_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_paddr_t</a></span><span class="p">)</span><a class="ref sym-ref" href="busdma_machdep.c.html#L54" data-pop="variable lowaddr&#10;sys/arm64/arm64/busdma_machdep.c:54&#10;bus_addr_t lowaddr" data-bind="v54:59:lowaddr" data-bind-kind="use">lowaddr</a><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><a class="ref sym-ref" href="../include/param.h.html#L95" data-pop="macro PAGE_SIZE&#10;sys/arm64/include/param.h:95&#10;#define PAGE_SIZE (1 &lt;&lt; PAGE_SHIFT)">PAGE_SIZE</a> <span class="o">-</span> <span class="mi">1</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p>lowaddr and highaddr are rounded up to the next page boundary so the stored values are always page aligned, matching the page-granular physical addresses the backends compare them against.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S83">
+        <a class="diff-ln" href="#S83" aria-label="Link to line 83" title="Link to line 83">83</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L55" data-pop="variable highaddr&#10;sys/arm64/arm64/busdma_machdep.c:55&#10;bus_addr_t highaddr">highaddr</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../sys/param.h.html#L211" data-pop="macro trunc_page&#10;sys/sys/param.h:211&#10;#define trunc_page(x) rounddown2(x, PAGE_SIZE)">trunc_page</a></span><span class="p">((</span><span class="kt"><a class="ref sym-ref" href="../../sys/types.h.html#L264" data-pop="typedef vm_paddr_t&#10;sys/sys/types.h:264&#10;typedef __vm_paddr_t vm_paddr_t;&#10;Alias: vm_paddr_t → __vm_paddr_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_paddr_t</a></span><span class="p">)</span><a class="ref sym-ref" href="busdma_machdep.c.html#L55" data-pop="variable highaddr&#10;sys/arm64/arm64/busdma_machdep.c:55&#10;bus_addr_t highaddr" data-bind="v55:16:highaddr" data-bind-kind="use">highaddr</a><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><a class="ref sym-ref" href="../include/param.h.html#L95" data-pop="macro PAGE_SIZE&#10;sys/arm64/include/param.h:95&#10;#define PAGE_SIZE (1 &lt;&lt; PAGE_SHIFT)">PAGE_SIZE</a> <span class="o">-</span> <span class="mi">1</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S84">
+        <a class="diff-ln" href="#S84" aria-label="Link to line 84" title="Link to line 84">84</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L55" data-pop="variable maxsize&#10;sys/arm64/arm64/busdma_machdep.c:55&#10;bus_size_t maxsize">maxsize</a> <span class="o">=</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L55" data-pop="variable maxsize&#10;sys/arm64/arm64/busdma_machdep.c:55&#10;bus_size_t maxsize" data-bind="v55:37:maxsize" data-bind-kind="use">maxsize</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S85">
+        <a class="diff-ln" href="#S85" aria-label="Link to line 85" title="Link to line 85">85</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L55" data-pop="variable nsegments&#10;sys/arm64/arm64/busdma_machdep.c:55&#10;int nsegments">nsegments</a> <span class="o">=</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L55" data-pop="variable nsegments&#10;sys/arm64/arm64/busdma_machdep.c:55&#10;int nsegments" data-bind="v55:50:nsegments" data-bind-kind="use">nsegments</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S86">
+        <a class="diff-ln" href="#S86" aria-label="Link to line 86" title="Link to line 86">86</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L56" data-pop="variable maxsegsz&#10;sys/arm64/arm64/busdma_machdep.c:56&#10;bus_size_t maxsegsz">maxsegsz</a> <span class="o">=</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L56" data-pop="variable maxsegsz&#10;sys/arm64/arm64/busdma_machdep.c:56&#10;bus_size_t maxsegsz" data-bind="v56:16:maxsegsz" data-bind-kind="use">maxsegsz</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S87">
+        <a class="diff-ln" href="#S87" aria-label="Link to line 87" title="Link to line 87">87</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L56" data-pop="variable flags&#10;sys/arm64/arm64/busdma_machdep.c:56&#10;int flags">flags</a> <span class="o">=</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L56" data-pop="variable flags&#10;sys/arm64/arm64/busdma_machdep.c:56&#10;int flags" data-bind="v56:30:flags" data-bind-kind="use">flags</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S88">
+        <a class="diff-ln" href="#S88" aria-label="Link to line 88" title="Link to line 88">88</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="busdma_machdep.c.html#L56" data-pop="variable lockfunc&#10;sys/arm64/arm64/busdma_machdep.c:56&#10;bus_dma_lock_t *lockfunc" data-bind="v56:53:lockfunc" data-bind-kind="use">lockfunc</a> <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>If the caller supplied no lock callback, the default <a class="ref sym-ref" href="../../kern/subr_bus_dma.c.html#fn-89" title="_busdma_dflt_lock" data-pop="function _busdma_dflt_lock&#10;sys/kern/subr_bus_dma.c:89&#10;void _busdma_dflt_lock(void *arg, bus_dma_lock_op_t op)">_busdma_dflt_lock</a>() from <a class="ref file-ref" href="../../sys/bus_dma.h.html">sys/sys/bus_dma.h</a> is installed. The lockfunc/lockfuncarg pair is invoked by the backends around map load and unload to serialize access to a dmamap; drivers that share a tag across threads pass their own mutex-based callback here.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S89">
+        <a class="diff-ln" href="#S89" aria-label="Link to line 89" title="Link to line 89">89</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L56" data-pop="variable lockfunc&#10;sys/arm64/arm64/busdma_machdep.c:56&#10;bus_dma_lock_t *lockfunc">lockfunc</a> <span class="o">=</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L56" data-pop="variable lockfunc&#10;sys/arm64/arm64/busdma_machdep.c:56&#10;bus_dma_lock_t *lockfunc" data-bind="v56:53:lockfunc" data-bind-kind="use">lockfunc</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S90">
+        <a class="diff-ln" href="#S90" aria-label="Link to line 90" title="Link to line 90">90</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L57" data-pop="variable lockfuncarg&#10;sys/arm64/arm64/busdma_machdep.c:57&#10;void *lockfuncarg">lockfuncarg</a> <span class="o">=</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L57" data-pop="variable lockfuncarg&#10;sys/arm64/arm64/busdma_machdep.c:57&#10;void *lockfuncarg" data-bind="v57:11:lockfuncarg" data-bind-kind="use">lockfuncarg</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S91">
+        <a class="diff-ln" href="#S91" aria-label="Link to line 91" title="Link to line 91">91</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span> <span class="k">else</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S92">
+        <a class="diff-ln" href="#S92" aria-label="Link to line 92" title="Link to line 92">92</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L56" data-pop="variable lockfunc&#10;sys/arm64/arm64/busdma_machdep.c:56&#10;bus_dma_lock_t *lockfunc">lockfunc</a> <span class="o">=</span> _busdma_dflt_lock<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S93">
+        <a class="diff-ln" href="#S93" aria-label="Link to line 93" title="Link to line 93">93</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L57" data-pop="variable lockfuncarg&#10;sys/arm64/arm64/busdma_machdep.c:57&#10;void *lockfuncarg">lockfuncarg</a> <span class="o">=</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S94">
+        <a class="diff-ln" href="#S94" aria-label="Link to line 94" title="Link to line 94">94</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S95">
+        <a class="diff-ln" href="#S95" aria-label="Link to line 95" title="Link to line 95">95</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S96">
+        <a class="diff-ln" href="#S96" aria-label="Link to line 96" title="Link to line 96">96</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Take into account any restrictions imposed by our parent tag */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S97">
+        <a class="diff-ln" href="#S97" aria-label="Link to line 97" title="Link to line 97">97</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="busdma_machdep.c.html#L53" data-pop="variable parent&#10;sys/arm64/arm64/busdma_machdep.c:53&#10;struct bus_dma_tag_common *parent" data-bind="v53:54:parent" data-bind-kind="use">parent</a> <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>Inheritance: a child tag may only be more restrictive than its parent. lowaddr is lowered and highaddr raised (widening the allowed address range to the parent's), alignment is raised to keep the stricter requirement, and a non-zero boundary is narrowed to the stricter of the two. The child's NUMA domain is inherited from the parent before being revalidated below.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S98">
+        <a class="diff-ln" href="#S98" aria-label="Link to line 98" title="Link to line 98">98</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span>impl <span class="o">=</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L53" data-pop="variable parent&#10;sys/arm64/arm64/busdma_machdep.c:53&#10;struct bus_dma_tag_common *parent" data-bind="v53:54:parent" data-bind-kind="use">parent</a><span class="o">-&gt;</span>impl<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S99">
+        <a class="diff-ln" href="#S99" aria-label="Link to line 99" title="Link to line 99">99</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L54" data-pop="variable lowaddr&#10;sys/arm64/arm64/busdma_machdep.c:54&#10;bus_addr_t lowaddr">lowaddr</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../sys/param.h.html#L324" data-pop="macro MIN&#10;sys/sys/param.h:324&#10;#define MIN(a,b) (((a)&lt;(b))?(a):(b))">MIN</a></span><span class="p">(</span><a class="ref sym-ref" href="busdma_machdep.c.html#L53" data-pop="variable parent&#10;sys/arm64/arm64/busdma_machdep.c:53&#10;struct bus_dma_tag_common *parent" data-bind="v53:54:parent" data-bind-kind="use">parent</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L54" data-pop="variable lowaddr&#10;sys/arm64/arm64/busdma_machdep.c:54&#10;bus_addr_t lowaddr">lowaddr</a><span class="p">,</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L54" data-pop="variable lowaddr&#10;sys/arm64/arm64/busdma_machdep.c:54&#10;bus_addr_t lowaddr">lowaddr</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S100">
+        <a class="diff-ln" href="#S100" aria-label="Link to line 100" title="Link to line 100">100</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L55" data-pop="variable highaddr&#10;sys/arm64/arm64/busdma_machdep.c:55&#10;bus_addr_t highaddr">highaddr</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../sys/param.h.html#L325" data-pop="macro MAX&#10;sys/sys/param.h:325&#10;#define MAX(a,b) (((a)&gt;(b))?(a):(b))">MAX</a></span><span class="p">(</span><a class="ref sym-ref" href="busdma_machdep.c.html#L53" data-pop="variable parent&#10;sys/arm64/arm64/busdma_machdep.c:53&#10;struct bus_dma_tag_common *parent" data-bind="v53:54:parent" data-bind-kind="use">parent</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L55" data-pop="variable highaddr&#10;sys/arm64/arm64/busdma_machdep.c:55&#10;bus_addr_t highaddr">highaddr</a><span class="p">,</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L55" data-pop="variable highaddr&#10;sys/arm64/arm64/busdma_machdep.c:55&#10;bus_addr_t highaddr">highaddr</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S101">
+        <a class="diff-ln" href="#S101" aria-label="Link to line 101" title="Link to line 101">101</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L54" data-pop="variable alignment&#10;sys/arm64/arm64/busdma_machdep.c:54&#10;bus_size_t alignment">alignment</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../sys/param.h.html#L325" data-pop="macro MAX&#10;sys/sys/param.h:325&#10;#define MAX(a,b) (((a)&gt;(b))?(a):(b))">MAX</a></span><span class="p">(</span><a class="ref sym-ref" href="busdma_machdep.c.html#L53" data-pop="variable parent&#10;sys/arm64/arm64/busdma_machdep.c:53&#10;struct bus_dma_tag_common *parent" data-bind="v53:54:parent" data-bind-kind="use">parent</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L54" data-pop="variable alignment&#10;sys/arm64/arm64/busdma_machdep.c:54&#10;bus_size_t alignment">alignment</a><span class="p">,</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L54" data-pop="variable alignment&#10;sys/arm64/arm64/busdma_machdep.c:54&#10;bus_size_t alignment">alignment</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S102">
+        <a class="diff-ln" href="#S102" aria-label="Link to line 102" title="Link to line 102">102</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L54" data-pop="variable boundary&#10;sys/arm64/arm64/busdma_machdep.c:54&#10;bus_addr_t boundary">boundary</a> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S103">
+        <a class="diff-ln" href="#S103" aria-label="Link to line 103" title="Link to line 103">103</a>
+        <div class="diff-code"><pre class="line-code"><code>			<a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L54" data-pop="variable boundary&#10;sys/arm64/arm64/busdma_machdep.c:54&#10;bus_addr_t boundary">boundary</a> <span class="o">=</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L53" data-pop="variable parent&#10;sys/arm64/arm64/busdma_machdep.c:53&#10;struct bus_dma_tag_common *parent" data-bind="v53:54:parent" data-bind-kind="use">parent</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L54" data-pop="variable boundary&#10;sys/arm64/arm64/busdma_machdep.c:54&#10;bus_addr_t boundary">boundary</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S104">
+        <a class="diff-ln" href="#S104" aria-label="Link to line 104" title="Link to line 104">104</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">else</span> <span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="busdma_machdep.c.html#L53" data-pop="variable parent&#10;sys/arm64/arm64/busdma_machdep.c:53&#10;struct bus_dma_tag_common *parent" data-bind="v53:54:parent" data-bind-kind="use">parent</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L54" data-pop="variable boundary&#10;sys/arm64/arm64/busdma_machdep.c:54&#10;bus_addr_t boundary">boundary</a> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S105">
+        <a class="diff-ln" href="#S105" aria-label="Link to line 105" title="Link to line 105">105</a>
+        <div class="diff-code"><pre class="line-code"><code>			<a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L54" data-pop="variable boundary&#10;sys/arm64/arm64/busdma_machdep.c:54&#10;bus_addr_t boundary">boundary</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../sys/param.h.html#L324" data-pop="macro MIN&#10;sys/sys/param.h:324&#10;#define MIN(a,b) (((a)&lt;(b))?(a):(b))">MIN</a></span><span class="p">(</span><a class="ref sym-ref" href="busdma_machdep.c.html#L53" data-pop="variable parent&#10;sys/arm64/arm64/busdma_machdep.c:53&#10;struct bus_dma_tag_common *parent" data-bind="v53:54:parent" data-bind-kind="use">parent</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L54" data-pop="variable boundary&#10;sys/arm64/arm64/busdma_machdep.c:54&#10;bus_addr_t boundary">boundary</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S106">
+        <a class="diff-ln" href="#S106" aria-label="Link to line 106" title="Link to line 106">106</a>
+        <div class="diff-code"><pre class="line-code"><code>			    <a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L54" data-pop="variable boundary&#10;sys/arm64/arm64/busdma_machdep.c:54&#10;bus_addr_t boundary">boundary</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S107">
+        <a class="diff-ln" href="#S107" aria-label="Link to line 107" title="Link to line 107">107</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S108">
+        <a class="diff-ln" href="#S108" aria-label="Link to line 108" title="Link to line 108">108</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S109">
+        <a class="diff-ln" href="#S109" aria-label="Link to line 109" title="Link to line 109">109</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/domain.h.html#L48" data-pop="struct domain&#10;sys/sys/domain.h:48&#10;struct domain { ... }&#10;Layout: sizeof 80 B, align 8, 12 fields">domain</a> <span class="o">=</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L53" data-pop="variable parent&#10;sys/arm64/arm64/busdma_machdep.c:53&#10;struct bus_dma_tag_common *parent" data-bind="v53:54:parent" data-bind-kind="use">parent</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/domain.h.html#L48" data-pop="struct domain&#10;sys/sys/domain.h:48&#10;struct domain { ... }&#10;Layout: sizeof 80 B, align 8, 12 fields">domain</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S110">
+        <a class="diff-ln" href="#S110" aria-label="Link to line 110" title="Link to line 110">110</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S111">
+        <a class="diff-ln" href="#S111" aria-label="Link to line 111" title="Link to line 111">111</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/domain.h.html#L48" data-pop="struct domain&#10;sys/sys/domain.h:48&#10;struct domain { ... }&#10;Layout: sizeof 80 B, align 8, 12 fields">domain</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../vm/vm_phys.c.html#fn-247" data-pop="function vm_phys_domain_match&#10;sys/vm/vm_phys.c:247&#10;int vm_phys_domain_match(int prefer __numa_used, vm_paddr_t low __numa_used, vm_paddr_t high __numa_used)">vm_phys_domain_match</a></span><span class="p">(</span><a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/domain.h.html#L48" data-pop="struct domain&#10;sys/sys/domain.h:48&#10;struct domain { ... }&#10;Layout: sizeof 80 B, align 8, 12 fields">domain</a><span class="p">,</span> <span class="mi">0ul</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="../../vm/vm_phys.c.html#fn-247" title="vm_phys_domain_match" data-pop="function vm_phys_domain_match&#10;sys/vm/vm_phys.c:247&#10;int vm_phys_domain_match(int prefer __numa_used, vm_paddr_t low __numa_used, vm_paddr_t high __numa_used)">vm_phys_domain_match</a>() in <a class="ref file-ref" href="../../vm/vm_phys.c.html">sys/vm/vm_phys.c</a> picks the domain that owns physical memory in [0, lowaddr), preferring the inherited domain when it overlaps that range. On a NUMA kernel with no overlap it panics with 'Impossible constraint'; on a single-domain kernel it always returns 0.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S112">
+        <a class="diff-ln" href="#S112" aria-label="Link to line 112" title="Link to line 112">112</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L54" data-pop="variable lowaddr&#10;sys/arm64/arm64/busdma_machdep.c:54&#10;bus_addr_t lowaddr">lowaddr</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S113">
+        <a class="diff-ln" href="#S113" aria-label="Link to line 113" title="Link to line 113">113</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="o">*</span><a class="ref sym-ref" href="busdma_machdep.c.html#L57" data-pop="variable dmat&#10;sys/arm64/arm64/busdma_machdep.c:57&#10;void **dmat" data-bind="v57:42:dmat" data-bind-kind="use">dmat</a> <span class="o">=</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L60" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:60&#10;struct bus_dma_tag_common *common;" data-bind="v60:29:common" data-bind-kind="use">common</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S114">
+        <a class="diff-ln" href="#S114" aria-label="Link to line 114" title="Link to line 114">114</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S115">
+        <a class="diff-ln" href="#S115" aria-label="Link to line 115" title="Link to line 115">115</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S116">
+        <a class="diff-ln" href="#S116" aria-label="Link to line 116" title="Link to line 116">116</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S117">
+        <a class="diff-ln" href="#S117" aria-label="Link to line 117" title="Link to line 117">117</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S118">
+        <a class="diff-ln" href="#S118" aria-label="Link to line 118" title="Link to line 118">118</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Allocate a device specific dma_tag.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S119">
+        <a class="diff-ln" href="#S119" aria-label="Link to line 119" title="Link to line 119">119</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S120">
+        <a class="diff-ln" href="#S120" aria-label="Link to line 120" title="Link to line 120">120</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>The bus_dma(9) entry point declared in <a class="ref file-ref" href="../../sys/bus_dma.h.html">sys/sys/bus_dma.h</a> and called by drivers from their attach routines to create a DMA tag. It applies the small amount of policy common to all backends and then dispatches to the tag_create method of the implementation selected by the parent tag.</p><p><a class="ref sym-ref" href="busdma_machdep.c.html#fn-121" title="bus_dma_tag_create" data-pop="function bus_dma_tag_create&#10;sys/arm64/arm64/busdma_machdep.c:121&#10;int bus_dma_tag_create(bus_dma_tag_t parent, bus_size_t alignment, bus_addr_t boundary, bus_addr_t lowaddr, bus_addr_t highaddr, bus_dma_filter_t *filter, void *filterarg, bus_size_t maxsize, int nsegments, bus_size_t maxsegsz, int flags...">bus_dma_tag_create</a>() is the arm64 implementation of the bus_dma(9) KPI entry point documented in share/man/man9/bus_dma.9, and the function every driver calls to build a <a class="ref sym-ref" href="../../sys/_bus_dma.h.html#L43" title="bus_dma_tag_t" data-pop="typedef bus_dma_tag_t&#10;sys/sys/_bus_dma.h:43&#10;typedef struct bus_dma_tag *bus_dma_tag_t;&#10;Canonical: struct bus_dma_tag * (sizeof 8 B, align 8 B)">bus_dma_tag_t</a>. Contract: the legacy filter/filterarg arguments are no longer supported, so any non-NULL value is rejected with EINVAL rather than silently ignored; on success *dmat receives a newly allocated tag and 0 is returned, otherwise *dmat is left NULL and an errno is returned. Dispatch is virtual: when parent is NULL the tag is created by <a class="ref sym-ref" href="busdma_bounce.c.html#L1133" title="bus_dma_bounce_impl" data-pop="variable bus_dma_bounce_impl&#10;sys/arm64/arm64/busdma_bounce.c:1133&#10;struct bus_dma_impl bus_dma_bounce_impl = { .tag_create = bounce_bus_dma_tag_create, .tag_destroy = bounce_bus_dma_tag_destroy, .tag_set_domain = bounce_bus_dma_tag_set_domain, .id_mapped = bounce_bus_dma_id_mapped, .map_create = bounce_...">bus_dma_bounce_impl</a>.tag_create() (<a class="ref sym-ref" href="busdma_bounce.c.html#fn-249" title="bounce_bus_dma_tag_create" data-pop="function bounce_bus_dma_tag_create&#10;sys/arm64/arm64/busdma_bounce.c:249&#10;static int bounce_bus_dma_tag_create(bus_dma_tag_t parent, bus_size_t alignment, bus_addr_t boundary, bus_addr_t lowaddr, bus_addr_t highaddr, bus_size_t maxsize, int nsegments, bus_size_t maxsegsz, int flags, bus_dma_lock_t *lockfunc, v...">bounce_bus_dma_tag_create</a>() in <a class="ref file-ref" href="busdma_bounce.c.html">sys/arm64/arm64/busdma_bounce.c</a>), otherwise the parent tag's impl-&gt;tag_create is used, which on this platform is either the bounce backend or <a class="ref sym-ref" href="../../dev/iommu/busdma_iommu.c.html#fn-374" title="iommu_bus_dma_tag_create" data-pop="function iommu_bus_dma_tag_create&#10;sys/dev/iommu/busdma_iommu.c:374&#10;static int iommu_bus_dma_tag_create(bus_dma_tag_t parent, bus_size_t alignment, bus_addr_t boundary, bus_addr_t lowaddr, bus_addr_t highaddr, bus_size_t maxsize, int nsegments, bus_size_t maxsegsz, int flags, bus_dma_lock_t *lockfunc, vo...">iommu_bus_dma_tag_create</a>() in <a class="ref file-ref" href="../../dev/iommu/busdma_iommu.c.html">sys/dev/iommu/busdma_iommu.c</a>. Both backends funnel back into <a class="ref sym-ref" href="busdma_machdep.c.html#fn-53" title="common_bus_dma_tag_create" data-pop="function common_bus_dma_tag_create&#10;sys/arm64/arm64/busdma_machdep.c:53&#10;int common_bus_dma_tag_create(struct bus_dma_tag_common *parent, bus_size_t alignment, bus_addr_t boundary, bus_addr_t lowaddr, bus_addr_t highaddr, bus_size_t maxsize, int nsegments, bus_size_t maxsegsz, int flags, bus_dma_lock_t *lockf...">common_bus_dma_tag_create</a>() below for the portable validation, allocation and parent-constraint merging, so the constraints requested here are only ever relaxed or tightened by the backend, never bypassed. Because the tag is allocated with <a class="ref sym-ref" href="../../sys/malloc.h.html#L52" title="M_NOWAIT" data-pop="macro M_NOWAIT&#10;sys/sys/malloc.h:52&#10;#define M_NOWAIT 0x0001 /* do not block */">M_NOWAIT</a> | <a class="ref sym-ref" href="../../sys/malloc.h.html#L55" title="M_ZERO" data-pop="macro M_ZERO&#10;sys/sys/malloc.h:55&#10;#define M_ZERO 0x0100 /* bzero the allocation */">M_ZERO</a>, ENOMEM is an ordinary failure path that drivers must handle, and the tag must later be released with <a class="ref sym-ref" href="busdma_machdep.c.html#fn-170" title="bus_dma_tag_destroy" data-pop="function bus_dma_tag_destroy&#10;sys/arm64/arm64/busdma_machdep.c:170&#10;int bus_dma_tag_destroy(bus_dma_tag_t dmat)">bus_dma_tag_destroy</a>(), which fails with EBUSY while map_count is non-zero.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S121">
+        <a class="diff-ln" href="#S121" aria-label="Link to line 121" title="Link to line 121">121</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="busdma_machdep.c.html#fn-121">bus_dma_tag_create</a></span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../sys/_bus_dma.h.html#L43" data-pop="typedef bus_dma_tag_t&#10;sys/sys/_bus_dma.h:43&#10;typedef struct bus_dma_tag *bus_dma_tag_t;&#10;Canonical: struct bus_dma_tag * (sizeof 8 B, align 8 B)">bus_dma_tag_t</a></span> <span class="bind-def" data-bind="v121:34:parent" data-bind-kind="def">parent</span><span class="p">,</span> <span class="kt"><a class="ref sym-ref" href="../include/_bus.h.html#L20" data-pop="typedef bus_size_t&#10;sys/arm64/include/_bus.h:20&#10;typedef u_long bus_size_t;&#10;Alias: bus_size_t → u_long → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">bus_size_t</a></span> <span class="bind-def" data-bind="v121:53:alignment" data-bind-kind="def">alignment</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S122">
+        <a class="diff-ln" href="#S122" aria-label="Link to line 122" title="Link to line 122">122</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="kt"><a class="ref sym-ref" href="../include/_bus.h.html#L19" data-pop="typedef bus_addr_t&#10;sys/arm64/include/_bus.h:19&#10;typedef u_long bus_addr_t;&#10;Alias: bus_addr_t → u_long → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">bus_addr_t</a></span> <span class="bind-def" data-bind="v122:16:boundary" data-bind-kind="def">boundary</span><span class="p">,</span> <span class="kt"><a class="ref sym-ref" href="../include/_bus.h.html#L19" data-pop="typedef bus_addr_t&#10;sys/arm64/include/_bus.h:19&#10;typedef u_long bus_addr_t;&#10;Alias: bus_addr_t → u_long → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">bus_addr_t</a></span> <span class="bind-def" data-bind="v122:37:lowaddr" data-bind-kind="def">lowaddr</span><span class="p">,</span> <span class="kt"><a class="ref sym-ref" href="../include/_bus.h.html#L19" data-pop="typedef bus_addr_t&#10;sys/arm64/include/_bus.h:19&#10;typedef u_long bus_addr_t;&#10;Alias: bus_addr_t → u_long → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">bus_addr_t</a></span> <span class="bind-def" data-bind="v122:57:highaddr" data-bind-kind="def">highaddr</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S123">
+        <a class="diff-ln" href="#S123" aria-label="Link to line 123" title="Link to line 123">123</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="kt"><a class="ref sym-ref" href="../../sys/bus_dma.h.html#L144" data-pop="typedef bus_dma_filter_t&#10;sys/sys/bus_dma.h:144&#10;typedef int bus_dma_filter_t(void *, bus_addr_t);&#10;Canonical: int (void *, int) (sizeof 1 B, align 4 B)">bus_dma_filter_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v123:23:filter" data-bind-kind="def">filter</span><span class="p">,</span> <span class="kt">void</span> <span class="o">*</span><span class="bind-def" data-bind="v123:37:filterarg" data-bind-kind="def">filterarg</span><span class="p">,</span> <span class="kt"><a class="ref sym-ref" href="../include/_bus.h.html#L20" data-pop="typedef bus_size_t&#10;sys/arm64/include/_bus.h:20&#10;typedef u_long bus_size_t;&#10;Alias: bus_size_t → u_long → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">bus_size_t</a></span> <span class="bind-def" data-bind="v123:59:maxsize" data-bind-kind="def">maxsize</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S124">
+        <a class="diff-ln" href="#S124" aria-label="Link to line 124" title="Link to line 124">124</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="kt">int</span> <span class="bind-def" data-bind="v124:9:nsegments" data-bind-kind="def">nsegments</span><span class="p">,</span> <span class="kt"><a class="ref sym-ref" href="../include/_bus.h.html#L20" data-pop="typedef bus_size_t&#10;sys/arm64/include/_bus.h:20&#10;typedef u_long bus_size_t;&#10;Alias: bus_size_t → u_long → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">bus_size_t</a></span> <span class="bind-def" data-bind="v124:31:maxsegsz" data-bind-kind="def">maxsegsz</span><span class="p">,</span> <span class="kt">int</span> <span class="bind-def" data-bind="v124:45:flags" data-bind-kind="def">flags</span><span class="p">,</span> <span class="kt"><a class="ref sym-ref" href="../../sys/_bus_dma.h.html#L61" data-pop="typedef bus_dma_lock_t&#10;sys/sys/_bus_dma.h:61&#10;typedef void bus_dma_lock_t(void *, bus_dma_lock_op_t);&#10;Canonical: void (void *, bus_dma_lock_op_t) (sizeof 1 B, align 4 B)">bus_dma_lock_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v124:68:lockfunc" data-bind-kind="def">lockfunc</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S125">
+        <a class="diff-ln" href="#S125" aria-label="Link to line 125" title="Link to line 125">125</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="kt">void</span> <span class="o">*</span><span class="bind-def" data-bind="v125:11:lockfuncarg" data-bind-kind="def">lockfuncarg</span><span class="p">,</span> <span class="kt"><a class="ref sym-ref" href="../../sys/_bus_dma.h.html#L43" data-pop="typedef bus_dma_tag_t&#10;sys/sys/_bus_dma.h:43&#10;typedef struct bus_dma_tag *bus_dma_tag_t;&#10;Canonical: struct bus_dma_tag * (sizeof 8 B, align 8 B)">bus_dma_tag_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v125:39:dmat" data-bind-kind="def">dmat</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S126">
+        <a class="diff-ln" href="#S126" aria-label="Link to line 126" title="Link to line 126">126</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S127">
+        <a class="diff-ln" href="#S127" aria-label="Link to line 127" title="Link to line 127">127</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="../include/bus_dma_impl.h.html#L32" data-pop="struct bus_dma_tag_common&#10;sys/arm64/include/bus_dma_impl.h:32&#10;struct bus_dma_tag_common { ... }">bus_dma_tag_common</a> <span class="o">*</span><span class="bind-def" data-bind="v127:29:tc" data-bind-kind="def">tc</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S128">
+        <a class="diff-ln" href="#S128" aria-label="Link to line 128" title="Link to line 128">128</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">int</span> <span class="bind-def" data-bind="v128:6:error" data-bind-kind="def">error</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S129">
+        <a class="diff-ln" href="#S129" aria-label="Link to line 129" title="Link to line 129">129</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S130">
+        <a class="diff-ln" href="#S130" aria-label="Link to line 130" title="Link to line 130">130</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Filters are no longer supported. */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S131">
+        <a class="diff-ln" href="#S131" aria-label="Link to line 131" title="Link to line 131">131</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="busdma_machdep.c.html#L123" data-pop="variable filter&#10;sys/arm64/arm64/busdma_machdep.c:123&#10;bus_dma_filter_t *filter" data-bind="v123:23:filter" data-bind-kind="use">filter</a> <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span> <span class="o">||</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L123" data-pop="variable filterarg&#10;sys/arm64/arm64/busdma_machdep.c:123&#10;void *filterarg" data-bind="v123:37:filterarg" data-bind-kind="use">filterarg</a> <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>bus_dma(9) address filters were removed from the KPI, so any caller still passing a filter or filterarg gets EINVAL rather than having the argument silently ignored.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S132">
+        <a class="diff-ln" href="#S132" aria-label="Link to line 132" title="Link to line 132">132</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/errno.h.html#L72" data-pop="macro EINVAL&#10;sys/sys/errno.h:72&#10;#define EINVAL 22 /* Invalid argument */">EINVAL</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S133">
+        <a class="diff-ln" href="#S133" aria-label="Link to line 133" title="Link to line 133">133</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S134">
+        <a class="diff-ln" href="#S134" aria-label="Link to line 134" title="Link to line 134">134</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="busdma_machdep.c.html#L121" data-pop="variable parent&#10;sys/arm64/arm64/busdma_machdep.c:121&#10;bus_dma_tag_t parent" data-bind="v121:34:parent" data-bind-kind="use">parent</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>Two dispatch paths: a root tag (parent == NULL) calls the static <a class="ref sym-ref" href="busdma_bounce.c.html#L1133" title="bus_dma_bounce_impl" data-pop="variable bus_dma_bounce_impl&#10;sys/arm64/arm64/busdma_bounce.c:1133&#10;struct bus_dma_impl bus_dma_bounce_impl = { .tag_create = bounce_bus_dma_tag_create, .tag_destroy = bounce_bus_dma_tag_destroy, .tag_set_domain = bounce_bus_dma_tag_set_domain, .id_mapped = bounce_bus_dma_id_mapped, .map_create = bounce_...">bus_dma_bounce_impl</a> directly, since there is no tag yet from which to read an implementation pointer; a child tag reads the implementation stored in the parent's common header, which is how devices behind an SMMU end up with a tag created by <a class="ref sym-ref" href="../../dev/iommu/busdma_iommu.c.html#fn-374" title="iommu_bus_dma_tag_create" data-pop="function iommu_bus_dma_tag_create&#10;sys/dev/iommu/busdma_iommu.c:374&#10;static int iommu_bus_dma_tag_create(bus_dma_tag_t parent, bus_size_t alignment, bus_addr_t boundary, bus_addr_t lowaddr, bus_addr_t highaddr, bus_size_t maxsize, int nsegments, bus_size_t maxsegsz, int flags, bus_dma_lock_t *lockfunc, vo...">iommu_bus_dma_tag_create</a>() in <a class="ref file-ref" href="../../dev/iommu/busdma_iommu.c.html">sys/dev/iommu/busdma_iommu.c</a>.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S135">
+        <a class="diff-ln" href="#S135" aria-label="Link to line 135" title="Link to line 135">135</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="busdma_machdep.c.html#L128" data-pop="variable error&#10;sys/arm64/arm64/busdma_machdep.c:128&#10;int error;" data-bind="v128:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <a class="ref sym-ref" href="busdma_bounce.c.html#L1133" data-pop="variable bus_dma_bounce_impl&#10;sys/arm64/arm64/busdma_bounce.c:1133&#10;struct bus_dma_impl bus_dma_bounce_impl = { .tag_create = bounce_bus_dma_tag_create, .tag_destroy = bounce_bus_dma_tag_destroy, .tag_set_domain = bounce_bus_dma_tag_set_domain, .id_mapped = bounce_bus_dma_id_mapped, .map_create = bounce_...">bus_dma_bounce_impl</a><span class="p">.</span><span class="nf">tag_create</span><span class="p">(</span><a class="ref sym-ref" href="busdma_machdep.c.html#L121" data-pop="variable parent&#10;sys/arm64/arm64/busdma_machdep.c:121&#10;bus_dma_tag_t parent" data-bind="v121:34:parent" data-bind-kind="use">parent</a><span class="p">,</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L121" data-pop="variable alignment&#10;sys/arm64/arm64/busdma_machdep.c:121&#10;bus_size_t alignment" data-bind="v121:53:alignment" data-bind-kind="use">alignment</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S136">
+        <a class="diff-ln" href="#S136" aria-label="Link to line 136" title="Link to line 136">136</a>
+        <div class="diff-code"><pre class="line-code"><code>		    <a class="ref sym-ref" href="busdma_machdep.c.html#L122" data-pop="variable boundary&#10;sys/arm64/arm64/busdma_machdep.c:122&#10;bus_addr_t boundary" data-bind="v122:16:boundary" data-bind-kind="use">boundary</a><span class="p">,</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L122" data-pop="variable lowaddr&#10;sys/arm64/arm64/busdma_machdep.c:122&#10;bus_addr_t lowaddr" data-bind="v122:37:lowaddr" data-bind-kind="use">lowaddr</a><span class="p">,</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L122" data-pop="variable highaddr&#10;sys/arm64/arm64/busdma_machdep.c:122&#10;bus_addr_t highaddr" data-bind="v122:57:highaddr" data-bind-kind="use">highaddr</a><span class="p">,</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L123" data-pop="variable maxsize&#10;sys/arm64/arm64/busdma_machdep.c:123&#10;bus_size_t maxsize" data-bind="v123:59:maxsize" data-bind-kind="use">maxsize</a><span class="p">,</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L124" data-pop="variable nsegments&#10;sys/arm64/arm64/busdma_machdep.c:124&#10;int nsegments" data-bind="v124:9:nsegments" data-bind-kind="use">nsegments</a><span class="p">,</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L124" data-pop="variable maxsegsz&#10;sys/arm64/arm64/busdma_machdep.c:124&#10;bus_size_t maxsegsz" data-bind="v124:31:maxsegsz" data-bind-kind="use">maxsegsz</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S137">
+        <a class="diff-ln" href="#S137" aria-label="Link to line 137" title="Link to line 137">137</a>
+        <div class="diff-code"><pre class="line-code"><code>		    <a class="ref sym-ref" href="busdma_machdep.c.html#L124" data-pop="variable flags&#10;sys/arm64/arm64/busdma_machdep.c:124&#10;int flags" data-bind="v124:45:flags" data-bind-kind="use">flags</a><span class="p">,</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L124" data-pop="variable lockfunc&#10;sys/arm64/arm64/busdma_machdep.c:124&#10;bus_dma_lock_t *lockfunc" data-bind="v124:68:lockfunc" data-bind-kind="use">lockfunc</a><span class="p">,</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L125" data-pop="variable lockfuncarg&#10;sys/arm64/arm64/busdma_machdep.c:125&#10;void *lockfuncarg" data-bind="v125:11:lockfuncarg" data-bind-kind="use">lockfuncarg</a><span class="p">,</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L125" data-pop="variable dmat&#10;sys/arm64/arm64/busdma_machdep.c:125&#10;bus_dma_tag_t *dmat" data-bind="v125:39:dmat" data-bind-kind="use">dmat</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S138">
+        <a class="diff-ln" href="#S138" aria-label="Link to line 138" title="Link to line 138">138</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span> <span class="k">else</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S139">
+        <a class="diff-ln" href="#S139" aria-label="Link to line 139" title="Link to line 139">139</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="busdma_machdep.c.html#L127" data-pop="variable tc&#10;sys/arm64/arm64/busdma_machdep.c:127&#10;struct bus_dma_tag_common *tc;" data-bind="v127:29:tc" data-bind-kind="use">tc</a> <span class="o">=</span> <span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="../include/bus_dma_impl.h.html#L32" data-pop="struct bus_dma_tag_common&#10;sys/arm64/include/bus_dma_impl.h:32&#10;struct bus_dma_tag_common { ... }">bus_dma_tag_common</a> <span class="o">*</span><span class="p">)</span><a class="ref sym-ref" href="busdma_machdep.c.html#L121" data-pop="variable parent&#10;sys/arm64/arm64/busdma_machdep.c:121&#10;bus_dma_tag_t parent" data-bind="v121:34:parent" data-bind-kind="use">parent</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S140">
+        <a class="diff-ln" href="#S140" aria-label="Link to line 140" title="Link to line 140">140</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="busdma_machdep.c.html#L128" data-pop="variable error&#10;sys/arm64/arm64/busdma_machdep.c:128&#10;int error;" data-bind="v128:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L127" data-pop="variable tc&#10;sys/arm64/arm64/busdma_machdep.c:127&#10;struct bus_dma_tag_common *tc;" data-bind="v127:29:tc" data-bind-kind="use">tc</a><span class="o">-&gt;</span>impl<span class="o">-&gt;</span><span class="nf">tag_create</span><span class="p">(</span><a class="ref sym-ref" href="busdma_machdep.c.html#L121" data-pop="variable parent&#10;sys/arm64/arm64/busdma_machdep.c:121&#10;bus_dma_tag_t parent" data-bind="v121:34:parent" data-bind-kind="use">parent</a><span class="p">,</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L121" data-pop="variable alignment&#10;sys/arm64/arm64/busdma_machdep.c:121&#10;bus_size_t alignment" data-bind="v121:53:alignment" data-bind-kind="use">alignment</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S141">
+        <a class="diff-ln" href="#S141" aria-label="Link to line 141" title="Link to line 141">141</a>
+        <div class="diff-code"><pre class="line-code"><code>		    <a class="ref sym-ref" href="busdma_machdep.c.html#L122" data-pop="variable boundary&#10;sys/arm64/arm64/busdma_machdep.c:122&#10;bus_addr_t boundary" data-bind="v122:16:boundary" data-bind-kind="use">boundary</a><span class="p">,</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L122" data-pop="variable lowaddr&#10;sys/arm64/arm64/busdma_machdep.c:122&#10;bus_addr_t lowaddr" data-bind="v122:37:lowaddr" data-bind-kind="use">lowaddr</a><span class="p">,</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L122" data-pop="variable highaddr&#10;sys/arm64/arm64/busdma_machdep.c:122&#10;bus_addr_t highaddr" data-bind="v122:57:highaddr" data-bind-kind="use">highaddr</a><span class="p">,</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L123" data-pop="variable maxsize&#10;sys/arm64/arm64/busdma_machdep.c:123&#10;bus_size_t maxsize" data-bind="v123:59:maxsize" data-bind-kind="use">maxsize</a><span class="p">,</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L124" data-pop="variable nsegments&#10;sys/arm64/arm64/busdma_machdep.c:124&#10;int nsegments" data-bind="v124:9:nsegments" data-bind-kind="use">nsegments</a><span class="p">,</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L124" data-pop="variable maxsegsz&#10;sys/arm64/arm64/busdma_machdep.c:124&#10;bus_size_t maxsegsz" data-bind="v124:31:maxsegsz" data-bind-kind="use">maxsegsz</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S142">
+        <a class="diff-ln" href="#S142" aria-label="Link to line 142" title="Link to line 142">142</a>
+        <div class="diff-code"><pre class="line-code"><code>		    <a class="ref sym-ref" href="busdma_machdep.c.html#L124" data-pop="variable flags&#10;sys/arm64/arm64/busdma_machdep.c:124&#10;int flags" data-bind="v124:45:flags" data-bind-kind="use">flags</a><span class="p">,</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L124" data-pop="variable lockfunc&#10;sys/arm64/arm64/busdma_machdep.c:124&#10;bus_dma_lock_t *lockfunc" data-bind="v124:68:lockfunc" data-bind-kind="use">lockfunc</a><span class="p">,</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L125" data-pop="variable lockfuncarg&#10;sys/arm64/arm64/busdma_machdep.c:125&#10;void *lockfuncarg" data-bind="v125:11:lockfuncarg" data-bind-kind="use">lockfuncarg</a><span class="p">,</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L125" data-pop="variable dmat&#10;sys/arm64/arm64/busdma_machdep.c:125&#10;bus_dma_tag_t *dmat" data-bind="v125:39:dmat" data-bind-kind="use">dmat</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S143">
+        <a class="diff-ln" href="#S143" aria-label="Link to line 143" title="Link to line 143">143</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S144">
+        <a class="diff-ln" href="#S144" aria-label="Link to line 144" title="Link to line 144">144</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="busdma_machdep.c.html#L128" data-pop="variable error&#10;sys/arm64/arm64/busdma_machdep.c:128&#10;int error;" data-bind="v128:6:error" data-bind-kind="use">error</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S145">
+        <a class="diff-ln" href="#S145" aria-label="Link to line 145" title="Link to line 145">145</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S146">
+        <a class="diff-ln" href="#S146" aria-label="Link to line 146" title="Link to line 146">146</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S147">
+        <a class="diff-ln" href="#S147" aria-label="Link to line 147" title="Link to line 147">147</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Copy the constraints of an existing tag into a <a class="ref sym-ref" href="../../sys/bus_dma.h.html#L205" title="bus_dma_template_t" data-pop="typedef bus_dma_template_t&#10;sys/sys/bus_dma.h:205&#10;typedef struct { bus_dma_tag_t parent; bus_size_t alignment; bus_addr_t boundary; bus_addr_t lowaddr; bus_addr_t highaddr; bus_size_t maxsize; int nsegments; bus_size_t maxsegsize; int flags; bus_dma_lock_t *lockfunc; void *lockfuncarg; ...&#10;Canonical: struct (unnamed) (sizeof 1 B, align 1 B)">bus_dma_template_t</a>, as documented in bus_dma(9). Templates let a driver build a parameter set once and create several tags from it with <a class="ref sym-ref" href="../../kern/subr_bus_dma.c.html#fn-620" title="bus_dma_template_tag" data-pop="function bus_dma_template_tag&#10;sys/kern/subr_bus_dma.c:620&#10;int bus_dma_template_tag(bus_dma_template_t *t, bus_dma_tag_t *dmat)">bus_dma_template_tag</a>(); cloning from a live tag is the shortcut for 'make another tag just like this one'. Both arguments are optional here -- a NULL template or tag is silently ignored -- and only the constraint fields are copied; the NUMA domain is not part of the template and is recomputed by <a class="ref sym-ref" href="busdma_machdep.c.html#fn-53" title="common_bus_dma_tag_create" data-pop="function common_bus_dma_tag_create&#10;sys/arm64/arm64/busdma_machdep.c:53&#10;int common_bus_dma_tag_create(struct bus_dma_tag_common *parent, bus_size_t alignment, bus_addr_t boundary, bus_addr_t lowaddr, bus_addr_t highaddr, bus_size_t maxsize, int nsegments, bus_size_t maxsegsz, int flags, bus_dma_lock_t *lockf...">common_bus_dma_tag_create</a>() when the tag is finally created.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S148">
+        <a class="diff-ln" href="#S148" aria-label="Link to line 148" title="Link to line 148">148</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="busdma_machdep.c.html#fn-148">bus_dma_template_clone</a></span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../sys/bus_dma.h.html#L205" data-pop="typedef bus_dma_template_t&#10;sys/sys/bus_dma.h:205&#10;typedef struct { bus_dma_tag_t parent; bus_size_t alignment; bus_addr_t boundary; bus_addr_t lowaddr; bus_addr_t highaddr; bus_size_t maxsize; int nsegments; bus_size_t maxsegsize; int flags; bus_dma_lock_t *lockfunc; void *lockfuncarg; ...&#10;Canonical: struct (unnamed) (sizeof 1 B, align 1 B)">bus_dma_template_t</a></span> <span class="o">*</span><span class="bind-def" data-bind="v148:44:t" data-bind-kind="def">t</span><span class="p">,</span> <span class="kt"><a class="ref sym-ref" href="../../sys/_bus_dma.h.html#L43" data-pop="typedef bus_dma_tag_t&#10;sys/sys/_bus_dma.h:43&#10;typedef struct bus_dma_tag *bus_dma_tag_t;&#10;Canonical: struct bus_dma_tag * (sizeof 8 B, align 8 B)">bus_dma_tag_t</a></span> <span class="bind-def" data-bind="v148:61:dmat" data-bind-kind="def">dmat</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S149">
+        <a class="diff-ln" href="#S149" aria-label="Link to line 149" title="Link to line 149">149</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S150">
+        <a class="diff-ln" href="#S150" aria-label="Link to line 150" title="Link to line 150">150</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="../include/bus_dma_impl.h.html#L32" data-pop="struct bus_dma_tag_common&#10;sys/arm64/include/bus_dma_impl.h:32&#10;struct bus_dma_tag_common { ... }">bus_dma_tag_common</a> <span class="o">*</span><span class="bind-def" data-bind="v150:29:common" data-bind-kind="def">common</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S151">
+        <a class="diff-ln" href="#S151" aria-label="Link to line 151" title="Link to line 151">151</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S152">
+        <a class="diff-ln" href="#S152" aria-label="Link to line 152" title="Link to line 152">152</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="busdma_machdep.c.html#L148" data-pop="variable t&#10;sys/arm64/arm64/busdma_machdep.c:148&#10;bus_dma_template_t *t" data-bind="v148:44:t" data-bind-kind="use">t</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span> <span class="o">||</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L148" data-pop="variable dmat&#10;sys/arm64/arm64/busdma_machdep.c:148&#10;bus_dma_tag_t dmat" data-bind="v148:61:dmat" data-bind-kind="use">dmat</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S153">
+        <a class="diff-ln" href="#S153" aria-label="Link to line 153" title="Link to line 153">153</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S154">
+        <a class="diff-ln" href="#S154" aria-label="Link to line 154" title="Link to line 154">154</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S155">
+        <a class="diff-ln" href="#S155" aria-label="Link to line 155" title="Link to line 155">155</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="busdma_machdep.c.html#L150" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:150&#10;struct bus_dma_tag_common *common;" data-bind="v150:29:common" data-bind-kind="use">common</a> <span class="o">=</span> <span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="../include/bus_dma_impl.h.html#L32" data-pop="struct bus_dma_tag_common&#10;sys/arm64/include/bus_dma_impl.h:32&#10;struct bus_dma_tag_common { ... }">bus_dma_tag_common</a> <span class="o">*</span><span class="p">)</span><a class="ref sym-ref" href="busdma_machdep.c.html#L148" data-pop="variable dmat&#10;sys/arm64/arm64/busdma_machdep.c:148&#10;bus_dma_tag_t dmat" data-bind="v148:61:dmat" data-bind-kind="use">dmat</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S156">
+        <a class="diff-ln" href="#S156" aria-label="Link to line 156" title="Link to line 156">156</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S157">
+        <a class="diff-ln" href="#S157" aria-label="Link to line 157" title="Link to line 157">157</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="busdma_machdep.c.html#L148" data-pop="variable t&#10;sys/arm64/arm64/busdma_machdep.c:148&#10;bus_dma_template_t *t" data-bind="v148:44:t" data-bind-kind="use">t</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/bus_dma.h.html#L194" data-pop="field alignment (bus_dma_template_t)&#10;sys/sys/bus_dma.h:194&#10;bus_size_t&#10;Offset: +0x0008 (8 B)&#10;Canonical: unsigned long" data-bind="field:sys/sys/bus_dma.h:194:alignment" data-bind-kind="use">alignment</a> <span class="o">=</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L150" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:150&#10;struct bus_dma_tag_common *common;" data-bind="v150:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span>alignment<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S158">
+        <a class="diff-ln" href="#S158" aria-label="Link to line 158" title="Link to line 158">158</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="busdma_machdep.c.html#L148" data-pop="variable t&#10;sys/arm64/arm64/busdma_machdep.c:148&#10;bus_dma_template_t *t" data-bind="v148:44:t" data-bind-kind="use">t</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/bus_dma.h.html#L195" data-pop="field boundary (bus_dma_template_t)&#10;sys/sys/bus_dma.h:195&#10;bus_addr_t&#10;Offset: +0x0010 (16 B)&#10;Canonical: unsigned long" data-bind="field:sys/sys/bus_dma.h:195:boundary" data-bind-kind="use">boundary</a> <span class="o">=</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L150" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:150&#10;struct bus_dma_tag_common *common;" data-bind="v150:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span>boundary<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S159">
+        <a class="diff-ln" href="#S159" aria-label="Link to line 159" title="Link to line 159">159</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="busdma_machdep.c.html#L148" data-pop="variable t&#10;sys/arm64/arm64/busdma_machdep.c:148&#10;bus_dma_template_t *t" data-bind="v148:44:t" data-bind-kind="use">t</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/bus_dma.h.html#L196" data-pop="field lowaddr (bus_dma_template_t)&#10;sys/sys/bus_dma.h:196&#10;bus_addr_t&#10;Offset: +0x0018 (24 B)&#10;Canonical: unsigned long" data-bind="field:sys/sys/bus_dma.h:196:lowaddr" data-bind-kind="use">lowaddr</a> <span class="o">=</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L150" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:150&#10;struct bus_dma_tag_common *common;" data-bind="v150:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span>lowaddr<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S160">
+        <a class="diff-ln" href="#S160" aria-label="Link to line 160" title="Link to line 160">160</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="busdma_machdep.c.html#L148" data-pop="variable t&#10;sys/arm64/arm64/busdma_machdep.c:148&#10;bus_dma_template_t *t" data-bind="v148:44:t" data-bind-kind="use">t</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/bus_dma.h.html#L197" data-pop="field highaddr (bus_dma_template_t)&#10;sys/sys/bus_dma.h:197&#10;bus_addr_t&#10;Offset: +0x0020 (32 B)&#10;Canonical: unsigned long" data-bind="field:sys/sys/bus_dma.h:197:highaddr" data-bind-kind="use">highaddr</a> <span class="o">=</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L150" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:150&#10;struct bus_dma_tag_common *common;" data-bind="v150:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span>highaddr<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S161">
+        <a class="diff-ln" href="#S161" aria-label="Link to line 161" title="Link to line 161">161</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="busdma_machdep.c.html#L148" data-pop="variable t&#10;sys/arm64/arm64/busdma_machdep.c:148&#10;bus_dma_template_t *t" data-bind="v148:44:t" data-bind-kind="use">t</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/bus_dma.h.html#L198" data-pop="field maxsize (bus_dma_template_t)&#10;sys/sys/bus_dma.h:198&#10;bus_size_t&#10;Offset: +0x0028 (40 B)&#10;Canonical: unsigned long" data-bind="field:sys/sys/bus_dma.h:198:maxsize" data-bind-kind="use">maxsize</a> <span class="o">=</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L150" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:150&#10;struct bus_dma_tag_common *common;" data-bind="v150:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span>maxsize<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S162">
+        <a class="diff-ln" href="#S162" aria-label="Link to line 162" title="Link to line 162">162</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="busdma_machdep.c.html#L148" data-pop="variable t&#10;sys/arm64/arm64/busdma_machdep.c:148&#10;bus_dma_template_t *t" data-bind="v148:44:t" data-bind-kind="use">t</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/bus_dma.h.html#L199" data-pop="field nsegments (bus_dma_template_t)&#10;sys/sys/bus_dma.h:199&#10;int&#10;Offset: +0x0030 (48 B)" data-bind="field:sys/sys/bus_dma.h:199:nsegments" data-bind-kind="use">nsegments</a> <span class="o">=</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L150" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:150&#10;struct bus_dma_tag_common *common;" data-bind="v150:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span>nsegments<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S163">
+        <a class="diff-ln" href="#S163" aria-label="Link to line 163" title="Link to line 163">163</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="busdma_machdep.c.html#L148" data-pop="variable t&#10;sys/arm64/arm64/busdma_machdep.c:148&#10;bus_dma_template_t *t" data-bind="v148:44:t" data-bind-kind="use">t</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/bus_dma.h.html#L200" data-pop="field maxsegsize (bus_dma_template_t)&#10;sys/sys/bus_dma.h:200&#10;bus_size_t&#10;Offset: +0x0038 (56 B)&#10;Canonical: unsigned long" data-bind="field:sys/sys/bus_dma.h:200:maxsegsize" data-bind-kind="use">maxsegsize</a> <span class="o">=</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L150" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:150&#10;struct bus_dma_tag_common *common;" data-bind="v150:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span>maxsegsz<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S164">
+        <a class="diff-ln" href="#S164" aria-label="Link to line 164" title="Link to line 164">164</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="busdma_machdep.c.html#L148" data-pop="variable t&#10;sys/arm64/arm64/busdma_machdep.c:148&#10;bus_dma_template_t *t" data-bind="v148:44:t" data-bind-kind="use">t</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/bus_dma.h.html#L201" data-pop="field flags (bus_dma_template_t)&#10;sys/sys/bus_dma.h:201&#10;int&#10;Offset: +0x0040 (64 B)" data-bind="field:sys/sys/bus_dma.h:201:flags" data-bind-kind="use">flags</a> <span class="o">=</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L150" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:150&#10;struct bus_dma_tag_common *common;" data-bind="v150:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span>flags<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S165">
+        <a class="diff-ln" href="#S165" aria-label="Link to line 165" title="Link to line 165">165</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="busdma_machdep.c.html#L148" data-pop="variable t&#10;sys/arm64/arm64/busdma_machdep.c:148&#10;bus_dma_template_t *t" data-bind="v148:44:t" data-bind-kind="use">t</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/bus_dma.h.html#L202" data-pop="field lockfunc (bus_dma_template_t)&#10;sys/sys/bus_dma.h:202&#10;bus_dma_lock_t *&#10;Offset: +0x0048 (72 B)&#10;Canonical: void (*)(void *, bus_dma_lock_op_t)" data-bind="field:sys/sys/bus_dma.h:202:lockfunc" data-bind-kind="use">lockfunc</a> <span class="o">=</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L150" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:150&#10;struct bus_dma_tag_common *common;" data-bind="v150:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span>lockfunc<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S166">
+        <a class="diff-ln" href="#S166" aria-label="Link to line 166" title="Link to line 166">166</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="busdma_machdep.c.html#L148" data-pop="variable t&#10;sys/arm64/arm64/busdma_machdep.c:148&#10;bus_dma_template_t *t" data-bind="v148:44:t" data-bind-kind="use">t</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../../sys/bus_dma.h.html#L203" data-pop="field lockfuncarg (bus_dma_template_t)&#10;sys/sys/bus_dma.h:203&#10;void *&#10;Offset: +0x0050 (80 B)" data-bind="field:sys/sys/bus_dma.h:203:lockfuncarg" data-bind-kind="use">lockfuncarg</a> <span class="o">=</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L150" data-pop="variable common&#10;sys/arm64/arm64/busdma_machdep.c:150&#10;struct bus_dma_tag_common *common;" data-bind="v150:29:common" data-bind-kind="use">common</a><span class="o">-&gt;</span>lockfuncarg<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S167">
+        <a class="diff-ln" href="#S167" aria-label="Link to line 167" title="Link to line 167">167</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S168">
+        <a class="diff-ln" href="#S168" aria-label="Link to line 168" title="Link to line 168">168</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S169">
+        <a class="diff-ln" href="#S169" aria-label="Link to line 169" title="Link to line 169">169</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Destroy a DMA tag by dispatching to the tag_destroy method recorded in the tag's common header. The backends refuse with EBUSY while the tag still has live dmamaps (map_count != 0), so a driver must destroy all of its maps first; see <a class="ref sym-ref" href="busdma_bounce.c.html#fn-317" title="bounce_bus_dma_tag_destroy" data-pop="function bounce_bus_dma_tag_destroy&#10;sys/arm64/arm64/busdma_bounce.c:317&#10;static int bounce_bus_dma_tag_destroy(bus_dma_tag_t dmat)">bounce_bus_dma_tag_destroy</a>() in <a class="ref file-ref" href="busdma_bounce.c.html">sys/arm64/arm64/busdma_bounce.c</a> and <a class="ref sym-ref" href="../../dev/iommu/busdma_iommu.c.html#fn-412" title="iommu_bus_dma_tag_destroy" data-pop="function iommu_bus_dma_tag_destroy&#10;sys/dev/iommu/busdma_iommu.c:412&#10;static int iommu_bus_dma_tag_destroy(bus_dma_tag_t dmat1)">iommu_bus_dma_tag_destroy</a>() in <a class="ref file-ref" href="../../dev/iommu/busdma_iommu.c.html">sys/dev/iommu/busdma_iommu.c</a>. dmat must be a valid tag, there is no NULL check here.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S170">
+        <a class="diff-ln" href="#S170" aria-label="Link to line 170" title="Link to line 170">170</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="busdma_machdep.c.html#fn-170">bus_dma_tag_destroy</a></span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../sys/_bus_dma.h.html#L43" data-pop="typedef bus_dma_tag_t&#10;sys/sys/_bus_dma.h:43&#10;typedef struct bus_dma_tag *bus_dma_tag_t;&#10;Canonical: struct bus_dma_tag * (sizeof 8 B, align 8 B)">bus_dma_tag_t</a></span> <span class="bind-def" data-bind="v170:35:dmat" data-bind-kind="def">dmat</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S171">
+        <a class="diff-ln" href="#S171" aria-label="Link to line 171" title="Link to line 171">171</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S172">
+        <a class="diff-ln" href="#S172" aria-label="Link to line 172" title="Link to line 172">172</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="../include/bus_dma_impl.h.html#L32" data-pop="struct bus_dma_tag_common&#10;sys/arm64/include/bus_dma_impl.h:32&#10;struct bus_dma_tag_common { ... }">bus_dma_tag_common</a> <span class="o">*</span><span class="bind-def" data-bind="v172:29:tc" data-bind-kind="def">tc</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S173">
+        <a class="diff-ln" href="#S173" aria-label="Link to line 173" title="Link to line 173">173</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S174">
+        <a class="diff-ln" href="#S174" aria-label="Link to line 174" title="Link to line 174">174</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="busdma_machdep.c.html#L172" data-pop="variable tc&#10;sys/arm64/arm64/busdma_machdep.c:172&#10;struct bus_dma_tag_common *tc;" data-bind="v172:29:tc" data-bind-kind="use">tc</a> <span class="o">=</span> <span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="../include/bus_dma_impl.h.html#L32" data-pop="struct bus_dma_tag_common&#10;sys/arm64/include/bus_dma_impl.h:32&#10;struct bus_dma_tag_common { ... }">bus_dma_tag_common</a> <span class="o">*</span><span class="p">)</span><a class="ref sym-ref" href="busdma_machdep.c.html#L170" data-pop="variable dmat&#10;sys/arm64/arm64/busdma_machdep.c:170&#10;bus_dma_tag_t dmat" data-bind="v170:35:dmat" data-bind-kind="use">dmat</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S175">
+        <a class="diff-ln" href="#S175" aria-label="Link to line 175" title="Link to line 175">175</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="busdma_machdep.c.html#L172" data-pop="variable tc&#10;sys/arm64/arm64/busdma_machdep.c:172&#10;struct bus_dma_tag_common *tc;" data-bind="v172:29:tc" data-bind-kind="use">tc</a><span class="o">-&gt;</span>impl<span class="o">-&gt;</span><span class="nf">tag_destroy</span><span class="p">(</span><a class="ref sym-ref" href="busdma_machdep.c.html#L170" data-pop="variable dmat&#10;sys/arm64/arm64/busdma_machdep.c:170&#10;bus_dma_tag_t dmat" data-bind="v170:35:dmat" data-bind-kind="use">dmat</a><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S176">
+        <a class="diff-ln" href="#S176" aria-label="Link to line 176" title="Link to line 176">176</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S177">
+        <a class="diff-ln" href="#S177" aria-label="Link to line 177" title="Link to line 177">177</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S178">
+        <a class="diff-ln" href="#S178" aria-label="Link to line 178" title="Link to line 178">178</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Move a tag to a different NUMA domain, used when a device's affinity changes. The requested domain is first reconciled with the physical memory actually available below the tag's lowaddr by <a class="ref sym-ref" href="../../vm/vm_phys.c.html#fn-247" title="vm_phys_domain_match" data-pop="function vm_phys_domain_match&#10;sys/vm/vm_phys.c:247&#10;int vm_phys_domain_match(int prefer __numa_used, vm_paddr_t low __numa_used, vm_paddr_t high __numa_used)">vm_phys_domain_match</a>() in <a class="ref file-ref" href="../../vm/vm_phys.c.html">sys/vm/vm_phys.c</a>, so an impossible request falls back to a domain that does have memory instead of failing. If the resolved domain equals the current one nothing is done and 0 is returned, avoiding needless backend work; otherwise the backend's tag_set_domain method runs, which for the bounce backend (<a class="ref sym-ref" href="busdma_bounce.c.html#fn-340" title="bounce_bus_dma_tag_set_domain" data-pop="function bounce_bus_dma_tag_set_domain&#10;sys/arm64/arm64/busdma_bounce.c:340&#10;static int bounce_bus_dma_tag_set_domain(bus_dma_tag_t dmat)">bounce_bus_dma_tag_set_domain</a>() in <a class="ref file-ref" href="busdma_bounce.c.html">sys/arm64/arm64/busdma_bounce.c</a>) asserts that the tag has no live maps and may reallocate the bounce page pool.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S179">
+        <a class="diff-ln" href="#S179" aria-label="Link to line 179" title="Link to line 179">179</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="busdma_machdep.c.html#fn-179">bus_dma_tag_set_domain</a></span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../sys/_bus_dma.h.html#L43" data-pop="typedef bus_dma_tag_t&#10;sys/sys/_bus_dma.h:43&#10;typedef struct bus_dma_tag *bus_dma_tag_t;&#10;Canonical: struct bus_dma_tag * (sizeof 8 B, align 8 B)">bus_dma_tag_t</a></span> <span class="bind-def" data-bind="v179:38:dmat" data-bind-kind="def">dmat</span><span class="p">,</span> <span class="kt">int</span> <span class="bind-def" data-bind="v179:48:domain" data-bind-kind="def">domain</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S180">
+        <a class="diff-ln" href="#S180" aria-label="Link to line 180" title="Link to line 180">180</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S181">
+        <a class="diff-ln" href="#S181" aria-label="Link to line 181" title="Link to line 181">181</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="../include/bus_dma_impl.h.html#L32" data-pop="struct bus_dma_tag_common&#10;sys/arm64/include/bus_dma_impl.h:32&#10;struct bus_dma_tag_common { ... }">bus_dma_tag_common</a> <span class="o">*</span><span class="bind-def" data-bind="v181:29:tc" data-bind-kind="def">tc</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S182">
+        <a class="diff-ln" href="#S182" aria-label="Link to line 182" title="Link to line 182">182</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S183">
+        <a class="diff-ln" href="#S183" aria-label="Link to line 183" title="Link to line 183">183</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="busdma_machdep.c.html#L181" data-pop="variable tc&#10;sys/arm64/arm64/busdma_machdep.c:181&#10;struct bus_dma_tag_common *tc;" data-bind="v181:29:tc" data-bind-kind="use">tc</a> <span class="o">=</span> <span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="../include/bus_dma_impl.h.html#L32" data-pop="struct bus_dma_tag_common&#10;sys/arm64/include/bus_dma_impl.h:32&#10;struct bus_dma_tag_common { ... }">bus_dma_tag_common</a> <span class="o">*</span><span class="p">)</span><a class="ref sym-ref" href="busdma_machdep.c.html#L179" data-pop="variable dmat&#10;sys/arm64/arm64/busdma_machdep.c:179&#10;bus_dma_tag_t dmat" data-bind="v179:38:dmat" data-bind-kind="use">dmat</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S184">
+        <a class="diff-ln" href="#S184" aria-label="Link to line 184" title="Link to line 184">184</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="busdma_machdep.c.html#L179" data-pop="variable domain&#10;sys/arm64/arm64/busdma_machdep.c:179&#10;int domain" data-bind="v179:48:domain" data-bind-kind="use">domain</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../vm/vm_phys.c.html#fn-247" data-pop="function vm_phys_domain_match&#10;sys/vm/vm_phys.c:247&#10;int vm_phys_domain_match(int prefer __numa_used, vm_paddr_t low __numa_used, vm_paddr_t high __numa_used)">vm_phys_domain_match</a></span><span class="p">(</span><a class="ref sym-ref" href="busdma_machdep.c.html#L179" data-pop="variable domain&#10;sys/arm64/arm64/busdma_machdep.c:179&#10;int domain" data-bind="v179:48:domain" data-bind-kind="use">domain</a><span class="p">,</span> <span class="mi">0ul</span><span class="p">,</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L181" data-pop="variable tc&#10;sys/arm64/arm64/busdma_machdep.c:181&#10;struct bus_dma_tag_common *tc;" data-bind="v181:29:tc" data-bind-kind="use">tc</a><span class="o">-&gt;</span>lowaddr<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S185">
+        <a class="diff-ln" href="#S185" aria-label="Link to line 185" title="Link to line 185">185</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Only call the callback if it changes. */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S186">
+        <a class="diff-ln" href="#S186" aria-label="Link to line 186" title="Link to line 186">186</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="busdma_machdep.c.html#L179" data-pop="variable domain&#10;sys/arm64/arm64/busdma_machdep.c:179&#10;int domain" data-bind="v179:48:domain" data-bind-kind="use">domain</a> <span class="o">==</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L181" data-pop="variable tc&#10;sys/arm64/arm64/busdma_machdep.c:181&#10;struct bus_dma_tag_common *tc;" data-bind="v181:29:tc" data-bind-kind="use">tc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L179" data-pop="variable domain&#10;sys/arm64/arm64/busdma_machdep.c:179&#10;int domain">domain</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S187">
+        <a class="diff-ln" href="#S187" aria-label="Link to line 187" title="Link to line 187">187</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S188">
+        <a class="diff-ln" href="#S188" aria-label="Link to line 188" title="Link to line 188">188</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="busdma_machdep.c.html#L181" data-pop="variable tc&#10;sys/arm64/arm64/busdma_machdep.c:181&#10;struct bus_dma_tag_common *tc;" data-bind="v181:29:tc" data-bind-kind="use">tc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="busdma_machdep.c.html#L179" data-pop="variable domain&#10;sys/arm64/arm64/busdma_machdep.c:179&#10;int domain">domain</a> <span class="o">=</span> <a class="ref sym-ref" href="busdma_machdep.c.html#L179" data-pop="variable domain&#10;sys/arm64/arm64/busdma_machdep.c:179&#10;int domain" data-bind="v179:48:domain" data-bind-kind="use">domain</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S189">
+        <a class="diff-ln" href="#S189" aria-label="Link to line 189" title="Link to line 189">189</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="busdma_machdep.c.html#L181" data-pop="variable tc&#10;sys/arm64/arm64/busdma_machdep.c:181&#10;struct bus_dma_tag_common *tc;" data-bind="v181:29:tc" data-bind-kind="use">tc</a><span class="o">-&gt;</span>impl<span class="o">-&gt;</span><span class="nf">tag_set_domain</span><span class="p">(</span><a class="ref sym-ref" href="busdma_machdep.c.html#L179" data-pop="variable dmat&#10;sys/arm64/arm64/busdma_machdep.c:179&#10;bus_dma_tag_t dmat" data-bind="v179:38:dmat" data-bind-kind="use">dmat</a><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S190">
+        <a class="diff-ln" href="#S190" aria-label="Link to line 190" title="Link to line 190">190</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+    </div>
+    
+  </div>
+  
+</div>
+
+
+
+
+
+<div class="code-panel" id="view-clang" data-view="clang" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm64/arm64/busdma_machdep.c.view-clang.html"></div>
+
+
+
+<div class="code-panel" id="view-functions" data-view="functions" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm64/arm64/busdma_machdep.c.view-functions.html"></div>
+
+
+
+<div class="code-panel" id="view-source" data-view="source" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm64/arm64/busdma_machdep.c.view-source.html"></div>
+<div class="code-panel" id="view-commented" data-view="commented" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm64/arm64/busdma_machdep.c.view-commented.html"></div>
+
+<script type="application/json" id="inactive-variants">{"amd64":[],"arm64":[],"riscv":[]}</script>
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../../../../assets/app.js" defer></script>
+</body>
+</html>

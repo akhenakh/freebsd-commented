@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../../../../../../../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../../../../../../../assets/chroma.css">
+<link rel="stylesheet" href="../../../../../../../assets/chroma-light.css">
+<link rel="stylesheet" href="../../../../../../../assets/style.css">
+</head>
+<body data-root="../../../../../../../" data-search-src="../../../../../../../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../../../../../../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../../../../../../../index.html">Home</a>
+      <a class="" href="../../../../../../../boot.html">Boot Guide</a>
+      <a class="" href="../../../../../../../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="active" href="../../../../../../../files.html">Source Files</a>
+      <a class="" href="../../../../../../../manpages.html">Man Pages</a>
+      <a class="" href="../../../../../../../handbook.html">Developer Handbook</a>
+      <a class="" href="../../../../../../../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../../../../../../files.html">Source Files</a><span class="sep">/</span><a href="../../../../../../../file/sys/">sys</a><span class="sep">/</span><a href="../../../../../../../file/sys/contrib/">contrib</a><span class="sep">/</span><a href="../../../../../../../file/sys/contrib/libsodium/">libsodium</a><span class="sep">/</span><a href="../../../../../../../file/sys/contrib/libsodium/src/">src</a><span class="sep">/</span><a href="../../../../../../../file/sys/contrib/libsodium/src/libsodium/">libsodium</a><span class="sep">/</span><a href="../../../../../../../file/sys/contrib/libsodium/src/libsodium/crypto_box/">crypto_box</a><span class="sep">/</span><span>crypto_box.c</span>
+</nav>
+
+<header class="file-head">
+  <div>
+    <h1 class="file-title">crypto_box.c</h1>
+    <div class="file-path"><code>sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c</code></div>
+    
+  </div>
+  <div class="file-stats">
+    <span class="badge annotated">Annotated</span>
+    <span class="pill">C</span>
+    <span class="pill">114 lines</span>
+    <span class="pill">2.3 KiB</span>
+    
+    <label class="arch-select file-arch-select" title="Kernel architecture used to compute inactive #if branches in this source viewer">
+      <span class="arch-select-label">inactive #if</span>
+      <select id="arch-select" aria-label="Preprocessor architecture for inactive #if branches">
+        <option value="amd64">amd64</option>
+        <option value="arm64">arm64</option>
+        <option value="riscv">riscv</option>
+      </select>
+    </label>
+    
+  </div>
+</header>
+
+
+
+
+
+
+<div class="tabs" role="tablist" aria-label="File views">
+  <button class="tab active" type="button" data-tab="annotated" role="tab" aria-selected="true">Side by side</button>
+  <button class="tab" type="button" data-tab="functions" role="tab" aria-selected="false">Functions <span class="tab-count">17</span></button>
+  
+  <button class="tab" type="button" data-tab="clang" role="tab" aria-selected="false">Clang facts</button>
+  <button class="tab" type="button" data-tab="source" role="tab" aria-selected="false">Source</button>
+  <button class="tab" type="button" data-tab="commented" role="tab" aria-selected="false">Commented code</button>
+</div>
+
+
+
+
+<div class="code-panel" id="view-annotated" data-view="annotated" role="tabpanel">
+  <div class="annotation-note">
+    <span><strong>AI-assisted annotations</strong>, aligned to the original source by line diff. Click any linked symbol, function or file reference to jump to its definition, call graph or man page; switch tabs for plain source or the full commented copy.</span>
+    <a class="btn btn-small" href="#source">Plain source view</a>
+  </div>
+  
+  <div class="annotation-version" data-version="Qwen4-35B-A3B">
+    
+    <div class="diff-view" role="table" aria-label="Source with side-by-side annotations">
+      
+      <div class="diff-row" id="S1">
+        <a class="diff-ln" href="#S1" aria-label="Link to line 1" title="Link to line 1">1</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S2">
+        <a class="diff-ln" href="#S2" aria-label="Link to line 2" title="Link to line 2">2</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">"<a class="ref file-ref" href="../include/sodium/crypto_box.h.html">crypto_box.h</a>"</span></code></pre></div>
+        <div class="diff-ann"><p>Generic <a class="ref sym-ref" href="crypto_box.c.html#fn-101" title="crypto_box" data-pop="function crypto_box&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:101&#10;int crypto_box(unsigned char *c, const unsigned char *m, unsigned long long mlen, const unsigned char *n, const unsigned char *pk, const unsigned char *sk)&#10;Attributes: default, warn_unused_result">crypto_box</a> facade: the primitive-independent authenticated encryption API declared in <a class="ref file-ref" href="../include/sodium/crypto_box.h.html">sys/contrib/libsodium/src/libsodium/include/sodium/crypto_box.h</a>. Every entry point below is a thin, stateless forwarder to the Curve25519 + XSalsa20 + Poly1305 implementation in <a class="ref file-ref" href="curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c.html">sys/contrib/libsodium/src/libsodium/crypto_box/curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c</a>, so callers keep a stable symbol name while the concrete construction is fixed at build time. Higher level helpers such as <a class="ref sym-ref" href="crypto_box_easy.c.html#fn-52" title="crypto_box_easy" data-pop="function crypto_box_easy&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box_easy.c:52&#10;int crypto_box_easy(unsigned char *c, const unsigned char *m, unsigned long long mlen, const unsigned char *n, const unsigned char *pk, const unsigned char *sk)&#10;Attributes: default, warn_unused_result">crypto_box_easy</a>() and <a class="ref sym-ref" href="crypto_box_easy.c.html#fn-105" title="crypto_box_open_easy" data-pop="function crypto_box_open_easy&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box_easy.c:105&#10;int crypto_box_open_easy(unsigned char *m, const unsigned char *c, unsigned long long clen, const unsigned char *n, const unsigned char *pk, const unsigned char *sk)&#10;Attributes: default, warn_unused_result">crypto_box_open_easy</a>() in <a class="ref file-ref" href="crypto_box_easy.c.html">sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box_easy.c</a> and <a class="ref sym-ref" href="crypto_box_seal.c.html#fn-24" title="crypto_box_seal" data-pop="function crypto_box_seal&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box_seal.c:24&#10;int crypto_box_seal(unsigned char *c, const unsigned char *m, unsigned long long mlen, const unsigned char *pk)&#10;Attributes: default">crypto_box_seal</a>() / <a class="ref sym-ref" href="crypto_box_seal.c.html#fn-47" title="crypto_box_seal_open" data-pop="function crypto_box_seal_open&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box_seal.c:47&#10;int crypto_box_seal_open(unsigned char *m, const unsigned char *c, unsigned long long clen, const unsigned char *pk, const unsigned char *sk)&#10;Attributes: default, warn_unused_result">crypto_box_seal_open</a>() in <a class="ref file-ref" href="crypto_box_seal.c.html">sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box_seal.c</a> are layered on top of these functions. None of them hold state, allocate memory or take locks, which makes them safe to call concurrently from any thread; libsodium requires <a class="ref sym-ref" href="../sodium/core.c.html#fn-43" title="sodium_init" data-pop="function sodium_init&#10;sys/contrib/libsodium/src/libsodium/sodium/core.c:43&#10;int sodium_init(void)&#10;Attributes: default, warn_unused_result">sodium_init</a>() to have run before any of them is used.</p><p>Public <a class="ref sym-ref" href="crypto_box.c.html#fn-101" title="crypto_box" data-pop="function crypto_box&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:101&#10;int crypto_box(unsigned char *c, const unsigned char *m, unsigned long long mlen, const unsigned char *n, const unsigned char *pk, const unsigned char *sk)&#10;Attributes: default, warn_unused_result">crypto_box</a> interface: supplies the size macros <a class="ref sym-ref" href="../include/sodium/crypto_box.h.html#L23" title="crypto_box_SEEDBYTES" data-pop="macro crypto_box_SEEDBYTES&#10;sys/contrib/libsodium/src/libsodium/include/sodium/crypto_box.h:23&#10;#define crypto_box_SEEDBYTES crypto_box_curve25519xsalsa20poly1305_SEEDBYTES">crypto_box_SEEDBYTES</a>, <a class="ref sym-ref" href="../include/sodium/crypto_box.h.html#L27" title="crypto_box_PUBLICKEYBYTES" data-pop="macro crypto_box_PUBLICKEYBYTES&#10;sys/contrib/libsodium/src/libsodium/include/sodium/crypto_box.h:27&#10;#define crypto_box_PUBLICKEYBYTES crypto_box_curve25519xsalsa20poly1305_PUBLICKEYBYTES">crypto_box_PUBLICKEYBYTES</a>, <a class="ref sym-ref" href="../include/sodium/crypto_box.h.html#L31" title="crypto_box_SECRETKEYBYTES" data-pop="macro crypto_box_SECRETKEYBYTES&#10;sys/contrib/libsodium/src/libsodium/include/sodium/crypto_box.h:31&#10;#define crypto_box_SECRETKEYBYTES crypto_box_curve25519xsalsa20poly1305_SECRETKEYBYTES">crypto_box_SECRETKEYBYTES</a>, <a class="ref sym-ref" href="../include/sodium/crypto_box.h.html#L88" title="crypto_box_BEFORENMBYTES" data-pop="macro crypto_box_BEFORENMBYTES&#10;sys/contrib/libsodium/src/libsodium/include/sodium/crypto_box.h:88&#10;#define crypto_box_BEFORENMBYTES crypto_box_curve25519xsalsa20poly1305_BEFORENMBYTES">crypto_box_BEFORENMBYTES</a>, <a class="ref sym-ref" href="../include/sodium/crypto_box.h.html#L35" title="crypto_box_NONCEBYTES" data-pop="macro crypto_box_NONCEBYTES&#10;sys/contrib/libsodium/src/libsodium/include/sodium/crypto_box.h:35&#10;#define crypto_box_NONCEBYTES crypto_box_curve25519xsalsa20poly1305_NONCEBYTES">crypto_box_NONCEBYTES</a>, <a class="ref sym-ref" href="../include/sodium/crypto_box.h.html#L138" title="crypto_box_ZEROBYTES" data-pop="macro crypto_box_ZEROBYTES&#10;sys/contrib/libsodium/src/libsodium/include/sodium/crypto_box.h:138&#10;#define crypto_box_ZEROBYTES crypto_box_curve25519xsalsa20poly1305_ZEROBYTES">crypto_box_ZEROBYTES</a>, <a class="ref sym-ref" href="../include/sodium/crypto_box.h.html#L142" title="crypto_box_BOXZEROBYTES" data-pop="macro crypto_box_BOXZEROBYTES&#10;sys/contrib/libsodium/src/libsodium/include/sodium/crypto_box.h:142&#10;#define crypto_box_BOXZEROBYTES crypto_box_curve25519xsalsa20poly1305_BOXZEROBYTES">crypto_box_BOXZEROBYTES</a>, <a class="ref sym-ref" href="../include/sodium/crypto_box.h.html#L39" title="crypto_box_MACBYTES" data-pop="macro crypto_box_MACBYTES&#10;sys/contrib/libsodium/src/libsodium/include/sodium/crypto_box.h:39&#10;#define crypto_box_MACBYTES crypto_box_curve25519xsalsa20poly1305_MACBYTES">crypto_box_MACBYTES</a> and <a class="ref sym-ref" href="../include/sodium/crypto_box.h.html#L43" title="crypto_box_MESSAGEBYTES_MAX" data-pop="macro crypto_box_MESSAGEBYTES_MAX&#10;sys/contrib/libsodium/src/libsodium/include/sodium/crypto_box.h:43&#10;#define crypto_box_MESSAGEBYTES_MAX crypto_box_curve25519xsalsa20poly1305_MESSAGEBYTES_MAX">crypto_box_MESSAGEBYTES_MAX</a> that the accessors below return, plus <a class="ref sym-ref" href="../include/sodium/crypto_box.h.html#L47" title="crypto_box_PRIMITIVE" data-pop="macro crypto_box_PRIMITIVE&#10;sys/contrib/libsodium/src/libsodium/include/sodium/crypto_box.h:47&#10;#define crypto_box_PRIMITIVE &quot;curve25519xsalsa20poly1305&quot;">crypto_box_PRIMITIVE</a> and <a class="ref sym-ref" href="../include/sodium/crypto_box.h.html#L122" title="crypto_box_SEALBYTES" data-pop="macro crypto_box_SEALBYTES&#10;sys/contrib/libsodium/src/libsodium/include/sodium/crypto_box.h:122&#10;#define crypto_box_SEALBYTES (crypto_box_PUBLICKEYBYTES + crypto_box_MACBYTES)">crypto_box_SEALBYTES</a>, and the prototypes each definition here must match.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S3">
+        <a class="diff-ln" href="#S3" aria-label="Link to line 3" title="Link to line 3">3</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S4">
+        <a class="diff-ln" href="#S4" aria-label="Link to line 4" title="Link to line 4">4</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">size_t</span></code></pre></div>
+        <div class="diff-ann"><p>Runtime size accessors for the <a class="ref sym-ref" href="crypto_box.c.html#fn-101" title="crypto_box" data-pop="function crypto_box&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:101&#10;int crypto_box(unsigned char *c, const unsigned char *m, unsigned long long mlen, const unsigned char *n, const unsigned char *pk, const unsigned char *sk)&#10;Attributes: default, warn_unused_result">crypto_box</a> construction. They exist so callers can size key, nonce and ciphertext buffers at run time instead of hardcoding constants, and so the answer always reflects the primitive actually compiled in. Each one simply returns the corresponding compile-time macro from <a class="ref file-ref" href="../include/sodium/crypto_box.h.html">crypto_box.h</a>; the compiler folds these into constants, so there is no call overhead in practice. The matching prototypes are at lines 25-45 of <a class="ref file-ref" href="../include/sodium/crypto_box.h.html">sys/contrib/libsodium/src/libsodium/include/sodium/crypto_box.h</a>.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S5">
+        <a class="diff-ln" href="#S5" aria-label="Link to line 5" title="Link to line 5">5</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="crypto_box.c.html#fn-5">crypto_box_seedbytes</a></span><span class="p">(</span><span class="kt">void</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Length of the seed accepted by <a class="ref sym-ref" href="crypto_box.c.html#fn-65" title="crypto_box_seed_keypair" data-pop="function crypto_box_seed_keypair&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:65&#10;int crypto_box_seed_keypair(unsigned char *pk, unsigned char *sk, const unsigned char *seed)&#10;Attributes: default">crypto_box_seed_keypair</a>(). A seed is the deterministic input from which a key pair is derived by hashing, so this is the size to use when storing or transporting a key pair in deterministic form rather than as a raw secret key.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S6">
+        <a class="diff-ln" href="#S6" aria-label="Link to line 6" title="Link to line 6">6</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S7">
+        <a class="diff-ln" href="#S7" aria-label="Link to line 7" title="Link to line 7">7</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="k">return</span> crypto_box_SEEDBYTES<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S8">
+        <a class="diff-ln" href="#S8" aria-label="Link to line 8" title="Link to line 8">8</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S9">
+        <a class="diff-ln" href="#S9" aria-label="Link to line 9" title="Link to line 9">9</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S10">
+        <a class="diff-ln" href="#S10" aria-label="Link to line 10" title="Link to line 10">10</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">size_t</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S11">
+        <a class="diff-ln" href="#S11" aria-label="Link to line 11" title="Link to line 11">11</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="crypto_box.c.html#fn-11">crypto_box_publickeybytes</a></span><span class="p">(</span><span class="kt">void</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Size of the public key (pk) buffer written by <a class="ref sym-ref" href="crypto_box.c.html#fn-72" title="crypto_box_keypair" data-pop="function crypto_box_keypair&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:72&#10;int crypto_box_keypair(unsigned char *pk, unsigned char *sk)&#10;Attributes: default">crypto_box_keypair</a>() and <a class="ref sym-ref" href="crypto_box.c.html#fn-65" title="crypto_box_seed_keypair" data-pop="function crypto_box_seed_keypair&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:65&#10;int crypto_box_seed_keypair(unsigned char *pk, unsigned char *sk, const unsigned char *seed)&#10;Attributes: default">crypto_box_seed_keypair</a>(), and the size of the recipient key argument accepted by <a class="ref sym-ref" href="crypto_box.c.html#fn-101" title="crypto_box" data-pop="function crypto_box&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:101&#10;int crypto_box(unsigned char *c, const unsigned char *m, unsigned long long mlen, const unsigned char *n, const unsigned char *pk, const unsigned char *sk)&#10;Attributes: default, warn_unused_result">crypto_box</a>(). Callers allocate pk buffers of exactly this length.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S12">
+        <a class="diff-ln" href="#S12" aria-label="Link to line 12" title="Link to line 12">12</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S13">
+        <a class="diff-ln" href="#S13" aria-label="Link to line 13" title="Link to line 13">13</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="k">return</span> crypto_box_PUBLICKEYBYTES<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14">
+        <a class="diff-ln" href="#S14" aria-label="Link to line 14" title="Link to line 14">14</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S15">
+        <a class="diff-ln" href="#S15" aria-label="Link to line 15" title="Link to line 15">15</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S16">
+        <a class="diff-ln" href="#S16" aria-label="Link to line 16" title="Link to line 16">16</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">size_t</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S17">
+        <a class="diff-ln" href="#S17" aria-label="Link to line 17" title="Link to line 17">17</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="crypto_box.c.html#fn-17">crypto_box_secretkeybytes</a></span><span class="p">(</span><span class="kt">void</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Size of the secret key (sk) buffer. For this construction sk is the Curve25519 scalar: <a class="ref sym-ref" href="curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c.html#fn-12" title="crypto_box_curve25519xsalsa20poly1305_seed_keypair" data-pop="function crypto_box_curve25519xsalsa20poly1305_seed_keypair&#10;sys/contrib/libsodium/src/libsodium/crypto_box/curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c:12&#10;int crypto_box_curve25519xsalsa20poly1305_seed_keypair(unsigned char *pk, unsigned char *sk, const unsigned char *seed)&#10;Attributes: default">crypto_box_curve25519xsalsa20poly1305_seed_keypair</a>() in <a class="ref file-ref" href="curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c.html">sys/contrib/libsodium/src/libsodium/crypto_box/curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c</a> takes the first 32 bytes of SHA-512 over the seed, and <a class="ref sym-ref" href="curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c.html#fn-26" title="crypto_box_curve25519xsalsa20poly1305_keypair" data-pop="function crypto_box_curve25519xsalsa20poly1305_keypair&#10;sys/contrib/libsodium/src/libsodium/crypto_box/curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c:26&#10;int crypto_box_curve25519xsalsa20poly1305_keypair(unsigned char *pk, unsigned char *sk)&#10;Attributes: default">crypto_box_curve25519xsalsa20poly1305_keypair</a>() fills it from <a class="ref sym-ref" href="../randombytes/randombytes.c.html#fn-150" title="randombytes_buf" data-pop="function randombytes_buf&#10;sys/contrib/libsodium/src/libsodium/randombytes/randombytes.c:150&#10;void randombytes_buf(void * const buf, const size_t size)&#10;Attributes: default">randombytes_buf</a>().</p></div>
+      </div>
+      
+      <div class="diff-row" id="S18">
+        <a class="diff-ln" href="#S18" aria-label="Link to line 18" title="Link to line 18">18</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S19">
+        <a class="diff-ln" href="#S19" aria-label="Link to line 19" title="Link to line 19">19</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="k">return</span> crypto_box_SECRETKEYBYTES<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S20">
+        <a class="diff-ln" href="#S20" aria-label="Link to line 20" title="Link to line 20">20</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S21">
+        <a class="diff-ln" href="#S21" aria-label="Link to line 21" title="Link to line 21">21</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S22">
+        <a class="diff-ln" href="#S22" aria-label="Link to line 22" title="Link to line 22">22</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">size_t</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S23">
+        <a class="diff-ln" href="#S23" aria-label="Link to line 23" title="Link to line 23">23</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="crypto_box.c.html#fn-23">crypto_box_beforenmbytes</a></span><span class="p">(</span><span class="kt">void</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Size of the precomputed shared key produced by <a class="ref sym-ref" href="crypto_box.c.html#fn-78" title="crypto_box_beforenm" data-pop="function crypto_box_beforenm&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:78&#10;int crypto_box_beforenm(unsigned char *k, const unsigned char *pk, const unsigned char *sk)&#10;Attributes: default, warn_unused_result">crypto_box_beforenm</a>(), which is the HSalsa20 output over the Curve25519 shared secret. Code that talks to the same peer repeatedly calls <a class="ref sym-ref" href="crypto_box.c.html#fn-78" title="crypto_box_beforenm" data-pop="function crypto_box_beforenm&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:78&#10;int crypto_box_beforenm(unsigned char *k, const unsigned char *pk, const unsigned char *sk)&#10;Attributes: default, warn_unused_result">crypto_box_beforenm</a>() once, keeps a buffer of this size, and then uses <a class="ref sym-ref" href="crypto_box.c.html#fn-85" title="crypto_box_afternm" data-pop="function crypto_box_afternm&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:85&#10;int crypto_box_afternm(unsigned char *c, const unsigned char *m, unsigned long long mlen, const unsigned char *n, const unsigned char *k)&#10;Attributes: default">crypto_box_afternm</a>() / <a class="ref sym-ref" href="crypto_box.c.html#fn-93" title="crypto_box_open_afternm" data-pop="function crypto_box_open_afternm&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:93&#10;int crypto_box_open_afternm(unsigned char *m, const unsigned char *c, unsigned long long clen, const unsigned char *n, const unsigned char *k)&#10;Attributes: default, warn_unused_result">crypto_box_open_afternm</a>() to avoid repeating the Diffie-Hellman step for every message.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S24">
+        <a class="diff-ln" href="#S24" aria-label="Link to line 24" title="Link to line 24">24</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S25">
+        <a class="diff-ln" href="#S25" aria-label="Link to line 25" title="Link to line 25">25</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="k">return</span> crypto_box_BEFORENMBYTES<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S26">
+        <a class="diff-ln" href="#S26" aria-label="Link to line 26" title="Link to line 26">26</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S27">
+        <a class="diff-ln" href="#S27" aria-label="Link to line 27" title="Link to line 27">27</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S28">
+        <a class="diff-ln" href="#S28" aria-label="Link to line 28" title="Link to line 28">28</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">size_t</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S29">
+        <a class="diff-ln" href="#S29" aria-label="Link to line 29" title="Link to line 29">29</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="crypto_box.c.html#fn-29">crypto_box_noncebytes</a></span><span class="p">(</span><span class="kt">void</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Nonce length required by the underlying XSalsa20 construction. A nonce must never repeat under a given key pair; <a class="ref sym-ref" href="crypto_box_seal.c.html#fn-24" title="crypto_box_seal" data-pop="function crypto_box_seal&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box_seal.c:24&#10;int crypto_box_seal(unsigned char *c, const unsigned char *m, unsigned long long mlen, const unsigned char *pk)&#10;Attributes: default">crypto_box_seal</a>() in <a class="ref file-ref" href="crypto_box_seal.c.html">sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box_seal.c</a> avoids asking the sender to choose one by deriving it with <a class="ref sym-ref" href="../crypto_generichash/crypto_generichash.c.html#fn-54" title="crypto_generichash" data-pop="function crypto_generichash&#10;sys/contrib/libsodium/src/libsodium/crypto_generichash/crypto_generichash.c:54&#10;int crypto_generichash(unsigned char *out, size_t outlen, const unsigned char *in, unsigned long long inlen, const unsigned char *key, size_t keylen)&#10;Attributes: default">crypto_generichash</a> over the ephemeral and recipient public keys.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S30">
+        <a class="diff-ln" href="#S30" aria-label="Link to line 30" title="Link to line 30">30</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S31">
+        <a class="diff-ln" href="#S31" aria-label="Link to line 31" title="Link to line 31">31</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="k">return</span> crypto_box_NONCEBYTES<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S32">
+        <a class="diff-ln" href="#S32" aria-label="Link to line 32" title="Link to line 32">32</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S33">
+        <a class="diff-ln" href="#S33" aria-label="Link to line 33" title="Link to line 33">33</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S34">
+        <a class="diff-ln" href="#S34" aria-label="Link to line 34" title="Link to line 34">34</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">size_t</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S35">
+        <a class="diff-ln" href="#S35" aria-label="Link to line 35" title="Link to line 35">35</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="crypto_box.c.html#fn-35">crypto_box_zerobytes</a></span><span class="p">(</span><span class="kt">void</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Legacy padding constant: the number of zero bytes the historical NaCl <a class="ref sym-ref" href="crypto_box.c.html#fn-101" title="crypto_box" data-pop="function crypto_box&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:101&#10;int crypto_box(unsigned char *c, const unsigned char *m, unsigned long long mlen, const unsigned char *n, const unsigned char *pk, const unsigned char *sk)&#10;Attributes: default, warn_unused_result">crypto_box</a>() interface required in front of the plaintext. The modern <a class="ref sym-ref" href="crypto_box_easy.c.html#fn-52" title="crypto_box_easy" data-pop="function crypto_box_easy&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box_easy.c:52&#10;int crypto_box_easy(unsigned char *c, const unsigned char *m, unsigned long long mlen, const unsigned char *n, const unsigned char *pk, const unsigned char *sk)&#10;Attributes: default, warn_unused_result">crypto_box_easy</a>() / <a class="ref sym-ref" href="crypto_box_easy.c.html#fn-105" title="crypto_box_open_easy" data-pop="function crypto_box_open_easy&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box_easy.c:105&#10;int crypto_box_open_easy(unsigned char *m, const unsigned char *c, unsigned long long clen, const unsigned char *n, const unsigned char *pk, const unsigned char *sk)&#10;Attributes: default, warn_unused_result">crypto_box_open_easy</a>() pair in <a class="ref file-ref" href="crypto_box_easy.c.html">sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box_easy.c</a> does not use this padding; the accessor is retained so code written against the old interface can still size its buffers correctly.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S36">
+        <a class="diff-ln" href="#S36" aria-label="Link to line 36" title="Link to line 36">36</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S37">
+        <a class="diff-ln" href="#S37" aria-label="Link to line 37" title="Link to line 37">37</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="k">return</span> crypto_box_ZEROBYTES<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S38">
+        <a class="diff-ln" href="#S38" aria-label="Link to line 38" title="Link to line 38">38</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S39">
+        <a class="diff-ln" href="#S39" aria-label="Link to line 39" title="Link to line 39">39</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S40">
+        <a class="diff-ln" href="#S40" aria-label="Link to line 40" title="Link to line 40">40</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">size_t</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S41">
+        <a class="diff-ln" href="#S41" aria-label="Link to line 41" title="Link to line 41">41</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="crypto_box.c.html#fn-41">crypto_box_boxzerobytes</a></span><span class="p">(</span><span class="kt">void</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Matching legacy padding constant for the ciphertext side: the number of leading bytes of the ciphertext buffer that were zero rather than real ciphertext. Same rationale as <a class="ref sym-ref" href="crypto_box.c.html#fn-35" title="crypto_box_zerobytes" data-pop="function crypto_box_zerobytes&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:35&#10;size_t crypto_box_zerobytes(void)&#10;Attributes: default">crypto_box_zerobytes</a>(); the easy variants omit this padding entirely and place the authentication tag directly after the ciphertext.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S42">
+        <a class="diff-ln" href="#S42" aria-label="Link to line 42" title="Link to line 42">42</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S43">
+        <a class="diff-ln" href="#S43" aria-label="Link to line 43" title="Link to line 43">43</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="k">return</span> crypto_box_BOXZEROBYTES<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S44">
+        <a class="diff-ln" href="#S44" aria-label="Link to line 44" title="Link to line 44">44</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S45">
+        <a class="diff-ln" href="#S45" aria-label="Link to line 45" title="Link to line 45">45</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S46">
+        <a class="diff-ln" href="#S46" aria-label="Link to line 46" title="Link to line 46">46</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">size_t</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S47">
+        <a class="diff-ln" href="#S47" aria-label="Link to line 47" title="Link to line 47">47</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="crypto_box.c.html#fn-47">crypto_box_macbytes</a></span><span class="p">(</span><span class="kt">void</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Length of the Poly1305 authentication tag appended to the ciphertext. <a class="ref sym-ref" href="crypto_box_seal.c.html#fn-47" title="crypto_box_seal_open" data-pop="function crypto_box_seal_open&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box_seal.c:47&#10;int crypto_box_seal_open(unsigned char *m, const unsigned char *c, unsigned long long clen, const unsigned char *pk, const unsigned char *sk)&#10;Attributes: default, warn_unused_result">crypto_box_seal_open</a>() in <a class="ref file-ref" href="crypto_box_seal.c.html">sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box_seal.c</a> uses <a class="ref sym-ref" href="../include/sodium/crypto_box.h.html#L122" title="crypto_box_SEALBYTES" data-pop="macro crypto_box_SEALBYTES&#10;sys/contrib/libsodium/src/libsodium/include/sodium/crypto_box.h:122&#10;#define crypto_box_SEALBYTES (crypto_box_PUBLICKEYBYTES + crypto_box_MACBYTES)">crypto_box_SEALBYTES</a>, which accounts for the ephemeral public key plus this tag, as the minimum length it accepts before touching any buffer.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S48">
+        <a class="diff-ln" href="#S48" aria-label="Link to line 48" title="Link to line 48">48</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S49">
+        <a class="diff-ln" href="#S49" aria-label="Link to line 49" title="Link to line 49">49</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="k">return</span> crypto_box_MACBYTES<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S50">
+        <a class="diff-ln" href="#S50" aria-label="Link to line 50" title="Link to line 50">50</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S51">
+        <a class="diff-ln" href="#S51" aria-label="Link to line 51" title="Link to line 51">51</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S52">
+        <a class="diff-ln" href="#S52" aria-label="Link to line 52" title="Link to line 52">52</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">size_t</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S53">
+        <a class="diff-ln" href="#S53" aria-label="Link to line 53" title="Link to line 53">53</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="crypto_box.c.html#fn-53">crypto_box_messagebytes_max</a></span><span class="p">(</span><span class="kt">void</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Largest plaintext length the construction accepts, bounded by the stream cipher's counter space. Callers that do not know the message length in advance use this to decide whether to buffer the message or reject it, rather than discovering the limit inside the encrypt call.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S54">
+        <a class="diff-ln" href="#S54" aria-label="Link to line 54" title="Link to line 54">54</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S55">
+        <a class="diff-ln" href="#S55" aria-label="Link to line 55" title="Link to line 55">55</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="k">return</span> crypto_box_MESSAGEBYTES_MAX<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S56">
+        <a class="diff-ln" href="#S56" aria-label="Link to line 56" title="Link to line 56">56</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S57">
+        <a class="diff-ln" href="#S57" aria-label="Link to line 57" title="Link to line 57">57</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S58">
+        <a class="diff-ln" href="#S58" aria-label="Link to line 58" title="Link to line 58">58</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">const</span> <span class="kt">char</span> <span class="o">*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S59">
+        <a class="diff-ln" href="#S59" aria-label="Link to line 59" title="Link to line 59">59</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="crypto_box.c.html#fn-59">crypto_box_primitive</a></span><span class="p">(</span><span class="kt">void</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Returns <a class="ref sym-ref" href="../include/sodium/crypto_box.h.html#L47" title="crypto_box_PRIMITIVE" data-pop="macro crypto_box_PRIMITIVE&#10;sys/contrib/libsodium/src/libsodium/include/sodium/crypto_box.h:47&#10;#define crypto_box_PRIMITIVE &quot;curve25519xsalsa20poly1305&quot;">crypto_box_PRIMITIVE</a>, the compile-time name of the primitive this build of the generic <a class="ref sym-ref" href="crypto_box.c.html#fn-101" title="crypto_box" data-pop="function crypto_box&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:101&#10;int crypto_box(unsigned char *c, const unsigned char *m, unsigned long long mlen, const unsigned char *n, const unsigned char *pk, const unsigned char *sk)&#10;Attributes: default, warn_unused_result">crypto_box</a> API is wired to. Useful for diagnostics and for code that reports which implementation is linked in, since the generic crypto_box_* symbols are a facade over one concrete primitive.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S60">
+        <a class="diff-ln" href="#S60" aria-label="Link to line 60" title="Link to line 60">60</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S61">
+        <a class="diff-ln" href="#S61" aria-label="Link to line 61" title="Link to line 61">61</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="k">return</span> crypto_box_PRIMITIVE<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S62">
+        <a class="diff-ln" href="#S62" aria-label="Link to line 62" title="Link to line 62">62</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S63">
+        <a class="diff-ln" href="#S63" aria-label="Link to line 63" title="Link to line 63">63</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S64">
+        <a class="diff-ln" href="#S64" aria-label="Link to line 64" title="Link to line 64">64</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S65">
+        <a class="diff-ln" href="#S65" aria-label="Link to line 65" title="Link to line 65">65</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="crypto_box.c.html#fn-65">crypto_box_seed_keypair</a></span><span class="p">(</span><span class="kt">unsigned</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v65:40:pk" data-bind-kind="def">pk</span><span class="p">,</span> <span class="kt">unsigned</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v65:59:sk" data-bind-kind="def">sk</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"><p>Deterministic key generation, forwarding to <a class="ref sym-ref" href="curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c.html#fn-12" title="crypto_box_curve25519xsalsa20poly1305_seed_keypair" data-pop="function crypto_box_curve25519xsalsa20poly1305_seed_keypair&#10;sys/contrib/libsodium/src/libsodium/crypto_box/curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c:12&#10;int crypto_box_curve25519xsalsa20poly1305_seed_keypair(unsigned char *pk, unsigned char *sk, const unsigned char *seed)&#10;Attributes: default">crypto_box_curve25519xsalsa20poly1305_seed_keypair</a>(): that function hashes the 32-byte seed with <a class="ref sym-ref" href="../crypto_hash/sha512/cp/hash_sha512_cp.c.html#fn-272" title="crypto_hash_sha512" data-pop="function crypto_hash_sha512&#10;sys/contrib/libsodium/src/libsodium/crypto_hash/sha512/cp/hash_sha512_cp.c:272&#10;int crypto_hash_sha512(unsigned char *out, const unsigned char *in, unsigned long long inlen)&#10;Attributes: default">crypto_hash_sha512</a>(), keeps the first 32 bytes of the digest as sk, wipes the digest with <a class="ref sym-ref" href="../sodium/utils.c.html#fn-103" title="sodium_memzero" data-pop="function sodium_memzero&#10;sys/contrib/libsodium/src/libsodium/sodium/utils.c:103&#10;void sodium_memzero(void *const pnt, const size_t len)&#10;Attributes: default">sodium_memzero</a>(), and derives pk with <a class="ref sym-ref" href="../crypto_scalarmult/curve25519/scalarmult_curve25519.c.html#fn-31" title="crypto_scalarmult_curve25519_base" data-pop="function crypto_scalarmult_curve25519_base&#10;sys/contrib/libsodium/src/libsodium/crypto_scalarmult/curve25519/scalarmult_curve25519.c:31&#10;int crypto_scalarmult_curve25519_base(unsigned char *q, const unsigned char *n)&#10;Attributes: default">crypto_scalarmult_curve25519_base</a>(). The same seed always yields the same key pair, so the seed must come from a CSPRNG or a documented key derivation function. Returns 0 on success.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S66">
+        <a class="diff-ln" href="#S66" aria-label="Link to line 66" title="Link to line 66">66</a>
+        <div class="diff-code"><pre class="line-code"><code>                        <span class="k">const</span> <span class="kt">unsigned</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v66:46:seed" data-bind-kind="def">seed</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S67">
+        <a class="diff-ln" href="#S67" aria-label="Link to line 67" title="Link to line 67">67</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S68">
+        <a class="diff-ln" href="#S68" aria-label="Link to line 68" title="Link to line 68">68</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="k">return</span> <span class="nf"><a class="ref sym-ref" href="curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c.html#fn-12" data-pop="function crypto_box_curve25519xsalsa20poly1305_seed_keypair&#10;sys/contrib/libsodium/src/libsodium/crypto_box/curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c:12&#10;int crypto_box_curve25519xsalsa20poly1305_seed_keypair(unsigned char *pk, unsigned char *sk, const unsigned char *seed)&#10;Attributes: default">crypto_box_curve25519xsalsa20poly1305_seed_keypair</a></span><span class="p">(</span><a class="ref sym-ref" href="crypto_box.c.html#L65" data-pop="variable pk&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:65&#10;unsigned char *pk&#10;Attributes: default" data-bind="v65:40:pk" data-bind-kind="use">pk</a><span class="p">,</span> <a class="ref sym-ref" href="crypto_box.c.html#L65" data-pop="variable sk&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:65&#10;unsigned char *sk&#10;Attributes: default" data-bind="v65:59:sk" data-bind-kind="use">sk</a><span class="p">,</span> <a class="ref sym-ref" href="crypto_box.c.html#L66" data-pop="variable seed&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:66&#10;const unsigned char *seed" data-bind="v66:46:seed" data-bind-kind="use">seed</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S69">
+        <a class="diff-ln" href="#S69" aria-label="Link to line 69" title="Link to line 69">69</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S70">
+        <a class="diff-ln" href="#S70" aria-label="Link to line 70" title="Link to line 70">70</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S71">
+        <a class="diff-ln" href="#S71" aria-label="Link to line 71" title="Link to line 71">71</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S72">
+        <a class="diff-ln" href="#S72" aria-label="Link to line 72" title="Link to line 72">72</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="crypto_box.c.html#fn-72">crypto_box_keypair</a></span><span class="p">(</span><span class="kt">unsigned</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v72:35:pk" data-bind-kind="def">pk</span><span class="p">,</span> <span class="kt">unsigned</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v72:54:sk" data-bind-kind="def">sk</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Random key generation, forwarding to <a class="ref sym-ref" href="curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c.html#fn-26" title="crypto_box_curve25519xsalsa20poly1305_keypair" data-pop="function crypto_box_curve25519xsalsa20poly1305_keypair&#10;sys/contrib/libsodium/src/libsodium/crypto_box/curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c:26&#10;int crypto_box_curve25519xsalsa20poly1305_keypair(unsigned char *pk, unsigned char *sk)&#10;Attributes: default">crypto_box_curve25519xsalsa20poly1305_keypair</a>(), which fills sk with <a class="ref sym-ref" href="../randombytes/randombytes.c.html#fn-150" title="randombytes_buf" data-pop="function randombytes_buf&#10;sys/contrib/libsodium/src/libsodium/randombytes/randombytes.c:150&#10;void randombytes_buf(void * const buf, const size_t size)&#10;Attributes: default">randombytes_buf</a>() and derives pk from it. This is the entry point <a class="ref sym-ref" href="crypto_box_seal.c.html#fn-24" title="crypto_box_seal" data-pop="function crypto_box_seal&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box_seal.c:24&#10;int crypto_box_seal(unsigned char *c, const unsigned char *m, unsigned long long mlen, const unsigned char *pk)&#10;Attributes: default">crypto_box_seal</a>() in <a class="ref file-ref" href="crypto_box_seal.c.html">sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box_seal.c</a> uses to create the ephemeral key pair that is embedded in a sealed message; the ephemeral secret key is zeroed with <a class="ref sym-ref" href="../sodium/utils.c.html#fn-103" title="sodium_memzero" data-pop="function sodium_memzero&#10;sys/contrib/libsodium/src/libsodium/sodium/utils.c:103&#10;void sodium_memzero(void *const pnt, const size_t len)&#10;Attributes: default">sodium_memzero</a>() once the seal is complete.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S73">
+        <a class="diff-ln" href="#S73" aria-label="Link to line 73" title="Link to line 73">73</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S74">
+        <a class="diff-ln" href="#S74" aria-label="Link to line 74" title="Link to line 74">74</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="k">return</span> <span class="nf"><a class="ref sym-ref" href="curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c.html#fn-26" data-pop="function crypto_box_curve25519xsalsa20poly1305_keypair&#10;sys/contrib/libsodium/src/libsodium/crypto_box/curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c:26&#10;int crypto_box_curve25519xsalsa20poly1305_keypair(unsigned char *pk, unsigned char *sk)&#10;Attributes: default">crypto_box_curve25519xsalsa20poly1305_keypair</a></span><span class="p">(</span><a class="ref sym-ref" href="crypto_box.c.html#L72" data-pop="variable pk&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:72&#10;unsigned char *pk&#10;Attributes: default" data-bind="v72:35:pk" data-bind-kind="use">pk</a><span class="p">,</span> <a class="ref sym-ref" href="crypto_box.c.html#L72" data-pop="variable sk&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:72&#10;unsigned char *sk&#10;Attributes: default" data-bind="v72:54:sk" data-bind-kind="use">sk</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S75">
+        <a class="diff-ln" href="#S75" aria-label="Link to line 75" title="Link to line 75">75</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S76">
+        <a class="diff-ln" href="#S76" aria-label="Link to line 76" title="Link to line 76">76</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S77">
+        <a class="diff-ln" href="#S77" aria-label="Link to line 77" title="Link to line 77">77</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S78">
+        <a class="diff-ln" href="#S78" aria-label="Link to line 78" title="Link to line 78">78</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="crypto_box.c.html#fn-78">crypto_box_beforenm</a></span><span class="p">(</span><span class="kt">unsigned</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v78:36:k" data-bind-kind="def">k</span><span class="p">,</span> <span class="k">const</span> <span class="kt">unsigned</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v78:60:pk" data-bind-kind="def">pk</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"><p>Precomputation step, forwarding to <a class="ref sym-ref" href="curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c.html#fn-35" title="crypto_box_curve25519xsalsa20poly1305_beforenm" data-pop="function crypto_box_curve25519xsalsa20poly1305_beforenm&#10;sys/contrib/libsodium/src/libsodium/crypto_box/curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c:35&#10;int crypto_box_curve25519xsalsa20poly1305_beforenm(unsigned char *k, const unsigned char *pk, const unsigned char *sk)&#10;Attributes: default, warn_unused_result">crypto_box_curve25519xsalsa20poly1305_beforenm</a>(): that function runs <a class="ref sym-ref" href="../crypto_scalarmult/curve25519/scalarmult_curve25519.c.html#fn-15" title="crypto_scalarmult_curve25519" data-pop="function crypto_scalarmult_curve25519&#10;sys/contrib/libsodium/src/libsodium/crypto_scalarmult/curve25519/scalarmult_curve25519.c:15&#10;int crypto_scalarmult_curve25519(unsigned char *q, const unsigned char *n, const unsigned char *p)&#10;Attributes: default, warn_unused_result">crypto_scalarmult_curve25519</a>() over (sk, pk) and then <a class="ref sym-ref" href="../crypto_core/hsalsa20/ref2/core_hsalsa20_ref2.c.html#fn-17" title="crypto_core_hsalsa20" data-pop="function crypto_core_hsalsa20&#10;sys/contrib/libsodium/src/libsodium/crypto_core/hsalsa20/ref2/core_hsalsa20_ref2.c:17&#10;int crypto_core_hsalsa20(unsigned char *out, const unsigned char *in, const unsigned char *k, const unsigned char *c)&#10;Attributes: default">crypto_core_hsalsa20</a>() over the shared secret with a 16-byte all-zero nonce to produce the shared key k. It returns -1 when the Curve25519 result is rejected, so k must not be used in that case. <a class="ref sym-ref" href="crypto_box_easy.c.html#fn-52" title="crypto_box_easy" data-pop="function crypto_box_easy&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box_easy.c:52&#10;int crypto_box_easy(unsigned char *c, const unsigned char *m, unsigned long long mlen, const unsigned char *n, const unsigned char *pk, const unsigned char *sk)&#10;Attributes: default, warn_unused_result">crypto_box_easy</a>() and <a class="ref sym-ref" href="crypto_box_easy.c.html#fn-105" title="crypto_box_open_easy" data-pop="function crypto_box_open_easy&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box_easy.c:105&#10;int crypto_box_open_easy(unsigned char *m, const unsigned char *c, unsigned long long clen, const unsigned char *n, const unsigned char *pk, const unsigned char *sk)&#10;Attributes: default, warn_unused_result">crypto_box_open_easy</a>() in <a class="ref file-ref" href="crypto_box_easy.c.html">sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box_easy.c</a> call this once per message; the declaration carries warn_unused_result, so the failure path cannot be silently ignored.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S79">
+        <a class="diff-ln" href="#S79" aria-label="Link to line 79" title="Link to line 79">79</a>
+        <div class="diff-code"><pre class="line-code"><code>                    <span class="k">const</span> <span class="kt">unsigned</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v79:42:sk" data-bind-kind="def">sk</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S80">
+        <a class="diff-ln" href="#S80" aria-label="Link to line 80" title="Link to line 80">80</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S81">
+        <a class="diff-ln" href="#S81" aria-label="Link to line 81" title="Link to line 81">81</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="k">return</span> <span class="nf"><a class="ref sym-ref" href="curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c.html#fn-35" data-pop="function crypto_box_curve25519xsalsa20poly1305_beforenm&#10;sys/contrib/libsodium/src/libsodium/crypto_box/curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c:35&#10;int crypto_box_curve25519xsalsa20poly1305_beforenm(unsigned char *k, const unsigned char *pk, const unsigned char *sk)&#10;Attributes: default, warn_unused_result">crypto_box_curve25519xsalsa20poly1305_beforenm</a></span><span class="p">(</span><a class="ref sym-ref" href="crypto_box.c.html#L78" data-pop="variable k&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:78&#10;unsigned char *k&#10;Attributes: default, warn_unused_result" data-bind="v78:36:k" data-bind-kind="use">k</a><span class="p">,</span> <a class="ref sym-ref" href="crypto_box.c.html#L78" data-pop="variable pk&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:78&#10;const unsigned char *pk&#10;Attributes: default, warn_unused_result" data-bind="v78:60:pk" data-bind-kind="use">pk</a><span class="p">,</span> <a class="ref sym-ref" href="crypto_box.c.html#L79" data-pop="variable sk&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:79&#10;const unsigned char *sk" data-bind="v79:42:sk" data-bind-kind="use">sk</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S82">
+        <a class="diff-ln" href="#S82" aria-label="Link to line 82" title="Link to line 82">82</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S83">
+        <a class="diff-ln" href="#S83" aria-label="Link to line 83" title="Link to line 83">83</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S84">
+        <a class="diff-ln" href="#S84" aria-label="Link to line 84" title="Link to line 84">84</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S85">
+        <a class="diff-ln" href="#S85" aria-label="Link to line 85" title="Link to line 85">85</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="crypto_box.c.html#fn-85">crypto_box_afternm</a></span><span class="p">(</span><span class="kt">unsigned</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v85:35:c" data-bind-kind="def">c</span><span class="p">,</span> <span class="k">const</span> <span class="kt">unsigned</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v85:59:m" data-bind-kind="def">m</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"><p>Encrypts with an already-computed shared key by forwarding to <a class="ref sym-ref" href="curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c.html#fn-49" title="crypto_box_curve25519xsalsa20poly1305_afternm" data-pop="function crypto_box_curve25519xsalsa20poly1305_afternm&#10;sys/contrib/libsodium/src/libsodium/crypto_box/curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c:49&#10;int crypto_box_curve25519xsalsa20poly1305_afternm(unsigned char *c, const unsigned char *m, unsigned long long mlen, const unsigned char *n, const unsigned char *k)&#10;Attributes: default">crypto_box_curve25519xsalsa20poly1305_afternm</a>(), which is <a class="ref sym-ref" href="../crypto_secretbox/xsalsa20poly1305/secretbox_xsalsa20poly1305.c.html#fn-7" title="crypto_secretbox_xsalsa20poly1305" data-pop="function crypto_secretbox_xsalsa20poly1305&#10;sys/contrib/libsodium/src/libsodium/crypto_secretbox/xsalsa20poly1305/secretbox_xsalsa20poly1305.c:7&#10;int crypto_secretbox_xsalsa20poly1305(unsigned char *c, const unsigned char *m, unsigned long long mlen, const unsigned char *n, const unsigned char *k)&#10;Attributes: default">crypto_secretbox_xsalsa20poly1305</a>(): XSalsa20 stream encryption plus a Poly1305 tag. The caller must supply a buffer c large enough for mlen plus the tag, and must never reuse a nonce with the same key.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S86">
+        <a class="diff-ln" href="#S86" aria-label="Link to line 86" title="Link to line 86">86</a>
+        <div class="diff-code"><pre class="line-code"><code>                   <span class="kt">unsigned</span> <span class="kt">long</span> <span class="kt">long</span> <span class="bind-def" data-bind="v86:39:mlen" data-bind-kind="def">mlen</span><span class="p">,</span> <span class="k">const</span> <span class="kt">unsigned</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v86:66:n" data-bind-kind="def">n</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S87">
+        <a class="diff-ln" href="#S87" aria-label="Link to line 87" title="Link to line 87">87</a>
+        <div class="diff-code"><pre class="line-code"><code>                   <span class="k">const</span> <span class="kt">unsigned</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v87:41:k" data-bind-kind="def">k</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S88">
+        <a class="diff-ln" href="#S88" aria-label="Link to line 88" title="Link to line 88">88</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S89">
+        <a class="diff-ln" href="#S89" aria-label="Link to line 89" title="Link to line 89">89</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="k">return</span> <span class="nf"><a class="ref sym-ref" href="curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c.html#fn-49" data-pop="function crypto_box_curve25519xsalsa20poly1305_afternm&#10;sys/contrib/libsodium/src/libsodium/crypto_box/curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c:49&#10;int crypto_box_curve25519xsalsa20poly1305_afternm(unsigned char *c, const unsigned char *m, unsigned long long mlen, const unsigned char *n, const unsigned char *k)&#10;Attributes: default">crypto_box_curve25519xsalsa20poly1305_afternm</a></span><span class="p">(</span><a class="ref sym-ref" href="crypto_box.c.html#L85" data-pop="variable c&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:85&#10;unsigned char *c&#10;Attributes: default" data-bind="v85:35:c" data-bind-kind="use">c</a><span class="p">,</span> <a class="ref sym-ref" href="crypto_box.c.html#L85" data-pop="variable m&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:85&#10;const unsigned char *m&#10;Attributes: default" data-bind="v85:59:m" data-bind-kind="use">m</a><span class="p">,</span> <a class="ref sym-ref" href="crypto_box.c.html#L86" data-pop="variable mlen&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:86&#10;unsigned long long mlen" data-bind="v86:39:mlen" data-bind-kind="use">mlen</a><span class="p">,</span> <a class="ref sym-ref" href="crypto_box.c.html#L86" data-pop="variable n&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:86&#10;const unsigned char *n" data-bind="v86:66:n" data-bind-kind="use">n</a><span class="p">,</span> <a class="ref sym-ref" href="crypto_box.c.html#L87" data-pop="variable k&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:87&#10;const unsigned char *k" data-bind="v87:41:k" data-bind-kind="use">k</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S90">
+        <a class="diff-ln" href="#S90" aria-label="Link to line 90" title="Link to line 90">90</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S91">
+        <a class="diff-ln" href="#S91" aria-label="Link to line 91" title="Link to line 91">91</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S92">
+        <a class="diff-ln" href="#S92" aria-label="Link to line 92" title="Link to line 92">92</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S93">
+        <a class="diff-ln" href="#S93" aria-label="Link to line 93" title="Link to line 93">93</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="crypto_box.c.html#fn-93">crypto_box_open_afternm</a></span><span class="p">(</span><span class="kt">unsigned</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v93:40:m" data-bind-kind="def">m</span><span class="p">,</span> <span class="k">const</span> <span class="kt">unsigned</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v93:64:c" data-bind-kind="def">c</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"><p>Decrypt-and-verify counterpart, forwarding to <a class="ref sym-ref" href="curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c.html#fn-59" title="crypto_box_curve25519xsalsa20poly1305_open_afternm" data-pop="function crypto_box_curve25519xsalsa20poly1305_open_afternm&#10;sys/contrib/libsodium/src/libsodium/crypto_box/curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c:59&#10;int crypto_box_curve25519xsalsa20poly1305_open_afternm(unsigned char *m, const unsigned char *c, unsigned long long clen, const unsigned char *n, const unsigned char *k)&#10;Attributes: default, warn_unused_result">crypto_box_curve25519xsalsa20poly1305_open_afternm</a>() and hence <a class="ref sym-ref" href="../crypto_secretbox/xsalsa20poly1305/secretbox_xsalsa20poly1305.c.html#fn-26" title="crypto_secretbox_xsalsa20poly1305_open" data-pop="function crypto_secretbox_xsalsa20poly1305_open&#10;sys/contrib/libsodium/src/libsodium/crypto_secretbox/xsalsa20poly1305/secretbox_xsalsa20poly1305.c:26&#10;int crypto_secretbox_xsalsa20poly1305_open(unsigned char *m, const unsigned char *c, unsigned long long clen, const unsigned char *n, const unsigned char *k)&#10;Attributes: default, warn_unused_result">crypto_secretbox_xsalsa20poly1305_open</a>(). It returns 0 only when the Poly1305 tag verifies; on any mismatch it returns -1 and the contents of m must be treated as unauthenticated. The declaration is marked warn_unused_result, so discarding the status is a compile-time warning.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S94">
+        <a class="diff-ln" href="#S94" aria-label="Link to line 94" title="Link to line 94">94</a>
+        <div class="diff-code"><pre class="line-code"><code>                        <span class="kt">unsigned</span> <span class="kt">long</span> <span class="kt">long</span> <span class="bind-def" data-bind="v94:44:clen" data-bind-kind="def">clen</span><span class="p">,</span> <span class="k">const</span> <span class="kt">unsigned</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v94:71:n" data-bind-kind="def">n</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S95">
+        <a class="diff-ln" href="#S95" aria-label="Link to line 95" title="Link to line 95">95</a>
+        <div class="diff-code"><pre class="line-code"><code>                        <span class="k">const</span> <span class="kt">unsigned</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v95:46:k" data-bind-kind="def">k</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S96">
+        <a class="diff-ln" href="#S96" aria-label="Link to line 96" title="Link to line 96">96</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S97">
+        <a class="diff-ln" href="#S97" aria-label="Link to line 97" title="Link to line 97">97</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="k">return</span> <span class="nf"><a class="ref sym-ref" href="curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c.html#fn-59" data-pop="function crypto_box_curve25519xsalsa20poly1305_open_afternm&#10;sys/contrib/libsodium/src/libsodium/crypto_box/curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c:59&#10;int crypto_box_curve25519xsalsa20poly1305_open_afternm(unsigned char *m, const unsigned char *c, unsigned long long clen, const unsigned char *n, const unsigned char *k)&#10;Attributes: default, warn_unused_result">crypto_box_curve25519xsalsa20poly1305_open_afternm</a></span><span class="p">(</span><a class="ref sym-ref" href="crypto_box.c.html#L93" data-pop="variable m&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:93&#10;unsigned char *m&#10;Attributes: default, warn_unused_result" data-bind="v93:40:m" data-bind-kind="use">m</a><span class="p">,</span> <a class="ref sym-ref" href="crypto_box.c.html#L93" data-pop="variable c&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:93&#10;const unsigned char *c&#10;Attributes: default, warn_unused_result" data-bind="v93:64:c" data-bind-kind="use">c</a><span class="p">,</span> <a class="ref sym-ref" href="crypto_box.c.html#L94" data-pop="variable clen&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:94&#10;unsigned long long clen" data-bind="v94:44:clen" data-bind-kind="use">clen</a><span class="p">,</span> <a class="ref sym-ref" href="crypto_box.c.html#L94" data-pop="variable n&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:94&#10;const unsigned char *n" data-bind="v94:71:n" data-bind-kind="use">n</a><span class="p">,</span> <a class="ref sym-ref" href="crypto_box.c.html#L95" data-pop="variable k&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:95&#10;const unsigned char *k" data-bind="v95:46:k" data-bind-kind="use">k</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S98">
+        <a class="diff-ln" href="#S98" aria-label="Link to line 98" title="Link to line 98">98</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S99">
+        <a class="diff-ln" href="#S99" aria-label="Link to line 99" title="Link to line 99">99</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S100">
+        <a class="diff-ln" href="#S100" aria-label="Link to line 100" title="Link to line 100">100</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S101">
+        <a class="diff-ln" href="#S101" aria-label="Link to line 101" title="Link to line 101">101</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="crypto_box.c.html#fn-101">crypto_box</a></span><span class="p">(</span><span class="kt">unsigned</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v101:27:c" data-bind-kind="def">c</span><span class="p">,</span> <span class="k">const</span> <span class="kt">unsigned</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v101:51:m" data-bind-kind="def">m</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"><p>One-shot authenticated encryption: <a class="ref sym-ref" href="curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c.html#fn-69" title="crypto_box_curve25519xsalsa20poly1305" data-pop="function crypto_box_curve25519xsalsa20poly1305&#10;sys/contrib/libsodium/src/libsodium/crypto_box/curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c:69&#10;int crypto_box_curve25519xsalsa20poly1305(unsigned char *c, const unsigned char *m, unsigned long long mlen, const unsigned char *n, const unsigned char *pk, const unsigned char *sk)&#10;Attributes: default, warn_unused_result">crypto_box_curve25519xsalsa20poly1305</a>() derives the shared key with <a class="ref sym-ref" href="curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c.html#fn-35" title="crypto_box_curve25519xsalsa20poly1305_beforenm" data-pop="function crypto_box_curve25519xsalsa20poly1305_beforenm&#10;sys/contrib/libsodium/src/libsodium/crypto_box/curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c:35&#10;int crypto_box_curve25519xsalsa20poly1305_beforenm(unsigned char *k, const unsigned char *pk, const unsigned char *sk)&#10;Attributes: default, warn_unused_result">crypto_box_curve25519xsalsa20poly1305_beforenm</a>(), encrypts with the afternm variant, then wipes the stack copy of the key with <a class="ref sym-ref" href="../sodium/utils.c.html#fn-103" title="sodium_memzero" data-pop="function sodium_memzero&#10;sys/contrib/libsodium/src/libsodium/sodium/utils.c:103&#10;void sodium_memzero(void *const pnt, const size_t len)&#10;Attributes: default">sodium_memzero</a>() and returns the encrypt status. Redoing the Diffie-Hellman per message costs time but removes any long-lived shared key from memory; callers that encrypt repeatedly to one peer should use <a class="ref sym-ref" href="crypto_box.c.html#fn-78" title="crypto_box_beforenm" data-pop="function crypto_box_beforenm&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:78&#10;int crypto_box_beforenm(unsigned char *k, const unsigned char *pk, const unsigned char *sk)&#10;Attributes: default, warn_unused_result">crypto_box_beforenm</a>() plus <a class="ref sym-ref" href="crypto_box.c.html#fn-85" title="crypto_box_afternm" data-pop="function crypto_box_afternm&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:85&#10;int crypto_box_afternm(unsigned char *c, const unsigned char *m, unsigned long long mlen, const unsigned char *n, const unsigned char *k)&#10;Attributes: default">crypto_box_afternm</a>() instead.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S102">
+        <a class="diff-ln" href="#S102" aria-label="Link to line 102" title="Link to line 102">102</a>
+        <div class="diff-code"><pre class="line-code"><code>           <span class="kt">unsigned</span> <span class="kt">long</span> <span class="kt">long</span> <span class="bind-def" data-bind="v102:31:mlen" data-bind-kind="def">mlen</span><span class="p">,</span> <span class="k">const</span> <span class="kt">unsigned</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v102:58:n" data-bind-kind="def">n</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S103">
+        <a class="diff-ln" href="#S103" aria-label="Link to line 103" title="Link to line 103">103</a>
+        <div class="diff-code"><pre class="line-code"><code>           <span class="k">const</span> <span class="kt">unsigned</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v103:33:pk" data-bind-kind="def">pk</span><span class="p">,</span> <span class="k">const</span> <span class="kt">unsigned</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v103:58:sk" data-bind-kind="def">sk</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S104">
+        <a class="diff-ln" href="#S104" aria-label="Link to line 104" title="Link to line 104">104</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S105">
+        <a class="diff-ln" href="#S105" aria-label="Link to line 105" title="Link to line 105">105</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="k">return</span> <span class="nf"><a class="ref sym-ref" href="curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c.html#fn-69" data-pop="function crypto_box_curve25519xsalsa20poly1305&#10;sys/contrib/libsodium/src/libsodium/crypto_box/curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c:69&#10;int crypto_box_curve25519xsalsa20poly1305(unsigned char *c, const unsigned char *m, unsigned long long mlen, const unsigned char *n, const unsigned char *pk, const unsigned char *sk)&#10;Attributes: default, warn_unused_result">crypto_box_curve25519xsalsa20poly1305</a></span><span class="p">(</span><a class="ref sym-ref" href="crypto_box.c.html#L101" data-pop="variable c&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:101&#10;unsigned char *c&#10;Attributes: default, warn_unused_result" data-bind="v101:27:c" data-bind-kind="use">c</a><span class="p">,</span> <a class="ref sym-ref" href="crypto_box.c.html#L101" data-pop="variable m&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:101&#10;const unsigned char *m&#10;Attributes: default, warn_unused_result" data-bind="v101:51:m" data-bind-kind="use">m</a><span class="p">,</span> <a class="ref sym-ref" href="crypto_box.c.html#L102" data-pop="variable mlen&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:102&#10;unsigned long long mlen" data-bind="v102:31:mlen" data-bind-kind="use">mlen</a><span class="p">,</span> <a class="ref sym-ref" href="crypto_box.c.html#L102" data-pop="variable n&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:102&#10;const unsigned char *n" data-bind="v102:58:n" data-bind-kind="use">n</a><span class="p">,</span> <a class="ref sym-ref" href="crypto_box.c.html#L103" data-pop="variable pk&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:103&#10;const unsigned char *pk" data-bind="v103:33:pk" data-bind-kind="use">pk</a><span class="p">,</span> <a class="ref sym-ref" href="crypto_box.c.html#L103" data-pop="variable sk&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:103&#10;const unsigned char *sk" data-bind="v103:58:sk" data-bind-kind="use">sk</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S106">
+        <a class="diff-ln" href="#S106" aria-label="Link to line 106" title="Link to line 106">106</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S107">
+        <a class="diff-ln" href="#S107" aria-label="Link to line 107" title="Link to line 107">107</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S108">
+        <a class="diff-ln" href="#S108" aria-label="Link to line 108" title="Link to line 108">108</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S109">
+        <a class="diff-ln" href="#S109" aria-label="Link to line 109" title="Link to line 109">109</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="crypto_box.c.html#fn-109">crypto_box_open</a></span><span class="p">(</span><span class="kt">unsigned</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v109:32:m" data-bind-kind="def">m</span><span class="p">,</span> <span class="k">const</span> <span class="kt">unsigned</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v109:56:c" data-bind-kind="def">c</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"><p>One-shot authenticated decryption: <a class="ref sym-ref" href="curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c.html#fn-88" title="crypto_box_curve25519xsalsa20poly1305_open" data-pop="function crypto_box_curve25519xsalsa20poly1305_open&#10;sys/contrib/libsodium/src/libsodium/crypto_box/curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c:88&#10;int crypto_box_curve25519xsalsa20poly1305_open( unsigned char *m, const unsigned char *c, unsigned long long clen, const unsigned char *n, const unsigned char *pk, const unsigned char *sk)&#10;Attributes: default, warn_unused_result">crypto_box_curve25519xsalsa20poly1305_open</a>() recomputes the shared key from (sk, pk), runs the open_afternm variant, and then zeroes the key material. It returns -1 both when key agreement fails and when the tag does not verify, so the caller cannot distinguish a wrong key from a tampered ciphertext, which is the desired behaviour because distinguishing them would leak information.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S110">
+        <a class="diff-ln" href="#S110" aria-label="Link to line 110" title="Link to line 110">110</a>
+        <div class="diff-code"><pre class="line-code"><code>                <span class="kt">unsigned</span> <span class="kt">long</span> <span class="kt">long</span> <span class="bind-def" data-bind="v110:36:clen" data-bind-kind="def">clen</span><span class="p">,</span> <span class="k">const</span> <span class="kt">unsigned</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v110:63:n" data-bind-kind="def">n</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S111">
+        <a class="diff-ln" href="#S111" aria-label="Link to line 111" title="Link to line 111">111</a>
+        <div class="diff-code"><pre class="line-code"><code>                <span class="k">const</span> <span class="kt">unsigned</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v111:38:pk" data-bind-kind="def">pk</span><span class="p">,</span> <span class="k">const</span> <span class="kt">unsigned</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v111:63:sk" data-bind-kind="def">sk</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S112">
+        <a class="diff-ln" href="#S112" aria-label="Link to line 112" title="Link to line 112">112</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S113">
+        <a class="diff-ln" href="#S113" aria-label="Link to line 113" title="Link to line 113">113</a>
+        <div class="diff-code"><pre class="line-code"><code>    <span class="k">return</span> <span class="nf"><a class="ref sym-ref" href="curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c.html#fn-88" data-pop="function crypto_box_curve25519xsalsa20poly1305_open&#10;sys/contrib/libsodium/src/libsodium/crypto_box/curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c:88&#10;int crypto_box_curve25519xsalsa20poly1305_open( unsigned char *m, const unsigned char *c, unsigned long long clen, const unsigned char *n, const unsigned char *pk, const unsigned char *sk)&#10;Attributes: default, warn_unused_result">crypto_box_curve25519xsalsa20poly1305_open</a></span><span class="p">(</span><a class="ref sym-ref" href="crypto_box.c.html#L109" data-pop="variable m&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:109&#10;unsigned char *m&#10;Attributes: default, warn_unused_result" data-bind="v109:32:m" data-bind-kind="use">m</a><span class="p">,</span> <a class="ref sym-ref" href="crypto_box.c.html#L109" data-pop="variable c&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:109&#10;const unsigned char *c&#10;Attributes: default, warn_unused_result" data-bind="v109:56:c" data-bind-kind="use">c</a><span class="p">,</span> <a class="ref sym-ref" href="crypto_box.c.html#L110" data-pop="variable clen&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:110&#10;unsigned long long clen" data-bind="v110:36:clen" data-bind-kind="use">clen</a><span class="p">,</span> <a class="ref sym-ref" href="crypto_box.c.html#L110" data-pop="variable n&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:110&#10;const unsigned char *n" data-bind="v110:63:n" data-bind-kind="use">n</a><span class="p">,</span> <a class="ref sym-ref" href="crypto_box.c.html#L111" data-pop="variable pk&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:111&#10;const unsigned char *pk" data-bind="v111:38:pk" data-bind-kind="use">pk</a><span class="p">,</span> <a class="ref sym-ref" href="crypto_box.c.html#L111" data-pop="variable sk&#10;sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c:111&#10;const unsigned char *sk" data-bind="v111:63:sk" data-bind-kind="use">sk</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S114">
+        <a class="diff-ln" href="#S114" aria-label="Link to line 114" title="Link to line 114">114</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+    </div>
+    
+  </div>
+  
+</div>
+
+
+
+
+
+<div class="code-panel" id="view-clang" data-view="clang" role="tabpanel" hidden data-frag="../../../../../../../_frag/sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c.view-clang.html"></div>
+
+
+
+<div class="code-panel" id="view-functions" data-view="functions" role="tabpanel" hidden data-frag="../../../../../../../_frag/sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c.view-functions.html"></div>
+
+
+
+<div class="code-panel" id="view-source" data-view="source" role="tabpanel" hidden data-frag="../../../../../../../_frag/sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c.view-source.html"></div>
+<div class="code-panel" id="view-commented" data-view="commented" role="tabpanel" hidden data-frag="../../../../../../../_frag/sys/contrib/libsodium/src/libsodium/crypto_box/crypto_box.c.view-commented.html"></div>
+
+<script type="application/json" id="inactive-variants">{"amd64":[],"arm64":[],"riscv":[]}</script>
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../../../../../../../assets/app.js" defer></script>
+</body>
+</html>

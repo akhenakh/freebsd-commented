@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOCK_PROFILING(9) · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../assets/chroma.css">
+<link rel="stylesheet" href="../assets/chroma-light.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-search-src="../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../index.html">Home</a>
+      <a class="" href="../boot.html">Boot Guide</a>
+      <a class="" href="../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="" href="../files.html">Source Files</a>
+      <a class="active" href="../manpages.html">Man Pages</a>
+      <a class="" href="../handbook.html">Developer Handbook</a>
+      <a class="" href="../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../index.html">Home</a><span class="sep">/</span><a href="../manpages.html">Man Pages</a><span class="sep">/</span><span>LOCK_PROFILING(9)</span>
+</nav>
+<header class="page-head man-head">
+  <div class="eyebrow">FreeBSD kernel developer manual · section 9</div>
+  <h1>LOCK_PROFILING(9)</h1>
+  <p class="page-lede">kernel lock profiling support</p>
+  <div class="page-meta">
+    <span class="pill">March 7, 2012</span>
+    <span class="pill">1 documented name</span>
+    <a class="pill pill-link" href="../manpages.html">All man pages</a>
+  </div>
+</header>
+
+<article class="man-page">
+<h2 id="name">NAME</h2><p><strong>LOCK_PROFILING</strong> — kernel lock profiling support</p><h2 id="synopsis">SYNOPSIS</h2><p><code>options LOCK_PROFILING</code></p><h2 id="description">DESCRIPTION</h2><p>The <code>LOCK_PROFILING</code> kernel option adds support for measuring and reporting lock use and contention statistics. These statistics are collated by “acquisition point.” Acquisition points are distinct places in the kernel source code (identified by source file name and line number) where a lock is acquired.</p><p>For each acquisition point, the following statistics are accumulated:</p><ul><li><p>The longest time the lock was ever continuously held after being acquired at this point.</p></li><li><p>The total time the lock was held after being acquired at this point.</p></li><li><p>The total time that threads have spent waiting to acquire the lock.</p></li><li><p>The total number of non-recursive acquisitions.</p></li><li><p>The total number of times the lock was already held by another thread when this point was reached, requiring a spin or a sleep.</p></li><li><p>The total number of times another thread tried to acquire the lock while it was held after having been acquired at this point.</p></li></ul><p>In addition, the average hold time and average wait time are derived from the total hold time and total wait time respectively and the number of acquisitions.</p><p>The <code>LOCK_PROFILING</code> kernel option also adds the following <span class="man-xref">sysctl(8)</span> variables to control and monitor the profiling code:</p><dl><dt><var>debug.lock.prof.enable</var></dt><dd><p>Enable or disable the lock profiling code. This defaults to 0 (off).</p></dd><dt><var>debug.lock.prof.reset</var></dt><dd><p>Reset the current lock profiling buffers.</p></dd><dt><var>debug.lock.prof.stats</var></dt><dd><p>The actual profiling statistics in plain text. The columns are as follows, from left to right:</p><dl><dt><var>max</var></dt><dd><p>The longest continuous hold time in microseconds.</p></dd><dt><var>wait_max</var></dt><dd><p>The longest continuous wait time in microseconds.</p></dd><dt><var>total</var></dt><dd><p>The total (accumulated) hold time in microseconds.</p></dd><dt><var>wait_total</var></dt><dd><p>The total (accumulated) wait time in microseconds.</p></dd><dt><var>count</var></dt><dd><p>The total number of acquisitions.</p></dd><dt><var>avg</var></dt><dd><p>The average hold time in microseconds, derived from the total hold time and the number of acquisitions.</p></dd><dt><var>wait_avg</var></dt><dd><p>The average wait time in microseconds, derived from the total wait time and the number of acquisitions.</p></dd><dt><var>cnt_hold</var></dt><dd><p>The number of times the lock was held and another thread attempted to acquire the lock.</p></dd><dt><var>cnt_lock</var></dt><dd><p>The number of times the lock was already held when this point was reached.</p></dd><dt><var>name</var></dt><dd><p>The name of the acquisition point, derived from the source file name and line number, followed by the name of the lock in parentheses.</p></dd></dl></dd><dt><var>debug.lock.prof.rejected</var></dt><dd><p>The number of acquisition points that were ignored after the table filled up.</p></dd><dt><var>debug.lock.prof.skipspin</var></dt><dd><p>Disable or enable the lock profiling code for the spin locks. This defaults to 0 (do profiling for the spin locks).</p></dd><dt><var>debug.lock.prof.skipcount</var></dt><dd><p>Do sampling approximately every N lock acquisitions.</p></dd></dl><h2 id="see-also">SEE ALSO</h2><p><span class="man-xref">sysctl(8)</span> <a class="man-xref" href="mutex.html">mutex(9)</a></p><h2 id="history">HISTORY</h2><p>Mutex profiling support appeared in 5.0 . Generalized lock profiling support appeared in 7.0 .</p><h2 id="authors">AUTHORS</h2><p>-nosplit The <strong>MUTEX_PROFILING</strong> code was written by Eivind Eklund Aq Mt eivind@FreeBSD.org , Dag-Erling Sm/orgrav Aq Mt des@FreeBSD.org and Robert Watson Aq Mt rwatson@FreeBSD.org . The <strong>LOCK_PROFILING</strong> code was written by Kip Macy Aq Mt kmacy@FreeBSD.org . This manual page was written by Dag-Erling Sm/orgrav Aq Mt des@FreeBSD.org .</p><h2 id="notes">NOTES</h2><p>The <code>LOCK_PROFILING</code> option increases the size of <span class="man-type">struct <a class="ref sym-ref" href="../file/sys/sys/_lock.h.html#L34" title="lock_object" data-pop="struct lock_object&#10;sys/sys/_lock.h:34&#10;struct lock_object { ... }&#10;Layout: sizeof 24 B, align 8, 4 fields">lock_object</a>,</span> so a kernel built with that option will not work with modules built without it.</p><p>The <code>LOCK_PROFILING</code> option also prevents inlining of the mutex code, which can result in a fairly severe performance penalty. This is, however, not always the case. <code>LOCK_PROFILING</code> can introduce a substantial performance overhead that is easily monitorable using other profiling tools, so combining profiling tools with <code>LOCK_PROFILING</code> is not recommended.</p><p>Measurements are made and stored in nanoseconds using <span class="man-xref">nanotime(9)</span> (on architectures without a synchronized TSC) but are presented in microseconds. This should still be sufficient for the locks one would be most interested in profiling (those that are held long and/or acquired often).</p><p><code>LOCK_PROFILING</code> should generally not be used in combination with other debugging options, as the results may be strongly affected by interactions between the features. In particular, <code>LOCK_PROFILING</code> will report higher than normal <span class="man-xref">uma(9)</span> lock contention when run with <code>INVARIANTS</code> due to extra locking that occurs when <code>INVARIANTS</code> is present; likewise, using it in combination with <code>WITNESS</code> will lead to much higher lock hold times and contention in profiling output.</p>
+</article>
+
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">1 of 239 functions on lines 3,601–4,200</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="dtrace.c.p6.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="dtrace.c.html?view=functions">1</a><span class="pager-gap" aria-hidden="true">…</span><a class="pager-num" href="dtrace.c.p5.html?view=functions">5</a><a class="pager-num" href="dtrace.c.p6.html?view=functions">6</a><span class="pager-num current" aria-current="page">7</span><a class="pager-num" href="dtrace.c.p8.html?view=functions">8</a><a class="pager-num" href="dtrace.c.p9.html?view=functions">9</a><span class="pager-gap" aria-hidden="true">…</span><a class="pager-num" href="dtrace.c.p31.html?view=functions">31</a>
+    <a class="pager-btn" href="dtrace.c.p8.html?view=functions" rel="next">Next →</a>
+  </div>
+</nav>
+
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-3892">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_json</h3>
+          <div class="function-sig"><code>static char * dtrace_json(uint64_t size, uintptr_t json, char *elemlist, int nelems, char *dest)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L3892">line 3892</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>This function possesses just enough knowledge about JSON to extract a single value from a JSON string and store it in the scratch buffer.  It is able to extract nested object values, and members of arrays by index. elemlist is a list of JSON keys, stored as packed NUL-terminated strings, to be looked up as we descend into the object tree.  e.g. foo[0].bar.baz[32] --&gt; "foo" NUL "0" NUL "bar" NUL "baz" NUL "32" NUL with nelems = 5. The run time of this function must be bounded above by strsize to limit the amount of work done in probe context.  As such, it is implemented as a simple state machine, reading one character at a time using safe loads until we find the requested element, hit a parsing error or run off the end of the object or string. As there is no way for a subroutine to return an error without interrupting clause execution, we simply return NULL in the event of a missing key or any other error condition.  Each NULL return in this function is commented with the error condition it represents -- parsing or otherwise. The set of states for the state machine closely matches the JSON specification (http://json.org/).  Briefly: DTRACE_JSON_REST: Skip whitespace until we find either a top-level Object, moving to DTRACE_JSON_OBJECT; or an Array, moving to DTRACE_JSON_VALUE. DTRACE_JSON_OBJECT: Locate the next key String in an Object.  Sets a flag to denote the next String as a key string and moves to DTRACE_JSON_STRING. DTRACE_JSON_COLON: Skip whitespace until we find the colon that separates key Strings from their values.  Once found, move to DTRACE_JSON_VALUE. DTRACE_JSON_VALUE: Detects the type of the next value (String, Number, Identifier, Object or Array) and routes to the states that process that type.  Here we also deal with the element selector list if we are requested to traverse down into the object tree. DTRACE_JSON_COMMA: Skip whitespace until we find the comma that separates key-value pairs in Objects (returning to DTRACE_JSON_OBJECT) or values in Arrays (similarly DTRACE_JSON_VALUE).  All following literal value processing states return to this state at the end of their value, unless otherwise noted. DTRACE_JSON_NUMBER, DTRACE_JSON_NUMBER_FRAC, DTRACE_JSON_NUMBER_EXP: Processes a Number literal from the JSON, including any exponent component that may be present.  Numbers are returned as strings, which may be passed to strtoll() if an integer is required. DTRACE_JSON_IDENTIFIER: Processes a "true", "false" or "null" literal in the JSON. DTRACE_JSON_STRING, DTRACE_JSON_STRING_ESCAPE, DTRACE_JSON_STRING_ESCAPE_UNICODE: Processes a String literal from the JSON, whether the String denotes a key, a value or part of a larger Object.  Handles all escape sequences present in the specification, including four-digit unicode characters, but merely includes the escape sequence without converting it to the actual escaped character.  If the String is flagged as a key, we move to DTRACE_JSON_COLON rather than DTRACE_JSON_COMMA. DTRACE_JSON_COLLECT_OBJECT: This state collects an entire Object (or Array), correctly handling embedded strings.  If the full element selector list matches this nested object, we return the Object in full as a string.  If not, we use this state to skip to the next value at this level and continue processing. NOTE: This function uses various macros from <a class="ref file-ref" href="../../../common/util/strtolctype.h.html">strtolctype.h</a> to manipulate digit values, etc -- these have all been checked to ensure they make no additional function calls.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">10</span></div>
+          <ul><li><a href="dtrace.c.p3.html#fn-1236" data-pop="static int dtrace_strncmp(char *s1, char *s2, size_t limit)">dtrace_strncmp</a> <code>sys/cddl/contrib/opensolaris/uts/common/dtrace/dtrace.c</code></li><li><a href="dtrace.c.p2.html#fn-1188" data-pop="static int64_t dtrace_strtoll(char *input, int base, size_t limit)">dtrace_strtoll</a> <code>sys/cddl/contrib/opensolaris/uts/common/dtrace/dtrace.c</code></li><li><a href="../../../../../../../lib/libc/locale/isctype.c.html#fn-86" data-pop="int isdigit(int c)">isdigit</a> <code>lib/libc/locale/isctype.c</code></li><li><a href="../../../../../../sys/ctype.h.html#fn-73" data-pop="static __inline int isdigit(int c)">isdigit</a> <code>sys/sys/ctype.h</code></li><li><a href="../../../../../../../lib/libc/locale/isctype.c.html#fn-114" data-pop="int islower(int c)">islower</a> <code>lib/libc/locale/isctype.c</code></li><li><a href="../../../../../../sys/ctype.h.html#fn-61" data-pop="static __inline int islower(int c)">islower</a> <code>sys/sys/ctype.h</code></li><li><a href="../../../../../../../lib/libc/locale/isctype.c.html#fn-156" data-pop="int isspace(int c)">isspace</a> <code>lib/libc/locale/isctype.c</code></li><li><a href="../../../../../../sys/ctype.h.html#fn-43" data-pop="static __inline int isspace(int c)">isspace</a> <code>sys/sys/ctype.h</code></li><li><a href="../../../../../../../lib/libc/locale/isctype.c.html#fn-177" data-pop="int isxdigit(int c)">isxdigit</a> <code>lib/libc/locale/isctype.c</code></li><li><a href="../../../../../../sys/ctype.h.html#fn-79" data-pop="static __inline int isxdigit(int c)">isxdigit</a> <code>sys/sys/ctype.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">1 of 239 functions on lines 3,601–4,200</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="dtrace.c.p6.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="dtrace.c.html?view=functions">1</a><span class="pager-gap" aria-hidden="true">…</span><a class="pager-num" href="dtrace.c.p5.html?view=functions">5</a><a class="pager-num" href="dtrace.c.p6.html?view=functions">6</a><span class="pager-num current" aria-current="page">7</span><a class="pager-num" href="dtrace.c.p8.html?view=functions">8</a><a class="pager-num" href="dtrace.c.p9.html?view=functions">9</a><span class="pager-gap" aria-hidden="true">…</span><a class="pager-num" href="dtrace.c.p31.html?view=functions">31</a>
+    <a class="pager-btn" href="dtrace.c.p8.html?view=functions" rel="next">Next →</a>
+  </div>
+</nav>
+

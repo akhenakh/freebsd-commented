@@ -1,0 +1,98 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-34">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linux_decode_major</h3>
+          <div class="function-sig"><code>static __inline int linux_decode_major(<a class="ref sym-ref" href="linux.h.html#L31" title="l_dev_t" data-pop="typedef l_dev_t&#10;sys/compat/linux/linux.h:31&#10;typedef uint32_t l_dev_t;&#10;Alias: l_dev_t → uint32_t&#10;Canonical: unsigned int (sizeof 4 B, align 4 B)">l_dev_t</a> _dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L34">line 34</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Extract the Linux major number: bits 8-19 of the 32-bit value (mask 0xfff00, shifted right by 8), i.e. a 12-bit major. Linux reserves 12 bits for the major and 20 for the minor, which is why the minor has to be reassembled from two disjoint fields below. Pure arithmetic on the argument, so it is safe to call from any context including while holding locks.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="linux.h.html#fn-48" data-pop="static __inline dev_t linux_decode_dev(l_dev_t _dev)">linux_decode_dev</a> <code>sys/compat/linux/linux.h</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-41">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linux_decode_minor</h3>
+          <div class="function-sig"><code>static __inline int linux_decode_minor(<a class="ref sym-ref" href="linux.h.html#L31" title="l_dev_t" data-pop="typedef l_dev_t&#10;sys/compat/linux/linux.h:31&#10;typedef uint32_t l_dev_t;&#10;Alias: l_dev_t → uint32_t&#10;Canonical: unsigned int (sizeof 4 B, align 4 B)">l_dev_t</a> _dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L41">line 41</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Reassemble the Linux minor number, which Linux splits across the low 8 bits and bits 20-31 of the device value: (dev &amp; 0xff) | ((dev &amp; 0xfff00000) &gt;&gt; 12). This is the standard Linux <a class="ref sym-ref" href="../linuxkpi/common/include/linux/kdev_t.h.html#L50" title="MINOR" data-pop="macro MINOR&#10;sys/compat/linuxkpi/common/include/linux/kdev_t.h:50&#10;#define MINOR(dev) minor(dev)">MINOR</a>() macro; because the result can exceed 255 it is returned as int rather than a byte.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="linux.h.html#fn-48" data-pop="static __inline dev_t linux_decode_dev(l_dev_t _dev)">linux_decode_dev</a> <code>sys/compat/linux/linux.h</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-48">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">linux_decode_dev</h3>
+          <div class="function-sig"><code>static __inline dev_t linux_decode_dev(<a class="ref sym-ref" href="linux.h.html#L31" title="l_dev_t" data-pop="typedef l_dev_t&#10;sys/compat/linux/linux.h:31&#10;typedef uint32_t l_dev_t;&#10;Alias: l_dev_t → uint32_t&#10;Canonical: unsigned int (sizeof 4 B, align 4 B)">l_dev_t</a> _dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L48">line 48</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Convert a Linux 32-bit dev_t into a FreeBSD dev_t by re-packing the decoded major and minor with <a class="ref sym-ref" href="../../sys/types.h.html#L343" title="makedev" data-pop="macro makedev&#10;sys/sys/types.h:343&#10;#define makedev(M, m) __makedev((M), (m))">makedev</a>() from <a class="ref file-ref" href="../../sys/types.h.html">sys/sys/types.h</a>. FreeBSD's <a class="ref sym-ref" href="../../sys/types.h.html#L343" title="makedev" data-pop="macro makedev&#10;sys/sys/types.h:343&#10;#define makedev(M, m) __makedev((M), (m))">makedev</a>() places the minor in the same low-8-bits-plus-high-bits positions used here but keeps a wider major field, so the conversion is lossless for any value Linux can produce. It is used wherever a device number read from a Linux binary must be handed to FreeBSD VFS, devfs or cdev code.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="linux_misc.c.p2.html#fn-875" data-pop="int linux_mknod(struct thread *td, struct linux_mknod_args *args)">linux_mknod</a> <code>sys/compat/linux/linux_misc.c</code></li><li><a href="linux_misc.c.p2.html#fn-915" data-pop="int linux_mknodat(struct thread *td, struct linux_mknodat_args *args)">linux_mknodat</a> <code>sys/compat/linux/linux_misc.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../sys/types.h.html#fn-345" data-pop="static __inline dev_t __makedev(int _Major, int _Minor)">__makedev</a> <code>sys/sys/types.h</code></li><li><a href="linux.h.html#fn-34" data-pop="static __inline int linux_decode_major(l_dev_t _dev)">linux_decode_major</a> <code>sys/compat/linux/linux.h</code></li><li><a href="linux.h.html#fn-41" data-pop="static __inline int linux_decode_minor(l_dev_t _dev)">linux_decode_minor</a> <code>sys/compat/linux/linux.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

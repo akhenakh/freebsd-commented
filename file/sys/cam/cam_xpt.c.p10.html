@@ -1,0 +1,1392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sys/cam/cam_xpt.c · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../../../assets/chroma.css">
+<link rel="stylesheet" href="../../../assets/chroma-light.css">
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body data-root="../../../" data-search-src="../../../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../../../index.html">Home</a>
+      <a class="" href="../../../boot.html">Boot Guide</a>
+      <a class="" href="../../../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="active" href="../../../files.html">Source Files</a>
+      <a class="" href="../../../manpages.html">Man Pages</a>
+      <a class="" href="../../../handbook.html">Developer Handbook</a>
+      <a class="" href="../../../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../../files.html">Source Files</a><span class="sep">/</span><a href="../../../file/sys/">sys</a><span class="sep">/</span><a href="../../../file/sys/cam/">cam</a><span class="sep">/</span><span>cam_xpt.c</span>
+</nav>
+
+<header class="file-head">
+  <div>
+    <h1 class="file-title">cam_xpt.c</h1>
+    <div class="file-path"><code>sys/cam/cam_xpt.c</code></div>
+    
+  </div>
+  <div class="file-stats">
+    <span class="badge annotated">Annotated</span>
+    <span class="pill">C</span>
+    <span class="pill">5,601 lines</span>
+    <span class="pill">144.2 KiB</span>
+    
+    <label class="arch-select file-arch-select" title="Kernel architecture used to compute inactive #if branches in this source viewer">
+      <span class="arch-select-label">inactive #if</span>
+      <select id="arch-select" aria-label="Preprocessor architecture for inactive #if branches">
+        <option value="amd64">amd64</option>
+        <option value="arm64">arm64</option>
+        <option value="riscv">riscv</option>
+      </select>
+    </label>
+    
+  </div>
+</header>
+
+
+
+
+
+
+<div class="tabs" role="tablist" aria-label="File views">
+  <button class="tab active" type="button" data-tab="annotated" role="tab" aria-selected="true">Side by side</button>
+  <button class="tab" type="button" data-tab="functions" role="tab" aria-selected="false">Functions <span class="tab-count">7</span></button>
+  <button class="tab" type="button" data-tab="types" role="tab" aria-selected="false">Struct layouts <span class="tab-count">1</span></button>
+  <button class="tab" type="button" data-tab="clang" role="tab" aria-selected="false">Clang facts</button>
+  <button class="tab" type="button" data-tab="source" role="tab" aria-selected="false">Source</button>
+  <button class="tab" type="button" data-tab="commented" role="tab" aria-selected="false">Commented code</button>
+</div>
+
+
+
+
+<div class="code-panel" id="view-annotated" data-view="annotated" role="tabpanel">
+  <div class="annotation-note">
+    <span><strong>AI-assisted annotations</strong>, aligned to the original source by line diff. Click any linked symbol, function or file reference to jump to its definition, call graph or man page; switch tabs for plain source or the full commented copy.</span>
+    <a class="btn btn-small" href="#source">Plain source view</a>
+  </div>
+  
+  <div class="annotation-version" data-version="Qwen4-35B-A3B">
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 5,401–5,601 of 5,601</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="cam_xpt.c.p9.html?view=annotated" rel="prev">← Prev</a>
+    <a class="pager-num" href="cam_xpt.c.html?view=annotated">1</a><a class="pager-num" href="cam_xpt.c.p2.html?view=annotated">2</a><a class="pager-num" href="cam_xpt.c.p3.html?view=annotated">3</a><a class="pager-num" href="cam_xpt.c.p4.html?view=annotated">4</a><a class="pager-num" href="cam_xpt.c.p5.html?view=annotated">5</a><a class="pager-num" href="cam_xpt.c.p6.html?view=annotated">6</a><a class="pager-num" href="cam_xpt.c.p7.html?view=annotated">7</a><a class="pager-num" href="cam_xpt.c.p8.html?view=annotated">8</a><a class="pager-num" href="cam_xpt.c.p9.html?view=annotated">9</a><span class="pager-num current" aria-current="page">10</span>
+    
+  </div>
+</nav>
+
+    <div class="diff-view" role="table" aria-label="Source with side-by-side annotations">
+      
+      <div class="diff-row" id="S5401">
+        <a class="diff-ln" href="#S5401" aria-label="Link to line 5401" title="Link to line 5401">5401</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../sys/mutex.h.html#L390" data-pop="macro mtx_unlock&#10;sys/sys/mutex.h:390&#10;#define mtx_unlock(m) mtx_unlock_flags((m), 0)">mtx_unlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="cam_xpt.c.p9.html#L5390" data-pop="variable queue&#10;sys/cam/cam_xpt.c:5390&#10;struct cam_doneq *queue = arg;" data-bind="v5390:20:queue" data-bind-kind="use">queue</a><span class="o">-&gt;</span><a class="ref sym-ref" href="cam_xpt.c.html#L167" data-pop="field cam_doneq_mtx (struct cam_doneq)&#10;sys/cam/cam_xpt.c:167&#10;struct mtx_padalign&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/cam_xpt.c:167:cam_doneq_mtx" data-bind-kind="use">cam_doneq_mtx</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5402">
+        <a class="diff-ln" href="#S5402" aria-label="Link to line 5402" title="Link to line 5402">5402</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5403">
+        <a class="diff-ln" href="#S5403" aria-label="Link to line 5403" title="Link to line 5403">5403</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">while</span> <span class="p">((</span><a class="ref sym-ref" href="cam_xpt.c.p9.html#L5391" data-pop="variable ccb_h&#10;sys/cam/cam_xpt.c:5391&#10;struct ccb_hdr *ccb_h;" data-bind="v5391:18:ccb_h" data-bind-kind="use">ccb_h</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../sys/queue.h.html#L461" data-pop="macro STAILQ_FIRST&#10;sys/sys/queue.h:461&#10;#define STAILQ_FIRST(head) ((head)-&gt;stqh_first)">STAILQ_FIRST</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="cam_xpt.c.p9.html#L5392" data-pop="variable doneq&#10;sys/cam/cam_xpt.c:5392&#10;STAILQ_HEAD(, ccb_hdr) doneq;" data-bind="v5392:25:doneq" data-bind-kind="use">doneq</a><span class="p">))</span> <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5404">
+        <a class="diff-ln" href="#S5404" aria-label="Link to line 5404" title="Link to line 5404">5404</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="../sys/queue.h.html#L535" data-pop="macro STAILQ_REMOVE_HEAD&#10;sys/sys/queue.h:535&#10;#define STAILQ_REMOVE_HEAD(head, field) do { \">STAILQ_REMOVE_HEAD</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="cam_xpt.c.p9.html#L5392" data-pop="variable doneq&#10;sys/cam/cam_xpt.c:5392&#10;STAILQ_HEAD(, ccb_hdr) doneq;" data-bind="v5392:25:doneq" data-bind-kind="use">doneq</a><span class="p">,</span> <a class="ref sym-ref" href="cam_ccb.h.html#L351" data-pop="field sim_links (struct ccb_hdr)&#10;sys/cam/cam_ccb.h:351&#10;camq_entry&#10;Offset: +0x0020 (32 B)" data-bind="field:sys/cam/cam_ccb.h:351:sim_links" data-bind-kind="use">sim_links</a><span class="p">.</span><a class="ref sym-ref" href="cam_ccb.h.html#L323" data-pop="field stqe (camq_entry)&#10;sys/cam/cam_ccb.h:323&#10;struct (unnamed)&#10;Offset: +0x0000 (0 B)&#10;Canonical: struct camq_entry::(unnamed)" data-bind="field:sys/cam/cam_ccb.h:323:stqe" data-bind-kind="use">stqe</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5405">
+        <a class="diff-ln" href="#S5405" aria-label="Link to line 5405" title="Link to line 5405">5405</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="cam_xpt.c.p9.html#fn-5258" data-pop="function xpt_done_process&#10;sys/cam/cam_xpt.c:5258&#10;static void xpt_done_process(struct ccb_hdr *ccb_h)">xpt_done_process</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p9.html#L5391" data-pop="variable ccb_h&#10;sys/cam/cam_xpt.c:5391&#10;struct ccb_hdr *ccb_h;" data-bind="v5391:18:ccb_h" data-bind-kind="use">ccb_h</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5406">
+        <a class="diff-ln" href="#S5406" aria-label="Link to line 5406" title="Link to line 5406">5406</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5407">
+        <a class="diff-ln" href="#S5407" aria-label="Link to line 5407" title="Link to line 5407">5407</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5408">
+        <a class="diff-ln" href="#S5408" aria-label="Link to line 5408" title="Link to line 5408">5408</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../sys/_mutex.h.html#L63" data-pop="field mtx_lock (struct mtx_padalign)&#10;sys/sys/_mutex.h:63&#10;volatile __uintptr_t&#10;Offset: +0x0018 (24 B)&#10;Canonical: volatile unsigned long" data-bind="field:sys/sys/_mutex.h:63:mtx_lock" data-bind-kind="use">mtx_lock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="cam_xpt.c.p9.html#L5390" data-pop="variable queue&#10;sys/cam/cam_xpt.c:5390&#10;struct cam_doneq *queue = arg;" data-bind="v5390:20:queue" data-bind-kind="use">queue</a><span class="o">-&gt;</span><a class="ref sym-ref" href="cam_xpt.c.html#L167" data-pop="field cam_doneq_mtx (struct cam_doneq)&#10;sys/cam/cam_xpt.c:167&#10;struct mtx_padalign&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/cam_xpt.c:167:cam_doneq_mtx" data-bind-kind="use">cam_doneq_mtx</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5409">
+        <a class="diff-ln" href="#S5409" aria-label="Link to line 5409" title="Link to line 5409">5409</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5410">
+        <a class="diff-ln" href="#S5410" aria-label="Link to line 5410" title="Link to line 5410">5410</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5411">
+        <a class="diff-ln" href="#S5411" aria-label="Link to line 5411" title="Link to line 5411">5411</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S5412">
+        <a class="diff-ln" href="#S5412" aria-label="Link to line 5412" title="Link to line 5412">5412</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Kernel thread that drains one completion queue. cam_doneq_sleep is set while blocked so that <a class="ref sym-ref" href="cam_xpt.c.p8.html#fn-4484" title="xpt_done" data-pop="function xpt_done&#10;sys/cam/cam_xpt.c:4484&#10;void xpt_done(union ccb *done_ccb)">xpt_done</a>() knows whether a wakeup is needed, and the callbacks themselves run inside <a class="ref sym-ref" href="../sys/proc.h.html#L1073" title="THREAD_NO_SLEEPING" data-pop="macro THREAD_NO_SLEEPING&#10;sys/sys/proc.h:1073&#10;#define THREAD_NO_SLEEPING() do { \">THREAD_NO_SLEEPING</a>() because a completion callback must not block.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S5413">
+        <a class="diff-ln" href="#S5413" aria-label="Link to line 5413" title="Link to line 5413">5413</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="cam_xpt.c.p10.html#fn-5413">xpt_done_td</a></span><span class="p">(</span><span class="kt">void</span> <span class="o">*</span><span class="bind-def" data-bind="v5413:19:arg" data-bind-kind="def">arg</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5414">
+        <a class="diff-ln" href="#S5414" aria-label="Link to line 5414" title="Link to line 5414">5414</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5415">
+        <a class="diff-ln" href="#S5415" aria-label="Link to line 5415" title="Link to line 5415">5415</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="cam_xpt.c.html#L166" data-pop="struct cam_doneq&#10;sys/cam/cam_xpt.c:166&#10;struct cam_doneq { ... }&#10;Layout: sizeof 56 B, align 8, 3 fields">cam_doneq</a> <span class="o">*</span><span class="bind-def" data-bind="v5415:20:queue" data-bind-kind="def">queue</span> <span class="o">=</span> <a class="ref sym-ref" href="cam_xpt.c.p10.html#L5413" data-pop="variable arg&#10;sys/cam/cam_xpt.c:5413&#10;void *arg" data-bind="v5413:19:arg" data-bind-kind="use">arg</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5416">
+        <a class="diff-ln" href="#S5416" aria-label="Link to line 5416" title="Link to line 5416">5416</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="cam_ccb.h.html#L348" data-pop="struct ccb_hdr&#10;sys/cam/cam_ccb.h:348&#10;struct ccb_hdr { ... }">ccb_hdr</a> <span class="o">*</span><span class="bind-def" data-bind="v5416:18:ccb_h" data-bind-kind="def">ccb_h</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5417">
+        <a class="diff-ln" href="#S5417" aria-label="Link to line 5417" title="Link to line 5417">5417</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../sys/queue.h.html#L385" data-pop="macro STAILQ_HEAD&#10;sys/sys/queue.h:385&#10;#define STAILQ_HEAD(name, type) \">STAILQ_HEAD</a></span><span class="p">(,</span> <a class="ref sym-ref" href="cam_ccb.h.html#L348" data-pop="struct ccb_hdr&#10;sys/cam/cam_ccb.h:348&#10;struct ccb_hdr { ... }">ccb_hdr</a><span class="p">)</span>	<span class="bind-def" data-bind="v5417:25:doneq" data-bind-kind="def">doneq</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5418">
+        <a class="diff-ln" href="#S5418" aria-label="Link to line 5418" title="Link to line 5418">5418</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5419">
+        <a class="diff-ln" href="#S5419" aria-label="Link to line 5419" title="Link to line 5419">5419</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../sys/queue.h.html#L483" data-pop="macro STAILQ_INIT&#10;sys/sys/queue.h:483&#10;#define STAILQ_INIT(head) do { \">STAILQ_INIT</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5417" data-pop="variable doneq&#10;sys/cam/cam_xpt.c:5417&#10;STAILQ_HEAD(, ccb_hdr) doneq;" data-bind="v5417:25:doneq" data-bind-kind="use">doneq</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5420">
+        <a class="diff-ln" href="#S5420" aria-label="Link to line 5420" title="Link to line 5420">5420</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../sys/_mutex.h.html#L63" data-pop="field mtx_lock (struct mtx_padalign)&#10;sys/sys/_mutex.h:63&#10;volatile __uintptr_t&#10;Offset: +0x0018 (24 B)&#10;Canonical: volatile unsigned long" data-bind="field:sys/sys/_mutex.h:63:mtx_lock" data-bind-kind="use">mtx_lock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5415" data-pop="variable queue&#10;sys/cam/cam_xpt.c:5415&#10;struct cam_doneq *queue = arg;" data-bind="v5415:20:queue" data-bind-kind="use">queue</a><span class="o">-&gt;</span><a class="ref sym-ref" href="cam_xpt.c.html#L167" data-pop="field cam_doneq_mtx (struct cam_doneq)&#10;sys/cam/cam_xpt.c:167&#10;struct mtx_padalign&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/cam_xpt.c:167:cam_doneq_mtx" data-bind-kind="use">cam_doneq_mtx</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5421">
+        <a class="diff-ln" href="#S5421" aria-label="Link to line 5421" title="Link to line 5421">5421</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">while</span> <span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5422">
+        <a class="diff-ln" href="#S5422" aria-label="Link to line 5422" title="Link to line 5422">5422</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">while</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../sys/queue.h.html#L452" data-pop="macro STAILQ_EMPTY&#10;sys/sys/queue.h:452&#10;#define STAILQ_EMPTY(head) ({ \">STAILQ_EMPTY</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5415" data-pop="variable queue&#10;sys/cam/cam_xpt.c:5415&#10;struct cam_doneq *queue = arg;" data-bind="v5415:20:queue" data-bind-kind="use">queue</a><span class="o">-&gt;</span><a class="ref sym-ref" href="cam_xpt.c.html#L168" data-pop="field cam_doneq (struct cam_doneq)&#10;sys/cam/cam_xpt.c:168&#10;struct (unnamed)&#10;Offset: +0x0040 (64 B)&#10;Canonical: struct cam_doneq::(unnamed)" data-bind="field:sys/cam/cam_xpt.c:168:cam_doneq" data-bind-kind="use">cam_doneq</a><span class="p">))</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5423">
+        <a class="diff-ln" href="#S5423" aria-label="Link to line 5423" title="Link to line 5423">5423</a>
+        <div class="diff-code"><pre class="line-code"><code>			<a class="ref sym-ref" href="cam_xpt.c.p10.html#L5415" data-pop="variable queue&#10;sys/cam/cam_xpt.c:5415&#10;struct cam_doneq *queue = arg;" data-bind="v5415:20:queue" data-bind-kind="use">queue</a><span class="o">-&gt;</span><a class="ref sym-ref" href="cam_xpt.c.html#L169" data-pop="field cam_doneq_sleep (struct cam_doneq)&#10;sys/cam/cam_xpt.c:169&#10;int&#10;Offset: +0x0050 (80 B)" data-bind="field:sys/cam/cam_xpt.c:169:cam_doneq_sleep" data-bind-kind="use">cam_doneq_sleep</a> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5424">
+        <a class="diff-ln" href="#S5424" aria-label="Link to line 5424" title="Link to line 5424">5424</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="../sys/systm.h.html#L465" data-pop="macro msleep&#10;sys/sys/systm.h:465&#10;#define msleep(chan, mtx, pri, wmesg, timo) \">msleep</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5415" data-pop="variable queue&#10;sys/cam/cam_xpt.c:5415&#10;struct cam_doneq *queue = arg;" data-bind="v5415:20:queue" data-bind-kind="use">queue</a><span class="o">-&gt;</span><a class="ref sym-ref" href="cam_xpt.c.html#L168" data-pop="field cam_doneq (struct cam_doneq)&#10;sys/cam/cam_xpt.c:168&#10;struct (unnamed)&#10;Offset: +0x0040 (64 B)&#10;Canonical: struct cam_doneq::(unnamed)" data-bind="field:sys/cam/cam_xpt.c:168:cam_doneq" data-bind-kind="use">cam_doneq</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5415" data-pop="variable queue&#10;sys/cam/cam_xpt.c:5415&#10;struct cam_doneq *queue = arg;" data-bind="v5415:20:queue" data-bind-kind="use">queue</a><span class="o">-&gt;</span><a class="ref sym-ref" href="cam_xpt.c.html#L167" data-pop="field cam_doneq_mtx (struct cam_doneq)&#10;sys/cam/cam_xpt.c:167&#10;struct mtx_padalign&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/cam_xpt.c:167:cam_doneq_mtx" data-bind-kind="use">cam_doneq_mtx</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S5425">
+        <a class="diff-ln" href="#S5425" aria-label="Link to line 5425" title="Link to line 5425">5425</a>
+        <div class="diff-code"><pre class="line-code"><code>			    <a class="ref sym-ref" href="../sys/priority.h.html#L116" data-pop="macro PRIBIO&#10;sys/sys/priority.h:116&#10;#define PRIBIO (PRI_MIN_KERN + 3)">PRIBIO</a><span class="p">,</span> <span class="s">"-"</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5426">
+        <a class="diff-ln" href="#S5426" aria-label="Link to line 5426" title="Link to line 5426">5426</a>
+        <div class="diff-code"><pre class="line-code"><code>			<a class="ref sym-ref" href="cam_xpt.c.p10.html#L5415" data-pop="variable queue&#10;sys/cam/cam_xpt.c:5415&#10;struct cam_doneq *queue = arg;" data-bind="v5415:20:queue" data-bind-kind="use">queue</a><span class="o">-&gt;</span><a class="ref sym-ref" href="cam_xpt.c.html#L169" data-pop="field cam_doneq_sleep (struct cam_doneq)&#10;sys/cam/cam_xpt.c:169&#10;int&#10;Offset: +0x0050 (80 B)" data-bind="field:sys/cam/cam_xpt.c:169:cam_doneq_sleep" data-bind-kind="use">cam_doneq_sleep</a> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5427">
+        <a class="diff-ln" href="#S5427" aria-label="Link to line 5427" title="Link to line 5427">5427</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5428">
+        <a class="diff-ln" href="#S5428" aria-label="Link to line 5428" title="Link to line 5428">5428</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../sys/queue.h.html#L444" data-pop="macro STAILQ_CONCAT&#10;sys/sys/queue.h:444&#10;#define STAILQ_CONCAT(head1, head2) do { \">STAILQ_CONCAT</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5417" data-pop="variable doneq&#10;sys/cam/cam_xpt.c:5417&#10;STAILQ_HEAD(, ccb_hdr) doneq;" data-bind="v5417:25:doneq" data-bind-kind="use">doneq</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5415" data-pop="variable queue&#10;sys/cam/cam_xpt.c:5415&#10;struct cam_doneq *queue = arg;" data-bind="v5415:20:queue" data-bind-kind="use">queue</a><span class="o">-&gt;</span><a class="ref sym-ref" href="cam_xpt.c.html#L168" data-pop="field cam_doneq (struct cam_doneq)&#10;sys/cam/cam_xpt.c:168&#10;struct (unnamed)&#10;Offset: +0x0040 (64 B)&#10;Canonical: struct cam_doneq::(unnamed)" data-bind="field:sys/cam/cam_xpt.c:168:cam_doneq" data-bind-kind="use">cam_doneq</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5429">
+        <a class="diff-ln" href="#S5429" aria-label="Link to line 5429" title="Link to line 5429">5429</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../sys/mutex.h.html#L390" data-pop="macro mtx_unlock&#10;sys/sys/mutex.h:390&#10;#define mtx_unlock(m) mtx_unlock_flags((m), 0)">mtx_unlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5415" data-pop="variable queue&#10;sys/cam/cam_xpt.c:5415&#10;struct cam_doneq *queue = arg;" data-bind="v5415:20:queue" data-bind-kind="use">queue</a><span class="o">-&gt;</span><a class="ref sym-ref" href="cam_xpt.c.html#L167" data-pop="field cam_doneq_mtx (struct cam_doneq)&#10;sys/cam/cam_xpt.c:167&#10;struct mtx_padalign&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/cam_xpt.c:167:cam_doneq_mtx" data-bind-kind="use">cam_doneq_mtx</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5430">
+        <a class="diff-ln" href="#S5430" aria-label="Link to line 5430" title="Link to line 5430">5430</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5431">
+        <a class="diff-ln" href="#S5431" aria-label="Link to line 5431" title="Link to line 5431">5431</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../sys/proc.h.html#L1073" data-pop="macro THREAD_NO_SLEEPING&#10;sys/sys/proc.h:1073&#10;#define THREAD_NO_SLEEPING() do { \">THREAD_NO_SLEEPING</a></span><span class="p">();</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5432">
+        <a class="diff-ln" href="#S5432" aria-label="Link to line 5432" title="Link to line 5432">5432</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">while</span> <span class="p">((</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5416" data-pop="variable ccb_h&#10;sys/cam/cam_xpt.c:5416&#10;struct ccb_hdr *ccb_h;" data-bind="v5416:18:ccb_h" data-bind-kind="use">ccb_h</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../sys/queue.h.html#L461" data-pop="macro STAILQ_FIRST&#10;sys/sys/queue.h:461&#10;#define STAILQ_FIRST(head) ((head)-&gt;stqh_first)">STAILQ_FIRST</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5417" data-pop="variable doneq&#10;sys/cam/cam_xpt.c:5417&#10;STAILQ_HEAD(, ccb_hdr) doneq;" data-bind="v5417:25:doneq" data-bind-kind="use">doneq</a><span class="p">))</span> <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5433">
+        <a class="diff-ln" href="#S5433" aria-label="Link to line 5433" title="Link to line 5433">5433</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="../sys/queue.h.html#L535" data-pop="macro STAILQ_REMOVE_HEAD&#10;sys/sys/queue.h:535&#10;#define STAILQ_REMOVE_HEAD(head, field) do { \">STAILQ_REMOVE_HEAD</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5417" data-pop="variable doneq&#10;sys/cam/cam_xpt.c:5417&#10;STAILQ_HEAD(, ccb_hdr) doneq;" data-bind="v5417:25:doneq" data-bind-kind="use">doneq</a><span class="p">,</span> <a class="ref sym-ref" href="cam_ccb.h.html#L351" data-pop="field sim_links (struct ccb_hdr)&#10;sys/cam/cam_ccb.h:351&#10;camq_entry&#10;Offset: +0x0020 (32 B)" data-bind="field:sys/cam/cam_ccb.h:351:sim_links" data-bind-kind="use">sim_links</a><span class="p">.</span><a class="ref sym-ref" href="cam_ccb.h.html#L323" data-pop="field stqe (camq_entry)&#10;sys/cam/cam_ccb.h:323&#10;struct (unnamed)&#10;Offset: +0x0000 (0 B)&#10;Canonical: struct camq_entry::(unnamed)" data-bind="field:sys/cam/cam_ccb.h:323:stqe" data-bind-kind="use">stqe</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5434">
+        <a class="diff-ln" href="#S5434" aria-label="Link to line 5434" title="Link to line 5434">5434</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="cam_xpt.c.p9.html#fn-5258" data-pop="function xpt_done_process&#10;sys/cam/cam_xpt.c:5258&#10;static void xpt_done_process(struct ccb_hdr *ccb_h)">xpt_done_process</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5416" data-pop="variable ccb_h&#10;sys/cam/cam_xpt.c:5416&#10;struct ccb_hdr *ccb_h;" data-bind="v5416:18:ccb_h" data-bind-kind="use">ccb_h</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5435">
+        <a class="diff-ln" href="#S5435" aria-label="Link to line 5435" title="Link to line 5435">5435</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5436">
+        <a class="diff-ln" href="#S5436" aria-label="Link to line 5436" title="Link to line 5436">5436</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../sys/proc.h.html#L1078" data-pop="macro THREAD_SLEEPING_OK&#10;sys/sys/proc.h:1078&#10;#define THREAD_SLEEPING_OK() do { \">THREAD_SLEEPING_OK</a></span><span class="p">();</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5437">
+        <a class="diff-ln" href="#S5437" aria-label="Link to line 5437" title="Link to line 5437">5437</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5438">
+        <a class="diff-ln" href="#S5438" aria-label="Link to line 5438" title="Link to line 5438">5438</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../sys/_mutex.h.html#L63" data-pop="field mtx_lock (struct mtx_padalign)&#10;sys/sys/_mutex.h:63&#10;volatile __uintptr_t&#10;Offset: +0x0018 (24 B)&#10;Canonical: volatile unsigned long" data-bind="field:sys/sys/_mutex.h:63:mtx_lock" data-bind-kind="use">mtx_lock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5415" data-pop="variable queue&#10;sys/cam/cam_xpt.c:5415&#10;struct cam_doneq *queue = arg;" data-bind="v5415:20:queue" data-bind-kind="use">queue</a><span class="o">-&gt;</span><a class="ref sym-ref" href="cam_xpt.c.html#L167" data-pop="field cam_doneq_mtx (struct cam_doneq)&#10;sys/cam/cam_xpt.c:167&#10;struct mtx_padalign&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/cam_xpt.c:167:cam_doneq_mtx" data-bind-kind="use">cam_doneq_mtx</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5439">
+        <a class="diff-ln" href="#S5439" aria-label="Link to line 5439" title="Link to line 5439">5439</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5440">
+        <a class="diff-ln" href="#S5440" aria-label="Link to line 5440" title="Link to line 5440">5440</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5441">
+        <a class="diff-ln" href="#S5441" aria-label="Link to line 5441" title="Link to line 5441">5441</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S5442">
+        <a class="diff-ln" href="#S5442" aria-label="Link to line 5442" title="Link to line 5442">5442</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Drain every completion queue from the current context. Used by <a class="ref sym-ref" href="cam_xpt.c.p6.html#fn-3084" title="xpt_sim_poll" data-pop="function xpt_sim_poll&#10;sys/cam/cam_xpt.c:3084&#10;void xpt_sim_poll(struct cam_sim *sim)">xpt_sim_poll</a>() when the scheduler is stopped and the normal doneq threads cannot run, for example while dumping to a crash dump device.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S5443">
+        <a class="diff-ln" href="#S5443" aria-label="Link to line 5443" title="Link to line 5443">5443</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="cam_xpt.c.p10.html#fn-5443">camisr_runqueue</a></span><span class="p">(</span><span class="kt">void</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5444">
+        <a class="diff-ln" href="#S5444" aria-label="Link to line 5444" title="Link to line 5444">5444</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5445">
+        <a class="diff-ln" href="#S5445" aria-label="Link to line 5445" title="Link to line 5445">5445</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span>	<a class="ref sym-ref" href="cam_ccb.h.html#L348" data-pop="struct ccb_hdr&#10;sys/cam/cam_ccb.h:348&#10;struct ccb_hdr { ... }">ccb_hdr</a> <span class="o">*</span><span class="bind-def" data-bind="v5445:18:ccb_h" data-bind-kind="def">ccb_h</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5446">
+        <a class="diff-ln" href="#S5446" aria-label="Link to line 5446" title="Link to line 5446">5446</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="cam_xpt.c.html#L166" data-pop="struct cam_doneq&#10;sys/cam/cam_xpt.c:166&#10;struct cam_doneq { ... }&#10;Layout: sizeof 56 B, align 8, 3 fields">cam_doneq</a> <span class="o">*</span><span class="bind-def" data-bind="v5446:20:queue" data-bind-kind="def">queue</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5447">
+        <a class="diff-ln" href="#S5447" aria-label="Link to line 5447" title="Link to line 5447">5447</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">int</span> <span class="bind-def" data-bind="v5447:6:i" data-bind-kind="def">i</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5448">
+        <a class="diff-ln" href="#S5448" aria-label="Link to line 5448" title="Link to line 5448">5448</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5449">
+        <a class="diff-ln" href="#S5449" aria-label="Link to line 5449" title="Link to line 5449">5449</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Process global queues. */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5450">
+        <a class="diff-ln" href="#S5450" aria-label="Link to line 5450" title="Link to line 5450">5450</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">for</span> <span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5447" data-pop="variable i&#10;sys/cam/cam_xpt.c:5447&#10;int i;" data-bind="v5447:6:i" data-bind-kind="use">i</a> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <a class="ref sym-ref" href="cam_xpt.c.p10.html#L5447" data-pop="variable i&#10;sys/cam/cam_xpt.c:5447&#10;int i;" data-bind="v5447:6:i" data-bind-kind="use">i</a> <span class="o">&lt;</span> cam_num_doneqs<span class="p">;</span> <a class="ref sym-ref" href="cam_xpt.c.p10.html#L5447" data-pop="variable i&#10;sys/cam/cam_xpt.c:5447&#10;int i;" data-bind="v5447:6:i" data-bind-kind="use">i</a><span class="o">++</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5451">
+        <a class="diff-ln" href="#S5451" aria-label="Link to line 5451" title="Link to line 5451">5451</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="cam_xpt.c.p10.html#L5446" data-pop="variable queue&#10;sys/cam/cam_xpt.c:5446&#10;struct cam_doneq *queue;" data-bind="v5446:20:queue" data-bind-kind="use">queue</a> <span class="o">=</span> <span class="o">&amp;</span><a class="ref sym-ref" href="cam_xpt.c.html#L172" data-pop="variable cam_doneqs&#10;sys/cam/cam_xpt.c:172&#10;static struct cam_doneq cam_doneqs[MAXCPU];" data-bind="v172:25:cam_doneqs" data-bind-kind="use">cam_doneqs</a><span class="p">[</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5447" data-pop="variable i&#10;sys/cam/cam_xpt.c:5447&#10;int i;" data-bind="v5447:6:i" data-bind-kind="use">i</a><span class="p">];</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5452">
+        <a class="diff-ln" href="#S5452" aria-label="Link to line 5452" title="Link to line 5452">5452</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../sys/_mutex.h.html#L63" data-pop="field mtx_lock (struct mtx_padalign)&#10;sys/sys/_mutex.h:63&#10;volatile __uintptr_t&#10;Offset: +0x0018 (24 B)&#10;Canonical: volatile unsigned long" data-bind="field:sys/sys/_mutex.h:63:mtx_lock" data-bind-kind="use">mtx_lock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5446" data-pop="variable queue&#10;sys/cam/cam_xpt.c:5446&#10;struct cam_doneq *queue;" data-bind="v5446:20:queue" data-bind-kind="use">queue</a><span class="o">-&gt;</span><a class="ref sym-ref" href="cam_xpt.c.html#L167" data-pop="field cam_doneq_mtx (struct cam_doneq)&#10;sys/cam/cam_xpt.c:167&#10;struct mtx_padalign&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/cam_xpt.c:167:cam_doneq_mtx" data-bind-kind="use">cam_doneq_mtx</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5453">
+        <a class="diff-ln" href="#S5453" aria-label="Link to line 5453" title="Link to line 5453">5453</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">while</span> <span class="p">((</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5445" data-pop="variable ccb_h&#10;sys/cam/cam_xpt.c:5445&#10;struct ccb_hdr *ccb_h;" data-bind="v5445:18:ccb_h" data-bind-kind="use">ccb_h</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../sys/queue.h.html#L461" data-pop="macro STAILQ_FIRST&#10;sys/sys/queue.h:461&#10;#define STAILQ_FIRST(head) ((head)-&gt;stqh_first)">STAILQ_FIRST</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5446" data-pop="variable queue&#10;sys/cam/cam_xpt.c:5446&#10;struct cam_doneq *queue;" data-bind="v5446:20:queue" data-bind-kind="use">queue</a><span class="o">-&gt;</span><a class="ref sym-ref" href="cam_xpt.c.html#L168" data-pop="field cam_doneq (struct cam_doneq)&#10;sys/cam/cam_xpt.c:168&#10;struct (unnamed)&#10;Offset: +0x0040 (64 B)&#10;Canonical: struct cam_doneq::(unnamed)" data-bind="field:sys/cam/cam_xpt.c:168:cam_doneq" data-bind-kind="use">cam_doneq</a><span class="p">))</span> <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5454">
+        <a class="diff-ln" href="#S5454" aria-label="Link to line 5454" title="Link to line 5454">5454</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="../sys/queue.h.html#L535" data-pop="macro STAILQ_REMOVE_HEAD&#10;sys/sys/queue.h:535&#10;#define STAILQ_REMOVE_HEAD(head, field) do { \">STAILQ_REMOVE_HEAD</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5446" data-pop="variable queue&#10;sys/cam/cam_xpt.c:5446&#10;struct cam_doneq *queue;" data-bind="v5446:20:queue" data-bind-kind="use">queue</a><span class="o">-&gt;</span><a class="ref sym-ref" href="cam_xpt.c.html#L168" data-pop="field cam_doneq (struct cam_doneq)&#10;sys/cam/cam_xpt.c:168&#10;struct (unnamed)&#10;Offset: +0x0040 (64 B)&#10;Canonical: struct cam_doneq::(unnamed)" data-bind="field:sys/cam/cam_xpt.c:168:cam_doneq" data-bind-kind="use">cam_doneq</a><span class="p">,</span> <a class="ref sym-ref" href="cam_ccb.h.html#L351" data-pop="field sim_links (struct ccb_hdr)&#10;sys/cam/cam_ccb.h:351&#10;camq_entry&#10;Offset: +0x0020 (32 B)" data-bind="field:sys/cam/cam_ccb.h:351:sim_links" data-bind-kind="use">sim_links</a><span class="p">.</span><a class="ref sym-ref" href="cam_ccb.h.html#L323" data-pop="field stqe (camq_entry)&#10;sys/cam/cam_ccb.h:323&#10;struct (unnamed)&#10;Offset: +0x0000 (0 B)&#10;Canonical: struct camq_entry::(unnamed)" data-bind="field:sys/cam/cam_ccb.h:323:stqe" data-bind-kind="use">stqe</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5455">
+        <a class="diff-ln" href="#S5455" aria-label="Link to line 5455" title="Link to line 5455">5455</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="../sys/mutex.h.html#L390" data-pop="macro mtx_unlock&#10;sys/sys/mutex.h:390&#10;#define mtx_unlock(m) mtx_unlock_flags((m), 0)">mtx_unlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5446" data-pop="variable queue&#10;sys/cam/cam_xpt.c:5446&#10;struct cam_doneq *queue;" data-bind="v5446:20:queue" data-bind-kind="use">queue</a><span class="o">-&gt;</span><a class="ref sym-ref" href="cam_xpt.c.html#L167" data-pop="field cam_doneq_mtx (struct cam_doneq)&#10;sys/cam/cam_xpt.c:167&#10;struct mtx_padalign&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/cam_xpt.c:167:cam_doneq_mtx" data-bind-kind="use">cam_doneq_mtx</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5456">
+        <a class="diff-ln" href="#S5456" aria-label="Link to line 5456" title="Link to line 5456">5456</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="cam_xpt.c.p9.html#fn-5258" data-pop="function xpt_done_process&#10;sys/cam/cam_xpt.c:5258&#10;static void xpt_done_process(struct ccb_hdr *ccb_h)">xpt_done_process</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5445" data-pop="variable ccb_h&#10;sys/cam/cam_xpt.c:5445&#10;struct ccb_hdr *ccb_h;" data-bind="v5445:18:ccb_h" data-bind-kind="use">ccb_h</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5457">
+        <a class="diff-ln" href="#S5457" aria-label="Link to line 5457" title="Link to line 5457">5457</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="../sys/_mutex.h.html#L63" data-pop="field mtx_lock (struct mtx_padalign)&#10;sys/sys/_mutex.h:63&#10;volatile __uintptr_t&#10;Offset: +0x0018 (24 B)&#10;Canonical: volatile unsigned long" data-bind="field:sys/sys/_mutex.h:63:mtx_lock" data-bind-kind="use">mtx_lock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5446" data-pop="variable queue&#10;sys/cam/cam_xpt.c:5446&#10;struct cam_doneq *queue;" data-bind="v5446:20:queue" data-bind-kind="use">queue</a><span class="o">-&gt;</span><a class="ref sym-ref" href="cam_xpt.c.html#L167" data-pop="field cam_doneq_mtx (struct cam_doneq)&#10;sys/cam/cam_xpt.c:167&#10;struct mtx_padalign&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/cam_xpt.c:167:cam_doneq_mtx" data-bind-kind="use">cam_doneq_mtx</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5458">
+        <a class="diff-ln" href="#S5458" aria-label="Link to line 5458" title="Link to line 5458">5458</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5459">
+        <a class="diff-ln" href="#S5459" aria-label="Link to line 5459" title="Link to line 5459">5459</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../sys/mutex.h.html#L390" data-pop="macro mtx_unlock&#10;sys/sys/mutex.h:390&#10;#define mtx_unlock(m) mtx_unlock_flags((m), 0)">mtx_unlock</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5446" data-pop="variable queue&#10;sys/cam/cam_xpt.c:5446&#10;struct cam_doneq *queue;" data-bind="v5446:20:queue" data-bind-kind="use">queue</a><span class="o">-&gt;</span><a class="ref sym-ref" href="cam_xpt.c.html#L167" data-pop="field cam_doneq_mtx (struct cam_doneq)&#10;sys/cam/cam_xpt.c:167&#10;struct mtx_padalign&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/cam/cam_xpt.c:167:cam_doneq_mtx" data-bind-kind="use">cam_doneq_mtx</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5460">
+        <a class="diff-ln" href="#S5460" aria-label="Link to line 5460" title="Link to line 5460">5460</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5461">
+        <a class="diff-ln" href="#S5461" aria-label="Link to line 5461" title="Link to line 5461">5461</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5462">
+        <a class="diff-ln" href="#S5462" aria-label="Link to line 5462" title="Link to line 5462">5462</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5463">
+        <a class="diff-ln" href="#S5463" aria-label="Link to line 5463" title="Link to line 5463">5463</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/**</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5464">
+        <a class="diff-ln" href="#S5464" aria-label="Link to line 5464" title="Link to line 5464">5464</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * @brief Return the <a class="ref sym-ref" href="../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> associated with the path</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5465">
+        <a class="diff-ln" href="#S5465" aria-label="Link to line 5465" title="Link to line 5465">5465</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5466">
+        <a class="diff-ln" href="#S5466" aria-label="Link to line 5466" title="Link to line 5466">5466</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * When a SIM is created, it registers a bus with a NEWBUS <a class="ref sym-ref" href="../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a>. This is</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5467">
+        <a class="diff-ln" href="#S5467" aria-label="Link to line 5467" title="Link to line 5467">5467</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * stored in the internal <a class="ref sym-ref" href="cam_xpt_internal.h.html#L181" title="cam_eb" data-pop="struct cam_eb&#10;sys/cam/cam_xpt_internal.h:181&#10;struct cam_eb { ... }">cam_eb</a> bus structure. There is no guarnatee any given</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5468">
+        <a class="diff-ln" href="#S5468" aria-label="Link to line 5468" title="Link to line 5468">5468</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * path will have a @c <a class="ref sym-ref" href="../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> associated with it (it's legal to call @c</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5469">
+        <a class="diff-ln" href="#S5469" aria-label="Link to line 5469" title="Link to line 5469">5469</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * <a class="ref sym-ref" href="cam_xpt.c.p7.html#fn-3881" title="xpt_bus_register" data-pop="function xpt_bus_register&#10;sys/cam/cam_xpt.c:3881&#10;int xpt_bus_register(struct cam_sim *sim, device_t parent, uint32_t bus)">xpt_bus_register</a> with a @c NULL @c <a class="ref sym-ref" href="../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a>.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5470">
+        <a class="diff-ln" href="#S5470" aria-label="Link to line 5470" title="Link to line 5470">5470</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5471">
+        <a class="diff-ln" href="#S5471" aria-label="Link to line 5471" title="Link to line 5471">5471</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * @param path		Path to return the <a class="ref sym-ref" href="../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> for.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5472">
+        <a class="diff-ln" href="#S5472" aria-label="Link to line 5472" title="Link to line 5472">5472</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S5473">
+        <a class="diff-ln" href="#S5473" aria-label="Link to line 5473" title="Link to line 5473">5473</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt"><a class="ref sym-ref" href="../sys/types.h.html#L274" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a></span></code></pre></div>
+        <div class="diff-ann"><p>Return the newbus <a class="ref sym-ref" href="../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> that the SIM was registered against, or NULL when <a class="ref sym-ref" href="cam_xpt.c.p7.html#fn-3881" title="xpt_bus_register" data-pop="function xpt_bus_register&#10;sys/cam/cam_xpt.c:3881&#10;int xpt_bus_register(struct cam_sim *sim, device_t parent, uint32_t bus)">xpt_bus_register</a>() was called without one. SIM drivers use this to reach their parent device from a CAM path.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S5474">
+        <a class="diff-ln" href="#S5474" aria-label="Link to line 5474" title="Link to line 5474">5474</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="cam_xpt.c.p10.html#fn-5474">xpt_path_sim_device</a></span><span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <a class="ref sym-ref" href="cam_xpt_internal.h.html#L196" data-pop="struct cam_path&#10;sys/cam/cam_xpt_internal.h:196&#10;struct cam_path { ... }&#10;Layout: sizeof 32 B, align 8, 4 fields">cam_path</a> <span class="o">*</span><span class="bind-def" data-bind="v5474:44:path" data-bind-kind="def">path</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>Return the newbus <a class="ref sym-ref" href="../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> that the SIM bus was registered with, stored in <a class="ref sym-ref" href="cam_xpt_internal.h.html#L181" title="cam_eb" data-pop="struct cam_eb&#10;sys/cam/cam_xpt_internal.h:181&#10;struct cam_eb { ... }">cam_eb</a>.parent_dev by <a class="ref sym-ref" href="cam_xpt.c.p7.html#fn-3881" title="xpt_bus_register" data-pop="function xpt_bus_register&#10;sys/cam/cam_xpt.c:3881&#10;int xpt_bus_register(struct cam_sim *sim, device_t parent, uint32_t bus)">xpt_bus_register</a>(). It may be NULL: passing a NULL <a class="ref sym-ref" href="../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> to <a class="ref sym-ref" href="cam_xpt.c.p7.html#fn-3881" title="xpt_bus_register" data-pop="function xpt_bus_register&#10;sys/cam/cam_xpt.c:3881&#10;int xpt_bus_register(struct cam_sim *sim, device_t parent, uint32_t bus)">xpt_bus_register</a>() is legal, so callers must be prepared for that. Drivers use it to reach the parent device for resource or sysctl access.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S5475">
+        <a class="diff-ln" href="#S5475" aria-label="Link to line 5475" title="Link to line 5475">5475</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5476">
+        <a class="diff-ln" href="#S5476" aria-label="Link to line 5476" title="Link to line 5476">5476</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5474" data-pop="variable path&#10;sys/cam/cam_xpt.c:5474&#10;const struct cam_path *path" data-bind="v5474:44:path" data-bind-kind="use">path</a><span class="o">-&gt;</span><a class="ref sym-ref" href="cam_xpt_internal.h.html#L198" data-pop="field bus (struct cam_path)&#10;sys/cam/cam_xpt_internal.h:198&#10;struct cam_eb *&#10;Offset: +0x0008 (8 B)" data-bind="field:sys/cam/cam_xpt_internal.h:198:bus" data-bind-kind="use">bus</a><span class="o">-&gt;</span><a class="ref sym-ref" href="cam_xpt_internal.h.html#L191" data-pop="field parent_dev (struct cam_eb)&#10;sys/cam/cam_xpt_internal.h:191&#10;device_t&#10;Offset: +0x0050 (80 B)&#10;Canonical: struct _device *" data-bind="field:sys/cam/cam_xpt_internal.h:191:parent_dev" data-bind-kind="use">parent_dev</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5477">
+        <a class="diff-ln" href="#S5477" aria-label="Link to line 5477" title="Link to line 5477">5477</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5478">
+        <a class="diff-ln" href="#S5478" aria-label="Link to line 5478" title="Link to line 5478">5478</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S5479">
+        <a class="diff-ln" href="#S5479" aria-label="Link to line 5479" title="Link to line 5479">5479</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">struct</span> kv </code></pre></div>
+        <div class="diff-ann"><p>Simple key/value pair used to build the CCB function-code name table below.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S5480">
+        <a class="diff-ln" href="#S5480" aria-label="Link to line 5480" title="Link to line 5480">5480</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5481">
+        <a class="diff-ln" href="#S5481" aria-label="Link to line 5481" title="Link to line 5481">5481</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">uint32_t</span> <span class="bind-def" data-bind="field:sys/cam/cam_xpt.c:5481:v" data-bind-kind="def">v</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5482">
+        <a class="diff-ln" href="#S5482" aria-label="Link to line 5482" title="Link to line 5482">5482</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="field:sys/cam/cam_xpt.c:5482:name" data-bind-kind="def">name</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5483">
+        <a class="diff-ln" href="#S5483" aria-label="Link to line 5483" title="Link to line 5483">5483</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">};</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5484">
+        <a class="diff-ln" href="#S5484" aria-label="Link to line 5484" title="Link to line 5484">5484</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S5485">
+        <a class="diff-ln" href="#S5485" aria-label="Link to line 5485" title="Link to line 5485">5485</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="k">struct</span> <a class="ref sym-ref" href="cam_xpt.c.p10.html#L5479" data-pop="struct kv&#10;sys/cam/cam_xpt.c:5479&#10;struct kv { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">kv</a> <span class="bind-def" data-bind="v5485:18:map" data-bind-kind="def">map</span><span class="p">[]</span> <span class="o">=</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>Table mapping XPT function codes to their names for debug output. The zero terminator marks the end of the table.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S5486">
+        <a class="diff-ln" href="#S5486" aria-label="Link to line 5486" title="Link to line 5486">5486</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L136" data-pop="enum constant XPT_NOOP&#10;sys/cam/cam_ccb.h:136&#10;int = 0" data-bind="const:sys/cam/cam_ccb.h:136:XPT_NOOP" data-bind-kind="use">XPT_NOOP</a><span class="p">,</span> <span class="s">"XPT_NOOP"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5487">
+        <a class="diff-ln" href="#S5487" aria-label="Link to line 5487" title="Link to line 5487">5487</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L138" data-pop="enum constant XPT_SCSI_IO&#10;sys/cam/cam_ccb.h:138&#10;int = 2305 (0x901)" data-bind="const:sys/cam/cam_ccb.h:138:XPT_SCSI_IO" data-bind-kind="use">XPT_SCSI_IO</a><span class="p">,</span> <span class="s">"XPT_SCSI_IO"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5488">
+        <a class="diff-ln" href="#S5488" aria-label="Link to line 5488" title="Link to line 5488">5488</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L140" data-pop="enum constant XPT_GDEV_TYPE&#10;sys/cam/cam_ccb.h:140&#10;int = 2 (0x2)" data-bind="const:sys/cam/cam_ccb.h:140:XPT_GDEV_TYPE" data-bind-kind="use">XPT_GDEV_TYPE</a><span class="p">,</span> <span class="s">"XPT_GDEV_TYPE"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5489">
+        <a class="diff-ln" href="#S5489" aria-label="Link to line 5489" title="Link to line 5489">5489</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L142" data-pop="enum constant XPT_GDEVLIST&#10;sys/cam/cam_ccb.h:142&#10;int = 3 (0x3)" data-bind="const:sys/cam/cam_ccb.h:142:XPT_GDEVLIST" data-bind-kind="use">XPT_GDEVLIST</a><span class="p">,</span> <span class="s">"XPT_GDEVLIST"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5490">
+        <a class="diff-ln" href="#S5490" aria-label="Link to line 5490" title="Link to line 5490">5490</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L144" data-pop="enum constant XPT_PATH_INQ&#10;sys/cam/cam_ccb.h:144&#10;int = 4 (0x4)" data-bind="const:sys/cam/cam_ccb.h:144:XPT_PATH_INQ" data-bind-kind="use">XPT_PATH_INQ</a><span class="p">,</span> <span class="s">"XPT_PATH_INQ"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5491">
+        <a class="diff-ln" href="#S5491" aria-label="Link to line 5491" title="Link to line 5491">5491</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L146" data-pop="enum constant XPT_REL_SIMQ&#10;sys/cam/cam_ccb.h:146&#10;int = 5 (0x5)" data-bind="const:sys/cam/cam_ccb.h:146:XPT_REL_SIMQ" data-bind-kind="use">XPT_REL_SIMQ</a><span class="p">,</span> <span class="s">"XPT_REL_SIMQ"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5492">
+        <a class="diff-ln" href="#S5492" aria-label="Link to line 5492" title="Link to line 5492">5492</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L148" data-pop="enum constant XPT_SASYNC_CB&#10;sys/cam/cam_ccb.h:148&#10;int = 6 (0x6)" data-bind="const:sys/cam/cam_ccb.h:148:XPT_SASYNC_CB" data-bind-kind="use">XPT_SASYNC_CB</a><span class="p">,</span> <span class="s">"XPT_SASYNC_CB"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5493">
+        <a class="diff-ln" href="#S5493" aria-label="Link to line 5493" title="Link to line 5493">5493</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L150" data-pop="enum constant XPT_SDEV_TYPE&#10;sys/cam/cam_ccb.h:150&#10;int = 7 (0x7)" data-bind="const:sys/cam/cam_ccb.h:150:XPT_SDEV_TYPE" data-bind-kind="use">XPT_SDEV_TYPE</a><span class="p">,</span> <span class="s">"XPT_SDEV_TYPE"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5494">
+        <a class="diff-ln" href="#S5494" aria-label="Link to line 5494" title="Link to line 5494">5494</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L152" data-pop="enum constant XPT_SCAN_BUS&#10;sys/cam/cam_ccb.h:152&#10;int = 1800 (0x708)" data-bind="const:sys/cam/cam_ccb.h:152:XPT_SCAN_BUS" data-bind-kind="use">XPT_SCAN_BUS</a><span class="p">,</span> <span class="s">"XPT_SCAN_BUS"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5495">
+        <a class="diff-ln" href="#S5495" aria-label="Link to line 5495" title="Link to line 5495">5495</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L155" data-pop="enum constant XPT_DEV_MATCH&#10;sys/cam/cam_ccb.h:155&#10;int = 1033 (0x409)" data-bind="const:sys/cam/cam_ccb.h:155:XPT_DEV_MATCH" data-bind-kind="use">XPT_DEV_MATCH</a><span class="p">,</span> <span class="s">"XPT_DEV_MATCH"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5496">
+        <a class="diff-ln" href="#S5496" aria-label="Link to line 5496" title="Link to line 5496">5496</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L157" data-pop="enum constant XPT_DEBUG&#10;sys/cam/cam_ccb.h:157&#10;int = 10 (0xa)" data-bind="const:sys/cam/cam_ccb.h:157:XPT_DEBUG" data-bind-kind="use">XPT_DEBUG</a><span class="p">,</span> <span class="s">"XPT_DEBUG"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5497">
+        <a class="diff-ln" href="#S5497" aria-label="Link to line 5497" title="Link to line 5497">5497</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L159" data-pop="enum constant XPT_PATH_STATS&#10;sys/cam/cam_ccb.h:159&#10;int = 11 (0xb)" data-bind="const:sys/cam/cam_ccb.h:159:XPT_PATH_STATS" data-bind-kind="use">XPT_PATH_STATS</a><span class="p">,</span> <span class="s">"XPT_PATH_STATS"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5498">
+        <a class="diff-ln" href="#S5498" aria-label="Link to line 5498" title="Link to line 5498">5498</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L161" data-pop="enum constant XPT_GDEV_STATS&#10;sys/cam/cam_ccb.h:161&#10;int = 12 (0xc)" data-bind="const:sys/cam/cam_ccb.h:161:XPT_GDEV_STATS" data-bind-kind="use">XPT_GDEV_STATS</a><span class="p">,</span> <span class="s">"XPT_GDEV_STATS"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5499">
+        <a class="diff-ln" href="#S5499" aria-label="Link to line 5499" title="Link to line 5499">5499</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L163" data-pop="enum constant XPT_DEV_ADVINFO&#10;sys/cam/cam_ccb.h:163&#10;int = 14 (0xe)" data-bind="const:sys/cam/cam_ccb.h:163:XPT_DEV_ADVINFO" data-bind-kind="use">XPT_DEV_ADVINFO</a><span class="p">,</span> <span class="s">"XPT_DEV_ADVINFO"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5500">
+        <a class="diff-ln" href="#S5500" aria-label="Link to line 5500" title="Link to line 5500">5500</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L165" data-pop="enum constant XPT_ASYNC&#10;sys/cam/cam_ccb.h:165&#10;int = 1807 (0x70f)" data-bind="const:sys/cam/cam_ccb.h:165:XPT_ASYNC" data-bind-kind="use">XPT_ASYNC</a><span class="p">,</span> <span class="s">"XPT_ASYNC"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5501">
+        <a class="diff-ln" href="#S5501" aria-label="Link to line 5501" title="Link to line 5501">5501</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L169" data-pop="enum constant XPT_ABORT&#10;sys/cam/cam_ccb.h:169&#10;int = 16 (0x10)" data-bind="const:sys/cam/cam_ccb.h:169:XPT_ABORT" data-bind-kind="use">XPT_ABORT</a><span class="p">,</span> <span class="s">"XPT_ABORT"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5502">
+        <a class="diff-ln" href="#S5502" aria-label="Link to line 5502" title="Link to line 5502">5502</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L171" data-pop="enum constant XPT_RESET_BUS&#10;sys/cam/cam_ccb.h:171&#10;int = 1041 (0x411)" data-bind="const:sys/cam/cam_ccb.h:171:XPT_RESET_BUS" data-bind-kind="use">XPT_RESET_BUS</a><span class="p">,</span> <span class="s">"XPT_RESET_BUS"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5503">
+        <a class="diff-ln" href="#S5503" aria-label="Link to line 5503" title="Link to line 5503">5503</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L173" data-pop="enum constant XPT_RESET_DEV&#10;sys/cam/cam_ccb.h:173&#10;int = 2322 (0x912)" data-bind="const:sys/cam/cam_ccb.h:173:XPT_RESET_DEV" data-bind-kind="use">XPT_RESET_DEV</a><span class="p">,</span> <span class="s">"XPT_RESET_DEV"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5504">
+        <a class="diff-ln" href="#S5504" aria-label="Link to line 5504" title="Link to line 5504">5504</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L175" data-pop="enum constant XPT_TERM_IO&#10;sys/cam/cam_ccb.h:175&#10;int = 19 (0x13)" data-bind="const:sys/cam/cam_ccb.h:175:XPT_TERM_IO" data-bind-kind="use">XPT_TERM_IO</a><span class="p">,</span> <span class="s">"XPT_TERM_IO"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5505">
+        <a class="diff-ln" href="#S5505" aria-label="Link to line 5505" title="Link to line 5505">5505</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L177" data-pop="enum constant XPT_SCAN_LUN&#10;sys/cam/cam_ccb.h:177&#10;int = 1812 (0x714)" data-bind="const:sys/cam/cam_ccb.h:177:XPT_SCAN_LUN" data-bind-kind="use">XPT_SCAN_LUN</a><span class="p">,</span> <span class="s">"XPT_SCAN_LUN"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5506">
+        <a class="diff-ln" href="#S5506" aria-label="Link to line 5506" title="Link to line 5506">5506</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L180" data-pop="enum constant XPT_GET_TRAN_SETTINGS&#10;sys/cam/cam_ccb.h:180&#10;int = 21 (0x15)" data-bind="const:sys/cam/cam_ccb.h:180:XPT_GET_TRAN_SETTINGS" data-bind-kind="use">XPT_GET_TRAN_SETTINGS</a><span class="p">,</span> <span class="s">"XPT_GET_TRAN_SETTINGS"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5507">
+        <a class="diff-ln" href="#S5507" aria-label="Link to line 5507" title="Link to line 5507">5507</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L185" data-pop="enum constant XPT_SET_TRAN_SETTINGS&#10;sys/cam/cam_ccb.h:185&#10;int = 22 (0x16)" data-bind="const:sys/cam/cam_ccb.h:185:XPT_SET_TRAN_SETTINGS" data-bind-kind="use">XPT_SET_TRAN_SETTINGS</a><span class="p">,</span> <span class="s">"XPT_SET_TRAN_SETTINGS"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5508">
+        <a class="diff-ln" href="#S5508" aria-label="Link to line 5508" title="Link to line 5508">5508</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L190" data-pop="enum constant XPT_CALC_GEOMETRY&#10;sys/cam/cam_ccb.h:190&#10;int = 23 (0x17)" data-bind="const:sys/cam/cam_ccb.h:190:XPT_CALC_GEOMETRY" data-bind-kind="use">XPT_CALC_GEOMETRY</a><span class="p">,</span> <span class="s">"XPT_CALC_GEOMETRY"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5509">
+        <a class="diff-ln" href="#S5509" aria-label="Link to line 5509" title="Link to line 5509">5509</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L196" data-pop="enum constant XPT_ATA_IO&#10;sys/cam/cam_ccb.h:196&#10;int = 2328 (0x918)" data-bind="const:sys/cam/cam_ccb.h:196:XPT_ATA_IO" data-bind-kind="use">XPT_ATA_IO</a><span class="p">,</span> <span class="s">"XPT_ATA_IO"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5510">
+        <a class="diff-ln" href="#S5510" aria-label="Link to line 5510" title="Link to line 5510">5510</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L206" data-pop="enum constant XPT_GET_SIM_KNOB&#10;sys/cam/cam_ccb.h:206&#10;int = 26 (0x1a)" data-bind="const:sys/cam/cam_ccb.h:206:XPT_GET_SIM_KNOB" data-bind-kind="use">XPT_GET_SIM_KNOB</a><span class="p">,</span> <span class="s">"XPT_GET_SIM_KNOB"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5511">
+        <a class="diff-ln" href="#S5511" aria-label="Link to line 5511" title="Link to line 5511">5511</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L201" data-pop="enum constant XPT_SET_SIM_KNOB&#10;sys/cam/cam_ccb.h:201&#10;int = 25 (0x19)" data-bind="const:sys/cam/cam_ccb.h:201:XPT_SET_SIM_KNOB" data-bind-kind="use">XPT_SET_SIM_KNOB</a><span class="p">,</span> <span class="s">"XPT_SET_SIM_KNOB"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5512">
+        <a class="diff-ln" href="#S5512" aria-label="Link to line 5512" title="Link to line 5512">5512</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L214" data-pop="enum constant XPT_NVME_IO&#10;sys/cam/cam_ccb.h:214&#10;int = 2332 (0x91c)" data-bind="const:sys/cam/cam_ccb.h:214:XPT_NVME_IO" data-bind-kind="use">XPT_NVME_IO</a><span class="p">,</span> <span class="s">"XPT_NVME_IO"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5513">
+        <a class="diff-ln" href="#S5513" aria-label="Link to line 5513" title="Link to line 5513">5513</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L217" data-pop="enum constant XPT_MMC_IO&#10;sys/cam/cam_ccb.h:217&#10;int = 2333 (0x91d)" data-bind="const:sys/cam/cam_ccb.h:217:XPT_MMC_IO" data-bind-kind="use">XPT_MMC_IO</a><span class="p">,</span> <span class="s">"XPT_MMC_IO"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5514">
+        <a class="diff-ln" href="#S5514" aria-label="Link to line 5514" title="Link to line 5514">5514</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L211" data-pop="enum constant XPT_SMP_IO&#10;sys/cam/cam_ccb.h:211&#10;int = 2331 (0x91b)" data-bind="const:sys/cam/cam_ccb.h:211:XPT_SMP_IO" data-bind-kind="use">XPT_SMP_IO</a><span class="p">,</span> <span class="s">"XPT_SMP_IO"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5515">
+        <a class="diff-ln" href="#S5515" aria-label="Link to line 5515" title="Link to line 5515">5515</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L220" data-pop="enum constant XPT_SCAN_TGT&#10;sys/cam/cam_ccb.h:220&#10;int = 1822 (0x71e)" data-bind="const:sys/cam/cam_ccb.h:220:XPT_SCAN_TGT" data-bind-kind="use">XPT_SCAN_TGT</a><span class="p">,</span> <span class="s">"XPT_SCAN_TGT"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5516">
+        <a class="diff-ln" href="#S5516" aria-label="Link to line 5516" title="Link to line 5516">5516</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L224" data-pop="enum constant XPT_NVME_ADMIN&#10;sys/cam/cam_ccb.h:224&#10;int = 2335 (0x91f)" data-bind="const:sys/cam/cam_ccb.h:224:XPT_NVME_ADMIN" data-bind-kind="use">XPT_NVME_ADMIN</a><span class="p">,</span> <span class="s">"XPT_NVME_ADMIN"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5517">
+        <a class="diff-ln" href="#S5517" aria-label="Link to line 5517" title="Link to line 5517">5517</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L228" data-pop="enum constant XPT_ENG_INQ&#10;sys/cam/cam_ccb.h:228&#10;int = 1056 (0x420)" data-bind="const:sys/cam/cam_ccb.h:228:XPT_ENG_INQ" data-bind-kind="use">XPT_ENG_INQ</a><span class="p">,</span> <span class="s">"XPT_ENG_INQ"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5518">
+        <a class="diff-ln" href="#S5518" aria-label="Link to line 5518" title="Link to line 5518">5518</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L230" data-pop="enum constant XPT_ENG_EXEC&#10;sys/cam/cam_ccb.h:230&#10;int = 2337 (0x921)" data-bind="const:sys/cam/cam_ccb.h:230:XPT_ENG_EXEC" data-bind-kind="use">XPT_ENG_EXEC</a><span class="p">,</span> <span class="s">"XPT_ENG_EXEC"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5519">
+        <a class="diff-ln" href="#S5519" aria-label="Link to line 5519" title="Link to line 5519">5519</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L234" data-pop="enum constant XPT_EN_LUN&#10;sys/cam/cam_ccb.h:234&#10;int = 48 (0x30)" data-bind="const:sys/cam/cam_ccb.h:234:XPT_EN_LUN" data-bind-kind="use">XPT_EN_LUN</a><span class="p">,</span> <span class="s">"XPT_EN_LUN"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5520">
+        <a class="diff-ln" href="#S5520" aria-label="Link to line 5520" title="Link to line 5520">5520</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L236" data-pop="enum constant XPT_TARGET_IO&#10;sys/cam/cam_ccb.h:236&#10;int = 2353 (0x931)" data-bind="const:sys/cam/cam_ccb.h:236:XPT_TARGET_IO" data-bind-kind="use">XPT_TARGET_IO</a><span class="p">,</span> <span class="s">"XPT_TARGET_IO"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5521">
+        <a class="diff-ln" href="#S5521" aria-label="Link to line 5521" title="Link to line 5521">5521</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L238" data-pop="enum constant XPT_ACCEPT_TARGET_IO&#10;sys/cam/cam_ccb.h:238&#10;int = 818 (0x332)" data-bind="const:sys/cam/cam_ccb.h:238:XPT_ACCEPT_TARGET_IO" data-bind-kind="use">XPT_ACCEPT_TARGET_IO</a><span class="p">,</span> <span class="s">"XPT_ACCEPT_TARGET_IO"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5522">
+        <a class="diff-ln" href="#S5522" aria-label="Link to line 5522" title="Link to line 5522">5522</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L240" data-pop="enum constant XPT_CONT_TARGET_IO&#10;sys/cam/cam_ccb.h:240&#10;int = 2355 (0x933)" data-bind="const:sys/cam/cam_ccb.h:240:XPT_CONT_TARGET_IO" data-bind-kind="use">XPT_CONT_TARGET_IO</a><span class="p">,</span> <span class="s">"XPT_CONT_TARGET_IO"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5523">
+        <a class="diff-ln" href="#S5523" aria-label="Link to line 5523" title="Link to line 5523">5523</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L242" data-pop="enum constant XPT_IMMED_NOTIFY&#10;sys/cam/cam_ccb.h:242&#10;int = 820 (0x334)" data-bind="const:sys/cam/cam_ccb.h:242:XPT_IMMED_NOTIFY" data-bind-kind="use">XPT_IMMED_NOTIFY</a><span class="p">,</span> <span class="s">"XPT_IMMED_NOTIFY"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5524">
+        <a class="diff-ln" href="#S5524" aria-label="Link to line 5524" title="Link to line 5524">5524</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L244" data-pop="enum constant XPT_NOTIFY_ACK&#10;sys/cam/cam_ccb.h:244&#10;int = 53 (0x35)" data-bind="const:sys/cam/cam_ccb.h:244:XPT_NOTIFY_ACK" data-bind-kind="use">XPT_NOTIFY_ACK</a><span class="p">,</span> <span class="s">"XPT_NOTIFY_ACK"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5525">
+        <a class="diff-ln" href="#S5525" aria-label="Link to line 5525" title="Link to line 5525">5525</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L246" data-pop="enum constant XPT_IMMEDIATE_NOTIFY&#10;sys/cam/cam_ccb.h:246&#10;int = 822 (0x336)" data-bind="const:sys/cam/cam_ccb.h:246:XPT_IMMEDIATE_NOTIFY" data-bind-kind="use">XPT_IMMEDIATE_NOTIFY</a><span class="p">,</span> <span class="s">"XPT_IMMEDIATE_NOTIFY"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5526">
+        <a class="diff-ln" href="#S5526" aria-label="Link to line 5526" title="Link to line 5526">5526</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <a class="ref sym-ref" href="cam_ccb.h.html#L248" data-pop="enum constant XPT_NOTIFY_ACKNOWLEDGE&#10;sys/cam/cam_ccb.h:248&#10;int = 823 (0x337)" data-bind="const:sys/cam/cam_ccb.h:248:XPT_NOTIFY_ACKNOWLEDGE" data-bind-kind="use">XPT_NOTIFY_ACKNOWLEDGE</a><span class="p">,</span> <span class="s">"XPT_NOTIFY_ACKNOWLEDGE"</span> <span class="p">},</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5527">
+        <a class="diff-ln" href="#S5527" aria-label="Link to line 5527" title="Link to line 5527">5527</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">{</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span> <span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5528">
+        <a class="diff-ln" href="#S5528" aria-label="Link to line 5528" title="Link to line 5528">5528</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">};</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5529">
+        <a class="diff-ln" href="#S5529" aria-label="Link to line 5529" title="Link to line 5529">5529</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S5530">
+        <a class="diff-ln" href="#S5530" aria-label="Link to line 5530" title="Link to line 5530">5530</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">const</span> <span class="kt">char</span> <span class="o">*</span></code></pre></div>
+        <div class="diff-ann"><p>Return the name of a CCB function code for debug messages. Unknown codes are formatted into a static buffer, which is inherently racy if two threads print at the same time; that is acceptable because this is only used for tracing.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S5531">
+        <a class="diff-ln" href="#S5531" aria-label="Link to line 5531" title="Link to line 5531">5531</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="cam_xpt.c.p10.html#fn-5531">xpt_action_name</a></span><span class="p">(</span><span class="kt">uint32_t</span> <span class="bind-def" data-bind="v5531:26:action" data-bind-kind="def">action</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5532">
+        <a class="diff-ln" href="#S5532" aria-label="Link to line 5532" title="Link to line 5532">5532</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5533">
+        <a class="diff-ln" href="#S5533" aria-label="Link to line 5533" title="Link to line 5533">5533</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">static</span> <span class="kt">char</span> <span class="bind-def" data-bind="v5533:14:buffer" data-bind-kind="def">buffer</span><span class="p">[</span><span class="mi">32</span><span class="p">];</span>	<span class="cm">/* Only for unknown messages -- racy */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5534">
+        <a class="diff-ln" href="#S5534" aria-label="Link to line 5534" title="Link to line 5534">5534</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="cam_xpt.c.p10.html#L5479" data-pop="struct kv&#10;sys/cam/cam_xpt.c:5479&#10;struct kv { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">kv</a> <span class="o">*</span><span class="bind-def" data-bind="v5534:13:walker" data-bind-kind="def">walker</span> <span class="o">=</span> <a class="ref sym-ref" href="cam_xpt.c.p10.html#L5485" data-pop="variable map&#10;sys/cam/cam_xpt.c:5485&#10;static struct kv map[] = { { XPT_NOOP, &#34;XPT_NOOP&#34; }, { XPT_SCSI_IO, &#34;XPT_SCSI_IO&#34; }, { XPT_GDEV_TYPE, &#34;XPT_GDEV_TYPE&#34; }, { XPT_GDEVLIST, &#34;XPT_GDEVLIST&#34; }, { XPT_PATH_INQ, &#34;XPT_PATH_INQ&#34; }, { XPT_REL_SIMQ, &#34;XPT_REL_SIMQ&#34; }, { XPT_SASYNC_C..." data-bind="v5485:18:map" data-bind-kind="use">map</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5535">
+        <a class="diff-ln" href="#S5535" aria-label="Link to line 5535" title="Link to line 5535">5535</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5536">
+        <a class="diff-ln" href="#S5536" aria-label="Link to line 5536" title="Link to line 5536">5536</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">while</span> <span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5534" data-pop="variable walker&#10;sys/cam/cam_xpt.c:5534&#10;struct kv *walker = map;" data-bind="v5534:13:walker" data-bind-kind="use">walker</a><span class="o">-&gt;</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5482" data-pop="field name (struct kv)&#10;sys/cam/cam_xpt.c:5482&#10;const char *&#10;Offset: +0x0008 (8 B)" data-bind="field:sys/cam/cam_xpt.c:5482:name" data-bind-kind="use">name</a> <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5537">
+        <a class="diff-ln" href="#S5537" aria-label="Link to line 5537" title="Link to line 5537">5537</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5534" data-pop="variable walker&#10;sys/cam/cam_xpt.c:5534&#10;struct kv *walker = map;" data-bind="v5534:13:walker" data-bind-kind="use">walker</a><span class="o">-&gt;</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5481" data-pop="field v (struct kv)&#10;sys/cam/cam_xpt.c:5481&#10;uint32_t&#10;Offset: +0x0000 (0 B)&#10;Canonical: unsigned int" data-bind="field:sys/cam/cam_xpt.c:5481:v" data-bind-kind="use">v</a> <span class="o">==</span> <a class="ref sym-ref" href="cam_xpt.c.p10.html#L5531" data-pop="variable action&#10;sys/cam/cam_xpt.c:5531&#10;uint32_t action" data-bind="v5531:26:action" data-bind-kind="use">action</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5538">
+        <a class="diff-ln" href="#S5538" aria-label="Link to line 5538" title="Link to line 5538">5538</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5534" data-pop="variable walker&#10;sys/cam/cam_xpt.c:5534&#10;struct kv *walker = map;" data-bind="v5534:13:walker" data-bind-kind="use">walker</a><span class="o">-&gt;</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5482" data-pop="field name (struct kv)&#10;sys/cam/cam_xpt.c:5482&#10;const char *&#10;Offset: +0x0008 (8 B)" data-bind="field:sys/cam/cam_xpt.c:5482:name" data-bind-kind="use">name</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5539">
+        <a class="diff-ln" href="#S5539" aria-label="Link to line 5539" title="Link to line 5539">5539</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="cam_xpt.c.p10.html#L5534" data-pop="variable walker&#10;sys/cam/cam_xpt.c:5534&#10;struct kv *walker = map;" data-bind="v5534:13:walker" data-bind-kind="use">walker</a><span class="o">++</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5540">
+        <a class="diff-ln" href="#S5540" aria-label="Link to line 5540" title="Link to line 5540">5540</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5541">
+        <a class="diff-ln" href="#S5541" aria-label="Link to line 5541" title="Link to line 5541">5541</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5542">
+        <a class="diff-ln" href="#S5542" aria-label="Link to line 5542" title="Link to line 5542">5542</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../kern/subr_prf.c.html#fn-553" data-pop="function snprintf&#10;sys/kern/subr_prf.c:553&#10;int snprintf(char *str, size_t size, const char *format, ...)&#10;Attributes: UnexposedAttr">snprintf</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5533" data-pop="variable buffer&#10;sys/cam/cam_xpt.c:5533&#10;static char buffer[32];" data-bind="v5533:14:buffer" data-bind-kind="use">buffer</a><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5533" data-pop="variable buffer&#10;sys/cam/cam_xpt.c:5533&#10;static char buffer[32];" data-bind="v5533:14:buffer" data-bind-kind="use">buffer</a><span class="p">),</span> <span class="s">"%#x"</span><span class="p">,</span> <a class="ref sym-ref" href="cam_xpt.c.p10.html#L5531" data-pop="variable action&#10;sys/cam/cam_xpt.c:5531&#10;uint32_t action" data-bind="v5531:26:action" data-bind-kind="use">action</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5543">
+        <a class="diff-ln" href="#S5543" aria-label="Link to line 5543" title="Link to line 5543">5543</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5533" data-pop="variable buffer&#10;sys/cam/cam_xpt.c:5533&#10;static char buffer[32];" data-bind="v5533:14:buffer" data-bind-kind="use">buffer</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5544">
+        <a class="diff-ln" href="#S5544" aria-label="Link to line 5544" title="Link to line 5544">5544</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5545">
+        <a class="diff-ln" href="#S5545" aria-label="Link to line 5545" title="Link to line 5545">5545</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S5546">
+        <a class="diff-ln" href="#S5546" aria-label="Link to line 5546" title="Link to line 5546">5546</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Debug printer used by the CAM_DEBUG_PATH macro: prefix the message with the path description, append the formatted text, and optionally busy-wait so a slow console keeps up.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S5547">
+        <a class="diff-ln" href="#S5547" aria-label="Link to line 5547" title="Link to line 5547">5547</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="cam_xpt.c.p10.html#fn-5547">xpt_cam_path_debug</a></span><span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="cam_xpt_internal.h.html#L196" data-pop="struct cam_path&#10;sys/cam/cam_xpt_internal.h:196&#10;struct cam_path { ... }&#10;Layout: sizeof 32 B, align 8, 4 fields">cam_path</a> <span class="o">*</span><span class="bind-def" data-bind="v5547:37:path" data-bind-kind="def">path</span><span class="p">,</span> <span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v5547:55:fmt" data-bind-kind="def">fmt</span><span class="p">,</span> <span class="p">...)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5548">
+        <a class="diff-ln" href="#S5548" aria-label="Link to line 5548" title="Link to line 5548">5548</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5549">
+        <a class="diff-ln" href="#S5549" aria-label="Link to line 5549" title="Link to line 5549">5549</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="nvme/nvme_all.h.html#L41" data-pop="struct sbuf&#10;sys/cam/nvme/nvme_all.h:41">sbuf</a> <span class="bind-def" data-bind="v5549:14:sbuf" data-bind-kind="def">sbuf</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5550">
+        <a class="diff-ln" href="#S5550" aria-label="Link to line 5550" title="Link to line 5550">5550</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">char</span> <span class="bind-def" data-bind="v5550:7:buf" data-bind-kind="def">buf</span><span class="p">[</span><a class="ref sym-ref" href="cam_xpt.c.html#L76" data-pop="macro XPT_PRINT_LEN&#10;sys/cam/cam_xpt.c:76&#10;#define XPT_PRINT_LEN PRINTF_BUFR_SIZE">XPT_PRINT_LEN</a><span class="p">];</span> <span class="cm">/* balance to not eat too much stack */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5551">
+        <a class="diff-ln" href="#S5551" aria-label="Link to line 5551" title="Link to line 5551">5551</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="nvme/nvme_all.h.html#L41" data-pop="struct sbuf&#10;sys/cam/nvme/nvme_all.h:41">sbuf</a> <span class="o">*</span><span class="bind-def" data-bind="v5551:15:sb" data-bind-kind="def">sb</span> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../kern/subr_sbuf.c.html#fn-193" data-pop="function sbuf_new&#10;sys/kern/subr_sbuf.c:193&#10;struct sbuf * sbuf_new(struct sbuf *s, char *buf, int length, int flags)">sbuf_new</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5549" data-pop="variable sbuf&#10;sys/cam/cam_xpt.c:5549&#10;struct sbuf sbuf;" data-bind="v5549:14:sbuf" data-bind-kind="use">sbuf</a><span class="p">,</span> <a class="ref sym-ref" href="cam_xpt.c.p10.html#L5550" data-pop="variable buf&#10;sys/cam/cam_xpt.c:5550&#10;char buf[XPT_PRINT_LEN];" data-bind="v5550:7:buf" data-bind-kind="use">buf</a><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5550" data-pop="variable buf&#10;sys/cam/cam_xpt.c:5550&#10;char buf[XPT_PRINT_LEN];" data-bind="v5550:7:buf" data-bind-kind="use">buf</a><span class="p">),</span> <a class="ref sym-ref" href="../sys/sbuf.h.html#L49" data-pop="macro SBUF_FIXEDLEN&#10;sys/sys/sbuf.h:49&#10;#define SBUF_FIXEDLEN 0x00000000 /* fixed length buffer (default) */">SBUF_FIXEDLEN</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5552">
+        <a class="diff-ln" href="#S5552" aria-label="Link to line 5552" title="Link to line 5552">5552</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="../sys/_stdarg.h.html#L38" data-pop="typedef va_list&#10;sys/sys/_stdarg.h:38&#10;typedef __builtin_va_list va_list;&#10;Alias: va_list → __builtin_va_list&#10;Canonical: struct __va_list_tag[1] (sizeof 24 B, align 8 B)">va_list</a> <span class="bind-def" data-bind="v5552:10:ap" data-bind-kind="def">ap</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5553">
+        <a class="diff-ln" href="#S5553" aria-label="Link to line 5553" title="Link to line 5553">5553</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5554">
+        <a class="diff-ln" href="#S5554" aria-label="Link to line 5554" title="Link to line 5554">5554</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../kern/subr_sbuf.c.html#fn-373" data-pop="function sbuf_set_drain&#10;sys/kern/subr_sbuf.c:373&#10;void sbuf_set_drain(struct sbuf *s, sbuf_drain_func *func, void *ctx)">sbuf_set_drain</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5551" data-pop="variable sb&#10;sys/cam/cam_xpt.c:5551&#10;struct sbuf *sb = sbuf_new(&amp;sbuf, buf, sizeof(buf), SBUF_FIXEDLEN);" data-bind="v5551:15:sb" data-bind-kind="use">sb</a><span class="p">,</span> sbuf_printf_drain<span class="p">,</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5555">
+        <a class="diff-ln" href="#S5555" aria-label="Link to line 5555" title="Link to line 5555">5555</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="cam_xpt.c.p7.html#fn-3763" data-pop="function xpt_path_sbuf&#10;sys/cam/cam_xpt.c:3763&#10;void xpt_path_sbuf(struct cam_path *path, struct sbuf *sb)">xpt_path_sbuf</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5547" data-pop="variable path&#10;sys/cam/cam_xpt.c:5547&#10;struct cam_path *path" data-bind="v5547:37:path" data-bind-kind="use">path</a><span class="p">,</span> <a class="ref sym-ref" href="cam_xpt.c.p10.html#L5551" data-pop="variable sb&#10;sys/cam/cam_xpt.c:5551&#10;struct sbuf *sb = sbuf_new(&amp;sbuf, buf, sizeof(buf), SBUF_FIXEDLEN);" data-bind="v5551:15:sb" data-bind-kind="use">sb</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5556">
+        <a class="diff-ln" href="#S5556" aria-label="Link to line 5556" title="Link to line 5556">5556</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../sys/_stdarg.h.html#L41" data-pop="macro va_start&#10;sys/sys/_stdarg.h:41&#10;#define va_start(ap, last) __builtin_va_start((ap), (last))">va_start</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5552" data-pop="variable ap&#10;sys/cam/cam_xpt.c:5552&#10;va_list ap;" data-bind="v5552:10:ap" data-bind-kind="use">ap</a><span class="p">,</span> <a class="ref sym-ref" href="cam_xpt.c.p10.html#L5547" data-pop="variable fmt&#10;sys/cam/cam_xpt.c:5547&#10;const char *fmt" data-bind="v5547:55:fmt" data-bind-kind="use">fmt</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5557">
+        <a class="diff-ln" href="#S5557" aria-label="Link to line 5557" title="Link to line 5557">5557</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../kern/subr_sbuf.c.html#fn-647" data-pop="function sbuf_vprintf&#10;sys/kern/subr_sbuf.c:647&#10;int sbuf_vprintf(struct sbuf *s, const char *fmt, va_list ap)&#10;Attributes: UnexposedAttr">sbuf_vprintf</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5551" data-pop="variable sb&#10;sys/cam/cam_xpt.c:5551&#10;struct sbuf *sb = sbuf_new(&amp;sbuf, buf, sizeof(buf), SBUF_FIXEDLEN);" data-bind="v5551:15:sb" data-bind-kind="use">sb</a><span class="p">,</span> <a class="ref sym-ref" href="cam_xpt.c.p10.html#L5547" data-pop="variable fmt&#10;sys/cam/cam_xpt.c:5547&#10;const char *fmt" data-bind="v5547:55:fmt" data-bind-kind="use">fmt</a><span class="p">,</span> <a class="ref sym-ref" href="cam_xpt.c.p10.html#L5552" data-pop="variable ap&#10;sys/cam/cam_xpt.c:5552&#10;va_list ap;" data-bind="v5552:10:ap" data-bind-kind="use">ap</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5558">
+        <a class="diff-ln" href="#S5558" aria-label="Link to line 5558" title="Link to line 5558">5558</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../sys/_stdarg.h.html#L47" data-pop="macro va_end&#10;sys/sys/_stdarg.h:47&#10;#define va_end(ap) __builtin_va_end(ap)">va_end</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5552" data-pop="variable ap&#10;sys/cam/cam_xpt.c:5552&#10;va_list ap;" data-bind="v5552:10:ap" data-bind-kind="use">ap</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5559">
+        <a class="diff-ln" href="#S5559" aria-label="Link to line 5559" title="Link to line 5559">5559</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../kern/subr_sbuf.c.html#fn-830" data-pop="function sbuf_finish&#10;sys/kern/subr_sbuf.c:830&#10;int sbuf_finish(struct sbuf *s)">sbuf_finish</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5551" data-pop="variable sb&#10;sys/cam/cam_xpt.c:5551&#10;struct sbuf *sb = sbuf_new(&amp;sbuf, buf, sizeof(buf), SBUF_FIXEDLEN);" data-bind="v5551:15:sb" data-bind-kind="use">sb</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5560">
+        <a class="diff-ln" href="#S5560" aria-label="Link to line 5560" title="Link to line 5560">5560</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../kern/subr_sbuf.c.html#fn-895" data-pop="function sbuf_delete&#10;sys/kern/subr_sbuf.c:895&#10;void sbuf_delete(struct sbuf *s)">sbuf_delete</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5551" data-pop="variable sb&#10;sys/cam/cam_xpt.c:5551&#10;struct sbuf *sb = sbuf_new(&amp;sbuf, buf, sizeof(buf), SBUF_FIXEDLEN);" data-bind="v5551:15:sb" data-bind-kind="use">sb</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5561">
+        <a class="diff-ln" href="#S5561" aria-label="Link to line 5561" title="Link to line 5561">5561</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.html#L212" data-pop="variable cam_debug_delay&#10;sys/cam/cam_xpt.c:212&#10;uint32_t cam_debug_delay = CAM_DEBUG_DELAY;" data-bind="v212:10:cam_debug_delay" data-bind-kind="use">cam_debug_delay</a> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5562">
+        <a class="diff-ln" href="#S5562" aria-label="Link to line 5562" title="Link to line 5562">5562</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../x86/x86/delay.c.html#fn-109" data-pop="function DELAY&#10;sys/x86/x86/delay.c:109&#10;void DELAY(int n)">DELAY</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.html#L212" data-pop="variable cam_debug_delay&#10;sys/cam/cam_xpt.c:212&#10;uint32_t cam_debug_delay = CAM_DEBUG_DELAY;" data-bind="v212:10:cam_debug_delay" data-bind-kind="use">cam_debug_delay</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5563">
+        <a class="diff-ln" href="#S5563" aria-label="Link to line 5563" title="Link to line 5563">5563</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5564">
+        <a class="diff-ln" href="#S5564" aria-label="Link to line 5564" title="Link to line 5564">5564</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S5565">
+        <a class="diff-ln" href="#S5565" aria-label="Link to line 5565" title="Link to line 5565">5565</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Debug printer used by <a class="ref sym-ref" href="cam_debug.h.html#L105" title="CAM_DEBUG_DEV" data-pop="macro CAM_DEBUG_DEV&#10;sys/cam/cam_debug.h:105&#10;#define CAM_DEBUG_DEV(dev, flag, printfargs) \">CAM_DEBUG_DEV</a>, prefixing the message with the device-only description.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S5566">
+        <a class="diff-ln" href="#S5566" aria-label="Link to line 5566" title="Link to line 5566">5566</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="cam_xpt.c.p10.html#fn-5566">xpt_cam_dev_debug</a></span><span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="cam_xpt_internal.h.html#L95" data-pop="struct cam_ed&#10;sys/cam/cam_xpt_internal.h:95&#10;struct cam_ed { ... }">cam_ed</a> <span class="o">*</span><span class="bind-def" data-bind="v5566:34:dev" data-bind-kind="def">dev</span><span class="p">,</span> <span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v5566:51:fmt" data-bind-kind="def">fmt</span><span class="p">,</span> <span class="p">...)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5567">
+        <a class="diff-ln" href="#S5567" aria-label="Link to line 5567" title="Link to line 5567">5567</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5568">
+        <a class="diff-ln" href="#S5568" aria-label="Link to line 5568" title="Link to line 5568">5568</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="nvme/nvme_all.h.html#L41" data-pop="struct sbuf&#10;sys/cam/nvme/nvme_all.h:41">sbuf</a> <span class="bind-def" data-bind="v5568:14:sbuf" data-bind-kind="def">sbuf</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5569">
+        <a class="diff-ln" href="#S5569" aria-label="Link to line 5569" title="Link to line 5569">5569</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">char</span> <span class="bind-def" data-bind="v5569:7:buf" data-bind-kind="def">buf</span><span class="p">[</span><a class="ref sym-ref" href="cam_xpt.c.html#L76" data-pop="macro XPT_PRINT_LEN&#10;sys/cam/cam_xpt.c:76&#10;#define XPT_PRINT_LEN PRINTF_BUFR_SIZE">XPT_PRINT_LEN</a><span class="p">];</span> <span class="cm">/* balance to not eat too much stack */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5570">
+        <a class="diff-ln" href="#S5570" aria-label="Link to line 5570" title="Link to line 5570">5570</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="nvme/nvme_all.h.html#L41" data-pop="struct sbuf&#10;sys/cam/nvme/nvme_all.h:41">sbuf</a> <span class="o">*</span><span class="bind-def" data-bind="v5570:15:sb" data-bind-kind="def">sb</span> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../kern/subr_sbuf.c.html#fn-193" data-pop="function sbuf_new&#10;sys/kern/subr_sbuf.c:193&#10;struct sbuf * sbuf_new(struct sbuf *s, char *buf, int length, int flags)">sbuf_new</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5568" data-pop="variable sbuf&#10;sys/cam/cam_xpt.c:5568&#10;struct sbuf sbuf;" data-bind="v5568:14:sbuf" data-bind-kind="use">sbuf</a><span class="p">,</span> <a class="ref sym-ref" href="cam_xpt.c.p10.html#L5569" data-pop="variable buf&#10;sys/cam/cam_xpt.c:5569&#10;char buf[XPT_PRINT_LEN];" data-bind="v5569:7:buf" data-bind-kind="use">buf</a><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5569" data-pop="variable buf&#10;sys/cam/cam_xpt.c:5569&#10;char buf[XPT_PRINT_LEN];" data-bind="v5569:7:buf" data-bind-kind="use">buf</a><span class="p">),</span> <a class="ref sym-ref" href="../sys/sbuf.h.html#L49" data-pop="macro SBUF_FIXEDLEN&#10;sys/sys/sbuf.h:49&#10;#define SBUF_FIXEDLEN 0x00000000 /* fixed length buffer (default) */">SBUF_FIXEDLEN</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5571">
+        <a class="diff-ln" href="#S5571" aria-label="Link to line 5571" title="Link to line 5571">5571</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="../sys/_stdarg.h.html#L38" data-pop="typedef va_list&#10;sys/sys/_stdarg.h:38&#10;typedef __builtin_va_list va_list;&#10;Alias: va_list → __builtin_va_list&#10;Canonical: struct __va_list_tag[1] (sizeof 24 B, align 8 B)">va_list</a> <span class="bind-def" data-bind="v5571:10:ap" data-bind-kind="def">ap</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5572">
+        <a class="diff-ln" href="#S5572" aria-label="Link to line 5572" title="Link to line 5572">5572</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5573">
+        <a class="diff-ln" href="#S5573" aria-label="Link to line 5573" title="Link to line 5573">5573</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../kern/subr_sbuf.c.html#fn-373" data-pop="function sbuf_set_drain&#10;sys/kern/subr_sbuf.c:373&#10;void sbuf_set_drain(struct sbuf *s, sbuf_drain_func *func, void *ctx)">sbuf_set_drain</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5570" data-pop="variable sb&#10;sys/cam/cam_xpt.c:5570&#10;struct sbuf *sb = sbuf_new(&amp;sbuf, buf, sizeof(buf), SBUF_FIXEDLEN);" data-bind="v5570:15:sb" data-bind-kind="use">sb</a><span class="p">,</span> sbuf_printf_drain<span class="p">,</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5574">
+        <a class="diff-ln" href="#S5574" aria-label="Link to line 5574" title="Link to line 5574">5574</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="cam_xpt.c.p7.html#fn-3718" data-pop="function xpt_device_sbuf&#10;sys/cam/cam_xpt.c:3718&#10;static void xpt_device_sbuf(struct cam_ed *device, struct sbuf *sb)">xpt_device_sbuf</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5566" data-pop="variable dev&#10;sys/cam/cam_xpt.c:5566&#10;struct cam_ed *dev" data-bind="v5566:34:dev" data-bind-kind="use">dev</a><span class="p">,</span> <a class="ref sym-ref" href="cam_xpt.c.p10.html#L5570" data-pop="variable sb&#10;sys/cam/cam_xpt.c:5570&#10;struct sbuf *sb = sbuf_new(&amp;sbuf, buf, sizeof(buf), SBUF_FIXEDLEN);" data-bind="v5570:15:sb" data-bind-kind="use">sb</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5575">
+        <a class="diff-ln" href="#S5575" aria-label="Link to line 5575" title="Link to line 5575">5575</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../sys/_stdarg.h.html#L41" data-pop="macro va_start&#10;sys/sys/_stdarg.h:41&#10;#define va_start(ap, last) __builtin_va_start((ap), (last))">va_start</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5571" data-pop="variable ap&#10;sys/cam/cam_xpt.c:5571&#10;va_list ap;" data-bind="v5571:10:ap" data-bind-kind="use">ap</a><span class="p">,</span> <a class="ref sym-ref" href="cam_xpt.c.p10.html#L5566" data-pop="variable fmt&#10;sys/cam/cam_xpt.c:5566&#10;const char *fmt" data-bind="v5566:51:fmt" data-bind-kind="use">fmt</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5576">
+        <a class="diff-ln" href="#S5576" aria-label="Link to line 5576" title="Link to line 5576">5576</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../kern/subr_sbuf.c.html#fn-647" data-pop="function sbuf_vprintf&#10;sys/kern/subr_sbuf.c:647&#10;int sbuf_vprintf(struct sbuf *s, const char *fmt, va_list ap)&#10;Attributes: UnexposedAttr">sbuf_vprintf</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5570" data-pop="variable sb&#10;sys/cam/cam_xpt.c:5570&#10;struct sbuf *sb = sbuf_new(&amp;sbuf, buf, sizeof(buf), SBUF_FIXEDLEN);" data-bind="v5570:15:sb" data-bind-kind="use">sb</a><span class="p">,</span> <a class="ref sym-ref" href="cam_xpt.c.p10.html#L5566" data-pop="variable fmt&#10;sys/cam/cam_xpt.c:5566&#10;const char *fmt" data-bind="v5566:51:fmt" data-bind-kind="use">fmt</a><span class="p">,</span> <a class="ref sym-ref" href="cam_xpt.c.p10.html#L5571" data-pop="variable ap&#10;sys/cam/cam_xpt.c:5571&#10;va_list ap;" data-bind="v5571:10:ap" data-bind-kind="use">ap</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5577">
+        <a class="diff-ln" href="#S5577" aria-label="Link to line 5577" title="Link to line 5577">5577</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../sys/_stdarg.h.html#L47" data-pop="macro va_end&#10;sys/sys/_stdarg.h:47&#10;#define va_end(ap) __builtin_va_end(ap)">va_end</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5571" data-pop="variable ap&#10;sys/cam/cam_xpt.c:5571&#10;va_list ap;" data-bind="v5571:10:ap" data-bind-kind="use">ap</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5578">
+        <a class="diff-ln" href="#S5578" aria-label="Link to line 5578" title="Link to line 5578">5578</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../kern/subr_sbuf.c.html#fn-830" data-pop="function sbuf_finish&#10;sys/kern/subr_sbuf.c:830&#10;int sbuf_finish(struct sbuf *s)">sbuf_finish</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5570" data-pop="variable sb&#10;sys/cam/cam_xpt.c:5570&#10;struct sbuf *sb = sbuf_new(&amp;sbuf, buf, sizeof(buf), SBUF_FIXEDLEN);" data-bind="v5570:15:sb" data-bind-kind="use">sb</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5579">
+        <a class="diff-ln" href="#S5579" aria-label="Link to line 5579" title="Link to line 5579">5579</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../kern/subr_sbuf.c.html#fn-895" data-pop="function sbuf_delete&#10;sys/kern/subr_sbuf.c:895&#10;void sbuf_delete(struct sbuf *s)">sbuf_delete</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5570" data-pop="variable sb&#10;sys/cam/cam_xpt.c:5570&#10;struct sbuf *sb = sbuf_new(&amp;sbuf, buf, sizeof(buf), SBUF_FIXEDLEN);" data-bind="v5570:15:sb" data-bind-kind="use">sb</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5580">
+        <a class="diff-ln" href="#S5580" aria-label="Link to line 5580" title="Link to line 5580">5580</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.html#L212" data-pop="variable cam_debug_delay&#10;sys/cam/cam_xpt.c:212&#10;uint32_t cam_debug_delay = CAM_DEBUG_DELAY;" data-bind="v212:10:cam_debug_delay" data-bind-kind="use">cam_debug_delay</a> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5581">
+        <a class="diff-ln" href="#S5581" aria-label="Link to line 5581" title="Link to line 5581">5581</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../x86/x86/delay.c.html#fn-109" data-pop="function DELAY&#10;sys/x86/x86/delay.c:109&#10;void DELAY(int n)">DELAY</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.html#L212" data-pop="variable cam_debug_delay&#10;sys/cam/cam_xpt.c:212&#10;uint32_t cam_debug_delay = CAM_DEBUG_DELAY;" data-bind="v212:10:cam_debug_delay" data-bind-kind="use">cam_debug_delay</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5582">
+        <a class="diff-ln" href="#S5582" aria-label="Link to line 5582" title="Link to line 5582">5582</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5583">
+        <a class="diff-ln" href="#S5583" aria-label="Link to line 5583" title="Link to line 5583">5583</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S5584">
+        <a class="diff-ln" href="#S5584" aria-label="Link to line 5584" title="Link to line 5584">5584</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Debug printer for messages that are not associated with a particular path or device.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S5585">
+        <a class="diff-ln" href="#S5585" aria-label="Link to line 5585" title="Link to line 5585">5585</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="cam_xpt.c.p10.html#fn-5585">xpt_cam_debug</a></span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v5585:27:fmt" data-bind-kind="def">fmt</span><span class="p">,</span> <span class="p">...)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5586">
+        <a class="diff-ln" href="#S5586" aria-label="Link to line 5586" title="Link to line 5586">5586</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5587">
+        <a class="diff-ln" href="#S5587" aria-label="Link to line 5587" title="Link to line 5587">5587</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="nvme/nvme_all.h.html#L41" data-pop="struct sbuf&#10;sys/cam/nvme/nvme_all.h:41">sbuf</a> <span class="bind-def" data-bind="v5587:14:sbuf" data-bind-kind="def">sbuf</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5588">
+        <a class="diff-ln" href="#S5588" aria-label="Link to line 5588" title="Link to line 5588">5588</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">char</span> <span class="bind-def" data-bind="v5588:7:buf" data-bind-kind="def">buf</span><span class="p">[</span><a class="ref sym-ref" href="cam_xpt.c.html#L76" data-pop="macro XPT_PRINT_LEN&#10;sys/cam/cam_xpt.c:76&#10;#define XPT_PRINT_LEN PRINTF_BUFR_SIZE">XPT_PRINT_LEN</a><span class="p">];</span> <span class="cm">/* balance to not eat too much stack */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5589">
+        <a class="diff-ln" href="#S5589" aria-label="Link to line 5589" title="Link to line 5589">5589</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="nvme/nvme_all.h.html#L41" data-pop="struct sbuf&#10;sys/cam/nvme/nvme_all.h:41">sbuf</a> <span class="o">*</span><span class="bind-def" data-bind="v5589:15:sb" data-bind-kind="def">sb</span> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../kern/subr_sbuf.c.html#fn-193" data-pop="function sbuf_new&#10;sys/kern/subr_sbuf.c:193&#10;struct sbuf * sbuf_new(struct sbuf *s, char *buf, int length, int flags)">sbuf_new</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5587" data-pop="variable sbuf&#10;sys/cam/cam_xpt.c:5587&#10;struct sbuf sbuf;" data-bind="v5587:14:sbuf" data-bind-kind="use">sbuf</a><span class="p">,</span> <a class="ref sym-ref" href="cam_xpt.c.p10.html#L5588" data-pop="variable buf&#10;sys/cam/cam_xpt.c:5588&#10;char buf[XPT_PRINT_LEN];" data-bind="v5588:7:buf" data-bind-kind="use">buf</a><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5588" data-pop="variable buf&#10;sys/cam/cam_xpt.c:5588&#10;char buf[XPT_PRINT_LEN];" data-bind="v5588:7:buf" data-bind-kind="use">buf</a><span class="p">),</span> <a class="ref sym-ref" href="../sys/sbuf.h.html#L49" data-pop="macro SBUF_FIXEDLEN&#10;sys/sys/sbuf.h:49&#10;#define SBUF_FIXEDLEN 0x00000000 /* fixed length buffer (default) */">SBUF_FIXEDLEN</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5590">
+        <a class="diff-ln" href="#S5590" aria-label="Link to line 5590" title="Link to line 5590">5590</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="../sys/_stdarg.h.html#L38" data-pop="typedef va_list&#10;sys/sys/_stdarg.h:38&#10;typedef __builtin_va_list va_list;&#10;Alias: va_list → __builtin_va_list&#10;Canonical: struct __va_list_tag[1] (sizeof 24 B, align 8 B)">va_list</a> <span class="bind-def" data-bind="v5590:10:ap" data-bind-kind="def">ap</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5591">
+        <a class="diff-ln" href="#S5591" aria-label="Link to line 5591" title="Link to line 5591">5591</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5592">
+        <a class="diff-ln" href="#S5592" aria-label="Link to line 5592" title="Link to line 5592">5592</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../kern/subr_sbuf.c.html#fn-373" data-pop="function sbuf_set_drain&#10;sys/kern/subr_sbuf.c:373&#10;void sbuf_set_drain(struct sbuf *s, sbuf_drain_func *func, void *ctx)">sbuf_set_drain</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5589" data-pop="variable sb&#10;sys/cam/cam_xpt.c:5589&#10;struct sbuf *sb = sbuf_new(&amp;sbuf, buf, sizeof(buf), SBUF_FIXEDLEN);" data-bind="v5589:15:sb" data-bind-kind="use">sb</a><span class="p">,</span> sbuf_printf_drain<span class="p">,</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5593">
+        <a class="diff-ln" href="#S5593" aria-label="Link to line 5593" title="Link to line 5593">5593</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../kern/subr_sbuf.c.html#fn-563" data-pop="function sbuf_cat&#10;sys/kern/subr_sbuf.c:563&#10;int sbuf_cat(struct sbuf *s, const char *str)">sbuf_cat</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5589" data-pop="variable sb&#10;sys/cam/cam_xpt.c:5589&#10;struct sbuf *sb = sbuf_new(&amp;sbuf, buf, sizeof(buf), SBUF_FIXEDLEN);" data-bind="v5589:15:sb" data-bind-kind="use">sb</a><span class="p">,</span> <span class="s">"cam_debug: "</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5594">
+        <a class="diff-ln" href="#S5594" aria-label="Link to line 5594" title="Link to line 5594">5594</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../sys/_stdarg.h.html#L41" data-pop="macro va_start&#10;sys/sys/_stdarg.h:41&#10;#define va_start(ap, last) __builtin_va_start((ap), (last))">va_start</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5590" data-pop="variable ap&#10;sys/cam/cam_xpt.c:5590&#10;va_list ap;" data-bind="v5590:10:ap" data-bind-kind="use">ap</a><span class="p">,</span> <a class="ref sym-ref" href="cam_xpt.c.p10.html#L5585" data-pop="variable fmt&#10;sys/cam/cam_xpt.c:5585&#10;const char *fmt" data-bind="v5585:27:fmt" data-bind-kind="use">fmt</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5595">
+        <a class="diff-ln" href="#S5595" aria-label="Link to line 5595" title="Link to line 5595">5595</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../kern/subr_sbuf.c.html#fn-647" data-pop="function sbuf_vprintf&#10;sys/kern/subr_sbuf.c:647&#10;int sbuf_vprintf(struct sbuf *s, const char *fmt, va_list ap)&#10;Attributes: UnexposedAttr">sbuf_vprintf</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5589" data-pop="variable sb&#10;sys/cam/cam_xpt.c:5589&#10;struct sbuf *sb = sbuf_new(&amp;sbuf, buf, sizeof(buf), SBUF_FIXEDLEN);" data-bind="v5589:15:sb" data-bind-kind="use">sb</a><span class="p">,</span> <a class="ref sym-ref" href="cam_xpt.c.p10.html#L5585" data-pop="variable fmt&#10;sys/cam/cam_xpt.c:5585&#10;const char *fmt" data-bind="v5585:27:fmt" data-bind-kind="use">fmt</a><span class="p">,</span> <a class="ref sym-ref" href="cam_xpt.c.p10.html#L5590" data-pop="variable ap&#10;sys/cam/cam_xpt.c:5590&#10;va_list ap;" data-bind="v5590:10:ap" data-bind-kind="use">ap</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5596">
+        <a class="diff-ln" href="#S5596" aria-label="Link to line 5596" title="Link to line 5596">5596</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../sys/_stdarg.h.html#L47" data-pop="macro va_end&#10;sys/sys/_stdarg.h:47&#10;#define va_end(ap) __builtin_va_end(ap)">va_end</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5590" data-pop="variable ap&#10;sys/cam/cam_xpt.c:5590&#10;va_list ap;" data-bind="v5590:10:ap" data-bind-kind="use">ap</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5597">
+        <a class="diff-ln" href="#S5597" aria-label="Link to line 5597" title="Link to line 5597">5597</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../kern/subr_sbuf.c.html#fn-830" data-pop="function sbuf_finish&#10;sys/kern/subr_sbuf.c:830&#10;int sbuf_finish(struct sbuf *s)">sbuf_finish</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5589" data-pop="variable sb&#10;sys/cam/cam_xpt.c:5589&#10;struct sbuf *sb = sbuf_new(&amp;sbuf, buf, sizeof(buf), SBUF_FIXEDLEN);" data-bind="v5589:15:sb" data-bind-kind="use">sb</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5598">
+        <a class="diff-ln" href="#S5598" aria-label="Link to line 5598" title="Link to line 5598">5598</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../kern/subr_sbuf.c.html#fn-895" data-pop="function sbuf_delete&#10;sys/kern/subr_sbuf.c:895&#10;void sbuf_delete(struct sbuf *s)">sbuf_delete</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.p10.html#L5589" data-pop="variable sb&#10;sys/cam/cam_xpt.c:5589&#10;struct sbuf *sb = sbuf_new(&amp;sbuf, buf, sizeof(buf), SBUF_FIXEDLEN);" data-bind="v5589:15:sb" data-bind-kind="use">sb</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5599">
+        <a class="diff-ln" href="#S5599" aria-label="Link to line 5599" title="Link to line 5599">5599</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.html#L212" data-pop="variable cam_debug_delay&#10;sys/cam/cam_xpt.c:212&#10;uint32_t cam_debug_delay = CAM_DEBUG_DELAY;" data-bind="v212:10:cam_debug_delay" data-bind-kind="use">cam_debug_delay</a> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5600">
+        <a class="diff-ln" href="#S5600" aria-label="Link to line 5600" title="Link to line 5600">5600</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../x86/x86/delay.c.html#fn-109" data-pop="function DELAY&#10;sys/x86/x86/delay.c:109&#10;void DELAY(int n)">DELAY</a></span><span class="p">(</span><a class="ref sym-ref" href="cam_xpt.c.html#L212" data-pop="variable cam_debug_delay&#10;sys/cam/cam_xpt.c:212&#10;uint32_t cam_debug_delay = CAM_DEBUG_DELAY;" data-bind="v212:10:cam_debug_delay" data-bind-kind="use">cam_debug_delay</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5601">
+        <a class="diff-ln" href="#S5601" aria-label="Link to line 5601" title="Link to line 5601">5601</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+    </div>
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 5,401–5,601 of 5,601</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="cam_xpt.c.p9.html?view=annotated" rel="prev">← Prev</a>
+    <a class="pager-num" href="cam_xpt.c.html?view=annotated">1</a><a class="pager-num" href="cam_xpt.c.p2.html?view=annotated">2</a><a class="pager-num" href="cam_xpt.c.p3.html?view=annotated">3</a><a class="pager-num" href="cam_xpt.c.p4.html?view=annotated">4</a><a class="pager-num" href="cam_xpt.c.p5.html?view=annotated">5</a><a class="pager-num" href="cam_xpt.c.p6.html?view=annotated">6</a><a class="pager-num" href="cam_xpt.c.p7.html?view=annotated">7</a><a class="pager-num" href="cam_xpt.c.p8.html?view=annotated">8</a><a class="pager-num" href="cam_xpt.c.p9.html?view=annotated">9</a><span class="pager-num current" aria-current="page">10</span>
+    
+  </div>
+</nav>
+
+  </div>
+  
+</div>
+
+
+
+<div class="code-panel" id="view-types" data-view="types" role="tabpanel" hidden data-frag="../../../_frag/sys/cam/cam_xpt.c.p10.view-types.html"></div>
+
+
+
+<div class="code-panel" id="view-clang" data-view="clang" role="tabpanel" hidden data-frag="../../../_frag/sys/cam/cam_xpt.c.p10.view-clang.html"></div>
+
+
+
+<div class="code-panel" id="view-functions" data-view="functions" role="tabpanel" hidden data-frag="../../../_frag/sys/cam/cam_xpt.c.p10.view-functions.html"></div>
+
+
+
+<div class="code-panel" id="view-source" data-view="source" role="tabpanel" hidden data-frag="../../../_frag/sys/cam/cam_xpt.c.p10.view-source.html"></div>
+<div class="code-panel" id="view-commented" data-view="commented" role="tabpanel" hidden data-frag="../../../_frag/sys/cam/cam_xpt.c.p10.view-commented.html"></div>
+
+<script type="application/json" id="inactive-variants">{"amd64":[[162,162],[164,164],[178,178],[211,211],[214,214],[421,422],[605,606],[800,800],[850,851],[900,900],[956,956],[1789,1790],[1792,1793],[2032,2032],[2515,2516],[2524,2525],[2540,2541],[2690,2690],[2693,2693],[2721,2721],[2901,2901],[2910,2910],[2965,2966],[3072,3075],[3137,3137],[3201,3202],[3212,3212],[3270,3270],[3272,3272],[3277,3277],[3307,3307],[3326,3326],[3368,3369],[3411,3411],[3891,3891],[4209,4209],[4298,4302],[4350,4351],[4408,4408],[4423,4424],[4427,4428],[4467,4468],[4490,4492],[4496,4499],[4523,4523],[4630,4630],[4659,4659],[4673,4673],[4729,4729],[4779,4779],[4851,4851],[4853,4853],[5026,5026],[5089,5089],[5162,5162],[5265,5265],[5267,5271],[5329,5329],[5399,5399],[5425,5425]],"arm64":[[162,162],[164,164],[178,178],[211,211],[214,214],[421,422],[605,606],[800,800],[850,851],[900,900],[956,956],[1789,1790],[1792,1793],[2032,2032],[2515,2516],[2524,2525],[2540,2541],[2690,2690],[2693,2693],[2721,2721],[2901,2901],[2910,2910],[2965,2966],[3072,3075],[3137,3137],[3201,3202],[3212,3212],[3270,3270],[3272,3272],[3277,3277],[3307,3307],[3326,3326],[3368,3369],[3411,3411],[3891,3891],[4209,4209],[4298,4302],[4350,4351],[4408,4408],[4423,4424],[4427,4428],[4467,4468],[4490,4492],[4496,4499],[4523,4523],[4630,4630],[4659,4659],[4673,4673],[4729,4729],[4779,4779],[4851,4851],[4853,4853],[5026,5026],[5089,5089],[5162,5162],[5265,5265],[5267,5271],[5329,5329],[5399,5399],[5425,5425]],"riscv":[[162,162],[164,164],[178,178],[211,211],[214,214],[421,422],[605,606],[800,800],[850,851],[900,900],[956,956],[1789,1790],[1792,1793],[2032,2032],[2515,2516],[2524,2525],[2540,2541],[2690,2690],[2693,2693],[2721,2721],[2901,2901],[2910,2910],[2965,2966],[3072,3075],[3137,3137],[3201,3202],[3212,3212],[3270,3270],[3272,3272],[3277,3277],[3307,3307],[3326,3326],[3368,3369],[3411,3411],[3891,3891],[4209,4209],[4298,4302],[4350,4351],[4408,4408],[4423,4424],[4427,4428],[4467,4468],[4490,4492],[4496,4499],[4523,4523],[4630,4630],[4659,4659],[4673,4673],[4729,4729],[4779,4779],[4851,4851],[4853,4853],[5026,5026],[5089,5089],[5162,5162],[5265,5265],[5267,5271],[5329,5329],[5399,5399],[5425,5425]]}</script>
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../../../assets/app.js" defer></script>
+</body>
+</html>

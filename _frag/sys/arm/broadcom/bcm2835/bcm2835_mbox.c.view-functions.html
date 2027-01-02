@@ -1,0 +1,520 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-102">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm_mbox_read_msg</h3>
+          <div class="function-sig"><code>static int bcm_mbox_read_msg(struct <a class="ref sym-ref" href="bcm2835_mbox.c.html#L78" title="bcm_mbox_softc" data-pop="struct bcm_mbox_softc&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox.c:78&#10;struct bcm_mbox_softc { ... }&#10;Layout: sizeof 176 B, align 8, 9 fields">bcm_mbox_softc</a> *sc, int *ochan)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L102">line 102</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Populate sc-&gt;msg[] with the next word from the receive FIFO. The caller must hold sc-&gt;lock: this function reads <a class="ref sym-ref" href="bcm2835_mbox.c.html#L50" title="REG_READ" data-pop="macro REG_READ&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox.c:50&#10;#define REG_READ 0x00">REG_READ</a>, splits out the channel with <a class="ref sym-ref" href="bcm2835_mbox.c.html#L61" title="MBOX_CHAN" data-pop="macro MBOX_CHAN&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox.c:61&#10;#define MBOX_CHAN(msg) ((msg) &amp; 0xf)">MBOX_CHAN</a>() and stores the whole word. If sc-&gt;msg[chan] is already non-zero the previous message on that channel has not been consumed yet, which is reported as an overflow and the word is dropped (return 1). On success the channel is returned through ochan when it is non-NULL and 0 is returned. Note that a zero payload word is indistinguishable from an empty slot, which is why sc-&gt;msg[] doubles as both data and occupancy flag.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="bcm2835_mbox.c.html#fn-130" data-pop="static void bcm_mbox_intr(void *arg)">bcm_mbox_intr</a> <code>sys/arm/broadcom/bcm2835/bcm2835_mbox.c</code></li><li><a href="bcm2835_mbox.c.html#fn-233" data-pop="static int bcm_mbox_read(device_t dev, int chan, uint32_t *data)">bcm_mbox_read</a> <code>sys/arm/broadcom/bcm2835/bcm2835_mbox.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li><li><a href="../../../../lib/libc/stdio/dprintf.c.html#fn-35" data-pop="int dprintf(int fd, const char * __restrict fmt, ...)">dprintf</a> <code>lib/libc/stdio/dprintf.c</code></li><li><a href="../../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-130">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm_mbox_intr</h3>
+          <div class="function-sig"><code>static void bcm_mbox_intr(void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L130">line 130</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Mailbox interrupt handler, registered with INTR_MPSAFE and a NULL filter so it must not sleep. It takes sc-&gt;lock and drains the receive FIFO in a loop, re-testing <a class="ref sym-ref" href="bcm2835_mbox.c.html#L55" title="STATUS_EMPTY" data-pop="macro STATUS_EMPTY&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox.c:55&#10;#define STATUS_EMPTY 0x40000000">STATUS_EMPTY</a> on every iteration, so a burst of messages is consumed in one interrupt. For each message it marks have_message[chan] and calls <a class="ref sym-ref" href="../../../kern/kern_synch.c.html#fn-341" title="wakeup" data-pop="function wakeup&#10;sys/kern/kern_synch.c:341&#10;void wakeup(const void *ident)">wakeup</a>() on that element, which is the same address <a class="ref sym-ref" href="bcm2835_mbox.c.html#fn-233" title="bcm_mbox_read" data-pop="function bcm_mbox_read&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox.c:233&#10;static int bcm_mbox_read(device_t dev, int chan, uint32_t *data)">bcm_mbox_read</a>() sleeps on. Because the wakeup happens under the mutex, a reader that is about to sleep cannot miss the message: it re-checks have_message[chan] after <a class="ref sym-ref" href="../../../sys/mutex.h.html#L466" title="mtx_sleep" data-pop="macro mtx_sleep&#10;sys/sys/mutex.h:466&#10;#define mtx_sleep(chan, mtx, pri, wmesg, timo) \">mtx_sleep</a>() returns with the lock held.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="bcm2835_mbox.c.html#L184"><code>sys/arm/broadcom/bcm2835/bcm2835_mbox.c:184</code> · bcm_mbox_attach()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">7</span></div>
+          <ul><li><a href="../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="bcm2835_mbox.c.html#fn-102" data-pop="static int bcm_mbox_read_msg(struct bcm_mbox_softc *sc, int *ochan)">bcm_mbox_read_msg</a> <code>sys/arm/broadcom/bcm2835/bcm2835_mbox.c</code></li><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li><li><a href="../../../kern/kern_synch.c.html#fn-341" data-pop="void wakeup(const void *ident)">wakeup</a> <code>sys/kern/kern_synch.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-145">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm_mbox_probe</h3>
+          <div class="function-sig"><code>static int bcm_mbox_probe(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L145">line 145</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Standard Open Firmware probe: reject nodes marked not-ready via <a class="ref sym-ref" href="../../../dev/ofw/ofw_bus_subr.c.html#fn-189" title="ofw_bus_status_okay" data-pop="function ofw_bus_status_okay&#10;sys/dev/ofw/ofw_bus_subr.c:189&#10;int ofw_bus_status_okay(device_t dev)">ofw_bus_status_okay</a>(), require a compatible string from <a class="ref sym-ref" href="bcm2835_mbox.c.html#L95" title="compat_data" data-pop="variable compat_data&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox.c:95&#10;static struct ofw_compat_data compat_data[] = { {&quot;broadcom,bcm2835-mbox&quot;, 1}, {&quot;brcm,bcm2835-mbox&quot;, 1}, {NULL, 0} };">compat_data</a>[], then publish the description and claim the device with <a class="ref sym-ref" href="../../../sys/bus.h.html#L837" title="BUS_PROBE_DEFAULT" data-pop="macro BUS_PROBE_DEFAULT&#10;sys/sys/bus.h:837&#10;#define BUS_PROBE_DEFAULT (-20) /* Base OS default driver */">BUS_PROBE_DEFAULT</a>.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../../kern/subr_bus.c.p4.html#fn-2104" data-pop="void device_set_desc(device_t dev, const char *desc)">device_set_desc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../dev/ofw/ofw_bus_subr.c.html#fn-302" data-pop="const struct ofw_compat_data * ofw_bus_search_compatible(device_t dev, const struct ofw_compat_data *compat)">ofw_bus_search_compatible</a> <code>sys/dev/ofw/ofw_bus_subr.c</code></li><li><a href="../../../dev/ofw/ofw_bus_subr.c.html#fn-189" data-pop="int ofw_bus_status_okay(device_t dev)">ofw_bus_status_okay</a> <code>sys/dev/ofw/ofw_bus_subr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-160">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm_mbox_attach</h3>
+          <div class="function-sig"><code>static int bcm_mbox_attach(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L160">line 160</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Attach the mailbox hardware. It allocates the memory and interrupt resources with <a class="ref sym-ref" href="../../../sys/rman.h.html#L43" title="RF_ACTIVE" data-pop="macro RF_ACTIVE&#10;sys/sys/rman.h:43&#10;#define RF_ACTIVE 0x0002 /* resource allocation has been activated */">RF_ACTIVE</a>, derives the <a class="ref sym-ref" href="../../include/bus.h.html#L89" title="bus_space" data-pop="struct bus_space&#10;sys/arm/include/bus.h:89&#10;struct bus_space { ... }&#10;Layout: sizeof 544 B, align 8, 68 fields">bus_space</a> handle from the memory resource, installs <a class="ref sym-ref" href="bcm2835_mbox.c.html#fn-130" title="bcm_mbox_intr" data-pop="function bcm_mbox_intr&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox.c:130&#10;static void bcm_mbox_intr(void *arg)">bcm_mbox_intr</a>() with INTR_MPSAFE | INTR_TYPE_MISC, initialises the mutex and sx lock, clears the per-channel state, drains any messages left in the FIFO by the boot firmware, and finally writes <a class="ref sym-ref" href="bcm2835_mbox.c.html#L57" title="CONFIG_DATA_IRQ" data-pop="macro CONFIG_DATA_IRQ&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox.c:57&#10;#define CONFIG_DATA_IRQ 0x00000001">CONFIG_DATA_IRQ</a> to enable interrupts. Note the ordering: <a class="ref sym-ref" href="../../../kern/subr_bus.c.p9.html#fn-4816" title="bus_setup_intr" data-pop="function bus_setup_intr&#10;sys/kern/subr_bus.c:4816&#10;int bus_setup_intr(device_t dev, struct resource *r, int flags, driver_filter_t filter, driver_intr_t handler, void *arg, void **cookiep)">bus_setup_intr</a>() runs before <a class="ref sym-ref" href="../../../sys/mutex.h.html#L168" title="mtx_init" data-pop="macro mtx_init&#10;sys/sys/mutex.h:168&#10;#define mtx_init(m, n, t, o) \">mtx_init</a>(), which is safe only because the mailbox cannot assert its interrupt until <a class="ref sym-ref" href="bcm2835_mbox.c.html#L56" title="REG_CONFIG" data-pop="macro REG_CONFIG&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox.c:56&#10;#define REG_CONFIG 0x1C">REG_CONFIG</a> is written at the end of this function. The error paths release the IRQ resource but not sc-&gt;mem_res, and the comment above <a class="ref sym-ref" href="../../../kern/subr_bus.c.p9.html#fn-4816" title="bus_setup_intr" data-pop="function bus_setup_intr&#10;sys/kern/subr_bus.c:4816&#10;int bus_setup_intr(device_t dev, struct resource *r, int flags, driver_filter_t filter, driver_intr_t handler, void *arg, void **cookiep)">bus_setup_intr</a>() is a leftover from a timer driver rather than a description of this code.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">12</span></div>
+          <ul><li><a href="../../../kern/kern_mutex.c.html#fn-1154" data-pop="void _mtx_init(volatile uintptr_t *c, const char *name, const char *type, int opts)">_mtx_init</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../../stand/kshim/bsd_kernel.c.html#fn-120" data-pop="struct resource * bus_alloc_resource_any(device_t dev, int type, int *rid, unsigned int flags)">bus_alloc_resource_any</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../../../kern/subr_bus.c.p8.html#fn-4793" data-pop="int bus_release_resource(device_t dev, struct resource *r)">bus_release_resource</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p9.html#fn-4804" data-pop="int bus_release_resource_old(device_t dev, int type, int rid, struct resource *r)">bus_release_resource_old</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p9.html#fn-4816" data-pop="int bus_setup_intr(device_t dev, struct resource *r, int flags, driver_filter_t filter, driver_intr_t handler, void *arg, void **cookiep)">bus_setup_intr</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../../lib/libstdthreads/mtx.c.html#fn-43" data-pop="int mtx_init(mtx_t *mtx, int type)">mtx_init</a> <code>lib/libstdthreads/mtx.c</code></li><li><a href="../../../kern/subr_rman.c.html#fn-861" data-pop="bus_space_handle_t rman_get_bushandle(const struct resource *r)">rman_get_bushandle</a> <code>sys/kern/subr_rman.c</code></li><li><a href="../../../kern/subr_rman.c.html#fn-847" data-pop="bus_space_tag_t rman_get_bustag(const struct resource *r)">rman_get_bustag</a> <code>sys/kern/subr_rman.c</code></li><li><a href="../../../kern/kern_sx.c.html#fn-233" data-pop="void sx_init_flags(struct sx *sx, const char *description, int opts)">sx_init_flags</a> <code>sys/kern/kern_sx.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-211">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm_mbox_write</h3>
+          <div class="function-sig"><code>static int bcm_mbox_write(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, int chan, uint32_t data)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L211">line 211</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Mailbox API</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">10</span></div>
+          <ul><li><a href="../../arm/generic_timer.c.html#fn-889" data-pop="void DELAY(int usec)">DELAY</a> <code>sys/arm/arm/generic_timer.c</code></li><li><a href="../../../x86/x86/delay.c.html#fn-109" data-pop="void DELAY(int n)">DELAY</a> <code>sys/x86/x86/delay.c</code></li><li><a href="../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../../lib/libc/stdio/dprintf.c.html#fn-35" data-pop="int dprintf(int fd, const char * __restrict fmt, ...)">dprintf</a> <code>lib/libc/stdio/dprintf.c</code></li><li><a href="../../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-233">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm_mbox_read</h3>
+          <div class="function-sig"><code>static int bcm_mbox_read(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, int chan, uint32_t *data)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L233">line 233</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Retrieve the pending message for a channel. Two very different paths are selected by the global cold flag: during early boot, when the interrupt path is not yet usable, the function polls <a class="ref sym-ref" href="bcm2835_mbox.c.html#L53" title="REG_STATUS" data-pop="macro REG_STATUS&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox.c:53&#10;#define REG_STATUS 0x18">REG_STATUS</a> directly and pulls words until one arrives on the requested channel; afterwards it sleeps on &amp;sc-&gt;have_message[chan] with <a class="ref sym-ref" href="../../../sys/mutex.h.html#L466" title="mtx_sleep" data-pop="macro mtx_sleep&#10;sys/sys/mutex.h:466&#10;#define mtx_sleep(chan, mtx, pri, wmesg, timo) \">mtx_sleep</a>() and a 10*hz timeout, reporting ETIMEDOUT if the firmware does not answer. On the success path the payload is extracted with <a class="ref sym-ref" href="bcm2835_mbox.c.html#L62" title="MBOX_DATA" data-pop="macro MBOX_DATA&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox.c:62&#10;#define MBOX_DATA(msg) ((msg) &amp; ~0xf)">MBOX_DATA</a>() and both sc-&gt;msg[chan] and have_message[chan] are cleared. Note that the timeout branch sets err but falls through to the same code, so *data is read from an empty slot in that case, and the error path taken from the cold loop leaves *data untouched.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">10</span></div>
+          <ul><li><a href="../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../kern/kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../kern/kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../../kern/kern_synch.c.html#fn-131" data-pop="int _sleep(const void *ident, struct lock_object *lock, int priority, const char *wmesg, sbintime_t sbt, sbintime_t pr, int flags)">_sleep</a> <code>sys/kern/kern_synch.c</code></li><li><a href="../../../kern/subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="bcm2835_mbox.c.html#fn-102" data-pop="static int bcm_mbox_read_msg(struct bcm_mbox_softc *sc, int *ochan)">bcm_mbox_read_msg</a> <code>sys/arm/broadcom/bcm2835/bcm2835_mbox.c</code></li><li><a href="../../../x86/include/bus.h.html#fn-234" data-pop="static __inline u_int32_t bus_space_read_4(bus_space_tag_t tag, bus_space_handle_t handle, bus_size_t offset)">bus_space_read_4</a> <code>sys/x86/include/bus.h</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../../lib/libc/stdio/dprintf.c.html#fn-35" data-pop="int dprintf(int fd, const char * __restrict fmt, ...)">dprintf</a> <code>lib/libc/stdio/dprintf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-296">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm2835_mbox_dma_cb</h3>
+          <div class="function-sig"><code>static void bcm2835_mbox_dma_cb(void *arg, <a class="ref sym-ref" href="../../../sys/bus_dma.h.html#L137" title="bus_dma_segment_t" data-pop="typedef bus_dma_segment_t&#10;sys/sys/bus_dma.h:137&#10;typedef struct bus_dma_segment { bus_addr_t ds_addr; /* DMA address */ bus_size_t ds_len; /* length of transfer */ } bus_dma_segment_t;&#10;Canonical: struct bus_dma_segment (sizeof 1 B, align 1 B)">bus_dma_segment_t</a> *segs, int nseg, int <a class="ref sym-ref" href="../../../dev/mrsas/mrsas.h.html#L139" title="err" data-pop="enum err&#10;sys/dev/mrsas/mrsas.h:139&#10;enum err { ... }">err</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L296">line 296</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="../../../kern/subr_bus_dma.c.html#fn-325" title="bus_dmamap_load" data-pop="function bus_dmamap_load&#10;sys/kern/subr_bus_dma.c:325&#10;int bus_dmamap_load(bus_dma_tag_t dmat, bus_dmamap_t map, void *buf, bus_size_t buflen, bus_dmamap_callback_t *callback, void *callback_arg, int flags)">bus_dmamap_load</a>() completion callback. It stores the first segment's address translated from the ARM physical address space into the VideoCore's view with <a class="ref sym-ref" href="bcm2835_vcbus.h.html#L73" title="ARMC_TO_VCBUS" data-pop="macro ARMC_TO_VCBUS&#10;sys/arm/broadcom/bcm2835/bcm2835_vcbus.h:73&#10;#define ARMC_TO_VCBUS(pa) bcm283x_armc_to_vcbus(pa)">ARMC_TO_VCBUS</a>(), because the firmware only understands vcbus addresses. On error it returns without touching *addr, so the caller must rely on the error reported by <a class="ref sym-ref" href="../../../kern/subr_bus_dma.c.html#fn-325" title="bus_dmamap_load" data-pop="function bus_dmamap_load&#10;sys/kern/subr_bus_dma.c:325&#10;int bus_dmamap_load(bus_dma_tag_t dmat, bus_dmamap_t map, void *buf, bus_size_t buflen, bus_dmamap_callback_t *callback, void *callback_arg, int flags)">bus_dmamap_load</a>() rather than on the value of *phys.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="bcm2835_mbox.c.html#L328"><code>sys/arm/broadcom/bcm2835/bcm2835_mbox.c:328</code> · bcm2835_mbox_init_dma()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="bcm2835_vcbus.c.html#fn-218" data-pop="vm_paddr_t bcm283x_armc_to_vcbus(vm_paddr_t pa)">bcm283x_armc_to_vcbus</a> <code>sys/arm/broadcom/bcm2835/bcm2835_vcbus.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-307">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm2835_mbox_init_dma</h3>
+          <div class="function-sig"><code>static void * bcm2835_mbox_init_dma(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, size_t len, <a class="ref sym-ref" href="../../../sys/_bus_dma.h.html#L43" title="bus_dma_tag_t" data-pop="typedef bus_dma_tag_t&#10;sys/sys/_bus_dma.h:43&#10;typedef struct bus_dma_tag *bus_dma_tag_t;&#10;Canonical: struct bus_dma_tag * (sizeof 8 B, align 8 B)">bus_dma_tag_t</a> *tag, <a class="ref sym-ref" href="../../../sys/_bus_dma.h.html#L50" title="bus_dmamap_t" data-pop="typedef bus_dmamap_t&#10;sys/sys/_bus_dma.h:50&#10;typedef struct bus_dmamap *bus_dmamap_t;&#10;Canonical: struct bus_dmamap * (sizeof 8 B, align 8 B)">bus_dmamap_t</a> *map, <a class="ref sym-ref" href="../../include/_bus.h.html#L19" title="bus_addr_t" data-pop="typedef bus_addr_t&#10;sys/arm/include/_bus.h:19&#10;typedef u_long bus_addr_t;&#10;Alias: bus_addr_t → u_long → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">bus_addr_t</a> *phys)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L307">line 307</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Build a DMA-capable buffer for one firmware message and return its kernel virtual address, with the vcbus physical address in *phys and the tag/map returned for later unload and free. The tag is created with 16-byte alignment, no boundary, a single segment of exactly len bytes and lowaddr taken from <a class="ref sym-ref" href="bcm2835_vcbus.c.html#fn-270" title="bcm283x_dmabus_peripheral_lowaddr" data-pop="function bcm283x_dmabus_peripheral_lowaddr&#10;sys/arm/broadcom/bcm2835/bcm2835_vcbus.c:270&#10;bus_addr_t bcm283x_dmabus_peripheral_lowaddr(void)">bcm283x_dmabus_peripheral_lowaddr</a>(), which restricts the buffer to the address range the VideoCore can reach (the first gigabyte on most SoCs, and a smaller window on BCM2838). Each failure path unwinds the work already done: a failed allocation destroys the tag, a failed map load frees the memory and destroys the tag. <a class="ref sym-ref" href="../../arm/busdma_machdep.c.html#fn-653" title="bus_dmamem_alloc" data-pop="function bus_dmamem_alloc&#10;sys/arm/arm/busdma_machdep.c:653&#10;int bus_dmamem_alloc(bus_dma_tag_t dmat, void **vaddr, int flags, bus_dmamap_t *mapp)">bus_dmamem_alloc</a>() and <a class="ref sym-ref" href="../../../kern/subr_bus_dma.c.html#fn-325" title="bus_dmamap_load" data-pop="function bus_dmamap_load&#10;sys/kern/subr_bus_dma.c:325&#10;int bus_dmamap_load(bus_dma_tag_t dmat, bus_dmamap_t map, void *buf, bus_size_t buflen, bus_dmamap_callback_t *callback, void *callback_arg, int flags)">bus_dmamap_load</a>() are called without <a class="ref sym-ref" href="../../../sys/bus_dma.h.html#L85" title="BUS_DMA_NOWAIT" data-pop="macro BUS_DMA_NOWAIT&#10;sys/sys/bus_dma.h:85&#10;#define BUS_DMA_NOWAIT 0x01 /* not safe to sleep */">BUS_DMA_NOWAIT</a>, so this may sleep and must not be called from interrupt context.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="bcm2835_mbox.c.html#fn-392" data-pop="int bcm2835_mbox_property(void *msg, size_t msg_size)">bcm2835_mbox_property</a> <code>sys/arm/broadcom/bcm2835/bcm2835_mbox.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">12</span></div>
+          <ul><li><a href="bcm2835_vcbus.c.html#fn-270" data-pop="bus_addr_t bcm283x_dmabus_peripheral_lowaddr(void)">bcm283x_dmabus_peripheral_lowaddr</a> <code>sys/arm/broadcom/bcm2835/bcm2835_vcbus.c</code></li><li><a href="../../arm/busdma_machdep.c.html#fn-361" data-pop="int bus_dma_tag_create(bus_dma_tag_t parent, bus_size_t alignment, bus_addr_t boundary, bus_addr_t lowaddr, bus_addr_t highaddr, bus_dma_filter_t *filter, void *filterarg, bus_size_t maxsize, int nsegments, bus_size_t maxsegsz, int flags, bus_dma_lock_t *lockfunc, void *lockfuncarg, bus_dma_tag_t *d...">bus_dma_tag_create</a> <code>sys/arm/arm/busdma_machdep.c</code></li><li><a href="../../../riscv/riscv/busdma_machdep.c.html#fn-115" data-pop="int bus_dma_tag_create(bus_dma_tag_t parent, bus_size_t alignment, bus_addr_t boundary, bus_addr_t lowaddr, bus_addr_t highaddr, bus_dma_filter_t *filter, void *filterarg, bus_size_t maxsize, int nsegments, bus_size_t maxsegsz, int flags, bus_dma_lock_t *lockfunc, void *lockfuncarg, bus_dma_tag_t *d...">bus_dma_tag_create</a> <code>sys/riscv/riscv/busdma_machdep.c</code></li><li><a href="../../arm/busdma_machdep.c.html#fn-503" data-pop="int bus_dma_tag_destroy(bus_dma_tag_t dmat)">bus_dma_tag_destroy</a> <code>sys/arm/arm/busdma_machdep.c</code></li><li><a href="../../../riscv/riscv/busdma_machdep.c.html#fn-164" data-pop="int bus_dma_tag_destroy(bus_dma_tag_t dmat)">bus_dma_tag_destroy</a> <code>sys/riscv/riscv/busdma_machdep.c</code></li><li><a href="../../../kern/subr_bus_dma.c.html#fn-325" data-pop="int bus_dmamap_load(bus_dma_tag_t dmat, bus_dmamap_t map, void *buf, bus_size_t buflen, bus_dmamap_callback_t *callback, void *callback_arg, int flags)">bus_dmamap_load</a> <code>sys/kern/subr_bus_dma.c</code></li><li><a href="../../arm/busdma_machdep.c.html#fn-653" data-pop="int bus_dmamem_alloc(bus_dma_tag_t dmat, void **vaddr, int flags, bus_dmamap_t *mapp)">bus_dmamem_alloc</a> <code>sys/arm/arm/busdma_machdep.c</code></li><li><a href="../../../riscv/include/bus_dma.h.html#fn-42" data-pop="static inline int bus_dmamem_alloc(bus_dma_tag_t dmat, void** vaddr, int flags, bus_dmamap_t *mapp)">bus_dmamem_alloc</a> <code>sys/riscv/include/bus_dma.h</code></li><li><a href="../../arm/busdma_machdep.c.html#fn-753" data-pop="void bus_dmamem_free(bus_dma_tag_t dmat, void *vaddr, bus_dmamap_t map)">bus_dmamem_free</a> <code>sys/arm/arm/busdma_machdep.c</code></li><li><a href="../../../riscv/include/bus_dma.h.html#fn-56" data-pop="static inline void bus_dmamem_free(bus_dma_tag_t dmat, void *vaddr, bus_dmamap_t map)">bus_dmamem_free</a> <code>sys/riscv/include/bus_dma.h</code></li><li><a href="../../../kern/subr_bus.c.p9.html#fn-5084" data-pop="bus_dma_tag_t bus_get_dma_tag(device_t dev)">bus_get_dma_tag</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-341">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm2835_mbox_err</h3>
+          <div class="function-sig"><code>static int bcm2835_mbox_err(<a class="ref sym-ref" href="../../../sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> dev, <a class="ref sym-ref" href="../../include/_bus.h.html#L19" title="bus_addr_t" data-pop="typedef bus_addr_t&#10;sys/arm/include/_bus.h:19&#10;typedef u_long bus_addr_t;&#10;Alias: bus_addr_t → u_long → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">bus_addr_t</a> msg_phys, uint32_t resp_phys, struct <a class="ref sym-ref" href="bcm2835_mbox_prop.h.html#L41" title="bcm2835_mbox_hdr" data-pop="struct bcm2835_mbox_hdr&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox_prop.h:41&#10;struct bcm2835_mbox_hdr { ... }&#10;Layout: sizeof 8 B, align 4, 2 fields">bcm2835_mbox_hdr</a> *<a class="ref sym-ref" href="../../../sys/msg.h.html#L104" title="msg" data-pop="struct msg&#10;sys/sys/msg.h:104&#10;struct msg { ... }&#10;Layout: sizeof 32 B, align 8, 5 fields">msg</a>, size_t len)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L341">line 341</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Validate a firmware response. First it checks that the channel echoed back by the firmware matches the address we posted (<a class="ref sym-ref" href="bcm2835_mbox.c.html#L341" title="resp_phys" data-pop="variable resp_phys&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox.c:341&#10;uint32_t resp_phys">resp_phys</a> == <a class="ref sym-ref" href="bcm2835_mbox.c.html#L341" title="msg_phys" data-pop="variable msg_phys&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox.c:341&#10;bus_addr_t msg_phys">msg_phys</a>) and that the header code is <a class="ref sym-ref" href="bcm2835_mbox_prop.h.html#L37" title="BCM2835_MBOX_CODE_RESP_SUCCESS" data-pop="macro BCM2835_MBOX_CODE_RESP_SUCCESS&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox_prop.h:37&#10;#define BCM2835_MBOX_CODE_RESP_SUCCESS 0x80000000">BCM2835_MBOX_CODE_RESP_SUCCESS</a>. It then walks the tag list until it reaches the zero end tag, checking each tag's response bit and clearing it so the buffer can be reused, and advancing by sizeof(*tag) + tag-&gt;val_buf_size. Two firmware quirks are handled explicitly: the GPIO config/state tags come back with val_len of 0, which is synthesised from <a class="ref sym-ref" href="bcm2835_mbox_prop.h.html#L39" title="BCM2835_MBOX_TAG_VAL_LEN_RESPONSE" data-pop="macro BCM2835_MBOX_TAG_VAL_LEN_RESPONSE&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox_prop.h:39&#10;#define BCM2835_MBOX_TAG_VAL_LEN_RESPONSE 0x80000000">BCM2835_MBOX_TAG_VAL_LEN_RESPONSE</a> plus val_buf_size, and the loop bounds each advance against the end of the buffer so a malformed reply cannot walk off the end.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="bcm2835_mbox.c.html#fn-392" data-pop="int bcm2835_mbox_property(void *msg, size_t msg_size)">bcm2835_mbox_property</a> <code>sys/arm/broadcom/bcm2835/bcm2835_mbox.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../kern/subr_bus.c.p4.html#fn-2006" data-pop="int device_printf(device_t dev, const char * fmt, ...)">device_printf</a> <code>sys/kern/subr_bus.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-392">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm2835_mbox_property</h3>
+          <div class="function-sig"><code>int bcm2835_mbox_property(void *<a class="ref sym-ref" href="../../../sys/msg.h.html#L104" title="msg" data-pop="struct msg&#10;sys/sys/msg.h:104&#10;struct msg { ... }&#10;Layout: sizeof 32 B, align 8, 5 fields">msg</a>, size_t msg_size)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L392">line 392</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>The central firmware transaction: send a complete property message and receive the firmware's reply in the same buffer. It locates the mailbox device by devclass name rather than taking a device argument, serialises the whole exchange with <a class="ref sym-ref" href="../../../sys/sx.h.html#L234" title="sx_xlock" data-pop="macro sx_xlock&#10;sys/sys/sx.h:234&#10;#define sx_xlock(sx) sx_xlock_((sx), LOCK_FILE, LOCK_LINE)">sx_xlock</a>(&amp;sc-&gt;property_chan_lock) because the property channel is a single shared resource, allocates a fresh DMA buffer per call with <a class="ref sym-ref" href="bcm2835_mbox.c.html#fn-307" title="bcm2835_mbox_init_dma" data-pop="function bcm2835_mbox_init_dma&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox.c:307&#10;static void * bcm2835_mbox_init_dma(device_t dev, size_t len, bus_dma_tag_t *tag, bus_dmamap_t *map, bus_addr_t *phys)">bcm2835_mbox_init_dma</a>(), copies the caller's message in, syncs it for a device write, posts the vcbus address on <a class="ref sym-ref" href="bcm2835_mbox.h.html#L39" title="BCM2835_MBOX_CHAN_PROP" data-pop="macro BCM2835_MBOX_CHAN_PROP&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox.h:39&#10;#define BCM2835_MBOX_CHAN_PROP 8">BCM2835_MBOX_CHAN_PROP</a> and reads back the response channel, syncs for a device read, copies the reply out and finally validates it with <a class="ref sym-ref" href="bcm2835_mbox.c.html#fn-341" title="bcm2835_mbox_err" data-pop="function bcm2835_mbox_err&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox.c:341&#10;static int bcm2835_mbox_err(device_t dev, bus_addr_t msg_phys, uint32_t resp_phys, struct bcm2835_mbox_hdr *msg, size_t len)">bcm2835_mbox_err</a>(). The DMA tag, map and buffer are always released before the sx lock is dropped, including on the allocation-failure path.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="bcm2835_mbox_prop.h.html#L459"><code>sys/arm/broadcom/bcm2835/bcm2835_mbox_prop.h:459</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">9</span></div>
+          <ul><li><a href="bcm2835_firmware.c.html#fn-109" data-pop="int bcm2835_firmware_property(device_t dev, uint32_t prop, void *data, size_t len)">bcm2835_firmware_property</a> <code>sys/arm/broadcom/bcm2835/bcm2835_firmware.c</code></li><li><a href="bcm2835_mbox.c.html#fn-529" data-pop="int bcm2835_mbox_fb_get_bpp(struct bcm2835_fb_config *fb)">bcm2835_mbox_fb_get_bpp</a> <code>sys/arm/broadcom/bcm2835/bcm2835_mbox.c</code></li><li><a href="bcm2835_mbox.c.html#fn-507" data-pop="int bcm2835_mbox_fb_get_w_h(struct bcm2835_fb_config *fb)">bcm2835_mbox_fb_get_w_h</a> <code>sys/arm/broadcom/bcm2835/bcm2835_mbox.c</code></li><li><a href="bcm2835_mbox.c.html#fn-549" data-pop="int bcm2835_mbox_fb_init(struct bcm2835_fb_config *fb)">bcm2835_mbox_fb_init</a> <code>sys/arm/broadcom/bcm2835/bcm2835_mbox.c</code></li><li><a href="bcm2835_mbox.c.html#fn-486" data-pop="int bcm2835_mbox_get_clock_rate(uint32_t clock_id, uint32_t *hz)">bcm2835_mbox_get_clock_rate</a> <code>sys/arm/broadcom/bcm2835/bcm2835_mbox.c</code></li><li><a href="bcm2835_mbox.c.html#fn-466" data-pop="int bcm2835_mbox_notify_xhci_reset(uint32_t pci_dev_addr)">bcm2835_mbox_notify_xhci_reset</a> <code>sys/arm/broadcom/bcm2835/bcm2835_mbox.c</code></li><li><a href="bcm2835_mbox.c.html#fn-444" data-pop="int bcm2835_mbox_set_power_state(uint32_t device_id, boolean_t on)">bcm2835_mbox_set_power_state</a> <code>sys/arm/broadcom/bcm2835/bcm2835_mbox.c</code></li><li><a href="bcm2835_ft5406.c.html#fn-197" data-pop="static void ft5406ts_init(void *arg)">ft5406ts_init</a> <code>sys/arm/broadcom/bcm2835/bcm2835_ft5406.c</code></li><li><a href="bcm2835_vcio.c.html#fn-52" data-pop="int vcio_ioctl(struct cdev *dev, u_long cmd, caddr_t arg, int mode, struct thread *td)">vcio_ioctl</a> <code>sys/arm/broadcom/bcm2835/bcm2835_vcio.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">19</span></div>
+          <ul><li><a href="../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../sys/sx.h.html#fn-157" data-pop="static __inline int __sx_xlock(struct sx *sx, struct thread *td, int opts, const char *file, int line)">__sx_xlock</a> <code>sys/sys/sx.h</code></li><li><a href="../../../sys/sx.h.html#fn-173" data-pop="static __inline void __sx_xunlock(struct sx *sx, struct thread *td, const char *file, int line)">__sx_xunlock</a> <code>sys/sys/sx.h</code></li><li><a href="bcm2835_mbox.c.html#fn-341" data-pop="static int bcm2835_mbox_err(device_t dev, bus_addr_t msg_phys, uint32_t resp_phys, struct bcm2835_mbox_hdr *msg, size_t len)">bcm2835_mbox_err</a> <code>sys/arm/broadcom/bcm2835/bcm2835_mbox.c</code></li><li><a href="bcm2835_mbox.c.html#fn-307" data-pop="static void * bcm2835_mbox_init_dma(device_t dev, size_t len, bus_dma_tag_t *tag, bus_dmamap_t *map, bus_addr_t *phys)">bcm2835_mbox_init_dma</a> <code>sys/arm/broadcom/bcm2835/bcm2835_mbox.c</code></li><li><a href="../../arm/busdma_machdep.c.html#fn-503" data-pop="int bus_dma_tag_destroy(bus_dma_tag_t dmat)">bus_dma_tag_destroy</a> <code>sys/arm/arm/busdma_machdep.c</code></li><li><a href="../../../riscv/riscv/busdma_machdep.c.html#fn-164" data-pop="int bus_dma_tag_destroy(bus_dma_tag_t dmat)">bus_dma_tag_destroy</a> <code>sys/riscv/riscv/busdma_machdep.c</code></li><li><a href="../../arm/busdma_machdep.c.html#fn-1176" data-pop="void bus_dmamap_sync(bus_dma_tag_t dmat, bus_dmamap_t map, bus_dmasync_op_t op)">bus_dmamap_sync</a> <code>sys/arm/arm/busdma_machdep.c</code></li><li><a href="../../../riscv/include/bus_dma.h.html#fn-77" data-pop="static inline void bus_dmamap_sync(bus_dma_tag_t dmat, bus_dmamap_t map, bus_dmasync_op_t op)">bus_dmamap_sync</a> <code>sys/riscv/include/bus_dma.h</code></li><li><a href="../../arm/busdma_machdep.c.html#fn-1077" data-pop="void bus_dmamap_unload(bus_dma_tag_t dmat, bus_dmamap_t map)">bus_dmamap_unload</a> <code>sys/arm/arm/busdma_machdep.c</code></li><li><a href="../../../riscv/include/bus_dma.h.html#fn-68" data-pop="static inline void bus_dmamap_unload(bus_dma_tag_t dmat, bus_dmamap_t map)">bus_dmamap_unload</a> <code>sys/riscv/include/bus_dma.h</code></li><li><a href="../../arm/busdma_machdep.c.html#fn-753" data-pop="void bus_dmamem_free(bus_dma_tag_t dmat, void *vaddr, bus_dmamap_t map)">bus_dmamem_free</a> <code>sys/arm/arm/busdma_machdep.c</code></li><li><a href="../../../riscv/include/bus_dma.h.html#fn-56" data-pop="static inline void bus_dmamem_free(bus_dma_tag_t dmat, void *vaddr, bus_dmamap_t map)">bus_dmamem_free</a> <code>sys/riscv/include/bus_dma.h</code></li><li><a href="../../../kern/subr_bus.c.p2.html#fn-637" data-pop="devclass_t devclass_find(const char *classname)">devclass_find</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p2.html#fn-997" data-pop="device_t devclass_get_device(devclass_t dc, int unit)">devclass_get_device</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../kern/subr_bus.c.p4.html#fn-2157" data-pop="void * device_get_softc(device_t dev)">device_get_softc</a> <code>sys/kern/subr_bus.c</code></li><li><a href="../../../amd64/amd64/machdep.c.p4.html#fn-2077" data-pop="void * memcpy(void * _Nonnull dst, const void * _Nonnull src, size_t len)">memcpy</a> <code>sys/amd64/amd64/machdep.c</code></li><li><a href="../../../../stand/kshim/bsd_kernel.c.html#fn-321" data-pop="void sx_xlock(struct sx *sx)">sx_xlock</a> <code>stand/kshim/bsd_kernel.c</code></li><li><a href="../../../../stand/kshim/bsd_kernel.c.html#fn-327" data-pop="void sx_xunlock(struct sx *sx)">sx_xunlock</a> <code>stand/kshim/bsd_kernel.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-444">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm2835_mbox_set_power_state</h3>
+          <div class="function-sig"><code>int bcm2835_mbox_set_power_state(uint32_t device_id, boolean_t on)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L444">line 444</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Firmware tag wrapper: request a power state change for the device identified by <a class="ref sym-ref" href="bcm2835_mbox.c.html#L444" title="device_id" data-pop="variable device_id&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox.c:444&#10;uint32_t device_id">device_id</a>. <a class="ref sym-ref" href="bcm2835_mbox_prop.h.html#L71" title="BCM2835_MBOX_POWER_WAIT" data-pop="macro BCM2835_MBOX_POWER_WAIT&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox_prop.h:71&#10;#define BCM2835_MBOX_POWER_WAIT (1 &lt;&lt; 1)">BCM2835_MBOX_POWER_WAIT</a> is always OR-ed into the state so the firmware blocks until the device is actually powered rather than returning immediately. Callers include <a class="ref sym-ref" href="bcm2835_sdhci.c.html#fn-220" title="bcm_sdhci_attach" data-pop="function bcm_sdhci_attach&#10;sys/arm/broadcom/bcm2835/bcm2835_sdhci.c:220&#10;static int bcm_sdhci_attach(device_t dev)">bcm_sdhci_attach</a>() and <a class="ref sym-ref" href="bcm283x_dwc_fdt.c.html#fn-77" title="bcm283x_dwc_otg_attach" data-pop="function bcm283x_dwc_otg_attach&#10;sys/arm/broadcom/bcm2835/bcm283x_dwc_fdt.c:77&#10;static int bcm283x_dwc_otg_attach(device_t dev)">bcm283x_dwc_otg_attach</a>(), which use it to bring the eMMC and USB controllers out of reset before touching their registers.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="bcm2835_mbox_prop.h.html#L108"><code>sys/arm/broadcom/bcm2835/bcm2835_mbox_prop.h:108</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="bcm283x_dwc_fdt.c.html#fn-77" data-pop="static int bcm283x_dwc_otg_attach(device_t dev)">bcm283x_dwc_otg_attach</a> <code>sys/arm/broadcom/bcm2835/bcm283x_dwc_fdt.c</code></li><li><a href="bcm2835_sdhci.c.html#fn-220" data-pop="static int bcm_sdhci_attach(device_t dev)">bcm_sdhci_attach</a> <code>sys/arm/broadcom/bcm2835/bcm2835_sdhci.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="bcm2835_mbox.c.html#fn-392" data-pop="int bcm2835_mbox_property(void *msg, size_t msg_size)">bcm2835_mbox_property</a> <code>sys/arm/broadcom/bcm2835/bcm2835_mbox.c</code></li><li><a href="../../../amd64/amd64/machdep.c.p4.html#fn-2063" data-pop="void * memset(void *buf, int c, size_t len)">memset</a> <code>sys/amd64/amd64/machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-466">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm2835_mbox_notify_xhci_reset</h3>
+          <div class="function-sig"><code>int bcm2835_mbox_notify_xhci_reset(uint32_t pci_dev_addr)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L466">line 466</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Firmware tag wrapper that asks the VideoCore to reload the xHCI controller firmware. The pci_device_addr argument is the bus/slot/function encoding built by <a class="ref sym-ref" href="bcm2838_xhci.c.html#fn-138" title="bcm_xhci_install_xhci_firmware" data-pop="function bcm_xhci_install_xhci_firmware&#10;sys/arm/broadcom/bcm2835/bcm2838_xhci.c:138&#10;static void bcm_xhci_install_xhci_firmware(device_t dev)">bcm_xhci_install_xhci_firmware</a>() in <a class="ref file-ref" href="bcm2838_xhci.c.html">sys/arm/broadcom/bcm2835/bcm2838_xhci.c</a>; newer Raspberry Pi 4 boards ship a VL805 that cannot load its own firmware and depends on this notification.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="bcm2835_mbox_prop.h.html#L126"><code>sys/arm/broadcom/bcm2835/bcm2835_mbox_prop.h:126</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="bcm2838_xhci.c.html#fn-138" data-pop="static void bcm_xhci_install_xhci_firmware(device_t dev)">bcm_xhci_install_xhci_firmware</a> <code>sys/arm/broadcom/bcm2835/bcm2838_xhci.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="bcm2835_mbox.c.html#fn-392" data-pop="int bcm2835_mbox_property(void *msg, size_t msg_size)">bcm2835_mbox_property</a> <code>sys/arm/broadcom/bcm2835/bcm2835_mbox.c</code></li><li><a href="../../../amd64/amd64/machdep.c.p4.html#fn-2063" data-pop="void * memset(void *buf, int c, size_t len)">memset</a> <code>sys/amd64/amd64/machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-486">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm2835_mbox_get_clock_rate</h3>
+          <div class="function-sig"><code>int bcm2835_mbox_get_clock_rate(uint32_t clock_id, uint32_t *hz)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L486">line 486</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Firmware tag wrapper that queries the current rate of a firmware-managed clock, used by <a class="ref sym-ref" href="bcm2835_sdhci.c.html#fn-220" title="bcm_sdhci_attach" data-pop="function bcm_sdhci_attach&#10;sys/arm/broadcom/bcm2835/bcm2835_sdhci.c:220&#10;static int bcm_sdhci_attach(device_t dev)">bcm_sdhci_attach</a>() to pick a default SDHCI clock. Note that *hz is written from the response buffer unconditionally, so the caller must check the return value before trusting it.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="bcm2835_mbox_prop.h.html#L148"><code>sys/arm/broadcom/bcm2835/bcm2835_mbox_prop.h:148</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="bcm2835_sdhci.c.html#fn-220" data-pop="static int bcm_sdhci_attach(device_t dev)">bcm_sdhci_attach</a> <code>sys/arm/broadcom/bcm2835/bcm2835_sdhci.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="bcm2835_mbox.c.html#fn-392" data-pop="int bcm2835_mbox_property(void *msg, size_t msg_size)">bcm2835_mbox_property</a> <code>sys/arm/broadcom/bcm2835/bcm2835_mbox.c</code></li><li><a href="../../../amd64/amd64/machdep.c.p4.html#fn-2063" data-pop="void * memset(void *buf, int c, size_t len)">memset</a> <code>sys/amd64/amd64/machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-507">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm2835_mbox_fb_get_w_h</h3>
+          <div class="function-sig"><code>int bcm2835_mbox_fb_get_w_h(struct <a class="ref sym-ref" href="bcm2835_mbox_prop.h.html#L416" title="bcm2835_fb_config" data-pop="struct bcm2835_fb_config&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox_prop.h:416&#10;struct bcm2835_fb_config { ... }&#10;Layout: sizeof 40 B, align 4, 10 fields">bcm2835_fb_config</a> *fb)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L507">line 507</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Query the framebuffer's physical width and height from the firmware. <a class="ref sym-ref" href="bcm2835_mbox_prop.h.html#L52" title="BCM2835_MBOX_INIT_TAG" data-pop="macro BCM2835_MBOX_INIT_TAG&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox_prop.h:52&#10;#define BCM2835_MBOX_INIT_TAG(tag_, tagid_) do { \">BCM2835_MBOX_INIT_TAG</a>() fills in the tag id and sizes and val_len is left at 0 because this is a pure query; the results are only copied into the caller's struct <a class="ref sym-ref" href="bcm2835_mbox_prop.h.html#L416" title="bcm2835_fb_config" data-pop="struct bcm2835_fb_config&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox_prop.h:416&#10;struct bcm2835_fb_config { ... }&#10;Layout: sizeof 40 B, align 4, 10 fields">bcm2835_fb_config</a> when the transaction succeeds.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="bcm2835_mbox_prop.h.html#L435"><code>sys/arm/broadcom/bcm2835/bcm2835_mbox_prop.h:435</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="bcm2835_fb.c.html#fn-142" data-pop="static int bcm_fb_attach(device_t dev)">bcm_fb_attach</a> <code>sys/arm/broadcom/bcm2835/bcm2835_fb.c</code></li><li><a href="bcm2835_fbd.c.html#fn-77" data-pop="static int bcm_fb_init(struct bcmsc_softc *sc, struct bcm2835_fb_config *fb)">bcm_fb_init</a> <code>sys/arm/broadcom/bcm2835/bcm2835_fbd.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="bcm2835_mbox.c.html#fn-392" data-pop="int bcm2835_mbox_property(void *msg, size_t msg_size)">bcm2835_mbox_property</a> <code>sys/arm/broadcom/bcm2835/bcm2835_mbox.c</code></li><li><a href="../../../amd64/amd64/machdep.c.p4.html#fn-2063" data-pop="void * memset(void *buf, int c, size_t len)">memset</a> <code>sys/amd64/amd64/machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-529">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm2835_mbox_fb_get_bpp</h3>
+          <div class="function-sig"><code>int bcm2835_mbox_fb_get_bpp(struct <a class="ref sym-ref" href="bcm2835_mbox_prop.h.html#L416" title="bcm2835_fb_config" data-pop="struct bcm2835_fb_config&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox_prop.h:416&#10;struct bcm2835_fb_config { ... }&#10;Layout: sizeof 40 B, align 4, 10 fields">bcm2835_fb_config</a> *fb)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L529">line 529</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Query the framebuffer colour depth in bits per pixel, again only updating the caller's structure when <a class="ref sym-ref" href="bcm2835_mbox.c.html#fn-392" title="bcm2835_mbox_property" data-pop="function bcm2835_mbox_property&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox.c:392&#10;int bcm2835_mbox_property(void *msg, size_t msg_size)">bcm2835_mbox_property</a>() reports success.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="bcm2835_mbox_prop.h.html#L443"><code>sys/arm/broadcom/bcm2835/bcm2835_mbox_prop.h:443</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="bcm2835_fbd.c.html#fn-77" data-pop="static int bcm_fb_init(struct bcmsc_softc *sc, struct bcm2835_fb_config *fb)">bcm_fb_init</a> <code>sys/arm/broadcom/bcm2835/bcm2835_fbd.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="bcm2835_mbox.c.html#fn-392" data-pop="int bcm2835_mbox_property(void *msg, size_t msg_size)">bcm2835_mbox_property</a> <code>sys/arm/broadcom/bcm2835/bcm2835_mbox.c</code></li><li><a href="../../../amd64/amd64/machdep.c.p4.html#fn-2063" data-pop="void * memset(void *buf, int c, size_t len)">memset</a> <code>sys/amd64/amd64/machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-549">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">bcm2835_mbox_fb_init</h3>
+          <div class="function-sig"><code>int bcm2835_mbox_fb_init(struct <a class="ref sym-ref" href="bcm2835_mbox_prop.h.html#L416" title="bcm2835_fb_config" data-pop="struct bcm2835_fb_config&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox_prop.h:416&#10;struct bcm2835_fb_config { ... }&#10;Layout: sizeof 40 B, align 4, 10 fields">bcm2835_fb_config</a> *fb)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L549">line 549</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Set up the framebuffer in a single property transaction. Six tags are packed into one message: physical and virtual width/height, virtual offset, depth, alpha mode (<a class="ref sym-ref" href="bcm2835_mbox_prop.h.html#L330" title="BCM2835_MBOX_ALPHA_MODE_IGNORED" data-pop="macro BCM2835_MBOX_ALPHA_MODE_IGNORED&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox_prop.h:330&#10;#define BCM2835_MBOX_ALPHA_MODE_IGNORED 2">BCM2835_MBOX_ALPHA_MODE_IGNORED</a>) and an ALLOCATE_BUFFER request with <a class="ref sym-ref" href="../../include/param.h.html#L99" title="PAGE_SIZE" data-pop="macro PAGE_SIZE&#10;sys/arm/include/param.h:99&#10;#define PAGE_SIZE (1 &lt;&lt; PAGE_SHIFT) /* Page size */">PAGE_SIZE</a> alignment, followed by a GET_PITCH query and the zero end tag. On success the firmware's answers are copied back into struct <a class="ref sym-ref" href="bcm2835_mbox_prop.h.html#L416" title="bcm2835_fb_config" data-pop="struct bcm2835_fb_config&#10;sys/arm/broadcom/bcm2835/bcm2835_mbox_prop.h:416&#10;struct bcm2835_fb_config { ... }&#10;Layout: sizeof 40 B, align 4, 10 fields">bcm2835_fb_config</a>, and the allocated framebuffer address is converted from the VideoCore's address space with <a class="ref sym-ref" href="bcm2835_vcbus.h.html#L74" title="VCBUS_TO_ARMC" data-pop="macro VCBUS_TO_ARMC&#10;sys/arm/broadcom/bcm2835/bcm2835_vcbus.h:74&#10;#define VCBUS_TO_ARMC(vca) bcm283x_vcbus_to_armc(vca)">VCBUS_TO_ARMC</a>() so the ARM core can map it. Callers are <a class="ref sym-ref" href="bcm2835_fb.c.html#fn-142" title="bcm_fb_attach" data-pop="function bcm_fb_attach&#10;sys/arm/broadcom/bcm2835/bcm2835_fb.c:142&#10;static int bcm_fb_attach(device_t dev)">bcm_fb_attach</a>() in <a class="ref file-ref" href="bcm2835_fb.c.html">sys/arm/broadcom/bcm2835/bcm2835_fb.c</a> and <a class="ref sym-ref" href="bcm2835_fbd.c.html#fn-77" title="bcm_fb_init" data-pop="function bcm_fb_init&#10;sys/arm/broadcom/bcm2835/bcm2835_fbd.c:77&#10;static int bcm_fb_init(struct bcmsc_softc *sc, struct bcm2835_fb_config *fb)">bcm_fb_init</a>() in <a class="ref file-ref" href="bcm2835_fbd.c.html">sys/arm/broadcom/bcm2835/bcm2835_fbd.c</a>.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="bcm2835_mbox_prop.h.html#L457"><code>sys/arm/broadcom/bcm2835/bcm2835_mbox_prop.h:457</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="bcm2835_fb.c.html#fn-142" data-pop="static int bcm_fb_attach(device_t dev)">bcm_fb_attach</a> <code>sys/arm/broadcom/bcm2835/bcm2835_fb.c</code></li><li><a href="bcm2835_fbd.c.html#fn-77" data-pop="static int bcm_fb_init(struct bcmsc_softc *sc, struct bcm2835_fb_config *fb)">bcm_fb_init</a> <code>sys/arm/broadcom/bcm2835/bcm2835_fbd.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="bcm2835_mbox.c.html#fn-392" data-pop="int bcm2835_mbox_property(void *msg, size_t msg_size)">bcm2835_mbox_property</a> <code>sys/arm/broadcom/bcm2835/bcm2835_mbox.c</code></li><li><a href="bcm2835_vcbus.c.html#fn-244" data-pop="vm_paddr_t bcm283x_vcbus_to_armc(vm_paddr_t vca)">bcm283x_vcbus_to_armc</a> <code>sys/arm/broadcom/bcm2835/bcm2835_vcbus.c</code></li><li><a href="../../../amd64/amd64/machdep.c.p4.html#fn-2063" data-pop="void * memset(void *buf, int c, size_t len)">memset</a> <code>sys/amd64/amd64/machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

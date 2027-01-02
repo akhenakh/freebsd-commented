@@ -1,0 +1,902 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-133">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">is_boot_cpu</h3>
+          <div class="function-sig"><code>static bool is_boot_cpu(uint64_t target_cpu)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L133">line 133</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Compare the affinity fields of a firmware-supplied MPIDR against those of the boot CPU. Only the bits selected by <a class="ref sym-ref" href="../include/cpu.h.html#L68" title="CPU_AFF_MASK" data-pop="macro CPU_AFF_MASK&#10;sys/arm64/include/cpu.h:68&#10;#define CPU_AFF_MASK (CPU_AFF0_MASK | CPU_AFF1_MASK | \">CPU_AFF_MASK</a> are compared, because the low affinity bits and the implementation-defined state bits are not part of the identity used here. This is how the code decides whether a MADT or device tree entry describes the CPU that is already running.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">3</span></div>
+          <ul><li><a href="mp_machdep.c.html#fn-560" data-pop="static void madt_handler(ACPI_SUBTABLE_HEADER *entry, void *arg)">madt_handler</a> <code>sys/arm64/arm64/mp_machdep.c</code></li><li><a href="mp_machdep.c.html#fn-490" data-pop="static bool start_cpu(u_int cpuid, uint64_t target_cpu, int domain, vm_paddr_t release_addr)">start_cpu</a> <code>sys/arm64/arm64/mp_machdep.c</code></li><li><a href="mp_machdep.c.html#fn-645" data-pop="static bool start_cpu_fdt(u_int id, phandle_t node, u_int addr_size, pcell_t *reg)">start_cpu_fdt</a> <code>sys/arm64/arm64/mp_machdep.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-140">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">wait_for_aps</h3>
+          <div class="function-sig"><code>static bool wait_for_aps(void)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L140">line 140</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Poll <a class="ref sym-ref" href="mp_machdep.c.html#L124" title="aps_started" data-pop="variable aps_started&#10;sys/arm64/arm64/mp_machdep.c:124&#10;static volatile int aps_started;">aps_started</a> until every non-boot CPU has reached the current milestone, or give up. The timeout is not a fixed deadline: the loop counter is reset whenever the count of started APs increases, so a large machine that is merely slow still completes while a machine that has stalled is abandoned after roughly 2000 millisecond waits. Returns false on timeout, which callers report but do not treat as fatal.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="mp_machdep.c.html#fn-184" data-pop="static void release_aps(void *dummy __unused)">release_aps</a> <code>sys/arm64/arm64/mp_machdep.c</code></li><li><a href="mp_machdep.c.html#fn-164" data-pop="static void release_aps_after_dev(void *dummy __unused)">release_aps_after_dev</a> <code>sys/arm64/arm64/mp_machdep.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../arm/arm/generic_timer.c.html#fn-889" data-pop="void DELAY(int usec)">DELAY</a> <code>sys/arm/arm/generic_timer.c</code></li><li><a href="../../x86/x86/delay.c.html#fn-109" data-pop="void DELAY(int n)">DELAY</a> <code>sys/x86/x86/delay.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-164">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">release_aps_after_dev</h3>
+          <div class="function-sig"><code>static void release_aps_after_dev(void *dummy __unused)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          <span class="pill attr-pill" title="Clang attribute">__unused</span>
+          <a class="pill pill-link" href="#L164">line 164</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Second release stage, registered at SI_SUB_CONFIGURE SI_ORDER_MIDDLE + 1 so that it runs after the SI_SUB_CONFIGURE SI_ORDER_MIDDLE handlers that install late errata workarounds and CPU features on the boot CPU. It resets the progress counter, raises <a class="ref sym-ref" href="mp_machdep.c.html#L127" title="aps_after_dev" data-pop="variable aps_after_dev&#10;sys/arm64/arm64/mp_machdep.c:127&#10;static volatile int aps_after_dev, aps_ready;">aps_after_dev</a> with a release store, and executes dsb ishst followed by sev so that every AP parked in a wfe loop in <a class="ref sym-ref" href="mp_machdep.c.html#fn-218" title="init_secondary" data-pop="function init_secondary&#10;sys/arm64/arm64/mp_machdep.c:218&#10;void init_secondary(uint64_t cpu)">init_secondary</a>() wakes up and can install its own errata. It then waits for all APs to reach the second milestone.</p></div>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="mp_machdep.c.html#L180"><code>sys/arm64/arm64/mp_machdep.c:180</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="mp_machdep.c.html#fn-140" data-pop="static bool wait_for_aps(void)">wait_for_aps</a> <code>sys/arm64/arm64/mp_machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-184">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">release_aps</h3>
+          <div class="function-sig"><code>static void release_aps(void *dummy __unused)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          <span class="pill attr-pill" title="Clang attribute">__unused</span>
+          <a class="pill pill-link" href="#L184">line 184</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>First release stage, registered at SI_SUB_SMP SI_ORDER_FIRST. It registers the six IPI handlers with <a class="ref sym-ref" href="../../kern/subr_intr.c.p4.html#fn-1876" title="intr_ipi_setup" data-pop="function intr_ipi_setup&#10;sys/kern/subr_intr.c:1876&#10;void intr_ipi_setup(u_int ipi, const char *name, intr_ipi_handler_t *hand, void *arg)">intr_ipi_setup</a>() so that the APs can be interrupted as soon as they enter the scheduler, resets the progress counter, raises <a class="ref sym-ref" href="mp_machdep.c.html#L127" title="aps_ready" data-pop="variable aps_ready&#10;sys/arm64/arm64/mp_machdep.c:127&#10;static volatile int aps_after_dev, aps_ready;">aps_ready</a> and issues the sev that releases them. Only after every AP reports in does it publish <a class="ref sym-ref" href="../../kern/subr_smp.c.html#L131" title="smp_cpus" data-pop="variable smp_cpus&#10;sys/kern/subr_smp.c:131&#10;int smp_cpus = 1;">smp_cpus</a> and set <a class="ref sym-ref" href="../../kern/subr_smp.c.html#L107" title="smp_started" data-pop="variable smp_started&#10;sys/kern/subr_smp.c:107&#10;volatile int smp_started;">smp_started</a> with a release store, which is the flag the MI SMP code uses to decide whether IPIs and rendezvous are safe.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../kern/subr_intr.c.p4.html#fn-1876" data-pop="void intr_ipi_setup(u_int ipi, const char *name, intr_ipi_handler_t *hand, void *arg)">intr_ipi_setup</a> <code>sys/kern/subr_intr.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li><li><a href="mp_machdep.c.html#fn-140" data-pop="static bool wait_for_aps(void)">wait_for_aps</a> <code>sys/arm64/arm64/mp_machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-218">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">init_secondary</h3>
+          <div class="function-sig"><code>void init_secondary(uint64_t cpu)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L218">line 218</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Per-AP bring-up, entered from the assembly startup code with the logical CPU id. It runs on the boot CPU page tables and with interrupts masked, and it deliberately splits its work into stages so that the boot CPU can sequence errata and scheduler startup. It ends by entering the scheduler and never returns.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../arm/include/smp.h.html#L20"><code>sys/arm/include/smp.h:20</code></a><a class="man-link" href="mp_machdep.c.html#L113"><code>sys/arm64/arm64/mp_machdep.c:113</code></a><a class="man-link" href="../../riscv/riscv/mp_machdep.c.html#L96"><code>sys/riscv/riscv/mp_machdep.c:96</code></a><a class="man-link" href="../../x86/include/x86_smp.h.html#L96"><code>sys/x86/include/x86_smp.h:96</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">15</span></div>
+          <ul><li><a href="../../i386/include/atomic.h.html#fn-287" data-pop="static __inline void atomic_thread_fence_acq_rel(void)">atomic_thread_fence_acq_rel</a> <code>sys/i386/include/atomic.h</code></li><li><a href="../../kern/kern_clocksource.c.html#fn-678" data-pop="void cpu_initclocks_ap(void)">cpu_initclocks_ap</a> <code>sys/kern/kern_clocksource.c</code></li><li><a href="machdep.c.html#fn-964" data-pop="void dbg_init(void)">dbg_init</a> <code>sys/arm64/arm64/machdep.c</code></li><li><a href="cpu_feat.c.html#fn-41" data-pop="void enable_cpu_feat(uint32_t stage)">enable_cpu_feat</a> <code>sys/arm64/arm64/cpu_feat.c</code></li><li><a href="identcpu.c.p6.html#fn-3337" data-pop="void identify_cpu(u_int cpu)">identify_cpu</a> <code>sys/arm64/arm64/identcpu.c</code></li><li><a href="../../riscv/riscv/identcpu.c.html#fn-550" data-pop="void identify_cpu(u_int cpu)">identify_cpu</a> <code>sys/riscv/riscv/identcpu.c</code></li><li><a href="cpu_errata.c.html#fn-120" data-pop="void install_cpu_errata(void)">install_cpu_errata</a> <code>sys/arm64/arm64/cpu_errata.c</code></li><li><a href="../../kern/subr_intr.c.p3.html#fn-1583" data-pop="void intr_pic_init_secondary(void)">intr_pic_init_secondary</a> <code>sys/kern/subr_intr.c</code></li><li><a href="../../kern/subr_csan.c.html#fn-95" data-pop="void kcsan_cpu_init(u_int cpu)">kcsan_cpu_init</a> <code>sys/kern/subr_csan.c</code></li><li><a href="../../contrib/openzfs/lib/libzpool/kernel.c.p2.html#fn-716" data-pop="__attribute__((noreturn)) void panic(const char *fmt, ...)">panic</a> <code>sys/contrib/openzfs/lib/libzpool/kernel.c</code></li><li><a href="../../kern/kern_shutdown.c.p2.html#fn-882" data-pop="void panic(const char *fmt, ...)">panic</a> <code>sys/kern/kern_shutdown.c</code></li><li><a href="pmap.c.p16.html#fn-9172" data-pop="uint64_t pmap_to_ttbr0(pmap_t pmap)">pmap_to_ttbr0</a> <code>sys/arm64/arm64/pmap.c</code></li><li><a href="ptrauth.c.html#fn-265" data-pop="void ptrauth_mp_start(uint64_t cpu)">ptrauth_mp_start</a> <code>sys/arm64/arm64/ptrauth.c</code></li><li><a href="vfp.c.html#fn-816" data-pop="void vfp_init_secondary(void)">vfp_init_secondary</a> <code>sys/arm64/arm64/vfp.c</code></li><li><a href="../../vm/vm_map.h.html#fn-321" data-pop="static __inline pmap_t vmspace_pmap(struct vmspace *vmspace)">vmspace_pmap</a> <code>sys/vm/vm_map.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-312">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">smp_after_idle_runnable</h3>
+          <div class="function-sig"><code>static void smp_after_idle_runnable(void *arg __unused)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          <span class="pill attr-pill" title="Clang attribute">__unused</span>
+          <a class="pill pill-link" href="#L312">line 312</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Reclaim the temporary AP boot stacks. The rendezvous with an empty action function is not about doing work: it forces every AP through at least one scheduler cycle, which proves that no CPU is still executing on the boot stacks. Only then are they returned to the kernel map.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../vm/vm_kern.c.html#fn-699" data-pop="void kmem_free(void *addr, vm_size_t size)">kmem_free</a> <code>sys/vm/vm_kern.c</code></li><li><a href="../../kern/subr_smp.c.html#fn-652" data-pop="void smp_rendezvous(void (* setup_func)(void *), void (* action_func)(void *), void (* teardown_func)(void *), void *arg)">smp_rendezvous</a> <code>sys/kern/subr_smp.c</code></li><li><a href="../../kern/subr_smp.c.html#fn-872" data-pop="void smp_rendezvous(void (*setup_func)(void *), void (*action_func)(void *), void (*teardown_func)(void *), void *arg)">smp_rendezvous</a> <code>sys/kern/subr_smp.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-338">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipi_ast</h3>
+          <div class="function-sig"><code>static void ipi_ast(void *dummy __unused)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          <span class="pill attr-pill" title="Clang attribute">__unused</span>
+          <a class="pill pill-link" href="#L338">line 338</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="../../powerpc/include/smp.h.html#L34" title="IPI_AST" data-pop="macro IPI_AST&#10;sys/powerpc/include/smp.h:34&#10;#define IPI_AST 0">IPI_AST</a> handler. The AST itself is delivered by the architecture when the thread next returns to userspace or leaves a critical section, so the interrupt handler only records the trace event.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="mp_machdep.c.html#L101"><code>sys/arm64/arm64/mp_machdep.c:101</code></a><a class="man-link" href="../../riscv/riscv/mp_machdep.c.html#L82"><code>sys/riscv/riscv/mp_machdep.c:82</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-345">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipi_hardclock</h3>
+          <div class="function-sig"><code>static void ipi_hardclock(void *dummy __unused)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          <span class="pill attr-pill" title="Clang attribute">__unused</span>
+          <a class="pill pill-link" href="#L345">line 345</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="../../powerpc/include/smp.h.html#L39" title="IPI_HARDCLOCK" data-pop="macro IPI_HARDCLOCK&#10;sys/powerpc/include/smp.h:39&#10;#define IPI_HARDCLOCK 4">IPI_HARDCLOCK</a> handler for platforms whose event timer is not per-CPU. It calls <a class="ref sym-ref" href="../../kern/kern_clocksource.c.html#fn-136" title="hardclockintr" data-pop="function hardclockintr&#10;sys/kern/kern_clocksource.c:136&#10;int hardclockintr(void)">hardclockintr</a>() in <a class="ref file-ref" href="../../kern/kern_clocksource.c.html">sys/kern/kern_clocksource.c</a>, which runs the missed hardclock, statclock and callout work for this CPU and reprograms the timer.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="mp_machdep.c.html#L102"><code>sys/arm64/arm64/mp_machdep.c:102</code></a><a class="man-link" href="../../riscv/riscv/mp_machdep.c.html#L83"><code>sys/riscv/riscv/mp_machdep.c:83</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/kern_clocksource.c.html#fn-136" data-pop="int hardclockintr(void)">hardclockintr</a> <code>sys/kern/kern_clocksource.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-353">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipi_preempt</h3>
+          <div class="function-sig"><code>static void ipi_preempt(void *dummy __unused)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          <span class="pill attr-pill" title="Clang attribute">__unused</span>
+          <a class="pill pill-link" href="#L353">line 353</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="../../powerpc/include/smp.h.html#L35" title="IPI_PREEMPT" data-pop="macro IPI_PREEMPT&#10;sys/powerpc/include/smp.h:35&#10;#define IPI_PREEMPT 1">IPI_PREEMPT</a> handler: ask the scheduler to preempt the currently running thread on this CPU, used when a remote CPU needs this one to reschedule promptly.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="mp_machdep.c.html#L103"><code>sys/arm64/arm64/mp_machdep.c:103</code></a><a class="man-link" href="../../riscv/riscv/mp_machdep.c.html#L84"><code>sys/riscv/riscv/mp_machdep.c:84</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-360">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipi_rendezvous</h3>
+          <div class="function-sig"><code>static void ipi_rendezvous(void *dummy __unused)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          <span class="pill attr-pill" title="Clang attribute">__unused</span>
+          <a class="pill pill-link" href="#L360">line 360</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="../../powerpc/include/smp.h.html#L36" title="IPI_RENDEZVOUS" data-pop="macro IPI_RENDEZVOUS&#10;sys/powerpc/include/smp.h:36&#10;#define IPI_RENDEZVOUS 2">IPI_RENDEZVOUS</a> handler. The parameters were published by <a class="ref sym-ref" href="../../kern/subr_smp.c.html#fn-577" title="smp_rendezvous_cpus" data-pop="function smp_rendezvous_cpus&#10;sys/kern/subr_smp.c:577&#10;void smp_rendezvous_cpus(cpuset_t map, void (* setup_func)(void *), void (* action_func)(void *), void (* teardown_func)(void *), void *arg)">smp_rendezvous_cpus</a>() in <a class="ref file-ref" href="../../kern/subr_smp.c.html">sys/kern/subr_smp.c</a> before the IPI was sent, so all that is needed here is to run the shared rendezvous action.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="mp_machdep.c.html#L104"><code>sys/arm64/arm64/mp_machdep.c:104</code></a><a class="man-link" href="../../riscv/riscv/mp_machdep.c.html#L85"><code>sys/riscv/riscv/mp_machdep.c:85</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/subr_smp.c.html#fn-478" data-pop="void smp_rendezvous_action(void)">smp_rendezvous_action</a> <code>sys/kern/subr_smp.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-368">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipi_stop</h3>
+          <div class="function-sig"><code>static void ipi_stop(void *dummy __unused)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          <span class="pill attr-pill" title="Clang attribute">__unused</span>
+          <a class="pill pill-link" href="#L368">line 368</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p><a class="ref sym-ref" href="../../powerpc/include/smp.h.html#L37" title="IPI_STOP" data-pop="macro IPI_STOP&#10;sys/powerpc/include/smp.h:37&#10;#define IPI_STOP 3">IPI_STOP</a> and <a class="ref sym-ref" href="../../powerpc/include/smp.h.html#L38" title="IPI_STOP_HARD" data-pop="macro IPI_STOP_HARD&#10;sys/powerpc/include/smp.h:38&#10;#define IPI_STOP_HARD 3">IPI_STOP_HARD</a> handler used by <a class="ref sym-ref" href="../../kern/subr_smp.c.html#fn-343" title="stop_cpus" data-pop="function stop_cpus&#10;sys/kern/subr_smp.c:343&#10;int stop_cpus(cpuset_t map)">stop_cpus</a>() and <a class="ref sym-ref" href="../../kern/subr_smp.c.html#fn-350" title="stop_cpus_hard" data-pop="function stop_cpus_hard&#10;sys/kern/subr_smp.c:350&#10;int stop_cpus_hard(cpuset_t map)">stop_cpus_hard</a>() in <a class="ref file-ref" href="../../kern/subr_smp.c.html">sys/kern/subr_smp.c</a>. It saves the interrupted context into stoppcbs[cpu] so that a crash dump or the debugger can inspect it, marks this CPU in <a class="ref sym-ref" href="../../kern/subr_smp.c.html#L90" title="stopped_cpus" data-pop="variable stopped_cpus&#10;sys/kern/subr_smp.c:90&#10;volatile cpuset_t stopped_cpus;">stopped_cpus</a>, then spins until the initiator clears the bit in <a class="ref sym-ref" href="../../kern/subr_smp.c.html#L91" title="started_cpus" data-pop="variable started_cpus&#10;sys/kern/subr_smp.c:91&#10;volatile cpuset_t started_cpus;">started_cpus</a>. On restart the hardware breakpoint registers are reloaded, because stopping may have run under a different debug context.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="mp_machdep.c.html#L105"><code>sys/arm64/arm64/mp_machdep.c:105</code></a><a class="man-link" href="../../riscv/riscv/mp_machdep.c.html#L86"><code>sys/riscv/riscv/mp_machdep.c:86</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="debug_monitor.c.html#fn-595" data-pop="void dbg_register_sync(struct debug_monitor_state *monitor)">dbg_register_sync</a> <code>sys/arm64/arm64/debug_monitor.c</code></li><li><a href="../../amd64/include/cpufunc.h.html#fn-263" data-pop="static __inline void ia32_pause(void)">ia32_pause</a> <code>sys/amd64/include/cpufunc.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-394">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">cpu_topo</h3>
+          <div class="function-sig"><code>struct <a class="ref sym-ref" href="../../sys/smp.h.html#L77" title="cpu_group" data-pop="struct cpu_group&#10;sys/sys/smp.h:77&#10;struct cpu_group { ... }&#10;Layout: sizeof 40 B, align 8, 9 fields">cpu_group</a> * cpu_topo(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L394">line 394</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Build the machine-independent CPU topology tree returned by <a class="ref sym-ref" href="../../kern/subr_smp.c.html#fn-672" title="smp_topo" data-pop="function smp_topo&#10;sys/kern/subr_smp.c:672&#10;struct cpu_group * smp_topo(void)">smp_topo</a>(). arm64 has no cache hierarchy description here, so the tree is a single root whose children are the NUMA domains, each labelled <a class="ref sym-ref" href="../../sys/smp.h.html#L100" title="CG_SHARE_L3" data-pop="macro CG_SHARE_L3&#10;sys/sys/smp.h:100&#10;#define CG_SHARE_L3 3">CG_SHARE_L3</a>. Redundant single-child levels are collapsed by the caller in <a class="ref file-ref" href="../../kern/subr_smp.c.html">sys/kern/subr_smp.c</a>, so a uniprocessor-domain system needs no special case.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../sys/bitcount.h.html#fn-100" data-pop="static __inline __uint64_t __bitcount64(__uint64_t _x)">__bitcount64</a> <code>sys/sys/bitcount.h</code></li><li><a href="../../kern/subr_smp.c.html#fn-56" data-pop="struct cpu_group * smp_topo_alloc(u_int count)">smp_topo_alloc</a> <code>sys/kern/subr_smp.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-429">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">cpu_mp_probe</h3>
+          <div class="function-sig"><code>int cpu_mp_probe(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L429">line 429</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Determine if we running MP machine</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-437">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">enable_cpu_psci</h3>
+          <div class="function-sig"><code>static int enable_cpu_psci(uint64_t target_cpu, <a class="ref sym-ref" href="../../sys/types.h.html#L264" title="vm_paddr_t" data-pop="typedef vm_paddr_t&#10;sys/sys/types.h:264&#10;typedef __vm_paddr_t vm_paddr_t;&#10;Alias: vm_paddr_t → __vm_paddr_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_paddr_t</a> entry, u_int cpuid)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L437">line 437</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Start a CPU through the Power State Coordination Interface by asking firmware to power it on at the given entry point with the logical CPU id as the context argument. A <a class="ref sym-ref" href="../../dev/psci/psci.h.html#L71" title="PSCI_MISSING" data-pop="macro PSCI_MISSING&#10;sys/dev/psci/psci.h:71&#10;#define PSCI_MISSING 1">PSCI_MISSING</a> result means this firmware cannot start that CPU at all; on platforms flagged <a class="ref sym-ref" href="mp_machdep.c.html#L83" title="MP_QUIRK_CPULIST" data-pop="macro MP_QUIRK_CPULIST&#10;sys/arm64/arm64/mp_machdep.c:83&#10;#define MP_QUIRK_CPULIST 0x01 /* The list of cpus may be wrong, */">MP_QUIRK_CPULIST</a> that is expected and must not trip the invariant check.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="mp_machdep.c.html#fn-490" data-pop="static bool start_cpu(u_int cpuid, uint64_t target_cpu, int domain, vm_paddr_t release_addr)">start_cpu</a> <code>sys/arm64/arm64/mp_machdep.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../dev/psci/psci.c.html#fn-465" data-pop="int psci_cpu_on(unsigned long cpu, unsigned long entry, unsigned long context_id)">psci_cpu_on</a> <code>sys/dev/psci/psci.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-459">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">enable_cpu_spin</h3>
+          <div class="function-sig"><code>static int enable_cpu_spin(uint64_t cpu, <a class="ref sym-ref" href="../../sys/types.h.html#L264" title="vm_paddr_t" data-pop="typedef vm_paddr_t&#10;sys/sys/types.h:264&#10;typedef __vm_paddr_t vm_paddr_t;&#10;Alias: vm_paddr_t → __vm_paddr_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_paddr_t</a> entry, <a class="ref sym-ref" href="../../sys/types.h.html#L264" title="vm_paddr_t" data-pop="typedef vm_paddr_t&#10;sys/sys/types.h:264&#10;typedef __vm_paddr_t vm_paddr_t;&#10;Alias: vm_paddr_t → __vm_paddr_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_paddr_t</a> release_paddr)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L459">line 459</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Start a CPU using the spin-table method: map the firmware release cell, write the AP entry address into it, write back the cache line so the store reaches memory, and signal the waiting CPU with sev. The AP reads the cell, jumps to the entry point and clears it, so the boot CPU spins in wfe until <a class="ref sym-ref" href="mp_machdep.c.html#L117" title="ap_cpuid" data-pop="variable ap_cpuid&#10;sys/arm64/arm64/mp_machdep.c:117&#10;uint64_t ap_cpuid;">ap_cpuid</a> returns to zero. This path is only used when PSCI is absent, because the spin-table method requires an EL2 or EL3 component to place the release cell.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="mp_machdep.c.html#fn-490" data-pop="static bool start_cpu(u_int cpuid, uint64_t target_cpu, int domain, vm_paddr_t release_addr)">start_cpu</a> <code>sys/arm64/arm64/mp_machdep.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../cddl/compat/opensolaris/kern/opensolaris_atomic.c.html#fn-87" data-pop="uint64_t atomic_load_64(volatile uint64_t *a)">atomic_load_64</a> <code>sys/cddl/compat/opensolaris/kern/opensolaris_atomic.c</code></li><li><a href="../../amd64/amd64/pmap.c.p16.html#fn-9471" data-pop="void * pmap_mapdev_attr(vm_paddr_t pa, vm_size_t size, int mode)">pmap_mapdev_attr</a> <code>sys/amd64/amd64/pmap.c</code></li><li><a href="../../kern/subr_devmap.c.html#fn-256" data-pop="void * pmap_mapdev_attr(vm_paddr_t pa, vm_size_t size, vm_memattr_t ma)">pmap_mapdev_attr</a> <code>sys/kern/subr_devmap.c</code></li><li><a href="../../amd64/amd64/pmap.c.p16.html#fn-9502" data-pop="void pmap_unmapdev(void *p, vm_size_t size)">pmap_unmapdev</a> <code>sys/amd64/amd64/pmap.c</code></li><li><a href="../../kern/subr_devmap.c.html#fn-306" data-pop="void pmap_unmapdev(void *p, vm_size_t size)">pmap_unmapdev</a> <code>sys/kern/subr_devmap.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-490">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">start_cpu</h3>
+          <div class="function-sig"><code>static bool start_cpu(u_int cpuid, uint64_t target_cpu, int <a class="ref sym-ref" href="../../sys/domain.h.html#L48" title="domain" data-pop="struct domain&#10;sys/sys/domain.h:48&#10;struct domain { ... }&#10;Layout: sizeof 80 B, align 8, 12 fields">domain</a>, <a class="ref sym-ref" href="../../sys/types.h.html#L264" title="vm_paddr_t" data-pop="typedef vm_paddr_t&#10;sys/sys/types.h:264&#10;typedef __vm_paddr_t vm_paddr_t;&#10;Alias: vm_paddr_t → __vm_paddr_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_paddr_t</a> release_addr)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L490">line 490</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Starts a given CPU. If the CPU is already running, i.e. it is the boot CPU, do nothing. Returns true if the CPU is present and running.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="mp_machdep.c.html#fn-560" data-pop="static void madt_handler(ACPI_SUBTABLE_HEADER *entry, void *arg)">madt_handler</a> <code>sys/arm64/arm64/mp_machdep.c</code></li><li><a href="mp_machdep.c.html#fn-645" data-pop="static bool start_cpu_fdt(u_int id, phandle_t node, u_int addr_size, pcell_t *reg)">start_cpu_fdt</a> <code>sys/arm64/arm64/mp_machdep.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">13</span></div>
+          <ul><li><a href="../../kern/subr_pcpu.c.html#fn-100" data-pop="void dpcpu_init(void *dpcpu, int cpuid)">dpcpu_init</a> <code>sys/kern/subr_pcpu.c</code></li><li><a href="mp_machdep.c.html#fn-437" data-pop="static int enable_cpu_psci(uint64_t target_cpu, vm_paddr_t entry, u_int cpuid)">enable_cpu_psci</a> <code>sys/arm64/arm64/mp_machdep.c</code></li><li><a href="mp_machdep.c.html#fn-459" data-pop="static int enable_cpu_spin(uint64_t cpu, vm_paddr_t entry, vm_paddr_t release_paddr)">enable_cpu_spin</a> <code>sys/arm64/arm64/mp_machdep.c</code></li><li><a href="../../amd64/include/cpufunc.h.html#fn-263" data-pop="static __inline void ia32_pause(void)">ia32_pause</a> <code>sys/amd64/include/cpufunc.h</code></li><li><a href="mp_machdep.c.html#fn-133" data-pop="static bool is_boot_cpu(uint64_t target_cpu)">is_boot_cpu</a> <code>sys/arm64/arm64/mp_machdep.c</code></li><li><a href="../../vm/vm_kern.c.html#fn-699" data-pop="void kmem_free(void *addr, vm_size_t size)">kmem_free</a> <code>sys/vm/vm_kern.c</code></li><li><a href="../../vm/vm_kern.c.html#fn-519" data-pop="void * kmem_malloc_domainset(struct domainset *ds, vm_size_t size, int flags)">kmem_malloc_domainset</a> <code>sys/vm/vm_kern.c</code></li><li><a href="../../kern/subr_pcpu.c.html#fn-271" data-pop="void pcpu_destroy(struct pcpu *pcpu)">pcpu_destroy</a> <code>sys/kern/subr_pcpu.c</code></li><li><a href="../../kern/subr_pcpu.c.html#fn-84" data-pop="void pcpu_init(struct pcpu *pcpu, int cpuid, size_t size)">pcpu_init</a> <code>sys/kern/subr_pcpu.c</code></li><li><a href="pmap.c.p9.html#fn-4822" data-pop="void pmap_disable_promotion(vm_offset_t sva, vm_size_t size)">pmap_disable_promotion</a> <code>sys/arm64/arm64/pmap.c</code></li><li><a href="../../amd64/amd64/pmap.c.p7.html#fn-3762" data-pop="vm_paddr_t pmap_extract(pmap_t pmap, vm_offset_t va)">pmap_extract</a> <code>sys/amd64/amd64/pmap.c</code></li><li><a href="../../i386/i386/pmap_base.c.html#fn-826" data-pop="vm_paddr_t pmap_extract(pmap_t pmap, vm_offset_t va)">pmap_extract</a> <code>sys/i386/i386/pmap_base.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-560">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">madt_handler</h3>
+          <div class="function-sig"><code>static void madt_handler(ACPI_SUBTABLE_HEADER *entry, void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L560">line 560</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>MADT subtable callback used to start each CPU described by the ACPI Multiple APIC Description Table. Only ACPI_MADT_TYPE_GENERIC_INTERRUPT entries are acted on. The boot CPU is given id 0 and does not consume a logical id; every other entry takes the next free id from the counter passed in as arg. With NUMA enabled the proximity domain from the table entry selects the memory domain for the pcpu allocation.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../dev/acpica/acpi_pxm.c.html#fn-674" data-pop="int acpi_pxm_get_cpu_locality(int apic_id)">acpi_pxm_get_cpu_locality</a> <code>sys/dev/acpica/acpi_pxm.c</code></li><li><a href="mp_machdep.c.html#fn-133" data-pop="static bool is_boot_cpu(uint64_t target_cpu)">is_boot_cpu</a> <code>sys/arm64/arm64/mp_machdep.c</code></li><li><a href="mp_machdep.c.html#fn-490" data-pop="static bool start_cpu(u_int cpuid, uint64_t target_cpu, int domain, vm_paddr_t release_addr)">start_cpu</a> <code>sys/arm64/arm64/mp_machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-600">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">cpu_init_acpi</h3>
+          <div class="function-sig"><code>static void cpu_init_acpi(void)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L600">line 600</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Walk the MADT and start every CPU it describes. The table is mapped, walked with <a class="ref sym-ref" href="mp_machdep.c.html#fn-560" title="madt_handler" data-pop="function madt_handler&#10;sys/arm64/arm64/mp_machdep.c:560&#10;static void madt_handler(ACPI_SUBTABLE_HEADER *entry, void *arg)">madt_handler</a>(), then unmapped. ACPI always sets <a class="ref sym-ref" href="mp_machdep.c.html#L83" title="MP_QUIRK_CPULIST" data-pop="macro MP_QUIRK_CPULIST&#10;sys/arm64/arm64/mp_machdep.c:83&#10;#define MP_QUIRK_CPULIST 0x01 /* The list of cpus may be wrong, */">MP_QUIRK_CPULIST</a> in the caller because MADT entries may describe CPUs that are not populated.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="mp_machdep.c.html#fn-727" data-pop="void cpu_mp_start(void)">cpu_mp_start</a> <code>sys/arm64/arm64/mp_machdep.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../../amd64/acpica/acpi_machdep.c.html#fn-162" data-pop="vm_paddr_t acpi_find_table(const char *sig)">acpi_find_table</a> <code>sys/amd64/acpica/acpi_machdep.c</code></li><li><a href="../../amd64/acpica/acpi_machdep.c.html#fn-141" data-pop="void * acpi_map_table(vm_paddr_t pa, const char *sig)">acpi_map_table</a> <code>sys/amd64/acpica/acpi_machdep.c</code></li><li><a href="../../dev/acpica/acpi_pxm.c.html#fn-647" data-pop="void acpi_pxm_set_cpu_locality(void)">acpi_pxm_set_cpu_locality</a> <code>sys/dev/acpica/acpi_pxm.c</code></li><li><a href="../../amd64/acpica/acpi_machdep.c.html#fn-149" data-pop="void acpi_unmap_table(void *table)">acpi_unmap_table</a> <code>sys/amd64/acpica/acpi_machdep.c</code></li><li><a href="../../dev/acpica/acpi.c.p6.html#fn-3123" data-pop="void acpi_walk_subtables(void *first, void *end, acpi_subtable_handler *handler, void *arg)">acpi_walk_subtables</a> <code>sys/dev/acpica/acpi.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-633">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">populate_release_addr</h3>
+          <div class="function-sig"><code>static void populate_release_addr(<a class="ref sym-ref" href="../../dev/ofw/openfirm.h.html#L71" title="phandle_t" data-pop="typedef phandle_t&#10;sys/dev/ofw/openfirm.h:71&#10;typedef uint32_t phandle_t;&#10;Alias: phandle_t → uint32_t&#10;Canonical: unsigned int (sizeof 4 B, align 4 B)">phandle_t</a> node, <a class="ref sym-ref" href="../../sys/types.h.html#L264" title="vm_paddr_t" data-pop="typedef vm_paddr_t&#10;sys/sys/types.h:264&#10;typedef __vm_paddr_t vm_paddr_t;&#10;Alias: vm_paddr_t → __vm_paddr_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_paddr_t</a> *release_addr)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L633">line 633</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Failure is indicated by failing to populate *release_addr.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="mp_machdep.c.html#fn-645" data-pop="static bool start_cpu_fdt(u_int id, phandle_t node, u_int addr_size, pcell_t *reg)">start_cpu_fdt</a> <code>sys/arm64/arm64/mp_machdep.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../dev/ofw/openfirm.c.html#fn-403" data-pop="ssize_t OF_getencprop(phandle_t node, const char *propname, pcell_t *buf, size_t len)">OF_getencprop</a> <code>sys/dev/ofw/openfirm.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-645">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">start_cpu_fdt</h3>
+          <div class="function-sig"><code>static bool start_cpu_fdt(u_int id, <a class="ref sym-ref" href="../../dev/ofw/openfirm.h.html#L71" title="phandle_t" data-pop="typedef phandle_t&#10;sys/dev/ofw/openfirm.h:71&#10;typedef uint32_t phandle_t;&#10;Alias: phandle_t → uint32_t&#10;Canonical: unsigned int (sizeof 4 B, align 4 B)">phandle_t</a> node, u_int addr_size, <a class="ref sym-ref" href="../../dev/ofw/openfirm.h.html#L72" title="pcell_t" data-pop="typedef pcell_t&#10;sys/dev/ofw/openfirm.h:72&#10;typedef uint32_t pcell_t;&#10;Alias: pcell_t → uint32_t&#10;Canonical: unsigned int (sizeof 4 B, align 4 B)">pcell_t</a> *<a class="ref sym-ref" href="../include/reg.h.html#L40" title="reg" data-pop="struct reg&#10;sys/arm64/include/reg.h:40&#10;struct reg { ... }&#10;Layout: sizeof 272 B, align 8, 5 fields">reg</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L645">line 645</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Device tree callback that starts one CPU node. The reg property is one or two cells depending on the root address size and is combined into the target MPIDR. PSCI is always preferred when present, since cpu_on is mandated by both PSCI v0.1 and v0.2; only when PSCI is absent is the enable-method property inspected, and only spin-table is accepted. The NUMA node id, when present, is recorded in pc_domain and in <a class="ref sym-ref" href="../../kern/kern_cpuset.c.html#L149" title="cpuset_domain" data-pop="variable cpuset_domain&#10;sys/kern/kern_cpuset.c:149&#10;cpuset_t cpuset_domain[MAXMEMDOM];">cpuset_domain</a> so that <a class="ref sym-ref" href="mp_machdep.c.html#fn-394" title="cpu_topo" data-pop="function cpu_topo&#10;sys/arm64/arm64/mp_machdep.c:394&#10;struct cpu_group * cpu_topo(void)">cpu_topo</a>() can describe the domain layout.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">8</span></div>
+          <ul><li><a href="../../dev/ofw/openfirm.c.html#fn-403" data-pop="ssize_t OF_getencprop(phandle_t node, const char *propname, pcell_t *buf, size_t len)">OF_getencprop</a> <code>sys/dev/ofw/openfirm.c</code></li><li><a href="../../dev/ofw/openfirm.c.html#fn-452" data-pop="ssize_t OF_getprop_alloc(phandle_t package, const char *propname, void **buf)">OF_getprop_alloc</a> <code>sys/dev/ofw/openfirm.c</code></li><li><a href="../../dev/ofw/openfirm.c.html#fn-530" data-pop="void OF_prop_free(void *buf)">OF_prop_free</a> <code>sys/dev/ofw/openfirm.c</code></li><li><a href="mp_machdep.c.html#fn-133" data-pop="static bool is_boot_cpu(uint64_t target_cpu)">is_boot_cpu</a> <code>sys/arm64/arm64/mp_machdep.c</code></li><li><a href="mp_machdep.c.html#fn-633" data-pop="static void populate_release_addr(phandle_t node, vm_paddr_t *release_addr)">populate_release_addr</a> <code>sys/arm64/arm64/mp_machdep.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li><li><a href="mp_machdep.c.html#fn-490" data-pop="static bool start_cpu(u_int cpuid, uint64_t target_cpu, int domain, vm_paddr_t release_addr)">start_cpu</a> <code>sys/arm64/arm64/mp_machdep.c</code></li><li><a href="../../libkern/strcmp.c.html#fn-42" data-pop="int (strcmp)(const char *s1, const char *s2)">strcmp</a> <code>sys/libkern/strcmp.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-708">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">cpu_init_fdt</h3>
+          <div class="function-sig"><code>static void cpu_init_fdt(void)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L708">line 708</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>FDT entry point for CPU discovery. The root node compatible string is matched against <a class="ref sym-ref" href="mp_machdep.c.html#L88" title="fdt_quirks" data-pop="variable fdt_quirks&#10;sys/arm64/arm64/mp_machdep.c:88&#10;static struct { const char *compat; uint32_t quirks; } fdt_quirks[] = { { &quot;arm,foundation-aarch64&quot;, MP_QUIRK_CPULIST }, { &quot;arm,fvp-base&quot;, MP_QUIRK_CPULIST }, { &quot;arm,fvp-base-revc&quot;, MP_QUIRK_CPULIST }, /* This is incorrect in some DTS fil...">fdt_quirks</a> to pick up platforms whose CPU list may be wrong, the logical id counter starts at 1 because CPU 0 is reserved for the boot CPU, and <a class="ref sym-ref" href="../../dev/ofw/ofw_cpu.c.html#fn-399" title="ofw_cpu_early_foreach" data-pop="function ofw_cpu_early_foreach&#10;sys/dev/ofw/ofw_cpu.c:399&#10;int ofw_cpu_early_foreach(ofw_cpu_foreach_cb callback, bool only_runnable)">ofw_cpu_early_foreach</a>() invokes <a class="ref sym-ref" href="mp_machdep.c.html#fn-645" title="start_cpu_fdt" data-pop="function start_cpu_fdt&#10;sys/arm64/arm64/mp_machdep.c:645&#10;static bool start_cpu_fdt(u_int id, phandle_t node, u_int addr_size, pcell_t *reg)">start_cpu_fdt</a>() for every CPU node.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="mp_machdep.c.html#fn-727" data-pop="void cpu_mp_start(void)">cpu_mp_start</a> <code>sys/arm64/arm64/mp_machdep.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../dev/ofw/openfirm.c.html#fn-330" data-pop="phandle_t OF_peer(phandle_t node)">OF_peer</a> <code>sys/dev/ofw/openfirm.c</code></li><li><a href="../../dev/ofw/ofw_bus_subr.c.html#fn-246" data-pop="int ofw_bus_node_is_compatible(phandle_t node, const char *compatstr)">ofw_bus_node_is_compatible</a> <code>sys/dev/ofw/ofw_bus_subr.c</code></li><li><a href="../../dev/ofw/ofw_cpu.c.html#fn-399" data-pop="int ofw_cpu_early_foreach(ofw_cpu_foreach_cb callback, bool only_runnable)">ofw_cpu_early_foreach</a> <code>sys/dev/ofw/ofw_cpu.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-727">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">cpu_mp_start</h3>
+          <div class="function-sig"><code>void cpu_mp_start(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L727">line 727</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Initialize and fire up non-boot processors</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="identcpu.c.p5.html#fn-2733" data-pop="void cpu_desc_init(void)">cpu_desc_init</a> <code>sys/arm64/arm64/identcpu.c</code></li><li><a href="mp_machdep.c.html#fn-600" data-pop="static void cpu_init_acpi(void)">cpu_init_acpi</a> <code>sys/arm64/arm64/mp_machdep.c</code></li><li><a href="mp_machdep.c.html#fn-708" data-pop="static void cpu_init_fdt(void)">cpu_init_fdt</a> <code>sys/arm64/arm64/mp_machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-757">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">cpu_mp_announce</h3>
+          <div class="function-sig"><code>void cpu_mp_announce(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L757">line 757</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Introduce rest of cores to the world</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-763">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">cpu_count_acpi_handler</h3>
+          <div class="function-sig"><code>static void cpu_count_acpi_handler(ACPI_SUBTABLE_HEADER *entry, void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L763">line 763</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Count the CPUs described by the MADT without starting them. Every generic interrupt subtable represents one CPU, so the count is simply the number of such entries.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-777">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">cpu_count_acpi</h3>
+          <div class="function-sig"><code>static u_int cpu_count_acpi(void)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L777">line 777</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Map the MADT and count its CPU entries. Returns 0 if the table is missing or cannot be mapped, in which case the caller falls back to a single-CPU configuration.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="mp_machdep.c.html#fn-804" data-pop="void cpu_mp_setmaxid(void)">cpu_mp_setmaxid</a> <code>sys/arm64/arm64/mp_machdep.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../amd64/acpica/acpi_machdep.c.html#fn-162" data-pop="vm_paddr_t acpi_find_table(const char *sig)">acpi_find_table</a> <code>sys/amd64/acpica/acpi_machdep.c</code></li><li><a href="../../amd64/acpica/acpi_machdep.c.html#fn-141" data-pop="void * acpi_map_table(vm_paddr_t pa, const char *sig)">acpi_map_table</a> <code>sys/amd64/acpica/acpi_machdep.c</code></li><li><a href="../../amd64/acpica/acpi_machdep.c.html#fn-149" data-pop="void acpi_unmap_table(void *table)">acpi_unmap_table</a> <code>sys/amd64/acpica/acpi_machdep.c</code></li><li><a href="../../dev/acpica/acpi.c.p6.html#fn-3123" data-pop="void acpi_walk_subtables(void *first, void *end, acpi_subtable_handler *handler, void *arg)">acpi_walk_subtables</a> <code>sys/dev/acpica/acpi.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-804">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">cpu_mp_setmaxid</h3>
+          <div class="function-sig"><code>void cpu_mp_setmaxid(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L804">line 804</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Establish <a class="ref sym-ref" href="../../kern/subr_smp.c.html#L103" title="mp_ncpus" data-pop="variable mp_ncpus&#10;sys/kern/subr_smp.c:103&#10;int mp_ncpus;">mp_ncpus</a> and <a class="ref sym-ref" href="../../kern/subr_smp.c.html#L108" title="mp_maxid" data-pop="variable mp_maxid&#10;sys/kern/subr_smp.c:108&#10;u_int mp_maxid;">mp_maxid</a> before any CPU is started. It runs very early, from <a class="ref sym-ref" href="../../kern/subr_smp.c.html#fn-168" title="mp_setmaxid" data-pop="function mp_setmaxid&#10;sys/kern/subr_smp.c:168&#10;static void mp_setmaxid(void *dummy)">mp_setmaxid</a>() in <a class="ref file-ref" href="../../kern/subr_smp.c.html">sys/kern/subr_smp.c</a> at SI_SUB_TUNABLES, so it only counts what the firmware describes: the MADT entries or the device tree CPU nodes, clamped to MAXCPU. The hw.ncpu tunable can then reduce the count, which is how a user limits the system to a subset of the available CPUs; it can never increase it.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="mp_machdep.c.html#fn-777" data-pop="static u_int cpu_count_acpi(void)">cpu_count_acpi</a> <code>sys/arm64/arm64/mp_machdep.c</code></li><li><a href="../../kern/kern_environment.c.html#fn-927" data-pop="int getenv_int(const char *name, int *data)">getenv_int</a> <code>sys/kern/kern_environment.c</code></li><li><a href="../../dev/ofw/ofw_cpu.c.html#fn-399" data-pop="int ofw_cpu_early_foreach(ofw_cpu_foreach_cb callback, bool only_runnable)">ofw_cpu_early_foreach</a> <code>sys/dev/ofw/ofw_cpu.c</code></li><li><a href="../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-854">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipi_all_but_self</h3>
+          <div class="function-sig"><code>void ipi_all_but_self(u_int ipi)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L854">line 854</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Sending IPI</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../arm/include/smp.h.html#L23"><code>sys/arm/include/smp.h:23</code></a><a class="man-link" href="../include/smp.h.html#L46"><code>sys/arm64/include/smp.h:46</code></a><a class="man-link" href="../../powerpc/include/smp.h.html#L46"><code>sys/powerpc/include/smp.h:46</code></a><a class="man-link" href="../../riscv/include/smp.h.html#L50"><code>sys/riscv/include/smp.h:50</code></a><a class="man-link" href="../../x86/include/x86_smp.h.html#L98"><code>sys/x86/include/x86_smp.h:98</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/subr_intr.c.p4.html#fn-1912" data-pop="void intr_ipi_send(cpuset_t cpus, u_int ipi)">intr_ipi_send</a> <code>sys/kern/subr_intr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-865">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipi_cpu</h3>
+          <div class="function-sig"><code>void ipi_cpu(int cpu, u_int ipi)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L865">line 865</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Send an IPI to a single CPU by building a one-CPU mask. <a class="ref sym-ref" href="../../kern/subr_smp.c.html#fn-217" title="forward_signal" data-pop="function forward_signal&#10;sys/kern/subr_smp.c:217&#10;void forward_signal(struct thread *td)">forward_signal</a>() in <a class="ref file-ref" href="../../kern/subr_smp.c.html">sys/kern/subr_smp.c</a> uses this to deliver an AST to a thread running on another CPU.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../arm/include/smp.h.html#L24"><code>sys/arm/include/smp.h:24</code></a><a class="man-link" href="../include/smp.h.html#L47"><code>sys/arm64/include/smp.h:47</code></a><a class="man-link" href="../../powerpc/include/smp.h.html#L47"><code>sys/powerpc/include/smp.h:47</code></a><a class="man-link" href="../../riscv/include/smp.h.html#L51"><code>sys/riscv/include/smp.h:51</code></a><a class="man-link" href="../../x86/include/x86_smp.h.html#L100"><code>sys/x86/include/x86_smp.h:100</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/subr_intr.c.p4.html#fn-1912" data-pop="void intr_ipi_send(cpuset_t cpus, u_int ipi)">intr_ipi_send</a> <code>sys/kern/subr_intr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-877">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">ipi_selected</h3>
+          <div class="function-sig"><code>void ipi_selected(<a class="ref sym-ref" href="../../sys/_cpuset.h.html#L50" title="cpuset_t" data-pop="typedef cpuset_t&#10;sys/sys/_cpuset.h:50&#10;typedef struct _cpuset cpuset_t;&#10;Alias: cpuset_t → struct _cpuset&#10;Canonical: struct _cpuset (sizeof 8 B, align 8 B)">cpuset_t</a> cpus, u_int ipi)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L877">line 877</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Send an IPI to an arbitrary set of CPUs. This is the primitive that the MI code calls after building the target mask itself, and it forwards directly to <a class="ref sym-ref" href="../../kern/subr_intr.c.p4.html#fn-1912" title="intr_ipi_send" data-pop="function intr_ipi_send&#10;sys/kern/subr_intr.c:1912&#10;void intr_ipi_send(cpuset_t cpus, u_int ipi)">intr_ipi_send</a>() in <a class="ref file-ref" href="../../kern/subr_intr.c.html">sys/kern/subr_intr.c</a>.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../arm/include/smp.h.html#L25"><code>sys/arm/include/smp.h:25</code></a><a class="man-link" href="../include/smp.h.html#L48"><code>sys/arm64/include/smp.h:48</code></a><a class="man-link" href="../../powerpc/include/smp.h.html#L48"><code>sys/powerpc/include/smp.h:48</code></a><a class="man-link" href="../../riscv/include/smp.h.html#L52"><code>sys/riscv/include/smp.h:52</code></a><a class="man-link" href="../../x86/include/x86_smp.h.html#L103"><code>sys/x86/include/x86_smp.h:103</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../kern/subr_intr.c.p4.html#fn-1912" data-pop="void intr_ipi_send(cpuset_t cpus, u_int ipi)">intr_ipi_send</a> <code>sys/kern/subr_intr.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

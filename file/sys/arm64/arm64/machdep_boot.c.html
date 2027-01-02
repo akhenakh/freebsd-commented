@@ -1,0 +1,1606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sys/arm64/arm64/machdep_boot.c · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../../../../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../../../../assets/chroma.css">
+<link rel="stylesheet" href="../../../../assets/chroma-light.css">
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body data-root="../../../../" data-search-src="../../../../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../../../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../../../../index.html">Home</a>
+      <a class="" href="../../../../boot.html">Boot Guide</a>
+      <a class="" href="../../../../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="active" href="../../../../files.html">Source Files</a>
+      <a class="" href="../../../../manpages.html">Man Pages</a>
+      <a class="" href="../../../../handbook.html">Developer Handbook</a>
+      <a class="" href="../../../../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../../../files.html">Source Files</a><span class="sep">/</span><a href="../../../../file/sys/">sys</a><span class="sep">/</span><a href="../../../../file/sys/arm64/">arm64</a><span class="sep">/</span><a href="../../../../file/sys/arm64/arm64/">arm64</a><span class="sep">/</span><span>machdep_boot.c</span>
+</nav>
+
+<header class="file-head">
+  <div>
+    <h1 class="file-title">machdep_boot.c</h1>
+    <div class="file-path"><code>sys/arm64/arm64/machdep_boot.c</code></div>
+    
+  </div>
+  <div class="file-stats">
+    <span class="badge annotated">Annotated</span>
+    <span class="pill">C</span>
+    <span class="pill">240 lines</span>
+    <span class="pill">6.3 KiB</span>
+    
+    <label class="arch-select file-arch-select" title="Kernel architecture used to compute inactive #if branches in this source viewer">
+      <span class="arch-select-label">inactive #if</span>
+      <select id="arch-select" aria-label="Preprocessor architecture for inactive #if branches">
+        <option value="amd64">amd64</option>
+        <option value="arm64">arm64</option>
+        <option value="riscv">riscv</option>
+      </select>
+    </label>
+    
+  </div>
+</header>
+
+
+
+
+
+
+<div class="tabs" role="tablist" aria-label="File views">
+  <button class="tab active" type="button" data-tab="annotated" role="tab" aria-selected="true">Side by side</button>
+  <button class="tab" type="button" data-tab="functions" role="tab" aria-selected="false">Functions <span class="tab-count">6</span></button>
+  
+  <button class="tab" type="button" data-tab="clang" role="tab" aria-selected="false">Clang facts</button>
+  <button class="tab" type="button" data-tab="source" role="tab" aria-selected="false">Source</button>
+  <button class="tab" type="button" data-tab="commented" role="tab" aria-selected="false">Commented code</button>
+</div>
+
+
+
+
+<div class="code-panel" id="view-annotated" data-view="annotated" role="tabpanel">
+  <div class="annotation-note">
+    <span><strong>AI-assisted annotations</strong>, aligned to the original source by line diff. Click any linked symbol, function or file reference to jump to its definition, call graph or man page; switch tabs for plain source or the full commented copy.</span>
+    <a class="btn btn-small" href="#source">Plain source view</a>
+  </div>
+  
+  <div class="annotation-version" data-version="Qwen4-35B-A3B">
+    
+    <div class="diff-view" role="table" aria-label="Source with side-by-side annotations">
+      
+      <div class="diff-row" id="S1">
+        <a class="diff-ln" href="#S1" aria-label="Link to line 1" title="Link to line 1">1</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*-</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2">
+        <a class="diff-ln" href="#S2" aria-label="Link to line 2" title="Link to line 2">2</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Copyright (c) 2004 Olivier Houchard</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S3">
+        <a class="diff-ln" href="#S3" aria-label="Link to line 3" title="Link to line 3">3</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Copyright (c) 1994-1998 Mark Brinicombe.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S4">
+        <a class="diff-ln" href="#S4" aria-label="Link to line 4" title="Link to line 4">4</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Copyright (c) 1994 Brini.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S5">
+        <a class="diff-ln" href="#S5" aria-label="Link to line 5" title="Link to line 5">5</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * All rights reserved.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S6">
+        <a class="diff-ln" href="#S6" aria-label="Link to line 6" title="Link to line 6">6</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S7">
+        <a class="diff-ln" href="#S7" aria-label="Link to line 7" title="Link to line 7">7</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Redistribution and use in source and binary forms, with or without</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S8">
+        <a class="diff-ln" href="#S8" aria-label="Link to line 8" title="Link to line 8">8</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * modification, are permitted provided that the following conditions</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S9">
+        <a class="diff-ln" href="#S9" aria-label="Link to line 9" title="Link to line 9">9</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * are met:</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S10">
+        <a class="diff-ln" href="#S10" aria-label="Link to line 10" title="Link to line 10">10</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * 1. Redistributions of source code must retain the above copyright</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S11">
+        <a class="diff-ln" href="#S11" aria-label="Link to line 11" title="Link to line 11">11</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    notice, this list of conditions and the following disclaimer.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S12">
+        <a class="diff-ln" href="#S12" aria-label="Link to line 12" title="Link to line 12">12</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * 2. Redistributions in binary form must reproduce the above copyright</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S13">
+        <a class="diff-ln" href="#S13" aria-label="Link to line 13" title="Link to line 13">13</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    notice, this list of conditions and the following disclaimer in the</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S14">
+        <a class="diff-ln" href="#S14" aria-label="Link to line 14" title="Link to line 14">14</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *    documentation and/or other materials provided with the distribution.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S15">
+        <a class="diff-ln" href="#S15" aria-label="Link to line 15" title="Link to line 15">15</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S16">
+        <a class="diff-ln" href="#S16" aria-label="Link to line 16" title="Link to line 16">16</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S17">
+        <a class="diff-ln" href="#S17" aria-label="Link to line 17" title="Link to line 17">17</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S18">
+        <a class="diff-ln" href="#S18" aria-label="Link to line 18" title="Link to line 18">18</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S19">
+        <a class="diff-ln" href="#S19" aria-label="Link to line 19" title="Link to line 19">19</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S20">
+        <a class="diff-ln" href="#S20" aria-label="Link to line 20" title="Link to line 20">20</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S21">
+        <a class="diff-ln" href="#S21" aria-label="Link to line 21" title="Link to line 21">21</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S22">
+        <a class="diff-ln" href="#S22" aria-label="Link to line 22" title="Link to line 22">22</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S23">
+        <a class="diff-ln" href="#S23" aria-label="Link to line 23" title="Link to line 23">23</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S24">
+        <a class="diff-ln" href="#S24" aria-label="Link to line 24" title="Link to line 24">24</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S25">
+        <a class="diff-ln" href="#S25" aria-label="Link to line 25" title="Link to line 25">25</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S26">
+        <a class="diff-ln" href="#S26" aria-label="Link to line 26" title="Link to line 26">26</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * SUCH DAMAGE.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S27">
+        <a class="diff-ln" href="#S27" aria-label="Link to line 27" title="Link to line 27">27</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S28">
+        <a class="diff-ln" href="#S28" aria-label="Link to line 28" title="Link to line 28">28</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S29">
+        <a class="diff-ln" href="#S29" aria-label="Link to line 29" title="Link to line 29">29</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">"opt_platform.h"</span></code></pre></div>
+        <div class="diff-ann"><p>Machine-dependent boot parameter parsing for arm64. This file converts whatever the boot loader (or, with LINUX_BOOT_ABI, a Linux-style boot protocol) hands to the kernel into the three things the rest of the arm64 boot path needs: a preload/modinfo metadata block, the static kernel environment, and the boothowto flags. Its single entry point, <a class="ref sym-ref" href="machdep_boot.c.html#fn-223" title="parse_boot_param" data-pop="function parse_boot_param&#10;sys/arm64/arm64/machdep_boot.c:223&#10;vm_offset_t parse_boot_param(struct arm64_bootparams *abp)">parse_boot_param</a>(), is called from <a class="ref sym-ref" href="machdep.c.html#fn-777" title="initarm" data-pop="function initarm&#10;sys/arm64/arm64/machdep.c:777&#10;void initarm(struct arm64_bootparams *abp)">initarm</a>() in <a class="ref file-ref" href="machdep.c.html">sys/arm64/arm64/machdep.c</a> before <a class="ref sym-ref" href="pmap.c.p3.html#fn-1238" title="pmap_bootstrap_dmap" data-pop="function pmap_bootstrap_dmap&#10;sys/arm64/arm64/pmap.c:1238&#10;void pmap_bootstrap_dmap(vm_size_t kernlen)">pmap_bootstrap_dmap</a>(), and the address it returns bounds the memory that must be reachable through the DMAP. The BSD-4-Clause header above is inherited from the arm version of this code in <a class="ref file-ref" href="../../arm/arm/machdep_boot.c.html">sys/arm/arm/machdep_boot.c</a>.</p><p>Config(8)-generated option header; defines PLATFORM when the platform(4) framework is built into the kernel.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S30">
+        <a class="diff-ln" href="#S30" aria-label="Link to line 30" title="Link to line 30">30</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">"opt_ddb.h"</span></code></pre></div>
+        <div class="diff-ann"><p>Config(8)-generated option header; defines DDB, which guards the MODINFOMD_SSYM/MODINFOMD_ESYM symbol table fetch in <a class="ref sym-ref" href="machdep_boot.c.html#fn-192" title="freebsd_parse_boot_param" data-pop="function freebsd_parse_boot_param&#10;sys/arm64/arm64/machdep_boot.c:192&#10;static vm_offset_t freebsd_parse_boot_param(struct arm64_bootparams *abp)">freebsd_parse_boot_param</a>().</p></div>
+      </div>
+      
+      <div class="diff-row" id="S31">
+        <a class="diff-ln" href="#S31" aria-label="Link to line 31" title="Link to line 31">31</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S32">
+        <a class="diff-ln" href="#S32" aria-label="Link to line 32" title="Link to line 32">32</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/param.h.html">sys/param.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Basic kernel parameters and types (BSD, <a class="ref sym-ref" href="../../sys/param.h.html#L77" title="__FreeBSD_version" data-pop="macro __FreeBSD_version&#10;sys/sys/param.h:77&#10;#define __FreeBSD_version 1502000">__FreeBSD_version</a>) plus the <a class="ref sym-ref" href="../../sys/_param.h.html#L24" title="roundup" data-pop="macro roundup&#10;sys/sys/_param.h:24&#10;#define roundup(x, y) ((((x)+((y)-1))/(y))*(y)) /* to any y */">roundup</a>() macro used by the metadata builder below.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S33">
+        <a class="diff-ln" href="#S33" aria-label="Link to line 33" title="Link to line 33">33</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/systm.h.html">sys/systm.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Core kernel prototypes; supplies <a class="ref sym-ref" href="../../kern/subr_early.c.html#fn-65" title="memmove_early" data-pop="function memmove_early&#10;sys/kern/subr_early.c:65&#10;void * memmove_early(void *to, const void *from, size_t len)">memmove_early</a>() used to copy the device tree blob and <a class="ref sym-ref" href="../../kern/kern_environment.c.html#fn-331" title="init_static_kenv" data-pop="function init_static_kenv&#10;sys/kern/kern_environment.c:331&#10;void init_static_kenv(char *buf, size_t len)">init_static_kenv</a>() used to install the static kernel environment.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S34">
+        <a class="diff-ln" href="#S34" aria-label="Link to line 34" title="Link to line 34">34</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/ctype.h.html">sys/ctype.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Character classification; <a class="ref sym-ref" href="../../cddl/contrib/opensolaris/common/util/strtolctype.h.html#L53" title="isspace" data-pop="macro isspace&#10;sys/cddl/contrib/opensolaris/common/util/strtolctype.h:53&#10;#define isspace(ch) (((ch) == ' ') || ((ch) == '\r') || ((ch) == '\n') || \">isspace</a>() is used to skip leading whitespace in the U-Boot command line handled by <a class="ref sym-ref" href="machdep_boot.c.html#fn-140" title="cmdline_set_env" data-pop="function cmdline_set_env&#10;sys/arm64/arm64/machdep_boot.c:140&#10;static void cmdline_set_env(char *cmdline, const char *guard)">cmdline_set_env</a>().</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S35">
+        <a class="diff-ln" href="#S35" aria-label="Link to line 35" title="Link to line 35">35</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/linker.h.html">sys/linker.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>The modinfo/preload metadata interface: the MODINFO_NAME/TYPE/ADDR/SIZE/METADATA tags, the <a class="ref sym-ref" href="../../sys/linker.h.html#L268" title="MD_FETCH" data-pop="macro MD_FETCH&#10;sys/sys/linker.h:268&#10;#define MD_FETCH(mdp, info, type) ({ \">MD_FETCH</a>() accessor, the <a class="ref sym-ref" href="../../kern/subr_module.c.html#L47" title="preload_metadata" data-pop="variable preload_metadata&#10;sys/kern/subr_module.c:47&#10;caddr_t preload_metadata, preload_kmdp;">preload_metadata</a> and <a class="ref sym-ref" href="../../kern/subr_module.c.html#L47" title="preload_kmdp" data-pop="variable preload_kmdp&#10;sys/kern/subr_module.c:47&#10;caddr_t preload_metadata, preload_kmdp;">preload_kmdp</a> globals, and <a class="ref sym-ref" href="../../kern/subr_module.c.html#fn-54" title="preload_initkmdp" data-pop="function preload_initkmdp&#10;sys/kern/subr_module.c:54&#10;void preload_initkmdp(bool fatal)">preload_initkmdp</a>().</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S36">
+        <a class="diff-ln" href="#S36" aria-label="Link to line 36" title="Link to line 36">36</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/reboot.h.html">sys/reboot.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Declares the boothowto global and the RB_* boot flags that <a class="ref sym-ref" href="../../kern/subr_boot.c.html#fn-214" title="boot_parse_cmdline" data-pop="function boot_parse_cmdline&#10;sys/kern/subr_boot.c:214&#10;int boot_parse_cmdline(char *cmdline)">boot_parse_cmdline</a>() ORs into it.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S37">
+        <a class="diff-ln" href="#S37" aria-label="Link to line 37" title="Link to line 37">37</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/sysctl.h.html">sys/sysctl.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Sysctl(9) declarations (CTLTYPE_*, <a class="ref sym-ref" href="../../sys/sysctl.h.html#L61" title="CTL_MAXNAME" data-pop="macro CTL_MAXNAME&#10;sys/sys/sysctl.h:61&#10;#define CTL_MAXNAME 24 /* largest number of components supported */">CTL_MAXNAME</a>). No sysctl is registered here; the include is part of the header set shared with the arm version of this code.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S38">
+        <a class="diff-ln" href="#S38" aria-label="Link to line 38" title="Link to line 38">38</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#ifdef FDT</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S39">
+        <a class="diff-ln" href="#S39" aria-label="Link to line 39" title="Link to line 39">39</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../sys/boot.h.html">sys/boot.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Boot helper prototypes shared between the loader and the kernel; provides <a class="ref sym-ref" href="../../kern/subr_boot.c.html#fn-214" title="boot_parse_cmdline" data-pop="function boot_parse_cmdline&#10;sys/kern/subr_boot.c:214&#10;int boot_parse_cmdline(char *cmdline)">boot_parse_cmdline</a>(), which turns a command line into kernel environment variables and boothowto bits.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S40">
+        <a class="diff-ln" href="#S40" aria-label="Link to line 40" title="Link to line 40">40</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#endif</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S41">
+        <a class="diff-ln" href="#S41" aria-label="Link to line 41" title="Link to line 41">41</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S42">
+        <a class="diff-ln" href="#S42" aria-label="Link to line 42" title="Link to line 42">42</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../include/cpu.h.html">machine/cpu.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>arm64 CPU interface: system register accessors and CPU feature state.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S43">
+        <a class="diff-ln" href="#S43" aria-label="Link to line 43" title="Link to line 43">43</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../include/machdep.h.html">machine/machdep.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>Declares struct <a class="ref sym-ref" href="../include/machdep.h.html#L32" title="arm64_bootparams" data-pop="struct arm64_bootparams&#10;sys/arm64/include/machdep.h:32&#10;struct arm64_bootparams { ... }">arm64_bootparams</a> (modulep, kern_stack, kern_ttbr0, <a class="ref sym-ref" href="machdep.c.html#L135" title="boot_el" data-pop="variable boot_el&#10;sys/arm64/arm64/machdep.c:135&#10;static int boot_el;">boot_el</a>) and the <a class="ref sym-ref" href="machdep_boot.c.html#fn-223" title="parse_boot_param" data-pop="function parse_boot_param&#10;sys/arm64/arm64/machdep_boot.c:223&#10;vm_offset_t parse_boot_param(struct arm64_bootparams *abp)">parse_boot_param</a>() prototype implemented at the bottom of this file.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S44">
+        <a class="diff-ln" href="#S44" aria-label="Link to line 44" title="Link to line 44">44</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../include/metadata.h.html">machine/metadata.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>arm64 metadata tags, notably <a class="ref sym-ref" href="../include/metadata.h.html#L31" title="MODINFOMD_DTBP" data-pop="macro MODINFOMD_DTBP&#10;sys/arm64/include/metadata.h:31&#10;#define MODINFOMD_DTBP 0x1002">MODINFOMD_DTBP</a> used to advertise a device tree blob, plus KERNTYPE which names the kernel record copied into <a class="ref sym-ref" href="../../kern/subr_module.c.html#L50" title="preload_kerntype" data-pop="variable preload_kerntype&#10;sys/kern/subr_module.c:50&#10;const char preload_kerntype[] = KERNTYPE;">preload_kerntype</a>.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S45">
+        <a class="diff-ln" href="#S45" aria-label="Link to line 45" title="Link to line 45">45</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../include/vmparam.h.html">machine/vmparam.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>VM layout constants; <a class="ref sym-ref" href="../include/vmparam.h.html#L196" title="VM_MIN_KERNEL_ADDRESS" data-pop="macro VM_MIN_KERNEL_ADDRESS&#10;sys/arm64/include/vmparam.h:196&#10;#define VM_MIN_KERNEL_ADDRESS (0xffff000000000000UL)">VM_MIN_KERNEL_ADDRESS</a> is recorded as the <a class="ref sym-ref" href="../../sys/linker.h.html#L237" title="MODINFO_ADDR" data-pop="macro MODINFO_ADDR&#10;sys/sys/linker.h:237&#10;#define MODINFO_ADDR 0x0003 /* Loaded address */">MODINFO_ADDR</a> of the kernel record.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S46">
+        <a class="diff-ln" href="#S46" aria-label="Link to line 46" title="Link to line 46">46</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S47">
+        <a class="diff-ln" href="#S47" aria-label="Link to line 47" title="Link to line 47">47</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#ifdef FDT</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S48">
+        <a class="diff-ln" href="#S48" aria-label="Link to line 48" title="Link to line 48">48</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;contrib/libfdt/libfdt.h&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>libfdt: struct fdt_header together with fdt_check_header() and fdt_totalsize(), used to validate and size a DTB passed through the Linux boot ABI.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S49">
+        <a class="diff-ln" href="#S49" aria-label="Link to line 49" title="Link to line 49">49</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../dev/fdt/fdt_common.h.html">dev/fdt/fdt_common.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>FDT helpers; <a class="ref sym-ref" href="../../dev/fdt/fdt_common.c.html#fn-545" title="fdt_get_chosen_bootargs" data-pop="function fdt_get_chosen_bootargs&#10;sys/dev/fdt/fdt_common.c:545&#10;int fdt_get_chosen_bootargs(char *bootargs, size_t max_size)">fdt_get_chosen_bootargs</a>() reads the bootargs property of the /chosen node.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S50">
+        <a class="diff-ln" href="#S50" aria-label="Link to line 50" title="Link to line 50">50</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#endif</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S51">
+        <a class="diff-ln" href="#S51" aria-label="Link to line 51" title="Link to line 51">51</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S52">
+        <a class="diff-ln" href="#S52" aria-label="Link to line 52" title="Link to line 52">52</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#ifdef DDB</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S53">
+        <a class="diff-ln" href="#S53" aria-label="Link to line 53" title="Link to line 53">53</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../../ddb/ddb.h.html">ddb/ddb.h</a>&gt;</span></code></pre></div>
+        <div class="diff-ann"><p>DDB declarations, needed for the DDB-only symbol table handling in <a class="ref sym-ref" href="machdep_boot.c.html#fn-192" title="freebsd_parse_boot_param" data-pop="function freebsd_parse_boot_param&#10;sys/arm64/arm64/machdep_boot.c:192&#10;static vm_offset_t freebsd_parse_boot_param(struct arm64_bootparams *abp)">freebsd_parse_boot_param</a>().</p></div>
+      </div>
+      
+      <div class="diff-row" id="S54">
+        <a class="diff-ln" href="#S54" aria-label="Link to line 54" title="Link to line 54">54</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#endif</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S55">
+        <a class="diff-ln" href="#S55" aria-label="Link to line 55" title="Link to line 55">55</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S56">
+        <a class="diff-ln" href="#S56" aria-label="Link to line 56" title="Link to line 56">56</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">extern</span> <span class="kt">char</span> <span class="bind-def" data-bind="v56:13:end" data-bind-kind="def">end</span><span class="p">[];</span></code></pre></div>
+        <div class="diff-ann"><p>Linker-provided symbol for the first byte past the kernel image (the end of .bss). It is used both as the size reference for the kernel record and as the scratch address where a device tree blob is copied when the boot protocol does not provide one.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S57">
+        <a class="diff-ln" href="#S57" aria-label="Link to line 57" title="Link to line 57">57</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v57:14:loader_envp" data-bind-kind="def">loader_envp</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p>Set only by <a class="ref sym-ref" href="machdep_boot.c.html#fn-192" title="freebsd_parse_boot_param" data-pop="function freebsd_parse_boot_param&#10;sys/arm64/arm64/machdep_boot.c:192&#10;static vm_offset_t freebsd_parse_boot_param(struct arm64_bootparams *abp)">freebsd_parse_boot_param</a>() from <a class="ref sym-ref" href="../../sys/linker.h.html#L251" title="MODINFOMD_ENVP" data-pop="macro MODINFOMD_ENVP&#10;sys/sys/linker.h:251&#10;#define MODINFOMD_ENVP 0x0006 /* envp[] */">MODINFOMD_ENVP</a>. <a class="ref sym-ref" href="machdep_boot.c.html#fn-160" title="parse_fdt_bootargs" data-pop="function parse_fdt_bootargs&#10;sys/arm64/arm64/machdep_boot.c:160&#10;void parse_fdt_bootargs(void)">parse_fdt_bootargs</a>() tests it for NULL to decide whether the FDT /chosen bootargs should be consulted at all: a loader-supplied environment always wins.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S58">
+        <a class="diff-ln" href="#S58" aria-label="Link to line 58" title="Link to line 58">58</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S59">
+        <a class="diff-ln" href="#S59" aria-label="Link to line 59" title="Link to line 59">59</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#ifdef FDT</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation inactive" id="S60">
+        <a class="diff-ln" href="#S60" aria-label="Link to line 60" title="Link to line 60">60</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">char</span> <span class="bind-def" data-bind="v60:13:static_kenv" data-bind-kind="def">static_kenv</span><span class="p">[</span><span class="mi">4096</span><span class="p">];</span></code></pre></div>
+        <div class="diff-ann"><p>Empty, suitably sized static environment buffer used when the boot arguments come from the device tree. <a class="ref sym-ref" href="../../kern/kern_environment.c.html#fn-331" title="init_static_kenv" data-pop="function init_static_kenv&#10;sys/kern/kern_environment.c:331&#10;void init_static_kenv(char *buf, size_t len)">init_static_kenv</a>() requires len &gt;= 2 and an initially empty buffer, and <a class="ref sym-ref" href="../../kern/kern_environment.c.html#fn-663" title="kern_setenv" data-pop="function kern_setenv&#10;sys/kern/kern_environment.c:663&#10;int kern_setenv(const char *name, const char *value)">kern_setenv</a>() can only append into this buffer through <a class="ref sym-ref" href="../../kern/kern_environment.c.html#fn-640" title="setenv_static" data-pop="function setenv_static&#10;sys/kern/kern_environment.c:640&#10;static int setenv_static(const char *name, const char *value)">setenv_static</a>() while the dynamic environment does not yet exist.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S61">
+        <a class="diff-ln" href="#S61" aria-label="Link to line 61" title="Link to line 61">61</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S62">
+        <a class="diff-ln" href="#S62" aria-label="Link to line 62" title="Link to line 62">62</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#define	CMDLINE_GUARD "FreeBSD:"</span></code></pre></div>
+        <div class="diff-ann"><p>Prefix that marks the FreeBSD portion of a U-Boot command line; anything before it is not meant for FreeBSD.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S63">
+        <a class="diff-ln" href="#S63" aria-label="Link to line 63" title="Link to line 63">63</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#define	LBABI_MAX_COMMAND_LINE 512</span></code></pre></div>
+        <div class="diff-ann"><p>Maximum command line length accepted from the Linux boot ABI; the buffer below is one byte larger so the string is always NUL terminated.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation inactive" id="S64">
+        <a class="diff-ln" href="#S64" aria-label="Link to line 64" title="Link to line 64">64</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">char</span> <span class="bind-def" data-bind="v64:13:linux_command_line" data-bind-kind="def">linux_command_line</span><span class="p">[</span><a class="ref sym-ref" href="machdep_boot.c.html#L63" data-pop="macro LBABI_MAX_COMMAND_LINE&#10;sys/arm64/arm64/machdep_boot.c:63&#10;#define LBABI_MAX_COMMAND_LINE 512">LBABI_MAX_COMMAND_LINE</a> <span class="o">+</span> <span class="mi">1</span><span class="p">];</span></code></pre></div>
+        <div class="diff-ann"><p>Destination for the /chosen bootargs string read by <a class="ref sym-ref" href="../../dev/fdt/fdt_common.c.html#fn-545" title="fdt_get_chosen_bootargs" data-pop="function fdt_get_chosen_bootargs&#10;sys/dev/fdt/fdt_common.c:545&#10;int fdt_get_chosen_bootargs(char *bootargs, size_t max_size)">fdt_get_chosen_bootargs</a>().</p></div>
+      </div>
+      
+      <div class="diff-row" id="S65">
+        <a class="diff-ln" href="#S65" aria-label="Link to line 65" title="Link to line 65">65</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#endif</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S66">
+        <a class="diff-ln" href="#S66" aria-label="Link to line 66" title="Link to line 66">66</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S67">
+        <a class="diff-ln" href="#S67" aria-label="Link to line 67" title="Link to line 67">67</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S68">
+        <a class="diff-ln" href="#S68" aria-label="Link to line 68" title="Link to line 68">68</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Fake up a boot descriptor table</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S69">
+        <a class="diff-ln" href="#S69" aria-label="Link to line 69" title="Link to line 69">69</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S70">
+        <a class="diff-ln" href="#S70" aria-label="Link to line 70" title="Link to line 70">70</a>
+        <div class="diff-code"><pre class="line-code"><code> <span class="cp">#define PRELOAD_PUSH_VALUE(type, value) do {		\</span></code></pre></div>
+        <div class="diff-ann"><p>Append a raw value to the metadata buffer being built and advance the running size. The format consumed by <a class="ref sym-ref" href="../../kern/subr_module.c.html#fn-174" title="preload_search_info" data-pop="function preload_search_info&#10;sys/kern/subr_module.c:174&#10;caddr_t preload_search_info(caddr_t mod, int inf)">preload_search_info</a>() in <a class="ref file-ref" href="../../kern/subr_module.c.html">sys/kern/subr_module.c</a> is a sequence of (uint32_t type, uint32_t length, data) fields, so every push here must preserve that layout.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S71">
+        <a class="diff-ln" href="#S71" aria-label="Link to line 71" title="Link to line 71">71</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">	*(type *)(preload_ptr + size) = (value);	\</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S72">
+        <a class="diff-ln" href="#S72" aria-label="Link to line 72" title="Link to line 72">72</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">	size += sizeof(type);				\</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S73">
+        <a class="diff-ln" href="#S73" aria-label="Link to line 73" title="Link to line 73">73</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">} while (0)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S74">
+        <a class="diff-ln" href="#S74" aria-label="Link to line 74" title="Link to line 74">74</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S75">
+        <a class="diff-ln" href="#S75" aria-label="Link to line 75" title="Link to line 75">75</a>
+        <div class="diff-code"><pre class="line-code"><code> <span class="cp">#define PRELOAD_PUSH_STRING(str) do {			\</span></code></pre></div>
+        <div class="diff-ann"><p>Append a length-prefixed string field. The length includes the NUL byte, and the running size is then rounded up to sizeof(u_long) so that the 8-byte value fields pushed afterwards stay naturally aligned.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S76">
+        <a class="diff-ln" href="#S76" aria-label="Link to line 76" title="Link to line 76">76</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp"> 	uint32_t ssize;					\</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S77">
+        <a class="diff-ln" href="#S77" aria-label="Link to line 77" title="Link to line 77">77</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp"> 	ssize = strlen(str) + 1;			\</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S78">
+        <a class="diff-ln" href="#S78" aria-label="Link to line 78" title="Link to line 78">78</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp"> 	PRELOAD_PUSH_VALUE(uint32_t, ssize);		\</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S79">
+        <a class="diff-ln" href="#S79" aria-label="Link to line 79" title="Link to line 79">79</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">	strcpy((char*)(preload_ptr + size), str);	\</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S80">
+        <a class="diff-ln" href="#S80" aria-label="Link to line 80" title="Link to line 80">80</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">	size += ssize;					\</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S81">
+        <a class="diff-ln" href="#S81" aria-label="Link to line 81" title="Link to line 81">81</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">	size = roundup(size, sizeof(u_long));		\</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S82">
+        <a class="diff-ln" href="#S82" aria-label="Link to line 82" title="Link to line 82">82</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">} while (0)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S83">
+        <a class="diff-ln" href="#S83" aria-label="Link to line 83" title="Link to line 83">83</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S84">
+        <a class="diff-ln" href="#S84" aria-label="Link to line 84" title="Link to line 84">84</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/* Build minimal set of metatda. */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S85">
+        <a class="diff-ln" href="#S85" aria-label="Link to line 85" title="Link to line 85">85</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt"><a class="ref sym-ref" href="../../sys/types.h.html#L262" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a></span></code></pre></div>
+        <div class="diff-ann"><p>Build a minimal modinfo block in .bss so the rest of the kernel can use the normal preload_* accessors even when no real loader metadata was supplied. It emits a kernel record (name, type, address, size), optionally a <a class="ref sym-ref" href="../include/metadata.h.html#L31" title="MODINFOMD_DTBP" data-pop="macro MODINFOMD_DTBP&#10;sys/arm64/include/metadata.h:31&#10;#define MODINFOMD_DTBP 0x1002">MODINFOMD_DTBP</a> record with the device tree copied into kernel virtual address space just past the image, and the terminating double-zero. It then publishes <a class="ref sym-ref" href="../../kern/subr_module.c.html#L47" title="preload_metadata" data-pop="variable preload_metadata&#10;sys/kern/subr_module.c:47&#10;caddr_t preload_metadata, preload_kmdp;">preload_metadata</a>, resolves <a class="ref sym-ref" href="../../kern/subr_module.c.html#L47" title="preload_kmdp" data-pop="variable preload_kmdp&#10;sys/kern/subr_module.c:47&#10;caddr_t preload_metadata, preload_kmdp;">preload_kmdp</a> with <a class="ref sym-ref" href="../../kern/subr_module.c.html#fn-54" title="preload_initkmdp" data-pop="function preload_initkmdp&#10;sys/kern/subr_module.c:54&#10;void preload_initkmdp(bool fatal)">preload_initkmdp</a>(true) (fatal, because the block was just built here), and installs the config(8) static environment with <a class="ref sym-ref" href="../../kern/kern_environment.c.html#fn-331" title="init_static_kenv" data-pop="function init_static_kenv&#10;sys/kern/kern_environment.c:331&#10;void init_static_kenv(char *buf, size_t len)">init_static_kenv</a>(NULL, 0). The returned value is the highest address touched, which <a class="ref sym-ref" href="machdep.c.html#fn-777" title="initarm" data-pop="function initarm&#10;sys/arm64/arm64/machdep.c:777&#10;void initarm(struct arm64_bootparams *abp)">initarm</a>() passes to <a class="ref sym-ref" href="pmap.c.p3.html#fn-1238" title="pmap_bootstrap_dmap" data-pop="function pmap_bootstrap_dmap&#10;sys/arm64/arm64/pmap.c:1238&#10;void pmap_bootstrap_dmap(vm_size_t kernlen)">pmap_bootstrap_dmap</a>() so the DMAP covers the copied blob.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S86">
+        <a class="diff-ln" href="#S86" aria-label="Link to line 86" title="Link to line 86">86</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="machdep_boot.c.html#fn-86">fake_preload_metadata</a></span><span class="p">(</span><span class="kt">void</span> <span class="o">*</span><span class="bind-def" data-bind="v86:29:dtb_ptr" data-bind-kind="def">dtb_ptr</span><span class="p">,</span> <span class="kt">size_t</span> <span class="bind-def" data-bind="v86:45:dtb_size" data-bind-kind="def">dtb_size</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S87">
+        <a class="diff-ln" href="#S87" aria-label="Link to line 87" title="Link to line 87">87</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S88">
+        <a class="diff-ln" href="#S88" aria-label="Link to line 88" title="Link to line 88">88</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt"><a class="ref sym-ref" href="../../sys/types.h.html#L262" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a></span> <span class="bind-def" data-bind="v88:14:lastaddr" data-bind-kind="def">lastaddr</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S89">
+        <a class="diff-ln" href="#S89" aria-label="Link to line 89" title="Link to line 89">89</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">static</span> <span class="kt">char</span> <span class="bind-def" data-bind="v89:14:fake_preload" data-bind-kind="def">fake_preload</span><span class="p">[</span><span class="mi">256</span><span class="p">];</span></code></pre></div>
+        <div class="diff-ann"><p>The metadata block itself. 256 bytes is enough for the fixed records plus one DTBP record; it lives in .bss so it is part of the kernel image and remains valid for the whole boot.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S90">
+        <a class="diff-ln" href="#S90" aria-label="Link to line 90" title="Link to line 90">90</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">caddr_t</span> <span class="bind-def" data-bind="v90:10:preload_ptr" data-bind-kind="def">preload_ptr</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S91">
+        <a class="diff-ln" href="#S91" aria-label="Link to line 91" title="Link to line 91">91</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">size_t</span> <span class="bind-def" data-bind="v91:9:size" data-bind-kind="def">size</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S92">
+        <a class="diff-ln" href="#S92" aria-label="Link to line 92" title="Link to line 92">92</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S93">
+        <a class="diff-ln" href="#S93" aria-label="Link to line 93" title="Link to line 93">93</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="machdep_boot.c.html#L88" data-pop="variable lastaddr&#10;sys/arm64/arm64/machdep_boot.c:88&#10;vm_offset_t lastaddr;" data-bind="v88:14:lastaddr" data-bind-kind="use">lastaddr</a> <span class="o">=</span> <span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../sys/types.h.html#L262" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a></span><span class="p">)</span><span class="o">&amp;</span>end<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p>Start from the end of the kernel image; the device tree, if any, is copied at the first int-aligned address beyond it.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S94">
+        <a class="diff-ln" href="#S94" aria-label="Link to line 94" title="Link to line 94">94</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="machdep_boot.c.html#L90" data-pop="variable preload_ptr&#10;sys/arm64/arm64/machdep_boot.c:90&#10;caddr_t preload_ptr;" data-bind="v90:10:preload_ptr" data-bind-kind="use">preload_ptr</a> <span class="o">=</span> <span class="p">(</span><span class="kt">caddr_t</span><span class="p">)</span><span class="o">&amp;</span><a class="ref sym-ref" href="machdep_boot.c.html#L89" data-pop="variable fake_preload&#10;sys/arm64/arm64/machdep_boot.c:89&#10;static char fake_preload[256];" data-bind="v89:14:fake_preload" data-bind-kind="use">fake_preload</a><span class="p">[</span><span class="mi">0</span><span class="p">];</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S95">
+        <a class="diff-ln" href="#S95" aria-label="Link to line 95" title="Link to line 95">95</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="machdep_boot.c.html#L91" data-pop="variable size&#10;sys/arm64/arm64/machdep_boot.c:91&#10;size_t size;" data-bind="v91:9:size" data-bind-kind="use">size</a> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S96">
+        <a class="diff-ln" href="#S96" aria-label="Link to line 96" title="Link to line 96">96</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S97">
+        <a class="diff-ln" href="#S97" aria-label="Link to line 97" title="Link to line 97">97</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="machdep_boot.c.html#L70" data-pop="macro PRELOAD_PUSH_VALUE&#10;sys/arm64/arm64/machdep_boot.c:70&#10;#define PRELOAD_PUSH_VALUE(type, value) do { \">PRELOAD_PUSH_VALUE</a></span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">,</span> <a class="ref sym-ref" href="../../sys/linker.h.html#L235" data-pop="macro MODINFO_NAME&#10;sys/sys/linker.h:235&#10;#define MODINFO_NAME 0x0001 /* Name of module (string) */">MODINFO_NAME</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S98">
+        <a class="diff-ln" href="#S98" aria-label="Link to line 98" title="Link to line 98">98</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="machdep_boot.c.html#L75" data-pop="macro PRELOAD_PUSH_STRING&#10;sys/arm64/arm64/machdep_boot.c:75&#10;#define PRELOAD_PUSH_STRING(str) do { \">PRELOAD_PUSH_STRING</a></span><span class="p">(</span><span class="s">"kernel"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S99">
+        <a class="diff-ln" href="#S99" aria-label="Link to line 99" title="Link to line 99">99</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S100">
+        <a class="diff-ln" href="#S100" aria-label="Link to line 100" title="Link to line 100">100</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="machdep_boot.c.html#L70" data-pop="macro PRELOAD_PUSH_VALUE&#10;sys/arm64/arm64/machdep_boot.c:70&#10;#define PRELOAD_PUSH_VALUE(type, value) do { \">PRELOAD_PUSH_VALUE</a></span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">,</span> <a class="ref sym-ref" href="../../sys/linker.h.html#L236" data-pop="macro MODINFO_TYPE&#10;sys/sys/linker.h:236&#10;#define MODINFO_TYPE 0x0002 /* Type of module (string) */">MODINFO_TYPE</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S101">
+        <a class="diff-ln" href="#S101" aria-label="Link to line 101" title="Link to line 101">101</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="machdep_boot.c.html#L75" data-pop="macro PRELOAD_PUSH_STRING&#10;sys/arm64/arm64/machdep_boot.c:75&#10;#define PRELOAD_PUSH_STRING(str) do { \">PRELOAD_PUSH_STRING</a></span><span class="p">(</span><a class="ref sym-ref" href="../../kern/subr_module.c.html#L50" data-pop="variable preload_kerntype&#10;sys/kern/subr_module.c:50&#10;const char preload_kerntype[] = KERNTYPE;">preload_kerntype</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S102">
+        <a class="diff-ln" href="#S102" aria-label="Link to line 102" title="Link to line 102">102</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S103">
+        <a class="diff-ln" href="#S103" aria-label="Link to line 103" title="Link to line 103">103</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="machdep_boot.c.html#L70" data-pop="macro PRELOAD_PUSH_VALUE&#10;sys/arm64/arm64/machdep_boot.c:70&#10;#define PRELOAD_PUSH_VALUE(type, value) do { \">PRELOAD_PUSH_VALUE</a></span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">,</span> <a class="ref sym-ref" href="../../sys/linker.h.html#L237" data-pop="macro MODINFO_ADDR&#10;sys/sys/linker.h:237&#10;#define MODINFO_ADDR 0x0003 /* Loaded address */">MODINFO_ADDR</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="../../sys/linker.h.html#L237" title="MODINFO_ADDR" data-pop="macro MODINFO_ADDR&#10;sys/sys/linker.h:237&#10;#define MODINFO_ADDR 0x0003 /* Loaded address */">MODINFO_ADDR</a> and <a class="ref sym-ref" href="../../sys/linker.h.html#L238" title="MODINFO_SIZE" data-pop="macro MODINFO_SIZE&#10;sys/sys/linker.h:238&#10;#define MODINFO_SIZE 0x0004 /* Size of module */">MODINFO_SIZE</a> describe where the kernel image lives and how large it is. The value fields are pushed as uint64_t to match the <a class="ref sym-ref" href="../../sys/types.h.html#L262" title="vm_offset_t" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a> and size_t widths that <a class="ref sym-ref" href="../../sys/linker.h.html#L268" title="MD_FETCH" data-pop="macro MD_FETCH&#10;sys/sys/linker.h:268&#10;#define MD_FETCH(mdp, info, type) ({ \">MD_FETCH</a>() and <a class="ref sym-ref" href="../../kern/subr_module.c.html#fn-279" title="preload_fetch_size" data-pop="function preload_fetch_size&#10;sys/kern/subr_module.c:279&#10;size_t preload_fetch_size(caddr_t mod)">preload_fetch_size</a>() expect on arm64.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S104">
+        <a class="diff-ln" href="#S104" aria-label="Link to line 104" title="Link to line 104">104</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="machdep_boot.c.html#L70" data-pop="macro PRELOAD_PUSH_VALUE&#10;sys/arm64/arm64/machdep_boot.c:70&#10;#define PRELOAD_PUSH_VALUE(type, value) do { \">PRELOAD_PUSH_VALUE</a></span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../sys/types.h.html#L262" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a></span><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S105">
+        <a class="diff-ln" href="#S105" aria-label="Link to line 105" title="Link to line 105">105</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="machdep_boot.c.html#L70" data-pop="macro PRELOAD_PUSH_VALUE&#10;sys/arm64/arm64/machdep_boot.c:70&#10;#define PRELOAD_PUSH_VALUE(type, value) do { \">PRELOAD_PUSH_VALUE</a></span><span class="p">(</span><span class="kt">uint64_t</span><span class="p">,</span> <a class="ref sym-ref" href="../include/vmparam.h.html#L196" data-pop="macro VM_MIN_KERNEL_ADDRESS&#10;sys/arm64/include/vmparam.h:196&#10;#define VM_MIN_KERNEL_ADDRESS (0xffff000000000000UL)">VM_MIN_KERNEL_ADDRESS</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S106">
+        <a class="diff-ln" href="#S106" aria-label="Link to line 106" title="Link to line 106">106</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S107">
+        <a class="diff-ln" href="#S107" aria-label="Link to line 107" title="Link to line 107">107</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="machdep_boot.c.html#L70" data-pop="macro PRELOAD_PUSH_VALUE&#10;sys/arm64/arm64/machdep_boot.c:70&#10;#define PRELOAD_PUSH_VALUE(type, value) do { \">PRELOAD_PUSH_VALUE</a></span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">,</span> <a class="ref sym-ref" href="../../sys/linker.h.html#L238" data-pop="macro MODINFO_SIZE&#10;sys/sys/linker.h:238&#10;#define MODINFO_SIZE 0x0004 /* Size of module */">MODINFO_SIZE</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S108">
+        <a class="diff-ln" href="#S108" aria-label="Link to line 108" title="Link to line 108">108</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="machdep_boot.c.html#L70" data-pop="macro PRELOAD_PUSH_VALUE&#10;sys/arm64/arm64/machdep_boot.c:70&#10;#define PRELOAD_PUSH_VALUE(type, value) do { \">PRELOAD_PUSH_VALUE</a></span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><span class="kt">size_t</span><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S109">
+        <a class="diff-ln" href="#S109" aria-label="Link to line 109" title="Link to line 109">109</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="machdep_boot.c.html#L70" data-pop="macro PRELOAD_PUSH_VALUE&#10;sys/arm64/arm64/machdep_boot.c:70&#10;#define PRELOAD_PUSH_VALUE(type, value) do { \">PRELOAD_PUSH_VALUE</a></span><span class="p">(</span><span class="kt">uint64_t</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S110">
+        <a class="diff-ln" href="#S110" aria-label="Link to line 110" title="Link to line 110">110</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">(</span><span class="kt">size_t</span><span class="p">)((</span><span class="kt"><a class="ref sym-ref" href="../../sys/types.h.html#L262" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a></span><span class="p">)</span><span class="o">&amp;</span>end <span class="o">-</span> <a class="ref sym-ref" href="../include/vmparam.h.html#L196" data-pop="macro VM_MIN_KERNEL_ADDRESS&#10;sys/arm64/include/vmparam.h:196&#10;#define VM_MIN_KERNEL_ADDRESS (0xffff000000000000UL)">VM_MIN_KERNEL_ADDRESS</a><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S111">
+        <a class="diff-ln" href="#S111" aria-label="Link to line 111" title="Link to line 111">111</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S112">
+        <a class="diff-ln" href="#S112" aria-label="Link to line 112" title="Link to line 112">112</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L86" data-pop="variable dtb_ptr&#10;sys/arm64/arm64/machdep_boot.c:86&#10;void *dtb_ptr" data-bind="v86:29:dtb_ptr" data-bind-kind="use">dtb_ptr</a> <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>Only when the caller supplied a device tree blob: advertise it as <a class="ref sym-ref" href="../include/metadata.h.html#L31" title="MODINFOMD_DTBP" data-pop="macro MODINFOMD_DTBP&#10;sys/arm64/include/metadata.h:31&#10;#define MODINFOMD_DTBP 0x1002">MODINFOMD_DTBP</a> so that <a class="ref sym-ref" href="machdep.c.html#fn-611" title="try_load_dtb" data-pop="function try_load_dtb&#10;sys/arm64/arm64/machdep.c:611&#10;static void try_load_dtb(void)">try_load_dtb</a>() in <a class="ref file-ref" href="machdep.c.html">sys/arm64/arm64/machdep.c</a> can find it with <a class="ref sym-ref" href="../../sys/linker.h.html#L268" title="MD_FETCH" data-pop="macro MD_FETCH&#10;sys/sys/linker.h:268&#10;#define MD_FETCH(mdp, info, type) ({ \">MD_FETCH</a>(<a class="ref sym-ref" href="../../kern/subr_module.c.html#L47" title="preload_kmdp" data-pop="variable preload_kmdp&#10;sys/kern/subr_module.c:47&#10;caddr_t preload_metadata, preload_kmdp;">preload_kmdp</a>, <a class="ref sym-ref" href="../include/metadata.h.html#L31" title="MODINFOMD_DTBP" data-pop="macro MODINFOMD_DTBP&#10;sys/arm64/include/metadata.h:31&#10;#define MODINFOMD_DTBP 0x1002">MODINFOMD_DTBP</a>, <a class="ref sym-ref" href="../../sys/types.h.html#L262" title="vm_offset_t" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a>).</p></div>
+      </div>
+      
+      <div class="diff-row" id="S113">
+        <a class="diff-ln" href="#S113" aria-label="Link to line 113" title="Link to line 113">113</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="cm">/* Copy DTB to KVA space and insert it into module chain. */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S114">
+        <a class="diff-ln" href="#S114" aria-label="Link to line 114" title="Link to line 114">114</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="machdep_boot.c.html#L88" data-pop="variable lastaddr&#10;sys/arm64/arm64/machdep_boot.c:88&#10;vm_offset_t lastaddr;" data-bind="v88:14:lastaddr" data-bind-kind="use">lastaddr</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../sys/_param.h.html#L24" data-pop="macro roundup&#10;sys/sys/_param.h:24&#10;#define roundup(x, y) ((((x)+((y)-1))/(y))*(y)) /* to any y */">roundup</a></span><span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L88" data-pop="variable lastaddr&#10;sys/arm64/arm64/machdep_boot.c:88&#10;vm_offset_t lastaddr;" data-bind="v88:14:lastaddr" data-bind-kind="use">lastaddr</a><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><span class="kt">int</span><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S115">
+        <a class="diff-ln" href="#S115" aria-label="Link to line 115" title="Link to line 115">115</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="machdep_boot.c.html#L70" data-pop="macro PRELOAD_PUSH_VALUE&#10;sys/arm64/arm64/machdep_boot.c:70&#10;#define PRELOAD_PUSH_VALUE(type, value) do { \">PRELOAD_PUSH_VALUE</a></span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">,</span> <a class="ref sym-ref" href="../../sys/linker.h.html#L241" data-pop="macro MODINFO_METADATA&#10;sys/sys/linker.h:241&#10;#define MODINFO_METADATA 0x8000 /* Module-specfic */">MODINFO_METADATA</a> <span class="o">|</span> <a class="ref sym-ref" href="../include/metadata.h.html#L31" data-pop="macro MODINFOMD_DTBP&#10;sys/arm64/include/metadata.h:31&#10;#define MODINFOMD_DTBP 0x1002">MODINFOMD_DTBP</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S116">
+        <a class="diff-ln" href="#S116" aria-label="Link to line 116" title="Link to line 116">116</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="machdep_boot.c.html#L70" data-pop="macro PRELOAD_PUSH_VALUE&#10;sys/arm64/arm64/machdep_boot.c:70&#10;#define PRELOAD_PUSH_VALUE(type, value) do { \">PRELOAD_PUSH_VALUE</a></span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><span class="kt">uint64_t</span><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S117">
+        <a class="diff-ln" href="#S117" aria-label="Link to line 117" title="Link to line 117">117</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="machdep_boot.c.html#L70" data-pop="macro PRELOAD_PUSH_VALUE&#10;sys/arm64/arm64/machdep_boot.c:70&#10;#define PRELOAD_PUSH_VALUE(type, value) do { \">PRELOAD_PUSH_VALUE</a></span><span class="p">(</span><span class="kt">uint64_t</span><span class="p">,</span> <span class="p">(</span><span class="kt">uint64_t</span><span class="p">)</span><a class="ref sym-ref" href="machdep_boot.c.html#L88" data-pop="variable lastaddr&#10;sys/arm64/arm64/machdep_boot.c:88&#10;vm_offset_t lastaddr;" data-bind="v88:14:lastaddr" data-bind-kind="use">lastaddr</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S118">
+        <a class="diff-ln" href="#S118" aria-label="Link to line 118" title="Link to line 118">118</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../../kern/subr_early.c.html#fn-65" data-pop="function memmove_early&#10;sys/kern/subr_early.c:65&#10;void * memmove_early(void *to, const void *from, size_t len)">memmove_early</a></span><span class="p">((</span><span class="kt">void</span> <span class="o">*</span><span class="p">)</span><a class="ref sym-ref" href="machdep_boot.c.html#L88" data-pop="variable lastaddr&#10;sys/arm64/arm64/machdep_boot.c:88&#10;vm_offset_t lastaddr;" data-bind="v88:14:lastaddr" data-bind-kind="use">lastaddr</a><span class="p">,</span> <a class="ref sym-ref" href="machdep_boot.c.html#L86" data-pop="variable dtb_ptr&#10;sys/arm64/arm64/machdep_boot.c:86&#10;void *dtb_ptr" data-bind="v86:29:dtb_ptr" data-bind-kind="use">dtb_ptr</a><span class="p">,</span> <a class="ref sym-ref" href="machdep_boot.c.html#L86" data-pop="variable dtb_size&#10;sys/arm64/arm64/machdep_boot.c:86&#10;size_t dtb_size" data-bind="v86:45:dtb_size" data-bind-kind="use">dtb_size</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="../../kern/subr_early.c.html#fn-65" title="memmove_early" data-pop="function memmove_early&#10;sys/kern/subr_early.c:65&#10;void * memmove_early(void *to, const void *from, size_t len)">memmove_early</a>() rather than <a class="ref sym-ref" href="../../sys/systm.h.html#L276" title="memmove" data-pop="macro memmove&#10;sys/sys/systm.h:276&#10;#define memmove(dest, src, n) SAN_INTERCEPTOR(memmove)((dest), (src), (n))">memmove</a>() because this runs before the normal libkern implementations are usable; it dispatches to the machine's <a class="ref sym-ref" href="../include/cpu.h.html#L339" title="MEMMOVE_EARLY_FUNC" data-pop="macro MEMMOVE_EARLY_FUNC&#10;sys/arm64/include/cpu.h:339&#10;#define MEMMOVE_EARLY_FUNC memmove_std">MEMMOVE_EARLY_FUNC</a>. The destination is kernel virtual address space immediately after the image, so the blob must fit in that space.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S119">
+        <a class="diff-ln" href="#S119" aria-label="Link to line 119" title="Link to line 119">119</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="machdep_boot.c.html#L88" data-pop="variable lastaddr&#10;sys/arm64/arm64/machdep_boot.c:88&#10;vm_offset_t lastaddr;" data-bind="v88:14:lastaddr" data-bind-kind="use">lastaddr</a> <span class="o">+=</span> <a class="ref sym-ref" href="machdep_boot.c.html#L86" data-pop="variable dtb_size&#10;sys/arm64/arm64/machdep_boot.c:86&#10;size_t dtb_size" data-bind="v86:45:dtb_size" data-bind-kind="use">dtb_size</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S120">
+        <a class="diff-ln" href="#S120" aria-label="Link to line 120" title="Link to line 120">120</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="machdep_boot.c.html#L88" data-pop="variable lastaddr&#10;sys/arm64/arm64/machdep_boot.c:88&#10;vm_offset_t lastaddr;" data-bind="v88:14:lastaddr" data-bind-kind="use">lastaddr</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../sys/_param.h.html#L24" data-pop="macro roundup&#10;sys/sys/_param.h:24&#10;#define roundup(x, y) ((((x)+((y)-1))/(y))*(y)) /* to any y */">roundup</a></span><span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L88" data-pop="variable lastaddr&#10;sys/arm64/arm64/machdep_boot.c:88&#10;vm_offset_t lastaddr;" data-bind="v88:14:lastaddr" data-bind-kind="use">lastaddr</a><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><span class="kt">int</span><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S121">
+        <a class="diff-ln" href="#S121" aria-label="Link to line 121" title="Link to line 121">121</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S122">
+        <a class="diff-ln" href="#S122" aria-label="Link to line 122" title="Link to line 122">122</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* End marker */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S123">
+        <a class="diff-ln" href="#S123" aria-label="Link to line 123" title="Link to line 123">123</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="machdep_boot.c.html#L70" data-pop="macro PRELOAD_PUSH_VALUE&#10;sys/arm64/arm64/machdep_boot.c:70&#10;#define PRELOAD_PUSH_VALUE(type, value) do { \">PRELOAD_PUSH_VALUE</a></span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p>Two zero uint32_t words form the <a class="ref sym-ref" href="../../sys/linker.h.html#L234" title="MODINFO_END" data-pop="macro MODINFO_END&#10;sys/sys/linker.h:234&#10;#define MODINFO_END 0x0000 /* End of list */">MODINFO_END</a> record that terminates the list for <a class="ref sym-ref" href="../../kern/subr_module.c.html#fn-97" title="preload_search_by_type" data-pop="function preload_search_by_type&#10;sys/kern/subr_module.c:97&#10;caddr_t preload_search_by_type(const char *type)">preload_search_by_type</a>() and the other walkers in <a class="ref file-ref" href="../../kern/subr_module.c.html">sys/kern/subr_module.c</a>.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S124">
+        <a class="diff-ln" href="#S124" aria-label="Link to line 124" title="Link to line 124">124</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="machdep_boot.c.html#L70" data-pop="macro PRELOAD_PUSH_VALUE&#10;sys/arm64/arm64/machdep_boot.c:70&#10;#define PRELOAD_PUSH_VALUE(type, value) do { \">PRELOAD_PUSH_VALUE</a></span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S125">
+        <a class="diff-ln" href="#S125" aria-label="Link to line 125" title="Link to line 125">125</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S126">
+        <a class="diff-ln" href="#S126" aria-label="Link to line 126" title="Link to line 126">126</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="../../kern/subr_module.c.html#L47" data-pop="variable preload_metadata&#10;sys/kern/subr_module.c:47&#10;caddr_t preload_metadata, preload_kmdp;">preload_metadata</a> <span class="o">=</span> <span class="p">(</span><span class="kt">caddr_t</span><span class="p">)(</span><span class="kt">uintptr_t</span><span class="p">)</span><a class="ref sym-ref" href="machdep_boot.c.html#L89" data-pop="variable fake_preload&#10;sys/arm64/arm64/machdep_boot.c:89&#10;static char fake_preload[256];" data-bind="v89:14:fake_preload" data-bind-kind="use">fake_preload</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"><p>Publish the block. Everything downstream (<a class="ref sym-ref" href="../../sys/linker.h.html#L268" title="MD_FETCH" data-pop="macro MD_FETCH&#10;sys/sys/linker.h:268&#10;#define MD_FETCH(mdp, info, type) ({ \">MD_FETCH</a>, <a class="ref sym-ref" href="../../kern/subr_module.c.html#fn-174" title="preload_search_info" data-pop="function preload_search_info&#10;sys/kern/subr_module.c:174&#10;caddr_t preload_search_info(caddr_t mod, int inf)">preload_search_info</a>, modinfo dumps) reads through this global.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S127">
+        <a class="diff-ln" href="#S127" aria-label="Link to line 127" title="Link to line 127">127</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S128">
+        <a class="diff-ln" href="#S128" aria-label="Link to line 128" title="Link to line 128">128</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Initialize <a class="ref sym-ref" href="../../kern/subr_module.c.html#L47" title="preload_kmdp" data-pop="variable preload_kmdp&#10;sys/kern/subr_module.c:47&#10;caddr_t preload_metadata, preload_kmdp;">preload_kmdp</a> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S129">
+        <a class="diff-ln" href="#S129" aria-label="Link to line 129" title="Link to line 129">129</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../kern/subr_module.c.html#fn-54" data-pop="function preload_initkmdp&#10;sys/kern/subr_module.c:54&#10;void preload_initkmdp(bool fatal)">preload_initkmdp</a></span><span class="p">(</span><span class="nb">true</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p>fatal=true: panic if no record of type <a class="ref sym-ref" href="../../kern/subr_module.c.html#L50" title="preload_kerntype" data-pop="variable preload_kerntype&#10;sys/kern/subr_module.c:50&#10;const char preload_kerntype[] = KERNTYPE;">preload_kerntype</a> is found, since the block was just constructed here and a failure means the metadata layout is wrong.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S130">
+        <a class="diff-ln" href="#S130" aria-label="Link to line 130" title="Link to line 130">130</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S131">
+        <a class="diff-ln" href="#S131" aria-label="Link to line 131" title="Link to line 131">131</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../kern/kern_environment.c.html#fn-331" data-pop="function init_static_kenv&#10;sys/kern/kern_environment.c:331&#10;void init_static_kenv(char *buf, size_t len)">init_static_kenv</a></span><span class="p">(</span><span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p>No loader environment exists on this path, so only the config(8) static_env is installed. <a class="ref sym-ref" href="../../kern/kern_environment.c.html#fn-331" title="init_static_kenv" data-pop="function init_static_kenv&#10;sys/kern/kern_environment.c:331&#10;void init_static_kenv(char *buf, size_t len)">init_static_kenv</a>() may legitimately be called more than once -- it resets <a class="ref sym-ref" href="../../kern/kern_environment.c.html#L77" title="md_envp" data-pop="variable md_envp&#10;sys/kern/kern_environment.c:77&#10;char *md_envp;">md_envp</a>, <a class="ref sym-ref" href="../../kern/kern_environment.c.html#L78" title="md_env_len" data-pop="variable md_env_len&#10;sys/kern/kern_environment.c:78&#10;static int md_env_len;">md_env_len</a> and <a class="ref sym-ref" href="../../kern/kern_environment.c.html#L79" title="md_env_pos" data-pop="variable md_env_pos&#10;sys/kern/kern_environment.c:79&#10;static int md_env_pos;">md_env_pos</a> first -- which is what allows <a class="ref sym-ref" href="machdep_boot.c.html#fn-160" title="parse_fdt_bootargs" data-pop="function parse_fdt_bootargs&#10;sys/arm64/arm64/machdep_boot.c:160&#10;void parse_fdt_bootargs(void)">parse_fdt_bootargs</a>() to re-initialise later with a sized buffer.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S132">
+        <a class="diff-ln" href="#S132" aria-label="Link to line 132" title="Link to line 132">132</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S133">
+        <a class="diff-ln" href="#S133" aria-label="Link to line 133" title="Link to line 133">133</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L88" data-pop="variable lastaddr&#10;sys/arm64/arm64/machdep_boot.c:88&#10;vm_offset_t lastaddr;" data-bind="v88:14:lastaddr" data-bind-kind="use">lastaddr</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S134">
+        <a class="diff-ln" href="#S134" aria-label="Link to line 134" title="Link to line 134">134</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S135">
+        <a class="diff-ln" href="#S135" aria-label="Link to line 135" title="Link to line 135">135</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S136">
+        <a class="diff-ln" href="#S136" aria-label="Link to line 136" title="Link to line 136">136</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#ifdef FDT</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S137">
+        <a class="diff-ln" href="#S137" aria-label="Link to line 137" title="Link to line 137">137</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S138">
+        <a class="diff-ln" href="#S138" aria-label="Link to line 138" title="Link to line 138">138</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/* Convert the U-Boot command line into FreeBSD kenv and boot options. */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation inactive" id="S139">
+        <a class="diff-ln" href="#S139" aria-label="Link to line 139" title="Link to line 139">139</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Interpret a U-Boot style command line. The optional guard string must match at the start, case-insensitively, or the line is not meant for FreeBSD and is dropped; otherwise the remainder is handed to <a class="ref sym-ref" href="../../kern/subr_boot.c.html#fn-214" title="boot_parse_cmdline" data-pop="function boot_parse_cmdline&#10;sys/kern/subr_boot.c:214&#10;int boot_parse_cmdline(char *cmdline)">boot_parse_cmdline</a>() in <a class="ref file-ref" href="../../kern/subr_boot.c.html">sys/kern/subr_boot.c</a>, which turns name=value tokens into kernel environment variables and -x switches into boothowto bits.</p></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S140">
+        <a class="diff-ln" href="#S140" aria-label="Link to line 140" title="Link to line 140">140</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="machdep_boot.c.html#fn-140">cmdline_set_env</a></span><span class="p">(</span><span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v140:23:cmdline" data-bind-kind="def">cmdline</span><span class="p">,</span> <span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v140:44:guard" data-bind-kind="def">guard</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S141">
+        <a class="diff-ln" href="#S141" aria-label="Link to line 141" title="Link to line 141">141</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S142">
+        <a class="diff-ln" href="#S142" aria-label="Link to line 142" title="Link to line 142">142</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">size_t</span> <span class="bind-def" data-bind="v142:9:guard_len" data-bind-kind="def">guard_len</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S143">
+        <a class="diff-ln" href="#S143" aria-label="Link to line 143" title="Link to line 143">143</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S144">
+        <a class="diff-ln" href="#S144" aria-label="Link to line 144" title="Link to line 144">144</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Skip leading spaces. */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation inactive" id="S145">
+        <a class="diff-ln" href="#S145" aria-label="Link to line 145" title="Link to line 145">145</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">while</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../cddl/contrib/opensolaris/common/util/strtolctype.h.html#L53" data-pop="macro isspace&#10;sys/cddl/contrib/opensolaris/common/util/strtolctype.h:53&#10;#define isspace(ch) (((ch) == &#39; &#39;) || ((ch) == &#39;\r&#39;) || ((ch) == &#39;\n&#39;) || \">isspace</a></span><span class="p">(</span><span class="o">*</span><a class="ref sym-ref" href="machdep_boot.c.html#L140" data-pop="variable cmdline&#10;sys/arm64/arm64/machdep_boot.c:140&#10;char *cmdline" data-bind="v140:23:cmdline" data-bind-kind="use">cmdline</a><span class="p">))</span></code></pre></div>
+        <div class="diff-ann"><p>U-Boot commonly leaves the command line space padded; skip it so the guard test below sees the real first character.</p></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S146">
+        <a class="diff-ln" href="#S146" aria-label="Link to line 146" title="Link to line 146">146</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="machdep_boot.c.html#L140" data-pop="variable cmdline&#10;sys/arm64/arm64/machdep_boot.c:140&#10;char *cmdline" data-bind="v140:23:cmdline" data-bind-kind="use">cmdline</a><span class="o">++</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S147">
+        <a class="diff-ln" href="#S147" aria-label="Link to line 147" title="Link to line 147">147</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S148">
+        <a class="diff-ln" href="#S148" aria-label="Link to line 148" title="Link to line 148">148</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Test and remove guard. */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation inactive" id="S149">
+        <a class="diff-ln" href="#S149" aria-label="Link to line 149" title="Link to line 149">149</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L140" data-pop="variable guard&#10;sys/arm64/arm64/machdep_boot.c:140&#10;const char *guard" data-bind="v140:44:guard" data-bind-kind="use">guard</a> <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span> <span class="o">&amp;&amp;</span> <a class="ref sym-ref" href="machdep_boot.c.html#L140" data-pop="variable guard&#10;sys/arm64/arm64/machdep_boot.c:140&#10;const char *guard" data-bind="v140:44:guard" data-bind-kind="use">guard</a><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="sc">'\0'</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>Guard handling: a NULL or empty guard means accept the line unconditionally. Otherwise the guard is stripped and only the text following it is parsed.</p></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S150">
+        <a class="diff-ln" href="#S150" aria-label="Link to line 150" title="Link to line 150">150</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="machdep_boot.c.html#L142" data-pop="variable guard_len&#10;sys/arm64/arm64/machdep_boot.c:142&#10;size_t guard_len;" data-bind="v142:9:guard_len" data-bind-kind="use">guard_len</a>  <span class="o">=</span>  <span class="nf"><a class="ref sym-ref" href="../../libkern/strlen.c.html#fn-74" data-pop="function strlen&#10;sys/libkern/strlen.c:74&#10;size_t (strlen)(const char *str)">strlen</a></span><span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L140" data-pop="variable guard&#10;sys/arm64/arm64/machdep_boot.c:140&#10;const char *guard" data-bind="v140:44:guard" data-bind-kind="use">guard</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S151">
+        <a class="diff-ln" href="#S151" aria-label="Link to line 151" title="Link to line 151">151</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../libkern/strcasecmp.c.html#fn-54" data-pop="function strncasecmp&#10;sys/libkern/strcasecmp.c:54&#10;int strncasecmp(const char *s1, const char *s2, size_t n)">strncasecmp</a></span><span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L140" data-pop="variable cmdline&#10;sys/arm64/arm64/machdep_boot.c:140&#10;char *cmdline" data-bind="v140:23:cmdline" data-bind-kind="use">cmdline</a><span class="p">,</span> <a class="ref sym-ref" href="machdep_boot.c.html#L140" data-pop="variable guard&#10;sys/arm64/arm64/machdep_boot.c:140&#10;const char *guard" data-bind="v140:44:guard" data-bind-kind="use">guard</a><span class="p">,</span> <a class="ref sym-ref" href="machdep_boot.c.html#L142" data-pop="variable guard_len&#10;sys/arm64/arm64/machdep_boot.c:142&#10;size_t guard_len;" data-bind="v142:9:guard_len" data-bind-kind="use">guard_len</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S152">
+        <a class="diff-ln" href="#S152" aria-label="Link to line 152" title="Link to line 152">152</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">return</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S153">
+        <a class="diff-ln" href="#S153" aria-label="Link to line 153" title="Link to line 153">153</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="machdep_boot.c.html#L140" data-pop="variable cmdline&#10;sys/arm64/arm64/machdep_boot.c:140&#10;char *cmdline" data-bind="v140:23:cmdline" data-bind-kind="use">cmdline</a> <span class="o">+=</span> <a class="ref sym-ref" href="machdep_boot.c.html#L142" data-pop="variable guard_len&#10;sys/arm64/arm64/machdep_boot.c:142&#10;size_t guard_len;" data-bind="v142:9:guard_len" data-bind-kind="use">guard_len</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S154">
+        <a class="diff-ln" href="#S154" aria-label="Link to line 154" title="Link to line 154">154</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S155">
+        <a class="diff-ln" href="#S155" aria-label="Link to line 155" title="Link to line 155">155</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation inactive" id="S156">
+        <a class="diff-ln" href="#S156" aria-label="Link to line 156" title="Link to line 156">156</a>
+        <div class="diff-code"><pre class="line-code"><code>	boothowto <span class="o">|=</span> <span class="nf"><a class="ref sym-ref" href="../../kern/subr_boot.c.html#fn-214" data-pop="function boot_parse_cmdline&#10;sys/kern/subr_boot.c:214&#10;int boot_parse_cmdline(char *cmdline)">boot_parse_cmdline</a></span><span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L140" data-pop="variable cmdline&#10;sys/arm64/arm64/machdep_boot.c:140&#10;char *cmdline" data-bind="v140:23:cmdline" data-bind-kind="use">cmdline</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="../../kern/subr_boot.c.html#fn-214" title="boot_parse_cmdline" data-pop="function boot_parse_cmdline&#10;sys/kern/subr_boot.c:214&#10;int boot_parse_cmdline(char *cmdline)">boot_parse_cmdline</a>() ORs the parsed flags into boothowto and calls <a class="ref sym-ref" href="../../kern/kern_environment.c.html#fn-663" title="kern_setenv" data-pop="function kern_setenv&#10;sys/kern/kern_environment.c:663&#10;int kern_setenv(const char *name, const char *value)">kern_setenv</a>() for each assignment, so the static environment must already have been initialised with a writable buffer before this runs.</p></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S157">
+        <a class="diff-ln" href="#S157" aria-label="Link to line 157" title="Link to line 157">157</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S158">
+        <a class="diff-ln" href="#S158" aria-label="Link to line 158" title="Link to line 158">158</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation inactive" id="S159">
+        <a class="diff-ln" href="#S159" aria-label="Link to line 159" title="Link to line 159">159</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Called from <a class="ref sym-ref" href="machdep.c.html#fn-611" title="try_load_dtb" data-pop="function try_load_dtb&#10;sys/arm64/arm64/machdep.c:611&#10;static void try_load_dtb(void)">try_load_dtb</a>() in <a class="ref file-ref" href="machdep.c.html">sys/arm64/arm64/machdep.c</a> after <a class="ref sym-ref" href="../../dev/ofw/openfirm.c.html#fn-236" title="OF_init" data-pop="function OF_init&#10;sys/dev/ofw/openfirm.c:236&#10;int OF_init(void *cookie)">OF_init</a>() has installed the device tree. If the loader did not supply an environment (<a class="ref sym-ref" href="machdep_boot.c.html#L57" title="loader_envp" data-pop="variable loader_envp&#10;sys/arm64/arm64/machdep_boot.c:57&#10;static char *loader_envp;">loader_envp</a> == NULL) and /chosen/bootargs exists, it sets up <a class="ref sym-ref" href="machdep_boot.c.html#L60" title="static_kenv" data-pop="variable static_kenv&#10;sys/arm64/arm64/machdep_boot.c:60&#10;static char static_kenv[4096];">static_kenv</a> as the static environment and parses the command line from it. Both steps are no-ops on machines booted by a real loader that provided metadata.</p></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S160">
+        <a class="diff-ln" href="#S160" aria-label="Link to line 160" title="Link to line 160">160</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="machdep_boot.c.html#fn-160">parse_fdt_bootargs</a></span><span class="p">(</span><span class="kt">void</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S161">
+        <a class="diff-ln" href="#S161" aria-label="Link to line 161" title="Link to line 161">161</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S162">
+        <a class="diff-ln" href="#S162" aria-label="Link to line 162" title="Link to line 162">162</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation inactive" id="S163">
+        <a class="diff-ln" href="#S163" aria-label="Link to line 163" title="Link to line 163">163</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L57" data-pop="variable loader_envp&#10;sys/arm64/arm64/machdep_boot.c:57&#10;static char *loader_envp;" data-bind="v57:14:loader_envp" data-bind-kind="use">loader_envp</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span> <span class="o">&amp;&amp;</span> <span class="nf"><a class="ref sym-ref" href="../../dev/fdt/fdt_common.c.html#fn-545" data-pop="function fdt_get_chosen_bootargs&#10;sys/dev/fdt/fdt_common.c:545&#10;int fdt_get_chosen_bootargs(char *bootargs, size_t max_size)">fdt_get_chosen_bootargs</a></span><span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L64" data-pop="variable linux_command_line&#10;sys/arm64/arm64/machdep_boot.c:64&#10;static char linux_command_line[LBABI_MAX_COMMAND_LINE + 1];" data-bind="v64:13:linux_command_line" data-bind-kind="use">linux_command_line</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="../../dev/fdt/fdt_common.c.html#fn-545" title="fdt_get_chosen_bootargs" data-pop="function fdt_get_chosen_bootargs&#10;sys/dev/fdt/fdt_common.c:545&#10;int fdt_get_chosen_bootargs(char *bootargs, size_t max_size)">fdt_get_chosen_bootargs</a>() returns 0 only when the bootargs property was found and copied, so a machine without it keeps whatever environment <a class="ref sym-ref" href="../../kern/kern_environment.c.html#fn-331" title="init_static_kenv" data-pop="function init_static_kenv&#10;sys/kern/kern_environment.c:331&#10;void init_static_kenv(char *buf, size_t len)">init_static_kenv</a>() already installed.</p></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S164">
+        <a class="diff-ln" href="#S164" aria-label="Link to line 164" title="Link to line 164">164</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <a class="ref sym-ref" href="machdep_boot.c.html#L63" data-pop="macro LBABI_MAX_COMMAND_LINE&#10;sys/arm64/arm64/machdep_boot.c:63&#10;#define LBABI_MAX_COMMAND_LINE 512">LBABI_MAX_COMMAND_LINE</a><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S165">
+        <a class="diff-ln" href="#S165" aria-label="Link to line 165" title="Link to line 165">165</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../../kern/kern_environment.c.html#fn-331" data-pop="function init_static_kenv&#10;sys/kern/kern_environment.c:331&#10;void init_static_kenv(char *buf, size_t len)">init_static_kenv</a></span><span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L60" data-pop="variable static_kenv&#10;sys/arm64/arm64/machdep_boot.c:60&#10;static char static_kenv[4096];" data-bind="v60:13:static_kenv" data-bind-kind="use">static_kenv</a><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L60" data-pop="variable static_kenv&#10;sys/arm64/arm64/machdep_boot.c:60&#10;static char static_kenv[4096];" data-bind="v60:13:static_kenv" data-bind-kind="use">static_kenv</a><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S166">
+        <a class="diff-ln" href="#S166" aria-label="Link to line 166" title="Link to line 166">166</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="machdep_boot.c.html#fn-140" data-pop="function cmdline_set_env&#10;sys/arm64/arm64/machdep_boot.c:140&#10;static void cmdline_set_env(char *cmdline, const char *guard)">cmdline_set_env</a></span><span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L64" data-pop="variable linux_command_line&#10;sys/arm64/arm64/machdep_boot.c:64&#10;static char linux_command_line[LBABI_MAX_COMMAND_LINE + 1];" data-bind="v64:13:linux_command_line" data-bind-kind="use">linux_command_line</a><span class="p">,</span> <a class="ref sym-ref" href="machdep_boot.c.html#L62" data-pop="macro CMDLINE_GUARD&#10;sys/arm64/arm64/machdep_boot.c:62&#10;#define CMDLINE_GUARD &#34;FreeBSD:&#34;">CMDLINE_GUARD</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S167">
+        <a class="diff-ln" href="#S167" aria-label="Link to line 167" title="Link to line 167">167</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S168">
+        <a class="diff-ln" href="#S168" aria-label="Link to line 168" title="Link to line 168">168</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S169">
+        <a class="diff-ln" href="#S169" aria-label="Link to line 169" title="Link to line 169">169</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S170">
+        <a class="diff-ln" href="#S170" aria-label="Link to line 170" title="Link to line 170">170</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#endif</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S171">
+        <a class="diff-ln" href="#S171" aria-label="Link to line 171" title="Link to line 171">171</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S172">
+        <a class="diff-ln" href="#S172" aria-label="Link to line 172" title="Link to line 172">172</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#if defined(LINUX_BOOT_ABI) &amp;&amp; defined(FDT)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation inactive" id="S173">
+        <a class="diff-ln" href="#S173" aria-label="Link to line 173" title="Link to line 173">173</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt"><a class="ref sym-ref" href="../../sys/types.h.html#L262" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a></span></code></pre></div>
+        <div class="diff-ann"><p>LINUX_BOOT_ABI path: the boot loader follows the Linux boot protocol and passes abp-&gt;modulep as a pointer to a raw device tree blob rather than to a modinfo block. The blob is validated, sized and then handed to <a class="ref sym-ref" href="machdep_boot.c.html#fn-86" title="fake_preload_metadata" data-pop="function fake_preload_metadata&#10;sys/arm64/arm64/machdep_boot.c:86&#10;static vm_offset_t fake_preload_metadata(void *dtb_ptr, size_t dtb_size)">fake_preload_metadata</a>(), which synthesises the metadata the kernel expects.</p></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S174">
+        <a class="diff-ln" href="#S174" aria-label="Link to line 174" title="Link to line 174">174</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="machdep_boot.c.html#fn-174">linux_parse_boot_param</a></span><span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="../include/machdep.h.html#L32" data-pop="struct arm64_bootparams&#10;sys/arm64/include/machdep.h:32&#10;struct arm64_bootparams { ... }">arm64_bootparams</a> <span class="o">*</span><span class="bind-def" data-bind="v174:49:abp" data-bind-kind="def">abp</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S175">
+        <a class="diff-ln" href="#S175" aria-label="Link to line 175" title="Link to line 175">175</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S176">
+        <a class="diff-ln" href="#S176" aria-label="Link to line 176" title="Link to line 176">176</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> fdt_header <span class="o">*</span><span class="bind-def" data-bind="v176:21:dtb_ptr" data-bind-kind="def">dtb_ptr</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S177">
+        <a class="diff-ln" href="#S177" aria-label="Link to line 177" title="Link to line 177">177</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">size_t</span> <span class="bind-def" data-bind="v177:9:dtb_size" data-bind-kind="def">dtb_size</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S178">
+        <a class="diff-ln" href="#S178" aria-label="Link to line 178" title="Link to line 178">178</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation inactive" id="S179">
+        <a class="diff-ln" href="#S179" aria-label="Link to line 179" title="Link to line 179">179</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L174" data-pop="variable abp&#10;sys/arm64/arm64/machdep_boot.c:174&#10;struct arm64_bootparams *abp" data-bind="v174:49:abp" data-bind-kind="use">abp</a><span class="o">-&gt;</span>modulep <span class="o">==</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>modulep == 0 means the protocol carried no module or DTB pointer; return 0 so <a class="ref sym-ref" href="machdep_boot.c.html#fn-223" title="parse_boot_param" data-pop="function parse_boot_param&#10;sys/arm64/arm64/machdep_boot.c:223&#10;vm_offset_t parse_boot_param(struct arm64_bootparams *abp)">parse_boot_param</a>() falls through to the next boot method.</p></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S180">
+        <a class="diff-ln" href="#S180" aria-label="Link to line 180" title="Link to line 180">180</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S181">
+        <a class="diff-ln" href="#S181" aria-label="Link to line 181" title="Link to line 181">181</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Test if modulep point to valid DTB. */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S182">
+        <a class="diff-ln" href="#S182" aria-label="Link to line 182" title="Link to line 182">182</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="machdep_boot.c.html#L176" data-pop="variable dtb_ptr&#10;sys/arm64/arm64/machdep_boot.c:176&#10;struct fdt_header *dtb_ptr;" data-bind="v176:21:dtb_ptr" data-bind-kind="use">dtb_ptr</a> <span class="o">=</span> <span class="p">(</span><span class="k">struct</span> fdt_header <span class="o">*</span><span class="p">)</span><a class="ref sym-ref" href="machdep_boot.c.html#L174" data-pop="variable abp&#10;sys/arm64/arm64/machdep_boot.c:174&#10;struct arm64_bootparams *abp" data-bind="v174:49:abp" data-bind-kind="use">abp</a><span class="o">-&gt;</span>modulep<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation inactive" id="S183">
+        <a class="diff-ln" href="#S183" aria-label="Link to line 183" title="Link to line 183">183</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><span class="nf">fdt_check_header</span><span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L176" data-pop="variable dtb_ptr&#10;sys/arm64/arm64/machdep_boot.c:176&#10;struct fdt_header *dtb_ptr;" data-bind="v176:21:dtb_ptr" data-bind-kind="use">dtb_ptr</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"><p>fdt_check_header() verifies the FDT magic and structure; a bad blob is treated as 'no DTB' rather than as an error.</p></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S184">
+        <a class="diff-ln" href="#S184" aria-label="Link to line 184" title="Link to line 184">184</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation inactive" id="S185">
+        <a class="diff-ln" href="#S185" aria-label="Link to line 185" title="Link to line 185">185</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="machdep_boot.c.html#L177" data-pop="variable dtb_size&#10;sys/arm64/arm64/machdep_boot.c:177&#10;size_t dtb_size;" data-bind="v177:9:dtb_size" data-bind-kind="use">dtb_size</a> <span class="o">=</span> <span class="nf">fdt_totalsize</span><span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L176" data-pop="variable dtb_ptr&#10;sys/arm64/arm64/machdep_boot.c:176&#10;struct fdt_header *dtb_ptr;" data-bind="v176:21:dtb_ptr" data-bind-kind="use">dtb_ptr</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p>fdt_totalsize() returns the size recorded in the blob header, which is exactly what gets copied into kernel address space.</p></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S186">
+        <a class="diff-ln" href="#S186" aria-label="Link to line 186" title="Link to line 186">186</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="machdep_boot.c.html#fn-86" data-pop="function fake_preload_metadata&#10;sys/arm64/arm64/machdep_boot.c:86&#10;static vm_offset_t fake_preload_metadata(void *dtb_ptr, size_t dtb_size)">fake_preload_metadata</a></span><span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L176" data-pop="variable dtb_ptr&#10;sys/arm64/arm64/machdep_boot.c:176&#10;struct fdt_header *dtb_ptr;" data-bind="v176:21:dtb_ptr" data-bind-kind="use">dtb_ptr</a><span class="p">,</span> <a class="ref sym-ref" href="machdep_boot.c.html#L177" data-pop="variable dtb_size&#10;sys/arm64/arm64/machdep_boot.c:177&#10;size_t dtb_size;" data-bind="v177:9:dtb_size" data-bind-kind="use">dtb_size</a><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S187">
+        <a class="diff-ln" href="#S187" aria-label="Link to line 187" title="Link to line 187">187</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S188">
+        <a class="diff-ln" href="#S188" aria-label="Link to line 188" title="Link to line 188">188</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S189">
+        <a class="diff-ln" href="#S189" aria-label="Link to line 189" title="Link to line 189">189</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#endif</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S190">
+        <a class="diff-ln" href="#S190" aria-label="Link to line 190" title="Link to line 190">190</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S191">
+        <a class="diff-ln" href="#S191" aria-label="Link to line 191" title="Link to line 191">191</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt"><a class="ref sym-ref" href="../../sys/types.h.html#L262" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a></span></code></pre></div>
+        <div class="diff-ann"><p>Native path: abp-&gt;modulep points at the modinfo block built by the FreeBSD loader. The block is adopted in place without copying, the kernel record is located, and the HOWTO, ENVP and KERNEND hints are pulled out into boothowto, <a class="ref sym-ref" href="machdep_boot.c.html#L57" title="loader_envp" data-pop="variable loader_envp&#10;sys/arm64/arm64/machdep_boot.c:57&#10;static char *loader_envp;">loader_envp</a> and the returned last-used address.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S192">
+        <a class="diff-ln" href="#S192" aria-label="Link to line 192" title="Link to line 192">192</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="machdep_boot.c.html#fn-192">freebsd_parse_boot_param</a></span><span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="../include/machdep.h.html#L32" data-pop="struct arm64_bootparams&#10;sys/arm64/include/machdep.h:32&#10;struct arm64_bootparams { ... }">arm64_bootparams</a> <span class="o">*</span><span class="bind-def" data-bind="v192:51:abp" data-bind-kind="def">abp</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S193">
+        <a class="diff-ln" href="#S193" aria-label="Link to line 193" title="Link to line 193">193</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S194">
+        <a class="diff-ln" href="#S194" aria-label="Link to line 194" title="Link to line 194">194</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt"><a class="ref sym-ref" href="../../sys/types.h.html#L262" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a></span> <span class="bind-def" data-bind="v194:14:lastaddr" data-bind-kind="def">lastaddr</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S195">
+        <a class="diff-ln" href="#S195" aria-label="Link to line 195" title="Link to line 195">195</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#ifdef DDB</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S196">
+        <a class="diff-ln" href="#S196" aria-label="Link to line 196" title="Link to line 196">196</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt"><a class="ref sym-ref" href="../../sys/types.h.html#L262" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a></span> <span class="bind-def" data-bind="v196:14:ksym_start" data-bind-kind="def">ksym_start</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S197">
+        <a class="diff-ln" href="#S197" aria-label="Link to line 197" title="Link to line 197">197</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt"><a class="ref sym-ref" href="../../sys/types.h.html#L262" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a></span> <span class="bind-def" data-bind="v197:14:ksym_end" data-bind-kind="def">ksym_end</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S198">
+        <a class="diff-ln" href="#S198" aria-label="Link to line 198" title="Link to line 198">198</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#endif</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S199">
+        <a class="diff-ln" href="#S199" aria-label="Link to line 199" title="Link to line 199">199</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S200">
+        <a class="diff-ln" href="#S200" aria-label="Link to line 200" title="Link to line 200">200</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L192" data-pop="variable abp&#10;sys/arm64/arm64/machdep_boot.c:192&#10;struct arm64_bootparams *abp" data-bind="v192:51:abp" data-bind-kind="use">abp</a><span class="o">-&gt;</span>modulep <span class="o">==</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S201">
+        <a class="diff-ln" href="#S201" aria-label="Link to line 201" title="Link to line 201">201</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S202">
+        <a class="diff-ln" href="#S202" aria-label="Link to line 202" title="Link to line 202">202</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S203">
+        <a class="diff-ln" href="#S203" aria-label="Link to line 203" title="Link to line 203">203</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="../../kern/subr_module.c.html#L47" data-pop="variable preload_metadata&#10;sys/kern/subr_module.c:47&#10;caddr_t preload_metadata, preload_kmdp;">preload_metadata</a> <span class="o">=</span> <span class="p">(</span><span class="kt">caddr_t</span><span class="p">)(</span><span class="kt">uintptr_t</span><span class="p">)(</span><a class="ref sym-ref" href="machdep_boot.c.html#L192" data-pop="variable abp&#10;sys/arm64/arm64/machdep_boot.c:192&#10;struct arm64_bootparams *abp" data-bind="v192:51:abp" data-bind-kind="use">abp</a><span class="o">-&gt;</span>modulep<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p>Adopt the loader's metadata buffer directly. It must stay valid for the whole boot because <a class="ref sym-ref" href="../../kern/subr_module.c.html#L47" title="preload_metadata" data-pop="variable preload_metadata&#10;sys/kern/subr_module.c:47&#10;caddr_t preload_metadata, preload_kmdp;">preload_metadata</a> is used by later subsystems, for example the EFI and DTB lookups in <a class="ref file-ref" href="machdep.c.html">sys/arm64/arm64/machdep.c</a>.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S204">
+        <a class="diff-ln" href="#S204" aria-label="Link to line 204" title="Link to line 204">204</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S205">
+        <a class="diff-ln" href="#S205" aria-label="Link to line 205" title="Link to line 205">205</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Initialize <a class="ref sym-ref" href="../../kern/subr_module.c.html#L47" title="preload_kmdp" data-pop="variable preload_kmdp&#10;sys/kern/subr_module.c:47&#10;caddr_t preload_metadata, preload_kmdp;">preload_kmdp</a> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S206">
+        <a class="diff-ln" href="#S206" aria-label="Link to line 206" title="Link to line 206">206</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../kern/subr_module.c.html#fn-54" data-pop="function preload_initkmdp&#10;sys/kern/subr_module.c:54&#10;void preload_initkmdp(bool fatal)">preload_initkmdp</a></span><span class="p">(</span><span class="nb">false</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p>fatal=false here: a loader that omits the kernel record is not necessarily fatal, and <a class="ref sym-ref" href="machdep_boot.c.html#fn-223" title="parse_boot_param" data-pop="function parse_boot_param&#10;sys/arm64/arm64/machdep_boot.c:223&#10;vm_offset_t parse_boot_param(struct arm64_bootparams *abp)">parse_boot_param</a>() can still fall back to <a class="ref sym-ref" href="machdep_boot.c.html#fn-86" title="fake_preload_metadata" data-pop="function fake_preload_metadata&#10;sys/arm64/arm64/machdep_boot.c:86&#10;static vm_offset_t fake_preload_metadata(void *dtb_ptr, size_t dtb_size)">fake_preload_metadata</a>().</p></div>
+      </div>
+      
+      <div class="diff-row" id="S207">
+        <a class="diff-ln" href="#S207" aria-label="Link to line 207" title="Link to line 207">207</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="../../kern/subr_module.c.html#L47" data-pop="variable preload_kmdp&#10;sys/kern/subr_module.c:47&#10;caddr_t preload_metadata, preload_kmdp;">preload_kmdp</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S208">
+        <a class="diff-ln" href="#S208" aria-label="Link to line 208" title="Link to line 208">208</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S209">
+        <a class="diff-ln" href="#S209" aria-label="Link to line 209" title="Link to line 209">209</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S210">
+        <a class="diff-ln" href="#S210" aria-label="Link to line 210" title="Link to line 210">210</a>
+        <div class="diff-code"><pre class="line-code"><code>	boothowto <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../sys/linker.h.html#L268" data-pop="macro MD_FETCH&#10;sys/sys/linker.h:268&#10;#define MD_FETCH(mdp, info, type) ({ \">MD_FETCH</a></span><span class="p">(</span><a class="ref sym-ref" href="../../kern/subr_module.c.html#L47" data-pop="variable preload_kmdp&#10;sys/kern/subr_module.c:47&#10;caddr_t preload_metadata, preload_kmdp;">preload_kmdp</a><span class="p">,</span> <a class="ref sym-ref" href="../../sys/linker.h.html#L252" data-pop="macro MODINFOMD_HOWTO&#10;sys/sys/linker.h:252&#10;#define MODINFOMD_HOWTO 0x0007 /* boothowto */">MODINFOMD_HOWTO</a><span class="p">,</span> <span class="kt">int</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="../../sys/linker.h.html#L268" title="MD_FETCH" data-pop="macro MD_FETCH&#10;sys/sys/linker.h:268&#10;#define MD_FETCH(mdp, info, type) ({ \">MD_FETCH</a>() expands to <a class="ref sym-ref" href="../../kern/subr_module.c.html#fn-174" title="preload_search_info" data-pop="function preload_search_info&#10;sys/kern/subr_module.c:174&#10;caddr_t preload_search_info(caddr_t mod, int inf)">preload_search_info</a>(<a class="ref sym-ref" href="../../kern/subr_module.c.html#L47" title="preload_kmdp" data-pop="variable preload_kmdp&#10;sys/kern/subr_module.c:47&#10;caddr_t preload_metadata, preload_kmdp;">preload_kmdp</a>, tag) and yields the field value, or 0 when the hint is absent.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S211">
+        <a class="diff-ln" href="#S211" aria-label="Link to line 211" title="Link to line 211">211</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="machdep_boot.c.html#L57" data-pop="variable loader_envp&#10;sys/arm64/arm64/machdep_boot.c:57&#10;static char *loader_envp;" data-bind="v57:14:loader_envp" data-bind-kind="use">loader_envp</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../sys/linker.h.html#L268" data-pop="macro MD_FETCH&#10;sys/sys/linker.h:268&#10;#define MD_FETCH(mdp, info, type) ({ \">MD_FETCH</a></span><span class="p">(</span><a class="ref sym-ref" href="../../kern/subr_module.c.html#L47" data-pop="variable preload_kmdp&#10;sys/kern/subr_module.c:47&#10;caddr_t preload_metadata, preload_kmdp;">preload_kmdp</a><span class="p">,</span> <a class="ref sym-ref" href="../../sys/linker.h.html#L251" data-pop="macro MODINFOMD_ENVP&#10;sys/sys/linker.h:251&#10;#define MODINFOMD_ENVP 0x0006 /* envp[] */">MODINFOMD_ENVP</a><span class="p">,</span> <span class="kt">char</span> <span class="o">*</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="../../sys/linker.h.html#L251" title="MODINFOMD_ENVP" data-pop="macro MODINFOMD_ENVP&#10;sys/sys/linker.h:251&#10;#define MODINFOMD_ENVP 0x0006 /* envp[] */">MODINFOMD_ENVP</a> is the loader environment buffer. Storing it in <a class="ref sym-ref" href="machdep_boot.c.html#L57" title="loader_envp" data-pop="variable loader_envp&#10;sys/arm64/arm64/machdep_boot.c:57&#10;static char *loader_envp;">loader_envp</a> both feeds <a class="ref sym-ref" href="../../kern/kern_environment.c.html#fn-331" title="init_static_kenv" data-pop="function init_static_kenv&#10;sys/kern/kern_environment.c:331&#10;void init_static_kenv(char *buf, size_t len)">init_static_kenv</a>() and marks the environment as loader-provided for <a class="ref sym-ref" href="machdep_boot.c.html#fn-160" title="parse_fdt_bootargs" data-pop="function parse_fdt_bootargs&#10;sys/arm64/arm64/machdep_boot.c:160&#10;void parse_fdt_bootargs(void)">parse_fdt_bootargs</a>().</p></div>
+      </div>
+      
+      <div class="diff-row" id="S212">
+        <a class="diff-ln" href="#S212" aria-label="Link to line 212" title="Link to line 212">212</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../kern/kern_environment.c.html#fn-331" data-pop="function init_static_kenv&#10;sys/kern/kern_environment.c:331&#10;void init_static_kenv(char *buf, size_t len)">init_static_kenv</a></span><span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L57" data-pop="variable loader_envp&#10;sys/arm64/arm64/machdep_boot.c:57&#10;static char *loader_envp;" data-bind="v57:14:loader_envp" data-bind-kind="use">loader_envp</a><span class="p">,</span> <span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S213">
+        <a class="diff-ln" href="#S213" aria-label="Link to line 213" title="Link to line 213">213</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="machdep_boot.c.html#L194" data-pop="variable lastaddr&#10;sys/arm64/arm64/machdep_boot.c:194&#10;vm_offset_t lastaddr = 0;" data-bind="v194:14:lastaddr" data-bind-kind="use">lastaddr</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../sys/linker.h.html#L268" data-pop="macro MD_FETCH&#10;sys/sys/linker.h:268&#10;#define MD_FETCH(mdp, info, type) ({ \">MD_FETCH</a></span><span class="p">(</span><a class="ref sym-ref" href="../../kern/subr_module.c.html#L47" data-pop="variable preload_kmdp&#10;sys/kern/subr_module.c:47&#10;caddr_t preload_metadata, preload_kmdp;">preload_kmdp</a><span class="p">,</span> <a class="ref sym-ref" href="../../sys/linker.h.html#L253" data-pop="macro MODINFOMD_KERNEND&#10;sys/sys/linker.h:253&#10;#define MODINFOMD_KERNEND 0x0008 /* kernend */">MODINFOMD_KERNEND</a><span class="p">,</span> <span class="kt"><a class="ref sym-ref" href="../../sys/types.h.html#L262" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a></span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p><a class="ref sym-ref" href="../../sys/linker.h.html#L253" title="MODINFOMD_KERNEND" data-pop="macro MODINFOMD_KERNEND&#10;sys/sys/linker.h:253&#10;#define MODINFOMD_KERNEND 0x0008 /* kernend */">MODINFOMD_KERNEND</a> is the last address used by the loader; <a class="ref sym-ref" href="machdep.c.html#fn-777" title="initarm" data-pop="function initarm&#10;sys/arm64/arm64/machdep.c:777&#10;void initarm(struct arm64_bootparams *abp)">initarm</a>() turns it into the DMAP extent.</p></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S214">
+        <a class="diff-ln" href="#S214" aria-label="Link to line 214" title="Link to line 214">214</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#ifdef DDB</span></code></pre></div>
+        <div class="diff-ann"><p>Under DDB, hand the loader-supplied symbol table to <a class="ref sym-ref" href="../../ddb/db_main.c.html#fn-191" title="db_fetch_ksymtab" data-pop="function db_fetch_ksymtab&#10;sys/ddb/db_main.c:191&#10;int db_fetch_ksymtab(vm_offset_t ksym_start, vm_offset_t ksym_end, vm_offset_t relbase)">db_fetch_ksymtab</a>() in <a class="ref file-ref" href="../../ddb/db_main.c.html">sys/ddb/db_main.c</a> so backtraces and symbol lookups work. A relbase of 0 is passed because arm64 metadata already carries kernel virtual addresses.</p></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S215">
+        <a class="diff-ln" href="#S215" aria-label="Link to line 215" title="Link to line 215">215</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="machdep_boot.c.html#L196" data-pop="variable ksym_start&#10;sys/arm64/arm64/machdep_boot.c:196&#10;vm_offset_t ksym_start;">ksym_start</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../sys/linker.h.html#L268" data-pop="macro MD_FETCH&#10;sys/sys/linker.h:268&#10;#define MD_FETCH(mdp, info, type) ({ \">MD_FETCH</a></span><span class="p">(</span><a class="ref sym-ref" href="../../kern/subr_module.c.html#L47" data-pop="variable preload_kmdp&#10;sys/kern/subr_module.c:47&#10;caddr_t preload_metadata, preload_kmdp;">preload_kmdp</a><span class="p">,</span> <a class="ref sym-ref" href="../../sys/linker.h.html#L245" data-pop="macro MODINFOMD_SSYM&#10;sys/sys/linker.h:245&#10;#define MODINFOMD_SSYM 0x0003 /* start of symbols */">MODINFOMD_SSYM</a><span class="p">,</span> <span class="kt">uintptr_t</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S216">
+        <a class="diff-ln" href="#S216" aria-label="Link to line 216" title="Link to line 216">216</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="machdep_boot.c.html#L197" data-pop="variable ksym_end&#10;sys/arm64/arm64/machdep_boot.c:197&#10;vm_offset_t ksym_end;">ksym_end</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../sys/linker.h.html#L268" data-pop="macro MD_FETCH&#10;sys/sys/linker.h:268&#10;#define MD_FETCH(mdp, info, type) ({ \">MD_FETCH</a></span><span class="p">(</span><a class="ref sym-ref" href="../../kern/subr_module.c.html#L47" data-pop="variable preload_kmdp&#10;sys/kern/subr_module.c:47&#10;caddr_t preload_metadata, preload_kmdp;">preload_kmdp</a><span class="p">,</span> <a class="ref sym-ref" href="../../sys/linker.h.html#L246" data-pop="macro MODINFOMD_ESYM&#10;sys/sys/linker.h:246&#10;#define MODINFOMD_ESYM 0x0004 /* end of symbols */">MODINFOMD_ESYM</a><span class="p">,</span> <span class="kt">uintptr_t</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S217">
+        <a class="diff-ln" href="#S217" aria-label="Link to line 217" title="Link to line 217">217</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../ddb/db_main.c.html#fn-191" data-pop="function db_fetch_ksymtab&#10;sys/ddb/db_main.c:191&#10;int db_fetch_ksymtab(vm_offset_t ksym_start, vm_offset_t ksym_end, vm_offset_t relbase)">db_fetch_ksymtab</a></span><span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L196" data-pop="variable ksym_start&#10;sys/arm64/arm64/machdep_boot.c:196&#10;vm_offset_t ksym_start;">ksym_start</a><span class="p">,</span> <a class="ref sym-ref" href="machdep_boot.c.html#L197" data-pop="variable ksym_end&#10;sys/arm64/arm64/machdep_boot.c:197&#10;vm_offset_t ksym_end;">ksym_end</a><span class="p">,</span> <span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S218">
+        <a class="diff-ln" href="#S218" aria-label="Link to line 218" title="Link to line 218">218</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#endif</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S219">
+        <a class="diff-ln" href="#S219" aria-label="Link to line 219" title="Link to line 219">219</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L194" data-pop="variable lastaddr&#10;sys/arm64/arm64/machdep_boot.c:194&#10;vm_offset_t lastaddr = 0;" data-bind="v194:14:lastaddr" data-bind-kind="use">lastaddr</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S220">
+        <a class="diff-ln" href="#S220" aria-label="Link to line 220" title="Link to line 220">220</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S221">
+        <a class="diff-ln" href="#S221" aria-label="Link to line 221" title="Link to line 221">221</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S222">
+        <a class="diff-ln" href="#S222" aria-label="Link to line 222" title="Link to line 222">222</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt"><a class="ref sym-ref" href="../../sys/types.h.html#L262" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a></span></code></pre></div>
+        <div class="diff-ann"><p>Top-level entry point, called from <a class="ref sym-ref" href="machdep.c.html#fn-777" title="initarm" data-pop="function initarm&#10;sys/arm64/arm64/machdep.c:777&#10;void initarm(struct arm64_bootparams *abp)">initarm</a>() in <a class="ref file-ref" href="machdep.c.html">sys/arm64/arm64/machdep.c</a>. It tries the boot methods in order of preference -- Linux boot ABI DTB, then native FreeBSD loader metadata, then a hardcoded synthetic block -- and returns the highest address the boot path has touched so far. A zero return from any method means 'not applicable', so the next one is tried.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S223">
+        <a class="diff-ln" href="#S223" aria-label="Link to line 223" title="Link to line 223">223</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="machdep_boot.c.html#fn-223">parse_boot_param</a></span><span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="../include/machdep.h.html#L32" data-pop="struct arm64_bootparams&#10;sys/arm64/include/machdep.h:32&#10;struct arm64_bootparams { ... }">arm64_bootparams</a> <span class="o">*</span><span class="bind-def" data-bind="v223:43:abp" data-bind-kind="def">abp</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S224">
+        <a class="diff-ln" href="#S224" aria-label="Link to line 224" title="Link to line 224">224</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S225">
+        <a class="diff-ln" href="#S225" aria-label="Link to line 225" title="Link to line 225">225</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt"><a class="ref sym-ref" href="../../sys/types.h.html#L262" data-pop="typedef vm_offset_t&#10;sys/sys/types.h:262&#10;typedef __vm_offset_t vm_offset_t;&#10;Alias: vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">vm_offset_t</a></span> <span class="bind-def" data-bind="v225:14:lastaddr" data-bind-kind="def">lastaddr</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S226">
+        <a class="diff-ln" href="#S226" aria-label="Link to line 226" title="Link to line 226">226</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S227">
+        <a class="diff-ln" href="#S227" aria-label="Link to line 227" title="Link to line 227">227</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#if defined(LINUX_BOOT_ABI) &amp;&amp; defined(FDT)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S228">
+        <a class="diff-ln" href="#S228" aria-label="Link to line 228" title="Link to line 228">228</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="machdep_boot.c.html#L225" data-pop="variable lastaddr&#10;sys/arm64/arm64/machdep_boot.c:225&#10;vm_offset_t lastaddr;">lastaddr</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="machdep_boot.c.html#fn-174" data-pop="function linux_parse_boot_param&#10;sys/arm64/arm64/machdep_boot.c:174&#10;static vm_offset_t linux_parse_boot_param(struct arm64_bootparams *abp)">linux_parse_boot_param</a></span><span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L223" data-pop="variable abp&#10;sys/arm64/arm64/machdep_boot.c:223&#10;struct arm64_bootparams *abp">abp</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S229">
+        <a class="diff-ln" href="#S229" aria-label="Link to line 229" title="Link to line 229">229</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L225" data-pop="variable lastaddr&#10;sys/arm64/arm64/machdep_boot.c:225&#10;vm_offset_t lastaddr;">lastaddr</a> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S230">
+        <a class="diff-ln" href="#S230" aria-label="Link to line 230" title="Link to line 230">230</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L225" data-pop="variable lastaddr&#10;sys/arm64/arm64/machdep_boot.c:225&#10;vm_offset_t lastaddr;">lastaddr</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S231">
+        <a class="diff-ln" href="#S231" aria-label="Link to line 231" title="Link to line 231">231</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#endif</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S232">
+        <a class="diff-ln" href="#S232" aria-label="Link to line 232" title="Link to line 232">232</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="machdep_boot.c.html#L225" data-pop="variable lastaddr&#10;sys/arm64/arm64/machdep_boot.c:225&#10;vm_offset_t lastaddr;" data-bind="v225:14:lastaddr" data-bind-kind="use">lastaddr</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="machdep_boot.c.html#fn-192" data-pop="function freebsd_parse_boot_param&#10;sys/arm64/arm64/machdep_boot.c:192&#10;static vm_offset_t freebsd_parse_boot_param(struct arm64_bootparams *abp)">freebsd_parse_boot_param</a></span><span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L223" data-pop="variable abp&#10;sys/arm64/arm64/machdep_boot.c:223&#10;struct arm64_bootparams *abp" data-bind="v223:43:abp" data-bind-kind="use">abp</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S233">
+        <a class="diff-ln" href="#S233" aria-label="Link to line 233" title="Link to line 233">233</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L225" data-pop="variable lastaddr&#10;sys/arm64/arm64/machdep_boot.c:225&#10;vm_offset_t lastaddr;" data-bind="v225:14:lastaddr" data-bind-kind="use">lastaddr</a> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S234">
+        <a class="diff-ln" href="#S234" aria-label="Link to line 234" title="Link to line 234">234</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L225" data-pop="variable lastaddr&#10;sys/arm64/arm64/machdep_boot.c:225&#10;vm_offset_t lastaddr;" data-bind="v225:14:lastaddr" data-bind-kind="use">lastaddr</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S235">
+        <a class="diff-ln" href="#S235" aria-label="Link to line 235" title="Link to line 235">235</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S236">
+        <a class="diff-ln" href="#S236" aria-label="Link to line 236" title="Link to line 236">236</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Fall back to hardcoded metadata. */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S237">
+        <a class="diff-ln" href="#S237" aria-label="Link to line 237" title="Link to line 237">237</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="machdep_boot.c.html#L225" data-pop="variable lastaddr&#10;sys/arm64/arm64/machdep_boot.c:225&#10;vm_offset_t lastaddr;" data-bind="v225:14:lastaddr" data-bind-kind="use">lastaddr</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="machdep_boot.c.html#fn-86" data-pop="function fake_preload_metadata&#10;sys/arm64/arm64/machdep_boot.c:86&#10;static vm_offset_t fake_preload_metadata(void *dtb_ptr, size_t dtb_size)">fake_preload_metadata</a></span><span class="p">(</span><span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p>Last resort: build metadata from scratch with no device tree, so the kernel still has a usable <a class="ref sym-ref" href="../../kern/subr_module.c.html#L47" title="preload_kmdp" data-pop="variable preload_kmdp&#10;sys/kern/subr_module.c:47&#10;caddr_t preload_metadata, preload_kmdp;">preload_kmdp</a> and a static environment even when booted by something that provides neither.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S238">
+        <a class="diff-ln" href="#S238" aria-label="Link to line 238" title="Link to line 238">238</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S239">
+        <a class="diff-ln" href="#S239" aria-label="Link to line 239" title="Link to line 239">239</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="machdep_boot.c.html#L225" data-pop="variable lastaddr&#10;sys/arm64/arm64/machdep_boot.c:225&#10;vm_offset_t lastaddr;" data-bind="v225:14:lastaddr" data-bind-kind="use">lastaddr</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S240">
+        <a class="diff-ln" href="#S240" aria-label="Link to line 240" title="Link to line 240">240</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+    </div>
+    
+  </div>
+  
+</div>
+
+
+
+
+
+<div class="code-panel" id="view-clang" data-view="clang" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm64/arm64/machdep_boot.c.view-clang.html"></div>
+
+
+
+<div class="code-panel" id="view-functions" data-view="functions" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm64/arm64/machdep_boot.c.view-functions.html"></div>
+
+
+
+<div class="code-panel" id="view-source" data-view="source" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm64/arm64/machdep_boot.c.view-source.html"></div>
+<div class="code-panel" id="view-commented" data-view="commented" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm64/arm64/machdep_boot.c.view-commented.html"></div>
+
+<script type="application/json" id="inactive-variants">{"amd64":[[60,60],[64,64],[110,110],[139,142],[145,146],[149,154],[156,157],[159,161],[163,168],[173,177],[179,180],[182,187],[196,197],[215,217],[228,230]],"arm64":[[60,60],[64,64],[110,110],[139,142],[145,146],[149,154],[156,157],[159,161],[163,168],[173,177],[179,180],[182,187],[196,197],[215,217],[228,230]],"riscv":[[110,110],[173,177],[179,180],[182,187],[196,197],[215,217],[228,230]]}</script>
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../../../../assets/app.js" defer></script>
+</body>
+</html>

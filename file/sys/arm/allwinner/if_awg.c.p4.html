@@ -1,0 +1,1504 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sys/arm/allwinner/if_awg.c · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../../../../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../../../../assets/chroma.css">
+<link rel="stylesheet" href="../../../../assets/chroma-light.css">
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body data-root="../../../../" data-search-src="../../../../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../../../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../../../../index.html">Home</a>
+      <a class="" href="../../../../boot.html">Boot Guide</a>
+      <a class="" href="../../../../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="active" href="../../../../files.html">Source Files</a>
+      <a class="" href="../../../../manpages.html">Man Pages</a>
+      <a class="" href="../../../../handbook.html">Developer Handbook</a>
+      <a class="" href="../../../../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../../../files.html">Source Files</a><span class="sep">/</span><a href="../../../../file/sys/">sys</a><span class="sep">/</span><a href="../../../../file/sys/arm/">arm</a><span class="sep">/</span><a href="../../../../file/sys/arm/allwinner/">allwinner</a><span class="sep">/</span><span>if_awg.c</span>
+</nav>
+
+<header class="file-head">
+  <div>
+    <h1 class="file-title">if_awg.c</h1>
+    <div class="file-path"><code>sys/arm/allwinner/if_awg.c</code></div>
+    
+  </div>
+  <div class="file-stats">
+    <span class="badge annotated">Annotated</span>
+    <span class="pill">C</span>
+    <span class="pill">2,020 lines</span>
+    <span class="pill">46.5 KiB</span>
+    
+    <label class="arch-select file-arch-select" title="Kernel architecture used to compute inactive #if branches in this source viewer">
+      <span class="arch-select-label">inactive #if</span>
+      <select id="arch-select" aria-label="Preprocessor architecture for inactive #if branches">
+        <option value="amd64">amd64</option>
+        <option value="arm64">arm64</option>
+        <option value="riscv">riscv</option>
+      </select>
+    </label>
+    
+  </div>
+</header>
+
+
+
+
+
+
+<div class="tabs" role="tablist" aria-label="File views">
+  <button class="tab active" type="button" data-tab="annotated" role="tab" aria-selected="true">Side by side</button>
+  <button class="tab" type="button" data-tab="functions" role="tab" aria-selected="false">Functions <span class="tab-count">4</span></button>
+  <button class="tab" type="button" data-tab="types" role="tab" aria-selected="false">Struct layouts <span class="tab-count">0</span></button>
+  
+  <button class="tab" type="button" data-tab="source" role="tab" aria-selected="false">Source</button>
+  <button class="tab" type="button" data-tab="commented" role="tab" aria-selected="false">Commented code</button>
+</div>
+
+
+
+
+<div class="code-panel" id="view-annotated" data-view="annotated" role="tabpanel">
+  <div class="annotation-note">
+    <span><strong>AI-assisted annotations</strong>, aligned to the original source by line diff. Click any linked symbol, function or file reference to jump to its definition, call graph or man page; switch tabs for plain source or the full commented copy.</span>
+    <a class="btn btn-small" href="#source">Plain source view</a>
+  </div>
+  
+  <div class="annotation-version" data-version="Qwen4-35B-A3B">
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 1,801–2,020 of 2,020</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="if_awg.c.p3.html?view=annotated" rel="prev">← Prev</a>
+    <a class="pager-num" href="if_awg.c.html?view=annotated">1</a><a class="pager-num" href="if_awg.c.p2.html?view=annotated">2</a><a class="pager-num" href="if_awg.c.p3.html?view=annotated">3</a><span class="pager-num current" aria-current="page">4</span>
+    
+  </div>
+</nav>
+
+    <div class="diff-view" role="table" aria-label="Source with side-by-side annotations">
+      
+      <div class="diff-row" id="S1801">
+        <a class="diff-ln" href="#S1801" aria-label="Link to line 1801" title="Link to line 1801">1801</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">uint32_t</span> <span class="bind-def" data-bind="v1801:11:pin" data-bind-kind="def">pin</span><span class="p">,</span> <span class="bind-def" data-bind="v1801:16:flags" data-bind-kind="def">flags</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1802">
+        <a class="diff-ln" href="#S1802" aria-label="Link to line 1802" title="Link to line 1802">1802</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">uint32_t</span> <span class="bind-def" data-bind="v1802:11:pin_value" data-bind-kind="def">pin_value</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1803">
+        <a class="diff-ln" href="#S1803" aria-label="Link to line 1803" title="Link to line 1803">1803</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1804">
+        <a class="diff-ln" href="#S1804" aria-label="Link to line 1804" title="Link to line 1804">1804</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="if_awg.c.p3.html#L1799" data-pop="variable node&#10;sys/arm/allwinner/if_awg.c:1799&#10;phandle_t node, gpio_node;" data-bind="v1799:12:node" data-bind-kind="use">node</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../dev/ofw/ofw_bus.h.html#fn-60" data-pop="function ofw_bus_get_node&#10;sys/dev/ofw/ofw_bus.h:60&#10;static __inline phandle_t ofw_bus_get_node(device_t dev)">ofw_bus_get_node</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p3.html#L1796" data-pop="variable dev&#10;sys/arm/allwinner/if_awg.c:1796&#10;device_t dev" data-bind="v1796:24:dev" data-bind-kind="use">dev</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1805">
+        <a class="diff-ln" href="#S1805" aria-label="Link to line 1805" title="Link to line 1805">1805</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../dev/ofw/openfirm.c.html#fn-403" data-pop="function OF_getencprop&#10;sys/dev/ofw/openfirm.c:403&#10;ssize_t OF_getencprop(phandle_t node, const char *propname, pcell_t *buf, size_t len)">OF_getencprop</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p3.html#L1799" data-pop="variable node&#10;sys/arm/allwinner/if_awg.c:1799&#10;phandle_t node, gpio_node;" data-bind="v1799:12:node" data-bind-kind="use">node</a><span class="p">,</span> <span class="s">"allwinner,reset-gpio"</span><span class="p">,</span> <a class="ref sym-ref" href="if_awg.c.p3.html#L1798" data-pop="variable gpio_prop&#10;sys/arm/allwinner/if_awg.c:1798&#10;pcell_t gpio_prop[4], delay_prop[3];" data-bind="v1798:10:gpio_prop" data-bind-kind="use">gpio_prop</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1806">
+        <a class="diff-ln" href="#S1806" aria-label="Link to line 1806" title="Link to line 1806">1806</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <span class="k">sizeof</span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p3.html#L1798" data-pop="variable gpio_prop&#10;sys/arm/allwinner/if_awg.c:1798&#10;pcell_t gpio_prop[4], delay_prop[3];" data-bind="v1798:10:gpio_prop" data-bind-kind="use">gpio_prop</a><span class="p">))</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1807">
+        <a class="diff-ln" href="#S1807" aria-label="Link to line 1807" title="Link to line 1807">1807</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1808">
+        <a class="diff-ln" href="#S1808" aria-label="Link to line 1808" title="Link to line 1808">1808</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1809">
+        <a class="diff-ln" href="#S1809" aria-label="Link to line 1809" title="Link to line 1809">1809</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../dev/ofw/openfirm.c.html#fn-403" data-pop="function OF_getencprop&#10;sys/dev/ofw/openfirm.c:403&#10;ssize_t OF_getencprop(phandle_t node, const char *propname, pcell_t *buf, size_t len)">OF_getencprop</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p3.html#L1799" data-pop="variable node&#10;sys/arm/allwinner/if_awg.c:1799&#10;phandle_t node, gpio_node;" data-bind="v1799:12:node" data-bind-kind="use">node</a><span class="p">,</span> <span class="s">"allwinner,reset-delays-us"</span><span class="p">,</span> <a class="ref sym-ref" href="if_awg.c.p3.html#L1798" data-pop="variable delay_prop&#10;sys/arm/allwinner/if_awg.c:1798&#10;pcell_t gpio_prop[4], delay_prop[3];" data-bind="v1798:24:delay_prop" data-bind-kind="use">delay_prop</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1810">
+        <a class="diff-ln" href="#S1810" aria-label="Link to line 1810" title="Link to line 1810">1810</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <span class="k">sizeof</span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p3.html#L1798" data-pop="variable delay_prop&#10;sys/arm/allwinner/if_awg.c:1798&#10;pcell_t gpio_prop[4], delay_prop[3];" data-bind="v1798:24:delay_prop" data-bind-kind="use">delay_prop</a><span class="p">))</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1811">
+        <a class="diff-ln" href="#S1811" aria-label="Link to line 1811" title="Link to line 1811">1811</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/errno.h.html#L53" data-pop="macro ENXIO&#10;sys/sys/errno.h:53&#10;#define ENXIO 6 /* Device not configured */">ENXIO</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1812">
+        <a class="diff-ln" href="#S1812" aria-label="Link to line 1812" title="Link to line 1812">1812</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1813">
+        <a class="diff-ln" href="#S1813" aria-label="Link to line 1813" title="Link to line 1813">1813</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="if_awg.c.p3.html#L1799" data-pop="variable gpio_node&#10;sys/arm/allwinner/if_awg.c:1799&#10;phandle_t node, gpio_node;" data-bind="v1799:18:gpio_node" data-bind-kind="use">gpio_node</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../dev/ofw/openfirm.c.html#fn-633" data-pop="function OF_node_from_xref&#10;sys/dev/ofw/openfirm.c:633&#10;phandle_t OF_node_from_xref(phandle_t xref)">OF_node_from_xref</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p3.html#L1798" data-pop="variable gpio_prop&#10;sys/arm/allwinner/if_awg.c:1798&#10;pcell_t gpio_prop[4], delay_prop[3];" data-bind="v1798:10:gpio_prop" data-bind-kind="use">gpio_prop</a><span class="p">[</span><span class="mi">0</span><span class="p">]);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1814">
+        <a class="diff-ln" href="#S1814" aria-label="Link to line 1814" title="Link to line 1814">1814</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="if_awg.c.p3.html#L1800" data-pop="variable gpio&#10;sys/arm/allwinner/if_awg.c:1800&#10;device_t gpio;" data-bind="v1800:11:gpio" data-bind-kind="use">gpio</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../dev/ofw/openfirm.c.html#fn-669" data-pop="function OF_device_from_xref&#10;sys/dev/ofw/openfirm.c:669&#10;device_t OF_device_from_xref(phandle_t xref)">OF_device_from_xref</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p3.html#L1798" data-pop="variable gpio_prop&#10;sys/arm/allwinner/if_awg.c:1798&#10;pcell_t gpio_prop[4], delay_prop[3];" data-bind="v1798:10:gpio_prop" data-bind-kind="use">gpio_prop</a><span class="p">[</span><span class="mi">0</span><span class="p">]))</span> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1815">
+        <a class="diff-ln" href="#S1815" aria-label="Link to line 1815" title="Link to line 1815">1815</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/errno.h.html#L53" data-pop="macro ENXIO&#10;sys/sys/errno.h:53&#10;#define ENXIO 6 /* Device not configured */">ENXIO</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1816">
+        <a class="diff-ln" href="#S1816" aria-label="Link to line 1816" title="Link to line 1816">1816</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1817">
+        <a class="diff-ln" href="#S1817" aria-label="Link to line 1817" title="Link to line 1817">1817</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><span class="nf">GPIO_MAP_GPIOS</span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p3.html#L1800" data-pop="variable gpio&#10;sys/arm/allwinner/if_awg.c:1800&#10;device_t gpio;" data-bind="v1800:11:gpio" data-bind-kind="use">gpio</a><span class="p">,</span> <a class="ref sym-ref" href="if_awg.c.p3.html#L1799" data-pop="variable node&#10;sys/arm/allwinner/if_awg.c:1799&#10;phandle_t node, gpio_node;" data-bind="v1799:12:node" data-bind-kind="use">node</a><span class="p">,</span> <a class="ref sym-ref" href="if_awg.c.p3.html#L1799" data-pop="variable gpio_node&#10;sys/arm/allwinner/if_awg.c:1799&#10;phandle_t node, gpio_node;" data-bind="v1799:18:gpio_node" data-bind-kind="use">gpio_node</a><span class="p">,</span> <span class="nf"><a class="ref sym-ref" href="../../sys/_param.h.html#L18" data-pop="macro nitems&#10;sys/sys/_param.h:18&#10;#define nitems(x) (sizeof((x)) / sizeof((x)[0]))">nitems</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p3.html#L1798" data-pop="variable gpio_prop&#10;sys/arm/allwinner/if_awg.c:1798&#10;pcell_t gpio_prop[4], delay_prop[3];" data-bind="v1798:10:gpio_prop" data-bind-kind="use">gpio_prop</a><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1818">
+        <a class="diff-ln" href="#S1818" aria-label="Link to line 1818" title="Link to line 1818">1818</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <a class="ref sym-ref" href="if_awg.c.p3.html#L1798" data-pop="variable gpio_prop&#10;sys/arm/allwinner/if_awg.c:1798&#10;pcell_t gpio_prop[4], delay_prop[3];" data-bind="v1798:10:gpio_prop" data-bind-kind="use">gpio_prop</a> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1801" data-pop="variable pin&#10;sys/arm/allwinner/if_awg.c:1801&#10;uint32_t pin, flags;" data-bind="v1801:11:pin" data-bind-kind="use">pin</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1801" data-pop="variable flags&#10;sys/arm/allwinner/if_awg.c:1801&#10;uint32_t pin, flags;" data-bind="v1801:16:flags" data-bind-kind="use">flags</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1819">
+        <a class="diff-ln" href="#S1819" aria-label="Link to line 1819" title="Link to line 1819">1819</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/errno.h.html#L53" data-pop="macro ENXIO&#10;sys/sys/errno.h:53&#10;#define ENXIO 6 /* Device not configured */">ENXIO</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1820">
+        <a class="diff-ln" href="#S1820" aria-label="Link to line 1820" title="Link to line 1820">1820</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1821">
+        <a class="diff-ln" href="#S1821" aria-label="Link to line 1821" title="Link to line 1821">1821</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="if_awg.c.p4.html#L1802" data-pop="variable pin_value&#10;sys/arm/allwinner/if_awg.c:1802&#10;uint32_t pin_value;" data-bind="v1802:11:pin_value" data-bind-kind="use">pin_value</a> <span class="o">=</span> <a class="ref sym-ref" href="../../sys/gpio.h.html#L59" data-pop="macro GPIO_PIN_LOW&#10;sys/sys/gpio.h:59&#10;#define GPIO_PIN_LOW 0x00 /* low level (logical 0) */">GPIO_PIN_LOW</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1822">
+        <a class="diff-ln" href="#S1822" aria-label="Link to line 1822" title="Link to line 1822">1822</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../dev/ofw/openfirm.c.html#fn-385" data-pop="function OF_hasprop&#10;sys/dev/ofw/openfirm.c:385&#10;bool OF_hasprop(phandle_t package, const char *propname)">OF_hasprop</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p3.html#L1799" data-pop="variable node&#10;sys/arm/allwinner/if_awg.c:1799&#10;phandle_t node, gpio_node;" data-bind="v1799:12:node" data-bind-kind="use">node</a><span class="p">,</span> <span class="s">"allwinner,reset-active-low"</span><span class="p">))</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1823">
+        <a class="diff-ln" href="#S1823" aria-label="Link to line 1823" title="Link to line 1823">1823</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="if_awg.c.p4.html#L1802" data-pop="variable pin_value&#10;sys/arm/allwinner/if_awg.c:1802&#10;uint32_t pin_value;" data-bind="v1802:11:pin_value" data-bind-kind="use">pin_value</a> <span class="o">=</span> <a class="ref sym-ref" href="../../sys/gpio.h.html#L60" data-pop="macro GPIO_PIN_HIGH&#10;sys/sys/gpio.h:60&#10;#define GPIO_PIN_HIGH 0x01 /* high level (logical 1) */">GPIO_PIN_HIGH</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1824">
+        <a class="diff-ln" href="#S1824" aria-label="Link to line 1824" title="Link to line 1824">1824</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1825">
+        <a class="diff-ln" href="#S1825" aria-label="Link to line 1825" title="Link to line 1825">1825</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1801" data-pop="variable flags&#10;sys/arm/allwinner/if_awg.c:1801&#10;uint32_t pin, flags;" data-bind="v1801:16:flags" data-bind-kind="use">flags</a> <span class="o">&amp;</span> <a class="ref sym-ref" href="if_awg.c.p3.html#L1793" data-pop="macro GPIO_ACTIVE_LOW&#10;sys/arm/allwinner/if_awg.c:1793&#10;#define GPIO_ACTIVE_LOW 1">GPIO_ACTIVE_LOW</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1826">
+        <a class="diff-ln" href="#S1826" aria-label="Link to line 1826" title="Link to line 1826">1826</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="if_awg.c.p4.html#L1802" data-pop="variable pin_value&#10;sys/arm/allwinner/if_awg.c:1802&#10;uint32_t pin_value;" data-bind="v1802:11:pin_value" data-bind-kind="use">pin_value</a> <span class="o">=</span> <span class="o">!</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1802" data-pop="variable pin_value&#10;sys/arm/allwinner/if_awg.c:1802&#10;uint32_t pin_value;" data-bind="v1802:11:pin_value" data-bind-kind="use">pin_value</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1827">
+        <a class="diff-ln" href="#S1827" aria-label="Link to line 1827" title="Link to line 1827">1827</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1828">
+        <a class="diff-ln" href="#S1828" aria-label="Link to line 1828" title="Link to line 1828">1828</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">GPIO_PIN_SETFLAGS</span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p3.html#L1800" data-pop="variable gpio&#10;sys/arm/allwinner/if_awg.c:1800&#10;device_t gpio;" data-bind="v1800:11:gpio" data-bind-kind="use">gpio</a><span class="p">,</span> <a class="ref sym-ref" href="if_awg.c.p4.html#L1801" data-pop="variable pin&#10;sys/arm/allwinner/if_awg.c:1801&#10;uint32_t pin, flags;" data-bind="v1801:11:pin" data-bind-kind="use">pin</a><span class="p">,</span> <a class="ref sym-ref" href="../../sys/gpio.h.html#L67" data-pop="macro GPIO_PIN_OUTPUT&#10;sys/sys/gpio.h:67&#10;#define GPIO_PIN_OUTPUT 0x00000002 /* output direction */">GPIO_PIN_OUTPUT</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1829">
+        <a class="diff-ln" href="#S1829" aria-label="Link to line 1829" title="Link to line 1829">1829</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">GPIO_PIN_SET</span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p3.html#L1800" data-pop="variable gpio&#10;sys/arm/allwinner/if_awg.c:1800&#10;device_t gpio;" data-bind="v1800:11:gpio" data-bind-kind="use">gpio</a><span class="p">,</span> <a class="ref sym-ref" href="if_awg.c.p4.html#L1801" data-pop="variable pin&#10;sys/arm/allwinner/if_awg.c:1801&#10;uint32_t pin, flags;" data-bind="v1801:11:pin" data-bind-kind="use">pin</a><span class="p">,</span> <a class="ref sym-ref" href="if_awg.c.p4.html#L1802" data-pop="variable pin_value&#10;sys/arm/allwinner/if_awg.c:1802&#10;uint32_t pin_value;" data-bind="v1802:11:pin_value" data-bind-kind="use">pin_value</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1830">
+        <a class="diff-ln" href="#S1830" aria-label="Link to line 1830" title="Link to line 1830">1830</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../arm/generic_timer.c.html#fn-889" data-pop="function DELAY&#10;sys/arm/arm/generic_timer.c:889&#10;void DELAY(int usec)">DELAY</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p3.html#L1798" data-pop="variable delay_prop&#10;sys/arm/allwinner/if_awg.c:1798&#10;pcell_t gpio_prop[4], delay_prop[3];" data-bind="v1798:24:delay_prop" data-bind-kind="use">delay_prop</a><span class="p">[</span><span class="mi">0</span><span class="p">]);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1831">
+        <a class="diff-ln" href="#S1831" aria-label="Link to line 1831" title="Link to line 1831">1831</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">GPIO_PIN_SET</span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p3.html#L1800" data-pop="variable gpio&#10;sys/arm/allwinner/if_awg.c:1800&#10;device_t gpio;" data-bind="v1800:11:gpio" data-bind-kind="use">gpio</a><span class="p">,</span> <a class="ref sym-ref" href="if_awg.c.p4.html#L1801" data-pop="variable pin&#10;sys/arm/allwinner/if_awg.c:1801&#10;uint32_t pin, flags;" data-bind="v1801:11:pin" data-bind-kind="use">pin</a><span class="p">,</span> <span class="o">!</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1802" data-pop="variable pin_value&#10;sys/arm/allwinner/if_awg.c:1802&#10;uint32_t pin_value;" data-bind="v1802:11:pin_value" data-bind-kind="use">pin_value</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1832">
+        <a class="diff-ln" href="#S1832" aria-label="Link to line 1832" title="Link to line 1832">1832</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../arm/generic_timer.c.html#fn-889" data-pop="function DELAY&#10;sys/arm/arm/generic_timer.c:889&#10;void DELAY(int usec)">DELAY</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p3.html#L1798" data-pop="variable delay_prop&#10;sys/arm/allwinner/if_awg.c:1798&#10;pcell_t gpio_prop[4], delay_prop[3];" data-bind="v1798:24:delay_prop" data-bind-kind="use">delay_prop</a><span class="p">[</span><span class="mi">1</span><span class="p">]);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1833">
+        <a class="diff-ln" href="#S1833" aria-label="Link to line 1833" title="Link to line 1833">1833</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf">GPIO_PIN_SET</span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p3.html#L1800" data-pop="variable gpio&#10;sys/arm/allwinner/if_awg.c:1800&#10;device_t gpio;" data-bind="v1800:11:gpio" data-bind-kind="use">gpio</a><span class="p">,</span> <a class="ref sym-ref" href="if_awg.c.p4.html#L1801" data-pop="variable pin&#10;sys/arm/allwinner/if_awg.c:1801&#10;uint32_t pin, flags;" data-bind="v1801:11:pin" data-bind-kind="use">pin</a><span class="p">,</span> <a class="ref sym-ref" href="if_awg.c.p4.html#L1802" data-pop="variable pin_value&#10;sys/arm/allwinner/if_awg.c:1802&#10;uint32_t pin_value;" data-bind="v1802:11:pin_value" data-bind-kind="use">pin_value</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1834">
+        <a class="diff-ln" href="#S1834" aria-label="Link to line 1834" title="Link to line 1834">1834</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../arm/generic_timer.c.html#fn-889" data-pop="function DELAY&#10;sys/arm/arm/generic_timer.c:889&#10;void DELAY(int usec)">DELAY</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p3.html#L1798" data-pop="variable delay_prop&#10;sys/arm/allwinner/if_awg.c:1798&#10;pcell_t gpio_prop[4], delay_prop[3];" data-bind="v1798:24:delay_prop" data-bind-kind="use">delay_prop</a><span class="p">[</span><span class="mi">2</span><span class="p">]);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1835">
+        <a class="diff-ln" href="#S1835" aria-label="Link to line 1835" title="Link to line 1835">1835</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1836">
+        <a class="diff-ln" href="#S1836" aria-label="Link to line 1836" title="Link to line 1836">1836</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1837">
+        <a class="diff-ln" href="#S1837" aria-label="Link to line 1837" title="Link to line 1837">1837</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1838">
+        <a class="diff-ln" href="#S1838" aria-label="Link to line 1838" title="Link to line 1838">1838</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S1839">
+        <a class="diff-ln" href="#S1839" aria-label="Link to line 1839" title="Link to line 1839">1839</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Resets the EMAC core. It first runs the optional external PHY reset, then sets <a class="ref sym-ref" href="if_awgreg.h.html#L45" title="BASIC_CTL_SOFT_RST" data-pop="macro BASIC_CTL_SOFT_RST&#10;sys/arm/allwinner/if_awgreg.h:45&#10;#define BASIC_CTL_SOFT_RST (1 &lt;&lt; 0)">BASIC_CTL_SOFT_RST</a> in <a class="ref sym-ref" href="if_awgreg.h.html#L41" title="EMAC_BASIC_CTL_1" data-pop="macro EMAC_BASIC_CTL_1&#10;sys/arm/allwinner/if_awgreg.h:41&#10;#define EMAC_BASIC_CTL_1 0x04">EMAC_BASIC_CTL_1</a> and waits up to <a class="ref sym-ref" href="if_awg.c.html#L92" title="SOFT_RST_RETRY" data-pop="macro SOFT_RST_RETRY&#10;sys/arm/allwinner/if_awg.c:92&#10;#define SOFT_RST_RETRY 1000">SOFT_RST_RETRY</a> iterations of DELAY(10) for the bit to self-clear. A timeout is reported (and, with AWG_DEBUG, the registers are dumped) and ETIMEDOUT returned, which aborts <a class="ref sym-ref" href="if_awg.c.p4.html#fn-1920" title="awg_attach" data-pop="function awg_attach&#10;sys/arm/allwinner/if_awg.c:1920&#10;static int awg_attach(device_t dev)">awg_attach</a>().</p></div>
+      </div>
+      
+      <div class="diff-row" id="S1840">
+        <a class="diff-ln" href="#S1840" aria-label="Link to line 1840" title="Link to line 1840">1840</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="if_awg.c.p4.html#fn-1840">awg_reset</a></span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../sys/types.h.html#L274" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a></span> <span class="bind-def" data-bind="v1840:20:dev" data-bind-kind="def">dev</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1841">
+        <a class="diff-ln" href="#S1841" aria-label="Link to line 1841" title="Link to line 1841">1841</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1842">
+        <a class="diff-ln" href="#S1842" aria-label="Link to line 1842" title="Link to line 1842">1842</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="if_awg.c.html#L191" data-pop="struct awg_softc&#10;sys/arm/allwinner/if_awg.c:191&#10;struct awg_softc { ... }&#10;Layout: sizeof 20768 B, align 8, 14 fields">awg_softc</a> <span class="o">*</span><span class="bind-def" data-bind="v1842:20:sc" data-bind-kind="def">sc</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1843">
+        <a class="diff-ln" href="#S1843" aria-label="Link to line 1843" title="Link to line 1843">1843</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">int</span> <span class="bind-def" data-bind="v1843:6:retry" data-bind-kind="def">retry</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1844">
+        <a class="diff-ln" href="#S1844" aria-label="Link to line 1844" title="Link to line 1844">1844</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1845">
+        <a class="diff-ln" href="#S1845" aria-label="Link to line 1845" title="Link to line 1845">1845</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="if_awg.c.p4.html#L1842" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1842&#10;struct awg_softc *sc;" data-bind="v1842:20:sc" data-bind-kind="use">sc</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="function device_get_softc&#10;sys/kern/subr_bus.c:2157&#10;void * device_get_softc(device_t dev)">device_get_softc</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1840" data-pop="variable dev&#10;sys/arm/allwinner/if_awg.c:1840&#10;device_t dev" data-bind="v1840:20:dev" data-bind-kind="use">dev</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1846">
+        <a class="diff-ln" href="#S1846" aria-label="Link to line 1846" title="Link to line 1846">1846</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1847">
+        <a class="diff-ln" href="#S1847" aria-label="Link to line 1847" title="Link to line 1847">1847</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Reset PHY if necessary */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1848">
+        <a class="diff-ln" href="#S1848" aria-label="Link to line 1848" title="Link to line 1848">1848</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="if_awg.c.p3.html#fn-1796" data-pop="function awg_phy_reset&#10;sys/arm/allwinner/if_awg.c:1796&#10;static int awg_phy_reset(device_t dev)">awg_phy_reset</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1840" data-pop="variable dev&#10;sys/arm/allwinner/if_awg.c:1840&#10;device_t dev" data-bind="v1840:20:dev" data-bind-kind="use">dev</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1849">
+        <a class="diff-ln" href="#S1849" aria-label="Link to line 1849" title="Link to line 1849">1849</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../../kern/subr_bus.c.p4.html#fn-2006" data-pop="function device_printf&#10;sys/kern/subr_bus.c:2006&#10;int device_printf(device_t dev, const char * fmt, ...)&#10;Attributes: UnexposedAttr">device_printf</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1840" data-pop="variable dev&#10;sys/arm/allwinner/if_awg.c:1840&#10;device_t dev" data-bind="v1840:20:dev" data-bind-kind="use">dev</a><span class="p">,</span> <span class="s">"failed to reset PHY</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1850">
+        <a class="diff-ln" href="#S1850" aria-label="Link to line 1850" title="Link to line 1850">1850</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/errno.h.html#L53" data-pop="macro ENXIO&#10;sys/sys/errno.h:53&#10;#define ENXIO 6 /* Device not configured */">ENXIO</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1851">
+        <a class="diff-ln" href="#S1851" aria-label="Link to line 1851" title="Link to line 1851">1851</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1852">
+        <a class="diff-ln" href="#S1852" aria-label="Link to line 1852" title="Link to line 1852">1852</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1853">
+        <a class="diff-ln" href="#S1853" aria-label="Link to line 1853" title="Link to line 1853">1853</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Soft reset all registers and logic */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1854">
+        <a class="diff-ln" href="#S1854" aria-label="Link to line 1854" title="Link to line 1854">1854</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="if_awg.c.html#L72" data-pop="macro WR4&#10;sys/arm/allwinner/if_awg.c:72&#10;#define WR4(sc, reg, val) bus_write_4((sc)-&gt;res[_RES_EMAC], (reg), (val))">WR4</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1842" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1842&#10;struct awg_softc *sc;" data-bind="v1842:20:sc" data-bind-kind="use">sc</a><span class="p">,</span> <a class="ref sym-ref" href="if_awgreg.h.html#L41" data-pop="macro EMAC_BASIC_CTL_1&#10;sys/arm/allwinner/if_awgreg.h:41&#10;#define EMAC_BASIC_CTL_1 0x04">EMAC_BASIC_CTL_1</a><span class="p">,</span> <a class="ref sym-ref" href="if_awgreg.h.html#L45" data-pop="macro BASIC_CTL_SOFT_RST&#10;sys/arm/allwinner/if_awgreg.h:45&#10;#define BASIC_CTL_SOFT_RST (1 &lt;&lt; 0)">BASIC_CTL_SOFT_RST</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1855">
+        <a class="diff-ln" href="#S1855" aria-label="Link to line 1855" title="Link to line 1855">1855</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1856">
+        <a class="diff-ln" href="#S1856" aria-label="Link to line 1856" title="Link to line 1856">1856</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Wait for soft reset bit to self-clear */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1857">
+        <a class="diff-ln" href="#S1857" aria-label="Link to line 1857" title="Link to line 1857">1857</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">for</span> <span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1843" data-pop="variable retry&#10;sys/arm/allwinner/if_awg.c:1843&#10;int retry;" data-bind="v1843:6:retry" data-bind-kind="use">retry</a> <span class="o">=</span> <a class="ref sym-ref" href="if_awg.c.html#L92" data-pop="macro SOFT_RST_RETRY&#10;sys/arm/allwinner/if_awg.c:92&#10;#define SOFT_RST_RETRY 1000">SOFT_RST_RETRY</a><span class="p">;</span> <a class="ref sym-ref" href="if_awg.c.p4.html#L1843" data-pop="variable retry&#10;sys/arm/allwinner/if_awg.c:1843&#10;int retry;" data-bind="v1843:6:retry" data-bind-kind="use">retry</a> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">;</span> <a class="ref sym-ref" href="if_awg.c.p4.html#L1843" data-pop="variable retry&#10;sys/arm/allwinner/if_awg.c:1843&#10;int retry;" data-bind="v1843:6:retry" data-bind-kind="use">retry</a><span class="o">--</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1858">
+        <a class="diff-ln" href="#S1858" aria-label="Link to line 1858" title="Link to line 1858">1858</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">((</span><span class="nf"><a class="ref sym-ref" href="if_awg.c.html#L71" data-pop="macro RD4&#10;sys/arm/allwinner/if_awg.c:71&#10;#define RD4(sc, reg) bus_read_4((sc)-&gt;res[_RES_EMAC], (reg))">RD4</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1842" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1842&#10;struct awg_softc *sc;" data-bind="v1842:20:sc" data-bind-kind="use">sc</a><span class="p">,</span> <a class="ref sym-ref" href="if_awgreg.h.html#L41" data-pop="macro EMAC_BASIC_CTL_1&#10;sys/arm/allwinner/if_awgreg.h:41&#10;#define EMAC_BASIC_CTL_1 0x04">EMAC_BASIC_CTL_1</a><span class="p">)</span> <span class="o">&amp;</span> <a class="ref sym-ref" href="if_awgreg.h.html#L45" data-pop="macro BASIC_CTL_SOFT_RST&#10;sys/arm/allwinner/if_awgreg.h:45&#10;#define BASIC_CTL_SOFT_RST (1 &lt;&lt; 0)">BASIC_CTL_SOFT_RST</a><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1859">
+        <a class="diff-ln" href="#S1859" aria-label="Link to line 1859" title="Link to line 1859">1859</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">break</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1860">
+        <a class="diff-ln" href="#S1860" aria-label="Link to line 1860" title="Link to line 1860">1860</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../arm/generic_timer.c.html#fn-889" data-pop="function DELAY&#10;sys/arm/arm/generic_timer.c:889&#10;void DELAY(int usec)">DELAY</a></span><span class="p">(</span><span class="mi">10</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1861">
+        <a class="diff-ln" href="#S1861" aria-label="Link to line 1861" title="Link to line 1861">1861</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1862">
+        <a class="diff-ln" href="#S1862" aria-label="Link to line 1862" title="Link to line 1862">1862</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1843" data-pop="variable retry&#10;sys/arm/allwinner/if_awg.c:1843&#10;int retry;" data-bind="v1843:6:retry" data-bind-kind="use">retry</a> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1863">
+        <a class="diff-ln" href="#S1863" aria-label="Link to line 1863" title="Link to line 1863">1863</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../../kern/subr_bus.c.p4.html#fn-2006" data-pop="function device_printf&#10;sys/kern/subr_bus.c:2006&#10;int device_printf(device_t dev, const char * fmt, ...)&#10;Attributes: UnexposedAttr">device_printf</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1840" data-pop="variable dev&#10;sys/arm/allwinner/if_awg.c:1840&#10;device_t dev" data-bind="v1840:20:dev" data-bind-kind="use">dev</a><span class="p">,</span> <span class="s">"soft reset timed out</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1864">
+        <a class="diff-ln" href="#S1864" aria-label="Link to line 1864" title="Link to line 1864">1864</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#ifdef AWG_DEBUG</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1865">
+        <a class="diff-ln" href="#S1865" aria-label="Link to line 1865" title="Link to line 1865">1865</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="if_awg.c.p3.html#fn-1751" data-pop="function awg_dump_regs&#10;sys/arm/allwinner/if_awg.c:1751&#10;static void awg_dump_regs(device_t dev)">awg_dump_regs</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1840" data-pop="variable dev&#10;sys/arm/allwinner/if_awg.c:1840&#10;device_t dev">dev</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1866">
+        <a class="diff-ln" href="#S1866" aria-label="Link to line 1866" title="Link to line 1866">1866</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#endif</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1867">
+        <a class="diff-ln" href="#S1867" aria-label="Link to line 1867" title="Link to line 1867">1867</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/errno.h.html#L123" data-pop="macro ETIMEDOUT&#10;sys/sys/errno.h:123&#10;#define ETIMEDOUT 60 /* Operation timed out */">ETIMEDOUT</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1868">
+        <a class="diff-ln" href="#S1868" aria-label="Link to line 1868" title="Link to line 1868">1868</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1869">
+        <a class="diff-ln" href="#S1869" aria-label="Link to line 1869" title="Link to line 1869">1869</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1870">
+        <a class="diff-ln" href="#S1870" aria-label="Link to line 1870" title="Link to line 1870">1870</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1871">
+        <a class="diff-ln" href="#S1871" aria-label="Link to line 1871" title="Link to line 1871">1871</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1872">
+        <a class="diff-ln" href="#S1872" aria-label="Link to line 1872" title="Link to line 1872">1872</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1873">
+        <a class="diff-ln" href="#S1873" aria-label="Link to line 1873" title="Link to line 1873">1873</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1874">
+        <a class="diff-ln" href="#S1874" aria-label="Link to line 1874" title="Link to line 1874">1874</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Stats</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1875">
+        <a class="diff-ln" href="#S1875" aria-label="Link to line 1875" title="Link to line 1875">1875</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1876">
+        <a class="diff-ln" href="#S1876" aria-label="Link to line 1876" title="Link to line 1876">1876</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S1877">
+        <a class="diff-ln" href="#S1877" aria-label="Link to line 1877" title="Link to line 1877">1877</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>One-second callout body, armed by <a class="ref sym-ref" href="if_awg.c.p2.html#fn-1012" title="awg_init_locked" data-pop="function awg_init_locked&#10;sys/arm/allwinner/if_awg.c:1012&#10;static void awg_init_locked(struct awg_softc *sc)">awg_init_locked</a>() and re-armed here. It requires sc-&gt;mtx (the callout was initialised with <a class="ref sym-ref" href="../../sys/callout.h.html#L87" title="callout_init_mtx" data-pop="macro callout_init_mtx&#10;sys/sys/callout.h:87&#10;#define callout_init_mtx(c, mtx, flags) \">callout_init_mtx</a>()), returns early if the interface is not running, then calls <a class="ref sym-ref" href="../../dev/mii/mii.c.html#fn-582" title="mii_tick" data-pop="function mii_tick&#10;sys/dev/mii/mii.c:582&#10;void mii_tick(struct mii_data *mii)">mii_tick</a>() to advance PHY autonegotiation. If sc-&gt;link rose from 0 to 1 during the tick, <a class="ref sym-ref" href="if_awg.c.p2.html#fn-958" title="awg_start_locked" data-pop="function awg_start_locked&#10;sys/arm/allwinner/if_awg.c:958&#10;static void awg_start_locked(struct awg_softc *sc)">awg_start_locked</a>() is called so transmission resumes as soon as the link comes up.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S1878">
+        <a class="diff-ln" href="#S1878" aria-label="Link to line 1878" title="Link to line 1878">1878</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="if_awg.c.p4.html#fn-1878">awg_tick</a></span><span class="p">(</span><span class="kt">void</span> <span class="o">*</span><span class="bind-def" data-bind="v1878:16:softc" data-bind-kind="def">softc</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1879">
+        <a class="diff-ln" href="#S1879" aria-label="Link to line 1879" title="Link to line 1879">1879</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1880">
+        <a class="diff-ln" href="#S1880" aria-label="Link to line 1880" title="Link to line 1880">1880</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="if_awg.c.html#L191" data-pop="struct awg_softc&#10;sys/arm/allwinner/if_awg.c:191&#10;struct awg_softc { ... }&#10;Layout: sizeof 20768 B, align 8, 14 fields">awg_softc</a> <span class="o">*</span><span class="bind-def" data-bind="v1880:20:sc" data-bind-kind="def">sc</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1881">
+        <a class="diff-ln" href="#S1881" aria-label="Link to line 1881" title="Link to line 1881">1881</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="../../dev/mii/miivar.h.html#L60" data-pop="struct mii_data&#10;sys/dev/mii/miivar.h:60&#10;struct mii_data { ... }">mii_data</a> <span class="o">*</span><span class="bind-def" data-bind="v1881:19:mii" data-bind-kind="def">mii</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1882">
+        <a class="diff-ln" href="#S1882" aria-label="Link to line 1882" title="Link to line 1882">1882</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt"><a class="ref sym-ref" href="../../net/if.h.html#L668" data-pop="typedef if_t&#10;sys/net/if.h:668&#10;typedef struct ifnet *if_t;&#10;Canonical: struct ifnet * (sizeof 8 B, align 8 B)">if_t</a></span> <span class="bind-def" data-bind="v1882:7:ifp" data-bind-kind="def">ifp</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1883">
+        <a class="diff-ln" href="#S1883" aria-label="Link to line 1883" title="Link to line 1883">1883</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">int</span> <span class="bind-def" data-bind="v1883:6:link" data-bind-kind="def">link</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1884">
+        <a class="diff-ln" href="#S1884" aria-label="Link to line 1884" title="Link to line 1884">1884</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1885">
+        <a class="diff-ln" href="#S1885" aria-label="Link to line 1885" title="Link to line 1885">1885</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="if_awg.c.p4.html#L1880" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1880&#10;struct awg_softc *sc;" data-bind="v1880:20:sc" data-bind-kind="use">sc</a> <span class="o">=</span> <a class="ref sym-ref" href="if_awg.c.p4.html#L1878" data-pop="variable softc&#10;sys/arm/allwinner/if_awg.c:1878&#10;void *softc" data-bind="v1878:16:softc" data-bind-kind="use">softc</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1886">
+        <a class="diff-ln" href="#S1886" aria-label="Link to line 1886" title="Link to line 1886">1886</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="if_awg.c.p4.html#L1882" data-pop="variable ifp&#10;sys/arm/allwinner/if_awg.c:1882&#10;if_t ifp;" data-bind="v1882:7:ifp" data-bind-kind="use">ifp</a> <span class="o">=</span> <a class="ref sym-ref" href="if_awg.c.p4.html#L1880" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1880&#10;struct awg_softc *sc;" data-bind="v1880:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L194" data-pop="field ifp (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:194&#10;if_t&#10;Offset: +0x0038 (56 B)&#10;Canonical: struct ifnet *" data-bind="field:sys/arm/allwinner/if_awg.c:194:ifp" data-bind-kind="use">ifp</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1887">
+        <a class="diff-ln" href="#S1887" aria-label="Link to line 1887" title="Link to line 1887">1887</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="if_awg.c.p4.html#L1881" data-pop="variable mii&#10;sys/arm/allwinner/if_awg.c:1881&#10;struct mii_data *mii;" data-bind="v1881:19:mii" data-bind-kind="use">mii</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="function device_get_softc&#10;sys/kern/subr_bus.c:2157&#10;void * device_get_softc(device_t dev)">device_get_softc</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1880" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1880&#10;struct awg_softc *sc;" data-bind="v1880:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L196" data-pop="field miibus (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:196&#10;device_t&#10;Offset: +0x0048 (72 B)&#10;Canonical: struct _device *" data-bind="field:sys/arm/allwinner/if_awg.c:196:miibus" data-bind-kind="use">miibus</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1888">
+        <a class="diff-ln" href="#S1888" aria-label="Link to line 1888" title="Link to line 1888">1888</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1889">
+        <a class="diff-ln" href="#S1889" aria-label="Link to line 1889" title="Link to line 1889">1889</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="if_awg.c.html#L76" data-pop="macro AWG_ASSERT_LOCKED&#10;sys/arm/allwinner/if_awg.c:76&#10;#define AWG_ASSERT_LOCKED(sc) mtx_assert(&amp;(sc)-&gt;mtx, MA_OWNED)">AWG_ASSERT_LOCKED</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1880" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1880&#10;struct awg_softc *sc;" data-bind="v1880:20:sc" data-bind-kind="use">sc</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1890">
+        <a class="diff-ln" href="#S1890" aria-label="Link to line 1890" title="Link to line 1890">1890</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1891">
+        <a class="diff-ln" href="#S1891" aria-label="Link to line 1891" title="Link to line 1891">1891</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">((</span><span class="nf"><a class="ref sym-ref" href="../../net/if.c.p8.html#fn-4603" data-pop="function if_getdrvflags&#10;sys/net/if.c:4603&#10;int if_getdrvflags(const if_t ifp)">if_getdrvflags</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1882" data-pop="variable ifp&#10;sys/arm/allwinner/if_awg.c:1882&#10;if_t ifp;" data-bind="v1882:7:ifp" data-bind-kind="use">ifp</a><span class="p">)</span> <span class="o">&amp;</span> <a class="ref sym-ref" href="../../net/if.h.html#L145" data-pop="macro IFF_DRV_RUNNING&#10;sys/net/if.h:145&#10;#define IFF_DRV_RUNNING 0x40 /* (d) resources allocated */">IFF_DRV_RUNNING</a><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1892">
+        <a class="diff-ln" href="#S1892" aria-label="Link to line 1892" title="Link to line 1892">1892</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1893">
+        <a class="diff-ln" href="#S1893" aria-label="Link to line 1893" title="Link to line 1893">1893</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1894">
+        <a class="diff-ln" href="#S1894" aria-label="Link to line 1894" title="Link to line 1894">1894</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="if_awg.c.p4.html#L1883" data-pop="variable link&#10;sys/arm/allwinner/if_awg.c:1883&#10;int link;" data-bind="v1883:6:link" data-bind-kind="use">link</a> <span class="o">=</span> <a class="ref sym-ref" href="if_awg.c.p4.html#L1880" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1880&#10;struct awg_softc *sc;" data-bind="v1880:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L200" data-pop="field link (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:200&#10;int&#10;Offset: +0x009c (156 B)" data-bind="field:sys/arm/allwinner/if_awg.c:200:link" data-bind-kind="use">link</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1895">
+        <a class="diff-ln" href="#S1895" aria-label="Link to line 1895" title="Link to line 1895">1895</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../dev/mii/mii.c.html#fn-582" data-pop="function mii_tick&#10;sys/dev/mii/mii.c:582&#10;void mii_tick(struct mii_data *mii)">mii_tick</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1881" data-pop="variable mii&#10;sys/arm/allwinner/if_awg.c:1881&#10;struct mii_data *mii;" data-bind="v1881:19:mii" data-bind-kind="use">mii</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1896">
+        <a class="diff-ln" href="#S1896" aria-label="Link to line 1896" title="Link to line 1896">1896</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1880" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1880&#10;struct awg_softc *sc;" data-bind="v1880:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L200" data-pop="field link (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:200&#10;int&#10;Offset: +0x009c (156 B)" data-bind="field:sys/arm/allwinner/if_awg.c:200:link" data-bind-kind="use">link</a> <span class="o">&amp;&amp;</span> <span class="o">!</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1883" data-pop="variable link&#10;sys/arm/allwinner/if_awg.c:1883&#10;int link;" data-bind="v1883:6:link" data-bind-kind="use">link</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1897">
+        <a class="diff-ln" href="#S1897" aria-label="Link to line 1897" title="Link to line 1897">1897</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="if_awg.c.p2.html#fn-958" data-pop="function awg_start_locked&#10;sys/arm/allwinner/if_awg.c:958&#10;static void awg_start_locked(struct awg_softc *sc)">awg_start_locked</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1880" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1880&#10;struct awg_softc *sc;" data-bind="v1880:20:sc" data-bind-kind="use">sc</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1898">
+        <a class="diff-ln" href="#S1898" aria-label="Link to line 1898" title="Link to line 1898">1898</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1899">
+        <a class="diff-ln" href="#S1899" aria-label="Link to line 1899" title="Link to line 1899">1899</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/callout.h.html#L104" data-pop="macro callout_reset&#10;sys/sys/callout.h:104&#10;#define callout_reset(c, on_tick, fn, arg) \">callout_reset</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1880" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1880&#10;struct awg_softc *sc;" data-bind="v1880:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L197" data-pop="field stat_ch (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:197&#10;struct callout&#10;Offset: +0x0050 (80 B)" data-bind="field:sys/arm/allwinner/if_awg.c:197:stat_ch" data-bind-kind="use">stat_ch</a><span class="p">,</span> hz<span class="p">,</span> awg_tick<span class="p">,</span> <a class="ref sym-ref" href="if_awg.c.p4.html#L1880" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1880&#10;struct awg_softc *sc;" data-bind="v1880:20:sc" data-bind-kind="use">sc</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1900">
+        <a class="diff-ln" href="#S1900" aria-label="Link to line 1900" title="Link to line 1900">1900</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1901">
+        <a class="diff-ln" href="#S1901" aria-label="Link to line 1901" title="Link to line 1901">1901</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1902">
+        <a class="diff-ln" href="#S1902" aria-label="Link to line 1902" title="Link to line 1902">1902</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1903">
+        <a class="diff-ln" href="#S1903" aria-label="Link to line 1903" title="Link to line 1903">1903</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Probe/attach functions</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1904">
+        <a class="diff-ln" href="#S1904" aria-label="Link to line 1904" title="Link to line 1904">1904</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1905">
+        <a class="diff-ln" href="#S1905" aria-label="Link to line 1905" title="Link to line 1905">1905</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S1906">
+        <a class="diff-ln" href="#S1906" aria-label="Link to line 1906" title="Link to line 1906">1906</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Probe method. Rejects devices whose device tree status is not okay and devices whose compatible string is not in <a class="ref sym-ref" href="if_awg.c.html#L149" title="compat_data" data-pop="variable compat_data&#10;sys/arm/allwinner/if_awg.c:149&#10;static struct ofw_compat_data compat_data[] = { { &quot;allwinner,sun8i-a83t-emac&quot;, EMAC_A83T }, { &quot;allwinner,sun8i-h3-emac&quot;, EMAC_H3 }, { &quot;allwinner,sun50i-a64-emac&quot;, EMAC_A64 }, { &quot;allwinner,sun20i-d1-emac&quot;, EMAC_D1 }, { NULL, 0 } };">compat_data</a>[], then sets the description and returns <a class="ref sym-ref" href="../../sys/bus.h.html#L837" title="BUS_PROBE_DEFAULT" data-pop="macro BUS_PROBE_DEFAULT&#10;sys/sys/bus.h:837&#10;#define BUS_PROBE_DEFAULT (-20) /* Base OS default driver */">BUS_PROBE_DEFAULT</a> so that a more specific driver could still win the auction.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S1907">
+        <a class="diff-ln" href="#S1907" aria-label="Link to line 1907" title="Link to line 1907">1907</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="if_awg.c.p4.html#fn-1907">awg_probe</a></span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../sys/types.h.html#L274" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a></span> <span class="bind-def" data-bind="v1907:20:dev" data-bind-kind="def">dev</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1908">
+        <a class="diff-ln" href="#S1908" aria-label="Link to line 1908" title="Link to line 1908">1908</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1909">
+        <a class="diff-ln" href="#S1909" aria-label="Link to line 1909" title="Link to line 1909">1909</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nf"><a class="ref sym-ref" href="../../dev/ofw/ofw_bus_subr.c.html#fn-189" data-pop="function ofw_bus_status_okay&#10;sys/dev/ofw/ofw_bus_subr.c:189&#10;int ofw_bus_status_okay(device_t dev)">ofw_bus_status_okay</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1907" data-pop="variable dev&#10;sys/arm/allwinner/if_awg.c:1907&#10;device_t dev" data-bind="v1907:20:dev" data-bind-kind="use">dev</a><span class="p">))</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1910">
+        <a class="diff-ln" href="#S1910" aria-label="Link to line 1910" title="Link to line 1910">1910</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/errno.h.html#L53" data-pop="macro ENXIO&#10;sys/sys/errno.h:53&#10;#define ENXIO 6 /* Device not configured */">ENXIO</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1911">
+        <a class="diff-ln" href="#S1911" aria-label="Link to line 1911" title="Link to line 1911">1911</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1912">
+        <a class="diff-ln" href="#S1912" aria-label="Link to line 1912" title="Link to line 1912">1912</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../dev/ofw/ofw_bus_subr.c.html#fn-302" data-pop="function ofw_bus_search_compatible&#10;sys/dev/ofw/ofw_bus_subr.c:302&#10;const struct ofw_compat_data * ofw_bus_search_compatible(device_t dev, const struct ofw_compat_data *compat)">ofw_bus_search_compatible</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1907" data-pop="variable dev&#10;sys/arm/allwinner/if_awg.c:1907&#10;device_t dev" data-bind="v1907:20:dev" data-bind-kind="use">dev</a><span class="p">,</span> <a class="ref sym-ref" href="if_awg.c.html#L149" data-pop="variable compat_data&#10;sys/arm/allwinner/if_awg.c:149&#10;static struct ofw_compat_data compat_data[] = { { &#34;allwinner,sun8i-a83t-emac&#34;, EMAC_A83T }, { &#34;allwinner,sun8i-h3-emac&#34;, EMAC_H3 }, { &#34;allwinner,sun50i-a64-emac&#34;, EMAC_A64 }, { &#34;allwinner,sun20i-d1-emac&#34;, EMAC_D1 }, { NULL, 0 } };" data-bind="v149:31:compat_data" data-bind-kind="use">compat_data</a><span class="p">)</span><span class="o">-&gt;</span><a class="ref sym-ref" href="../../dev/ofw/ofw_bus_subr.h.html#L54" data-pop="field ocd_data (struct ofw_compat_data)&#10;sys/dev/ofw/ofw_bus_subr.h:54&#10;uintptr_t&#10;Offset: +0x0008 (8 B)&#10;Canonical: unsigned long" data-bind="field:sys/dev/ofw/ofw_bus_subr.h:54:ocd_data" data-bind-kind="use">ocd_data</a> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1913">
+        <a class="diff-ln" href="#S1913" aria-label="Link to line 1913" title="Link to line 1913">1913</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/errno.h.html#L53" data-pop="macro ENXIO&#10;sys/sys/errno.h:53&#10;#define ENXIO 6 /* Device not configured */">ENXIO</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1914">
+        <a class="diff-ln" href="#S1914" aria-label="Link to line 1914" title="Link to line 1914">1914</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1915">
+        <a class="diff-ln" href="#S1915" aria-label="Link to line 1915" title="Link to line 1915">1915</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../kern/subr_bus.c.p4.html#fn-2104" data-pop="function device_set_desc&#10;sys/kern/subr_bus.c:2104&#10;void device_set_desc(device_t dev, const char *desc)">device_set_desc</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1907" data-pop="variable dev&#10;sys/arm/allwinner/if_awg.c:1907&#10;device_t dev" data-bind="v1907:20:dev" data-bind-kind="use">dev</a><span class="p">,</span> <span class="s">"Allwinner Gigabit Ethernet"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1916">
+        <a class="diff-ln" href="#S1916" aria-label="Link to line 1916" title="Link to line 1916">1916</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/bus.h.html#L837" data-pop="macro BUS_PROBE_DEFAULT&#10;sys/sys/bus.h:837&#10;#define BUS_PROBE_DEFAULT (-20) /* Base OS default driver */">BUS_PROBE_DEFAULT</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1917">
+        <a class="diff-ln" href="#S1917" aria-label="Link to line 1917" title="Link to line 1917">1917</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1918">
+        <a class="diff-ln" href="#S1918" aria-label="Link to line 1918" title="Link to line 1918">1918</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S1919">
+        <a class="diff-ln" href="#S1919" aria-label="Link to line 1919" title="Link to line 1919">1919</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Attach method, and the driver's bring-up sequence. It records the device and SoC type, allocates the resources described by <a class="ref sym-ref" href="if_awg.c.html#L209" title="awg_spec" data-pop="variable awg_spec&#10;sys/arm/allwinner/if_awg.c:209&#10;static struct resource_spec awg_spec[] = { { SYS_RES_MEMORY, 0, RF_ACTIVE }, { SYS_RES_IRQ, 0, RF_ACTIVE }, { SYS_RES_MEMORY, 1, RF_ACTIVE | RF_OPTIONAL }, { -1, 0 } };">awg_spec</a>[], initialises sc-&gt;mtx and the stat_ch callout (bound to that mutex), brings up clocks/resets/regulators with <a class="ref sym-ref" href="if_awg.c.p3.html#fn-1608" title="awg_setup_extres" data-pop="function awg_setup_extres&#10;sys/arm/allwinner/if_awg.c:1608&#10;static int awg_setup_extres(device_t dev)">awg_setup_extres</a>(), reads the MAC address before resetting the core (the reset clears the address registers), soft-resets the EMAC, builds the DMA rings, installs <a class="ref sym-ref" href="if_awg.c.p3.html#fn-1317" title="awg_intr" data-pop="function awg_intr&#10;sys/arm/allwinner/if_awg.c:1317&#10;static void awg_intr(void *arg)">awg_intr</a>(), allocates the ifnet with <a class="ref sym-ref" href="../../net/if.c.p2.html#fn-629" title="if_alloc" data-pop="function if_alloc&#10;sys/net/if.c:629&#10;struct ifnet * if_alloc(u_char type)">if_alloc</a>(IFT_ETHER) and wires up its start/ioctl/init entry points, queue length (<a class="ref sym-ref" href="if_awg.c.html#L80" title="TX_DESC_COUNT" data-pop="macro TX_DESC_COUNT&#10;sys/arm/allwinner/if_awg.c:80&#10;#define TX_DESC_COUNT 1024">TX_DESC_COUNT</a> - 1, leaving one descriptor empty so a full ring is distinguishable from an empty one), checksum assist and capabilities. It then attaches the miibus child with <a class="ref sym-ref" href="../../dev/mii/mii.c.html#fn-368" title="mii_attach" data-pop="function mii_attach&#10;sys/dev/mii/mii.c:368&#10;int mii_attach(device_t dev, device_t *miibus, if_t ifp, ifm_change_cb_t ifmedia_upd, ifm_stat_cb_t ifmedia_sts, int capmask, int phyloc, int offloc, int flags)">mii_attach</a>() and finally calls <a class="ref sym-ref" href="../../net/if_ethersubr.c.p2.html#fn-976" title="ether_ifattach" data-pop="function ether_ifattach&#10;sys/net/if_ethersubr.c:976&#10;void ether_ifattach(struct ifnet *ifp, const u_int8_t *lla)">ether_ifattach</a>() to publish the interface. Note that the error paths after <a class="ref sym-ref" href="../../kern/subr_bus.c.p9.html#fn-4816" title="bus_setup_intr" data-pop="function bus_setup_intr&#10;sys/kern/subr_bus.c:4816&#10;int bus_setup_intr(device_t dev, struct resource *r, int flags, driver_filter_t filter, driver_intr_t handler, void *arg, void **cookiep)">bus_setup_intr</a>() and <a class="ref sym-ref" href="../../dev/mii/mii.c.html#fn-368" title="mii_attach" data-pop="function mii_attach&#10;sys/dev/mii/mii.c:368&#10;int mii_attach(device_t dev, device_t *miibus, if_t ifp, ifm_change_cb_t ifmedia_upd, ifm_stat_cb_t ifmedia_sts, int capmask, int phyloc, int offloc, int flags)">mii_attach</a>() do not unwind the work already done.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S1920">
+        <a class="diff-ln" href="#S1920" aria-label="Link to line 1920" title="Link to line 1920">1920</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="if_awg.c.p4.html#fn-1920">awg_attach</a></span><span class="p">(</span><span class="kt"><a class="ref sym-ref" href="../../sys/types.h.html#L274" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a></span> <span class="bind-def" data-bind="v1920:21:dev" data-bind-kind="def">dev</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1921">
+        <a class="diff-ln" href="#S1921" aria-label="Link to line 1921" title="Link to line 1921">1921</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1922">
+        <a class="diff-ln" href="#S1922" aria-label="Link to line 1922" title="Link to line 1922">1922</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">uint8_t</span> <span class="bind-def" data-bind="v1922:10:eaddr" data-bind-kind="def">eaddr</span><span class="p">[</span><a class="ref sym-ref" href="../../net/ethernet.h.html#L14" data-pop="macro ETHER_ADDR_LEN&#10;sys/net/ethernet.h:14&#10;#define ETHER_ADDR_LEN 6 /* length of an Ethernet address */">ETHER_ADDR_LEN</a><span class="p">];</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1923">
+        <a class="diff-ln" href="#S1923" aria-label="Link to line 1923" title="Link to line 1923">1923</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">struct</span> <a class="ref sym-ref" href="if_awg.c.html#L191" data-pop="struct awg_softc&#10;sys/arm/allwinner/if_awg.c:191&#10;struct awg_softc { ... }&#10;Layout: sizeof 20768 B, align 8, 14 fields">awg_softc</a> <span class="o">*</span><span class="bind-def" data-bind="v1923:20:sc" data-bind-kind="def">sc</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1924">
+        <a class="diff-ln" href="#S1924" aria-label="Link to line 1924" title="Link to line 1924">1924</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="kt">int</span> <span class="bind-def" data-bind="v1924:6:error" data-bind-kind="def">error</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1925">
+        <a class="diff-ln" href="#S1925" aria-label="Link to line 1925" title="Link to line 1925">1925</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1926">
+        <a class="diff-ln" href="#S1926" aria-label="Link to line 1926" title="Link to line 1926">1926</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;" data-bind="v1923:20:sc" data-bind-kind="use">sc</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../kern/subr_bus.c.p4.html#fn-2157" data-pop="function device_get_softc&#10;sys/kern/subr_bus.c:2157&#10;void * device_get_softc(device_t dev)">device_get_softc</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1920" data-pop="variable dev&#10;sys/arm/allwinner/if_awg.c:1920&#10;device_t dev" data-bind="v1920:21:dev" data-bind-kind="use">dev</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1927">
+        <a class="diff-ln" href="#S1927" aria-label="Link to line 1927" title="Link to line 1927">1927</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;" data-bind="v1923:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L195" data-pop="field dev (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:195&#10;device_t&#10;Offset: +0x0040 (64 B)&#10;Canonical: struct _device *" data-bind="field:sys/arm/allwinner/if_awg.c:195:dev" data-bind-kind="use">dev</a> <span class="o">=</span> <a class="ref sym-ref" href="if_awg.c.p4.html#L1920" data-pop="variable dev&#10;sys/arm/allwinner/if_awg.c:1920&#10;device_t dev" data-bind="v1920:21:dev" data-bind-kind="use">dev</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1928">
+        <a class="diff-ln" href="#S1928" aria-label="Link to line 1928" title="Link to line 1928">1928</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;" data-bind="v1923:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L202" data-pop="field type (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:202&#10;enum awg_type&#10;Offset: +0x00a4 (164 B)" data-bind="field:sys/arm/allwinner/if_awg.c:202:type" data-bind-kind="use">type</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../dev/ofw/ofw_bus_subr.c.html#fn-302" data-pop="function ofw_bus_search_compatible&#10;sys/dev/ofw/ofw_bus_subr.c:302&#10;const struct ofw_compat_data * ofw_bus_search_compatible(device_t dev, const struct ofw_compat_data *compat)">ofw_bus_search_compatible</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1920" data-pop="variable dev&#10;sys/arm/allwinner/if_awg.c:1920&#10;device_t dev" data-bind="v1920:21:dev" data-bind-kind="use">dev</a><span class="p">,</span> <a class="ref sym-ref" href="if_awg.c.html#L149" data-pop="variable compat_data&#10;sys/arm/allwinner/if_awg.c:149&#10;static struct ofw_compat_data compat_data[] = { { &#34;allwinner,sun8i-a83t-emac&#34;, EMAC_A83T }, { &#34;allwinner,sun8i-h3-emac&#34;, EMAC_H3 }, { &#34;allwinner,sun50i-a64-emac&#34;, EMAC_A64 }, { &#34;allwinner,sun20i-d1-emac&#34;, EMAC_D1 }, { NULL, 0 } };" data-bind="v149:31:compat_data" data-bind-kind="use">compat_data</a><span class="p">)</span><span class="o">-&gt;</span><a class="ref sym-ref" href="../../dev/ofw/ofw_bus_subr.h.html#L54" data-pop="field ocd_data (struct ofw_compat_data)&#10;sys/dev/ofw/ofw_bus_subr.h:54&#10;uintptr_t&#10;Offset: +0x0008 (8 B)&#10;Canonical: unsigned long" data-bind="field:sys/dev/ofw/ofw_bus_subr.h:54:ocd_data" data-bind-kind="use">ocd_data</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1929">
+        <a class="diff-ln" href="#S1929" aria-label="Link to line 1929" title="Link to line 1929">1929</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1930">
+        <a class="diff-ln" href="#S1930" aria-label="Link to line 1930" title="Link to line 1930">1930</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../../kern/subr_bus.c.p8.html#fn-4615" data-pop="function bus_alloc_resources&#10;sys/kern/subr_bus.c:4615&#10;int bus_alloc_resources(device_t dev, struct resource_spec *rs, struct resource **res)">bus_alloc_resources</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1920" data-pop="variable dev&#10;sys/arm/allwinner/if_awg.c:1920&#10;device_t dev" data-bind="v1920:21:dev" data-bind-kind="use">dev</a><span class="p">,</span> <a class="ref sym-ref" href="if_awg.c.html#L209" data-pop="variable awg_spec&#10;sys/arm/allwinner/if_awg.c:209&#10;static struct resource_spec awg_spec[] = { { SYS_RES_MEMORY, 0, RF_ACTIVE }, { SYS_RES_IRQ, 0, RF_ACTIVE }, { SYS_RES_MEMORY, 1, RF_ACTIVE | RF_OPTIONAL }, { -1, 0 } };" data-bind="v209:29:awg_spec" data-bind-kind="use">awg_spec</a><span class="p">,</span> <a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;" data-bind="v1923:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L192" data-pop="field res (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:192&#10;struct resource *[3]&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/arm/allwinner/if_awg.c:192:res" data-bind-kind="use">res</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1931">
+        <a class="diff-ln" href="#S1931" aria-label="Link to line 1931" title="Link to line 1931">1931</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../../kern/subr_bus.c.p4.html#fn-2006" data-pop="function device_printf&#10;sys/kern/subr_bus.c:2006&#10;int device_printf(device_t dev, const char * fmt, ...)&#10;Attributes: UnexposedAttr">device_printf</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1920" data-pop="variable dev&#10;sys/arm/allwinner/if_awg.c:1920&#10;device_t dev" data-bind="v1920:21:dev" data-bind-kind="use">dev</a><span class="p">,</span> <span class="s">"cannot allocate resources for device</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1932">
+        <a class="diff-ln" href="#S1932" aria-label="Link to line 1932" title="Link to line 1932">1932</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="../../sys/errno.h.html#L53" data-pop="macro ENXIO&#10;sys/sys/errno.h:53&#10;#define ENXIO 6 /* Device not configured */">ENXIO</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1933">
+        <a class="diff-ln" href="#S1933" aria-label="Link to line 1933" title="Link to line 1933">1933</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1934">
+        <a class="diff-ln" href="#S1934" aria-label="Link to line 1934" title="Link to line 1934">1934</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1935">
+        <a class="diff-ln" href="#S1935" aria-label="Link to line 1935" title="Link to line 1935">1935</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/mutex.h.html#L168" data-pop="macro mtx_init&#10;sys/sys/mutex.h:168&#10;#define mtx_init(m, n, t, o) \">mtx_init</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;" data-bind="v1923:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L193" data-pop="field mtx (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:193&#10;struct mtx&#10;Offset: +0x0018 (24 B)" data-bind="field:sys/arm/allwinner/if_awg.c:193:mtx" data-bind-kind="use">mtx</a><span class="p">,</span> <span class="nf"><a class="ref sym-ref" href="../../kern/subr_bus.c.p4.html#fn-1939" data-pop="function device_get_nameunit&#10;sys/kern/subr_bus.c:1939&#10;const char * device_get_nameunit(device_t dev)">device_get_nameunit</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1920" data-pop="variable dev&#10;sys/arm/allwinner/if_awg.c:1920&#10;device_t dev" data-bind="v1920:21:dev" data-bind-kind="use">dev</a><span class="p">),</span> <a class="ref sym-ref" href="../../sys/mutex.h.html#L554" data-pop="macro MTX_NETWORK_LOCK&#10;sys/sys/mutex.h:554&#10;#define MTX_NETWORK_LOCK &#34;network driver&#34;">MTX_NETWORK_LOCK</a><span class="p">,</span> <a class="ref sym-ref" href="../../sys/mutex.h.html#L51" data-pop="macro MTX_DEF&#10;sys/sys/mutex.h:51&#10;#define MTX_DEF 0x00000000 /* DEFAULT (sleep) lock */">MTX_DEF</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1936">
+        <a class="diff-ln" href="#S1936" aria-label="Link to line 1936" title="Link to line 1936">1936</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/callout.h.html#L87" data-pop="macro callout_init_mtx&#10;sys/sys/callout.h:87&#10;#define callout_init_mtx(c, mtx, flags) \">callout_init_mtx</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;" data-bind="v1923:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L197" data-pop="field stat_ch (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:197&#10;struct callout&#10;Offset: +0x0050 (80 B)" data-bind="field:sys/arm/allwinner/if_awg.c:197:stat_ch" data-bind-kind="use">stat_ch</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;" data-bind="v1923:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L193" data-pop="field mtx (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:193&#10;struct mtx&#10;Offset: +0x0018 (24 B)" data-bind="field:sys/arm/allwinner/if_awg.c:193:mtx" data-bind-kind="use">mtx</a><span class="p">,</span> <span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1937">
+        <a class="diff-ln" href="#S1937" aria-label="Link to line 1937" title="Link to line 1937">1937</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1938">
+        <a class="diff-ln" href="#S1938" aria-label="Link to line 1938" title="Link to line 1938">1938</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Setup clocks and regulators */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1939">
+        <a class="diff-ln" href="#S1939" aria-label="Link to line 1939" title="Link to line 1939">1939</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="if_awg.c.p4.html#L1924" data-pop="variable error&#10;sys/arm/allwinner/if_awg.c:1924&#10;int error;" data-bind="v1924:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="if_awg.c.p3.html#fn-1608" data-pop="function awg_setup_extres&#10;sys/arm/allwinner/if_awg.c:1608&#10;static int awg_setup_extres(device_t dev)">awg_setup_extres</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1920" data-pop="variable dev&#10;sys/arm/allwinner/if_awg.c:1920&#10;device_t dev" data-bind="v1920:21:dev" data-bind-kind="use">dev</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1940">
+        <a class="diff-ln" href="#S1940" aria-label="Link to line 1940" title="Link to line 1940">1940</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1924" data-pop="variable error&#10;sys/arm/allwinner/if_awg.c:1924&#10;int error;" data-bind="v1924:6:error" data-bind-kind="use">error</a> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1941">
+        <a class="diff-ln" href="#S1941" aria-label="Link to line 1941" title="Link to line 1941">1941</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1924" data-pop="variable error&#10;sys/arm/allwinner/if_awg.c:1924&#10;int error;" data-bind="v1924:6:error" data-bind-kind="use">error</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1942">
+        <a class="diff-ln" href="#S1942" aria-label="Link to line 1942" title="Link to line 1942">1942</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1943">
+        <a class="diff-ln" href="#S1943" aria-label="Link to line 1943" title="Link to line 1943">1943</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Read MAC address before resetting the chip */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1944">
+        <a class="diff-ln" href="#S1944" aria-label="Link to line 1944" title="Link to line 1944">1944</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="if_awg.c.html#fn-493" data-pop="function awg_get_eaddr&#10;sys/arm/allwinner/if_awg.c:493&#10;static void awg_get_eaddr(device_t dev, uint8_t *eaddr)">awg_get_eaddr</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1920" data-pop="variable dev&#10;sys/arm/allwinner/if_awg.c:1920&#10;device_t dev" data-bind="v1920:21:dev" data-bind-kind="use">dev</a><span class="p">,</span> <a class="ref sym-ref" href="if_awg.c.p4.html#L1922" data-pop="variable eaddr&#10;sys/arm/allwinner/if_awg.c:1922&#10;uint8_t eaddr[ETHER_ADDR_LEN];" data-bind="v1922:10:eaddr" data-bind-kind="use">eaddr</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1945">
+        <a class="diff-ln" href="#S1945" aria-label="Link to line 1945" title="Link to line 1945">1945</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1946">
+        <a class="diff-ln" href="#S1946" aria-label="Link to line 1946" title="Link to line 1946">1946</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Soft reset EMAC core */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1947">
+        <a class="diff-ln" href="#S1947" aria-label="Link to line 1947" title="Link to line 1947">1947</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="if_awg.c.p4.html#L1924" data-pop="variable error&#10;sys/arm/allwinner/if_awg.c:1924&#10;int error;" data-bind="v1924:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="if_awg.c.p4.html#fn-1840" data-pop="function awg_reset&#10;sys/arm/allwinner/if_awg.c:1840&#10;static int awg_reset(device_t dev)">awg_reset</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1920" data-pop="variable dev&#10;sys/arm/allwinner/if_awg.c:1920&#10;device_t dev" data-bind="v1920:21:dev" data-bind-kind="use">dev</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1948">
+        <a class="diff-ln" href="#S1948" aria-label="Link to line 1948" title="Link to line 1948">1948</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1924" data-pop="variable error&#10;sys/arm/allwinner/if_awg.c:1924&#10;int error;" data-bind="v1924:6:error" data-bind-kind="use">error</a> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1949">
+        <a class="diff-ln" href="#S1949" aria-label="Link to line 1949" title="Link to line 1949">1949</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1924" data-pop="variable error&#10;sys/arm/allwinner/if_awg.c:1924&#10;int error;" data-bind="v1924:6:error" data-bind-kind="use">error</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1950">
+        <a class="diff-ln" href="#S1950" aria-label="Link to line 1950" title="Link to line 1950">1950</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1951">
+        <a class="diff-ln" href="#S1951" aria-label="Link to line 1951" title="Link to line 1951">1951</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Setup DMA descriptors */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1952">
+        <a class="diff-ln" href="#S1952" aria-label="Link to line 1952" title="Link to line 1952">1952</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="if_awg.c.p4.html#L1924" data-pop="variable error&#10;sys/arm/allwinner/if_awg.c:1924&#10;int error;" data-bind="v1924:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="if_awg.c.p2.html#fn-790" data-pop="function awg_setup_dma&#10;sys/arm/allwinner/if_awg.c:790&#10;static int awg_setup_dma(device_t dev)">awg_setup_dma</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1920" data-pop="variable dev&#10;sys/arm/allwinner/if_awg.c:1920&#10;device_t dev" data-bind="v1920:21:dev" data-bind-kind="use">dev</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1953">
+        <a class="diff-ln" href="#S1953" aria-label="Link to line 1953" title="Link to line 1953">1953</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1924" data-pop="variable error&#10;sys/arm/allwinner/if_awg.c:1924&#10;int error;" data-bind="v1924:6:error" data-bind-kind="use">error</a> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1954">
+        <a class="diff-ln" href="#S1954" aria-label="Link to line 1954" title="Link to line 1954">1954</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1924" data-pop="variable error&#10;sys/arm/allwinner/if_awg.c:1924&#10;int error;" data-bind="v1924:6:error" data-bind-kind="use">error</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1955">
+        <a class="diff-ln" href="#S1955" aria-label="Link to line 1955" title="Link to line 1955">1955</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1956">
+        <a class="diff-ln" href="#S1956" aria-label="Link to line 1956" title="Link to line 1956">1956</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Install interrupt handler */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1957">
+        <a class="diff-ln" href="#S1957" aria-label="Link to line 1957" title="Link to line 1957">1957</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="if_awg.c.p4.html#L1924" data-pop="variable error&#10;sys/arm/allwinner/if_awg.c:1924&#10;int error;" data-bind="v1924:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../kern/subr_bus.c.p9.html#fn-4816" data-pop="function bus_setup_intr&#10;sys/kern/subr_bus.c:4816&#10;int bus_setup_intr(device_t dev, struct resource *r, int flags, driver_filter_t filter, driver_intr_t handler, void *arg, void **cookiep)">bus_setup_intr</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1920" data-pop="variable dev&#10;sys/arm/allwinner/if_awg.c:1920&#10;device_t dev" data-bind="v1920:21:dev" data-bind-kind="use">dev</a><span class="p">,</span> <a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;" data-bind="v1923:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L192" data-pop="field res (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:192&#10;struct resource *[3]&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/arm/allwinner/if_awg.c:192:res" data-bind-kind="use">res</a><span class="p">[</span><a class="ref sym-ref" href="if_awg.c.html#L186" data-pop="enum constant _RES_IRQ&#10;sys/arm/allwinner/if_awg.c:186&#10;int = 1 (0x1)" data-bind="const:sys/arm/allwinner/if_awg.c:186:_RES_IRQ" data-bind-kind="use">_RES_IRQ</a><span class="p">],</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1958">
+        <a class="diff-ln" href="#S1958" aria-label="Link to line 1958" title="Link to line 1958">1958</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <a class="ref sym-ref" href="../../sys/bus.h.html#L272" data-pop="enum constant INTR_TYPE_NET&#10;sys/sys/bus.h:272&#10;int = 4 (0x4)" data-bind="const:sys/sys/bus.h:272:INTR_TYPE_NET" data-bind-kind="use">INTR_TYPE_NET</a> <span class="o">|</span> <a class="ref sym-ref" href="../../sys/bus.h.html#L278" data-pop="enum constant INTR_MPSAFE&#10;sys/sys/bus.h:278&#10;int = 512 (0x200)" data-bind="const:sys/sys/bus.h:278:INTR_MPSAFE" data-bind-kind="use">INTR_MPSAFE</a><span class="p">,</span> <span class="nb"><a class="ref sym-ref" href="../../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">,</span> awg_intr<span class="p">,</span> <a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;" data-bind="v1923:20:sc" data-bind-kind="use">sc</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;" data-bind="v1923:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L198" data-pop="field ih (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:198&#10;void *&#10;Offset: +0x0090 (144 B)" data-bind="field:sys/arm/allwinner/if_awg.c:198:ih" data-bind-kind="use">ih</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1959">
+        <a class="diff-ln" href="#S1959" aria-label="Link to line 1959" title="Link to line 1959">1959</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1924" data-pop="variable error&#10;sys/arm/allwinner/if_awg.c:1924&#10;int error;" data-bind="v1924:6:error" data-bind-kind="use">error</a> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1960">
+        <a class="diff-ln" href="#S1960" aria-label="Link to line 1960" title="Link to line 1960">1960</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../../kern/subr_bus.c.p4.html#fn-2006" data-pop="function device_printf&#10;sys/kern/subr_bus.c:2006&#10;int device_printf(device_t dev, const char * fmt, ...)&#10;Attributes: UnexposedAttr">device_printf</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1920" data-pop="variable dev&#10;sys/arm/allwinner/if_awg.c:1920&#10;device_t dev" data-bind="v1920:21:dev" data-bind-kind="use">dev</a><span class="p">,</span> <span class="s">"cannot setup interrupt handler</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1961">
+        <a class="diff-ln" href="#S1961" aria-label="Link to line 1961" title="Link to line 1961">1961</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1924" data-pop="variable error&#10;sys/arm/allwinner/if_awg.c:1924&#10;int error;" data-bind="v1924:6:error" data-bind-kind="use">error</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1962">
+        <a class="diff-ln" href="#S1962" aria-label="Link to line 1962" title="Link to line 1962">1962</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1963">
+        <a class="diff-ln" href="#S1963" aria-label="Link to line 1963" title="Link to line 1963">1963</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1964">
+        <a class="diff-ln" href="#S1964" aria-label="Link to line 1964" title="Link to line 1964">1964</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Setup ethernet interface */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1965">
+        <a class="diff-ln" href="#S1965" aria-label="Link to line 1965" title="Link to line 1965">1965</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;" data-bind="v1923:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L194" data-pop="field ifp (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:194&#10;if_t&#10;Offset: +0x0038 (56 B)&#10;Canonical: struct ifnet *" data-bind="field:sys/arm/allwinner/if_awg.c:194:ifp" data-bind-kind="use">ifp</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../net/if.c.p2.html#fn-629" data-pop="function if_alloc&#10;sys/net/if.c:629&#10;struct ifnet * if_alloc(u_char type)">if_alloc</a></span><span class="p">(</span><a class="ref sym-ref" href="../../net/if_types.h.html#L50" data-pop="enum constant IFT_ETHER&#10;sys/net/if_types.h:50&#10;int = 6 (0x6)" data-bind="const:sys/net/if_types.h:50:IFT_ETHER" data-bind-kind="use">IFT_ETHER</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1966">
+        <a class="diff-ln" href="#S1966" aria-label="Link to line 1966" title="Link to line 1966">1966</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../net/if.c.p9.html#fn-4997" data-pop="function if_setsoftc&#10;sys/net/if.c:4997&#10;int if_setsoftc(if_t ifp, void *softc)">if_setsoftc</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;" data-bind="v1923:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L194" data-pop="field ifp (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:194&#10;if_t&#10;Offset: +0x0038 (56 B)&#10;Canonical: struct ifnet *" data-bind="field:sys/arm/allwinner/if_awg.c:194:ifp" data-bind-kind="use">ifp</a><span class="p">,</span> <a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;" data-bind="v1923:20:sc" data-bind-kind="use">sc</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1967">
+        <a class="diff-ln" href="#S1967" aria-label="Link to line 1967" title="Link to line 1967">1967</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../net/if.c.p8.html#fn-4250" data-pop="function if_initname&#10;sys/net/if.c:4250&#10;void if_initname(struct ifnet *ifp, const char *name, int unit)">if_initname</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;" data-bind="v1923:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L194" data-pop="field ifp (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:194&#10;if_t&#10;Offset: +0x0038 (56 B)&#10;Canonical: struct ifnet *" data-bind="field:sys/arm/allwinner/if_awg.c:194:ifp" data-bind-kind="use">ifp</a><span class="p">,</span> <span class="nf"><a class="ref sym-ref" href="../../kern/subr_bus.c.p4.html#fn-1926" data-pop="function device_get_name&#10;sys/kern/subr_bus.c:1926&#10;const char * device_get_name(device_t dev)">device_get_name</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1920" data-pop="variable dev&#10;sys/arm/allwinner/if_awg.c:1920&#10;device_t dev" data-bind="v1920:21:dev" data-bind-kind="use">dev</a><span class="p">),</span> <span class="nf"><a class="ref sym-ref" href="../../kern/subr_bus.c.p4.html#fn-1948" data-pop="function device_get_unit&#10;sys/kern/subr_bus.c:1948&#10;int device_get_unit(device_t dev)">device_get_unit</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1920" data-pop="variable dev&#10;sys/arm/allwinner/if_awg.c:1920&#10;device_t dev" data-bind="v1920:21:dev" data-bind-kind="use">dev</a><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1968">
+        <a class="diff-ln" href="#S1968" aria-label="Link to line 1968" title="Link to line 1968">1968</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../net/if.c.p8.html#fn-4616" data-pop="function if_setflags&#10;sys/net/if.c:4616&#10;int if_setflags(if_t ifp, int flags)">if_setflags</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;" data-bind="v1923:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L194" data-pop="field ifp (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:194&#10;if_t&#10;Offset: +0x0038 (56 B)&#10;Canonical: struct ifnet *" data-bind="field:sys/arm/allwinner/if_awg.c:194:ifp" data-bind-kind="use">ifp</a><span class="p">,</span> <a class="ref sym-ref" href="../../net/if.h.html#L140" data-pop="macro IFF_BROADCAST&#10;sys/net/if.h:140&#10;#define IFF_BROADCAST 0x2 /* (i) broadcast address valid */">IFF_BROADCAST</a> <span class="o">|</span> <a class="ref sym-ref" href="../../net/if.h.html#L150" data-pop="macro IFF_SIMPLEX&#10;sys/net/if.h:150&#10;#define IFF_SIMPLEX 0x800 /* (i) can&#39;t hear own transmissions */">IFF_SIMPLEX</a> <span class="o">|</span> <a class="ref sym-ref" href="../../net/if.h.html#L155" data-pop="macro IFF_MULTICAST&#10;sys/net/if.h:155&#10;#define IFF_MULTICAST 0x8000 /* (i) supports multicast */">IFF_MULTICAST</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1969">
+        <a class="diff-ln" href="#S1969" aria-label="Link to line 1969" title="Link to line 1969">1969</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../net/if.c.p9.html#fn-5227" data-pop="function if_setstartfn&#10;sys/net/if.c:5227&#10;void if_setstartfn(if_t ifp, if_start_fn_t start_fn)">if_setstartfn</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;" data-bind="v1923:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L194" data-pop="field ifp (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:194&#10;if_t&#10;Offset: +0x0038 (56 B)&#10;Canonical: struct ifnet *" data-bind="field:sys/arm/allwinner/if_awg.c:194:ifp" data-bind-kind="use">ifp</a><span class="p">,</span> awg_start<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1970">
+        <a class="diff-ln" href="#S1970" aria-label="Link to line 1970" title="Link to line 1970">1970</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../net/if.c.p9.html#fn-5209" data-pop="function if_setioctlfn&#10;sys/net/if.c:5209&#10;void if_setioctlfn(if_t ifp, if_ioctl_fn_t ioctl_fn)">if_setioctlfn</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;" data-bind="v1923:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L194" data-pop="field ifp (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:194&#10;if_t&#10;Offset: +0x0038 (56 B)&#10;Canonical: struct ifnet *" data-bind="field:sys/arm/allwinner/if_awg.c:194:ifp" data-bind-kind="use">ifp</a><span class="p">,</span> awg_ioctl<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1971">
+        <a class="diff-ln" href="#S1971" aria-label="Link to line 1971" title="Link to line 1971">1971</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../net/if.c.p9.html#fn-5191" data-pop="function if_setinitfn&#10;sys/net/if.c:5191&#10;void if_setinitfn(if_t ifp, if_init_fn_t init_fn)">if_setinitfn</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;" data-bind="v1923:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L194" data-pop="field ifp (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:194&#10;if_t&#10;Offset: +0x0038 (56 B)&#10;Canonical: struct ifnet *" data-bind="field:sys/arm/allwinner/if_awg.c:194:ifp" data-bind-kind="use">ifp</a><span class="p">,</span> awg_init<span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1972">
+        <a class="diff-ln" href="#S1972" aria-label="Link to line 1972" title="Link to line 1972">1972</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../net/if.c.p9.html#fn-5049" data-pop="function if_setsendqlen&#10;sys/net/if.c:5049&#10;int if_setsendqlen(if_t ifp, int tx_desc_count)">if_setsendqlen</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;" data-bind="v1923:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L194" data-pop="field ifp (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:194&#10;if_t&#10;Offset: +0x0038 (56 B)&#10;Canonical: struct ifnet *" data-bind="field:sys/arm/allwinner/if_awg.c:194:ifp" data-bind-kind="use">ifp</a><span class="p">,</span> <a class="ref sym-ref" href="if_awg.c.html#L80" data-pop="macro TX_DESC_COUNT&#10;sys/arm/allwinner/if_awg.c:80&#10;#define TX_DESC_COUNT 1024">TX_DESC_COUNT</a> <span class="o">-</span> <span class="mi">1</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1973">
+        <a class="diff-ln" href="#S1973" aria-label="Link to line 1973" title="Link to line 1973">1973</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../net/if.c.p9.html#fn-5042" data-pop="function if_setsendqready&#10;sys/net/if.c:5042&#10;int if_setsendqready(if_t ifp)">if_setsendqready</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;" data-bind="v1923:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L194" data-pop="field ifp (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:194&#10;if_t&#10;Offset: +0x0038 (56 B)&#10;Canonical: struct ifnet *" data-bind="field:sys/arm/allwinner/if_awg.c:194:ifp" data-bind-kind="use">ifp</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1974">
+        <a class="diff-ln" href="#S1974" aria-label="Link to line 1974" title="Link to line 1974">1974</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../net/if.c.p8.html#fn-4653" data-pop="function if_sethwassist&#10;sys/net/if.c:4653&#10;int if_sethwassist(if_t ifp, int hwassist_bit)">if_sethwassist</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;" data-bind="v1923:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L194" data-pop="field ifp (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:194&#10;if_t&#10;Offset: +0x0038 (56 B)&#10;Canonical: struct ifnet *" data-bind="field:sys/arm/allwinner/if_awg.c:194:ifp" data-bind-kind="use">ifp</a><span class="p">,</span> <a class="ref sym-ref" href="../../sys/mbuf.h.p2.html#L675" data-pop="macro CSUM_IP&#10;sys/sys/mbuf.h:675&#10;#define CSUM_IP 0x00000001 /* IP header checksum offload */">CSUM_IP</a> <span class="o">|</span> <a class="ref sym-ref" href="../../sys/mbuf.h.p2.html#L751" data-pop="macro CSUM_UDP&#10;sys/sys/mbuf.h:751&#10;#define CSUM_UDP CSUM_IP_UDP">CSUM_UDP</a> <span class="o">|</span> <a class="ref sym-ref" href="../../sys/mbuf.h.p2.html#L750" data-pop="macro CSUM_TCP&#10;sys/sys/mbuf.h:750&#10;#define CSUM_TCP CSUM_IP_TCP">CSUM_TCP</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1975">
+        <a class="diff-ln" href="#S1975" aria-label="Link to line 1975" title="Link to line 1975">1975</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../net/if.c.p8.html#fn-4396" data-pop="function if_setcapabilities&#10;sys/net/if.c:4396&#10;int if_setcapabilities(if_t ifp, int capabilities)">if_setcapabilities</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;" data-bind="v1923:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L194" data-pop="field ifp (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:194&#10;if_t&#10;Offset: +0x0038 (56 B)&#10;Canonical: struct ifnet *" data-bind="field:sys/arm/allwinner/if_awg.c:194:ifp" data-bind-kind="use">ifp</a><span class="p">,</span> <a class="ref sym-ref" href="../../net/if.h.html#L269" data-pop="macro IFCAP_VLAN_MTU&#10;sys/net/if.h:269&#10;#define IFCAP_VLAN_MTU IFCAP_BIT(IFCAP_B_VLAN_MTU)">IFCAP_VLAN_MTU</a> <span class="o">|</span> <a class="ref sym-ref" href="../../net/if.h.html#L308" data-pop="macro IFCAP_HWCSUM&#10;sys/net/if.h:308&#10;#define IFCAP_HWCSUM (IFCAP_RXCSUM | IFCAP_TXCSUM)">IFCAP_HWCSUM</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1976">
+        <a class="diff-ln" href="#S1976" aria-label="Link to line 1976" title="Link to line 1976">1976</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../net/if.c.p8.html#fn-4417" data-pop="function if_setcapenable&#10;sys/net/if.c:4417&#10;int if_setcapenable(if_t ifp, int capabilities)">if_setcapenable</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;" data-bind="v1923:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L194" data-pop="field ifp (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:194&#10;if_t&#10;Offset: +0x0038 (56 B)&#10;Canonical: struct ifnet *" data-bind="field:sys/arm/allwinner/if_awg.c:194:ifp" data-bind-kind="use">ifp</a><span class="p">,</span> <span class="nf"><a class="ref sym-ref" href="../../net/if.c.p8.html#fn-4411" data-pop="function if_getcapabilities&#10;sys/net/if.c:4411&#10;int if_getcapabilities(const if_t ifp)">if_getcapabilities</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;" data-bind="v1923:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L194" data-pop="field ifp (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:194&#10;if_t&#10;Offset: +0x0038 (56 B)&#10;Canonical: struct ifnet *" data-bind="field:sys/arm/allwinner/if_awg.c:194:ifp" data-bind-kind="use">ifp</a><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1977">
+        <a class="diff-ln" href="#S1977" aria-label="Link to line 1977" title="Link to line 1977">1977</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#ifdef DEVICE_POLLING</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S1978">
+        <a class="diff-ln" href="#S1978" aria-label="Link to line 1978" title="Link to line 1978">1978</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../net/if.c.p8.html#fn-4403" data-pop="function if_setcapabilitiesbit&#10;sys/net/if.c:4403&#10;int if_setcapabilitiesbit(if_t ifp, int setbit, int clearbit)">if_setcapabilitiesbit</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;">sc</a><span class="o">-&gt;</span>ifp<span class="p">,</span> <a class="ref sym-ref" href="../../net/if.h.html#L272" data-pop="macro IFCAP_POLLING&#10;sys/net/if.h:272&#10;#define IFCAP_POLLING IFCAP_BIT(IFCAP_B_POLLING)">IFCAP_POLLING</a><span class="p">,</span> <span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1979">
+        <a class="diff-ln" href="#S1979" aria-label="Link to line 1979" title="Link to line 1979">1979</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cp">#endif</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1980">
+        <a class="diff-ln" href="#S1980" aria-label="Link to line 1980" title="Link to line 1980">1980</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1981">
+        <a class="diff-ln" href="#S1981" aria-label="Link to line 1981" title="Link to line 1981">1981</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Attach MII driver */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1982">
+        <a class="diff-ln" href="#S1982" aria-label="Link to line 1982" title="Link to line 1982">1982</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="if_awg.c.p4.html#L1924" data-pop="variable error&#10;sys/arm/allwinner/if_awg.c:1924&#10;int error;" data-bind="v1924:6:error" data-bind-kind="use">error</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="../../dev/mii/mii.c.html#fn-368" data-pop="function mii_attach&#10;sys/dev/mii/mii.c:368&#10;int mii_attach(device_t dev, device_t *miibus, if_t ifp, ifm_change_cb_t ifmedia_upd, ifm_stat_cb_t ifmedia_sts, int capmask, int phyloc, int offloc, int flags)">mii_attach</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1920" data-pop="variable dev&#10;sys/arm/allwinner/if_awg.c:1920&#10;device_t dev" data-bind="v1920:21:dev" data-bind-kind="use">dev</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;" data-bind="v1923:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L196" data-pop="field miibus (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:196&#10;device_t&#10;Offset: +0x0048 (72 B)&#10;Canonical: struct _device *" data-bind="field:sys/arm/allwinner/if_awg.c:196:miibus" data-bind-kind="use">miibus</a><span class="p">,</span> <a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;" data-bind="v1923:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L194" data-pop="field ifp (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:194&#10;if_t&#10;Offset: +0x0038 (56 B)&#10;Canonical: struct ifnet *" data-bind="field:sys/arm/allwinner/if_awg.c:194:ifp" data-bind-kind="use">ifp</a><span class="p">,</span> awg_media_change<span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1983">
+        <a class="diff-ln" href="#S1983" aria-label="Link to line 1983" title="Link to line 1983">1983</a>
+        <div class="diff-code"><pre class="line-code"><code>	    awg_media_status<span class="p">,</span> <a class="ref sym-ref" href="../../dev/mii/mii.h.html#L85" data-pop="macro BMSR_DEFCAPMASK&#10;sys/dev/mii/mii.h:85&#10;#define BMSR_DEFCAPMASK 0xffffffff">BMSR_DEFCAPMASK</a><span class="p">,</span> <a class="ref sym-ref" href="../../dev/mii/miivar.h.html#L167" data-pop="macro MII_PHY_ANY&#10;sys/dev/mii/miivar.h:167&#10;#define MII_PHY_ANY -1">MII_PHY_ANY</a><span class="p">,</span> <a class="ref sym-ref" href="../../dev/mii/miivar.h.html#L166" data-pop="macro MII_OFFSET_ANY&#10;sys/dev/mii/miivar.h:166&#10;#define MII_OFFSET_ANY -1">MII_OFFSET_ANY</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1984">
+        <a class="diff-ln" href="#S1984" aria-label="Link to line 1984" title="Link to line 1984">1984</a>
+        <div class="diff-code"><pre class="line-code"><code>	    <a class="ref sym-ref" href="../../dev/mii/miivar.h.html#L141" data-pop="macro MIIF_DOPAUSE&#10;sys/dev/mii/miivar.h:141&#10;#define MIIF_DOPAUSE 0x00000100 /* advertise PAUSE capability */">MIIF_DOPAUSE</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1985">
+        <a class="diff-ln" href="#S1985" aria-label="Link to line 1985" title="Link to line 1985">1985</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1924" data-pop="variable error&#10;sys/arm/allwinner/if_awg.c:1924&#10;int error;" data-bind="v1924:6:error" data-bind-kind="use">error</a> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1986">
+        <a class="diff-ln" href="#S1986" aria-label="Link to line 1986" title="Link to line 1986">1986</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../../kern/subr_bus.c.p4.html#fn-2006" data-pop="function device_printf&#10;sys/kern/subr_bus.c:2006&#10;int device_printf(device_t dev, const char * fmt, ...)&#10;Attributes: UnexposedAttr">device_printf</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1920" data-pop="variable dev&#10;sys/arm/allwinner/if_awg.c:1920&#10;device_t dev" data-bind="v1920:21:dev" data-bind-kind="use">dev</a><span class="p">,</span> <span class="s">"cannot attach PHY</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1987">
+        <a class="diff-ln" href="#S1987" aria-label="Link to line 1987" title="Link to line 1987">1987</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">return</span> <span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1924" data-pop="variable error&#10;sys/arm/allwinner/if_awg.c:1924&#10;int error;" data-bind="v1924:6:error" data-bind-kind="use">error</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1988">
+        <a class="diff-ln" href="#S1988" aria-label="Link to line 1988" title="Link to line 1988">1988</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1989">
+        <a class="diff-ln" href="#S1989" aria-label="Link to line 1989" title="Link to line 1989">1989</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1990">
+        <a class="diff-ln" href="#S1990" aria-label="Link to line 1990" title="Link to line 1990">1990</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Attach ethernet interface */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1991">
+        <a class="diff-ln" href="#S1991" aria-label="Link to line 1991" title="Link to line 1991">1991</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../net/if_ethersubr.c.p2.html#fn-976" data-pop="function ether_ifattach&#10;sys/net/if_ethersubr.c:976&#10;void ether_ifattach(struct ifnet *ifp, const u_int8_t *lla)">ether_ifattach</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.p4.html#L1923" data-pop="variable sc&#10;sys/arm/allwinner/if_awg.c:1923&#10;struct awg_softc *sc;" data-bind="v1923:20:sc" data-bind-kind="use">sc</a><span class="o">-&gt;</span><a class="ref sym-ref" href="if_awg.c.html#L194" data-pop="field ifp (struct awg_softc)&#10;sys/arm/allwinner/if_awg.c:194&#10;if_t&#10;Offset: +0x0038 (56 B)&#10;Canonical: struct ifnet *" data-bind="field:sys/arm/allwinner/if_awg.c:194:ifp" data-bind-kind="use">ifp</a><span class="p">,</span> <a class="ref sym-ref" href="if_awg.c.p4.html#L1922" data-pop="variable eaddr&#10;sys/arm/allwinner/if_awg.c:1922&#10;uint8_t eaddr[ETHER_ADDR_LEN];" data-bind="v1922:10:eaddr" data-bind-kind="use">eaddr</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1992">
+        <a class="diff-ln" href="#S1992" aria-label="Link to line 1992" title="Link to line 1992">1992</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1993">
+        <a class="diff-ln" href="#S1993" aria-label="Link to line 1993" title="Link to line 1993">1993</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1994">
+        <a class="diff-ln" href="#S1994" aria-label="Link to line 1994" title="Link to line 1994">1994</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1995">
+        <a class="diff-ln" href="#S1995" aria-label="Link to line 1995" title="Link to line 1995">1995</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S1996">
+        <a class="diff-ln" href="#S1996" aria-label="Link to line 1996" title="Link to line 1996">1996</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt">device_method_t</span> <span class="bind-def" data-bind="v1996:24:awg_methods" data-bind-kind="def">awg_methods</span><span class="p">[]</span> <span class="o">=</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>Device method table: the standard device_probe/device_attach pair plus the three MII bus methods that miibus(4) calls to reach PHYs through this MAC.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S1997">
+        <a class="diff-ln" href="#S1997" aria-label="Link to line 1997" title="Link to line 1997">1997</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* Device interface */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1998">
+        <a class="diff-ln" href="#S1998" aria-label="Link to line 1998" title="Link to line 1998">1998</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/bus.h.html#L887" data-pop="macro DEVMETHOD&#10;sys/sys/bus.h:887&#10;#define DEVMETHOD KOBJMETHOD">DEVMETHOD</a></span><span class="p">(</span>device_probe<span class="p">,</span>		awg_probe<span class="p">),</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S1999">
+        <a class="diff-ln" href="#S1999" aria-label="Link to line 1999" title="Link to line 1999">1999</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/bus.h.html#L887" data-pop="macro DEVMETHOD&#10;sys/sys/bus.h:887&#10;#define DEVMETHOD KOBJMETHOD">DEVMETHOD</a></span><span class="p">(</span>device_attach<span class="p">,</span>	awg_attach<span class="p">),</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2000">
+        <a class="diff-ln" href="#S2000" aria-label="Link to line 2000" title="Link to line 2000">2000</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2001">
+        <a class="diff-ln" href="#S2001" aria-label="Link to line 2001" title="Link to line 2001">2001</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="cm">/* MII interface */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2002">
+        <a class="diff-ln" href="#S2002" aria-label="Link to line 2002" title="Link to line 2002">2002</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/bus.h.html#L887" data-pop="macro DEVMETHOD&#10;sys/sys/bus.h:887&#10;#define DEVMETHOD KOBJMETHOD">DEVMETHOD</a></span><span class="p">(</span><a class="ref sym-ref" href="../../dev/mii/mii.c.html#L69" data-pop="variable miibus_readreg&#10;sys/dev/mii/mii.c:69&#10;static miibus_readreg_t miibus_readreg;">miibus_readreg</a><span class="p">,</span>	awg_miibus_readreg<span class="p">),</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2003">
+        <a class="diff-ln" href="#S2003" aria-label="Link to line 2003" title="Link to line 2003">2003</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/bus.h.html#L887" data-pop="macro DEVMETHOD&#10;sys/sys/bus.h:887&#10;#define DEVMETHOD KOBJMETHOD">DEVMETHOD</a></span><span class="p">(</span><a class="ref sym-ref" href="../../dev/mii/mii.c.html#L71" data-pop="variable miibus_writereg&#10;sys/dev/mii/mii.c:71&#10;static miibus_writereg_t miibus_writereg;">miibus_writereg</a><span class="p">,</span>	awg_miibus_writereg<span class="p">),</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2004">
+        <a class="diff-ln" href="#S2004" aria-label="Link to line 2004" title="Link to line 2004">2004</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../../sys/bus.h.html#L887" data-pop="macro DEVMETHOD&#10;sys/sys/bus.h:887&#10;#define DEVMETHOD KOBJMETHOD">DEVMETHOD</a></span><span class="p">(</span><a class="ref sym-ref" href="../../dev/mii/mii.c.html#L70" data-pop="variable miibus_statchg&#10;sys/dev/mii/mii.c:70&#10;static miibus_statchg_t miibus_statchg;">miibus_statchg</a><span class="p">,</span>	awg_miibus_statchg<span class="p">),</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2005">
+        <a class="diff-ln" href="#S2005" aria-label="Link to line 2005" title="Link to line 2005">2005</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2006">
+        <a class="diff-ln" href="#S2006" aria-label="Link to line 2006" title="Link to line 2006">2006</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="../../sys/bus.h.html#L888" data-pop="macro DEVMETHOD_END&#10;sys/sys/bus.h:888&#10;#define DEVMETHOD_END KOBJMETHOD_END">DEVMETHOD_END</a></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2007">
+        <a class="diff-ln" href="#S2007" aria-label="Link to line 2007" title="Link to line 2007">2007</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">};</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2008">
+        <a class="diff-ln" href="#S2008" aria-label="Link to line 2008" title="Link to line 2008">2008</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S2009">
+        <a class="diff-ln" href="#S2009" aria-label="Link to line 2009" title="Link to line 2009">2009</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="k">static</span> <span class="kt"><a class="ref sym-ref" href="../../sys/bus.h.html#L184" data-pop="typedef driver_t&#10;sys/sys/bus.h:184&#10;typedef struct kobj_class driver_t;&#10;Alias: driver_t → struct kobj_class&#10;Canonical: struct kobj_class (sizeof 48 B, align 8 B)">driver_t</a></span> <span class="bind-def" data-bind="v2009:17:awg_driver" data-bind-kind="def">awg_driver</span> <span class="o">=</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>Driver registration structure. The name awg becomes the devclass name, and the size field tells the bus framework how much memory to allocate and zero for struct <a class="ref sym-ref" href="if_awg.c.html#L191" title="awg_softc" data-pop="struct awg_softc&#10;sys/arm/allwinner/if_awg.c:191&#10;struct awg_softc { ... }&#10;Layout: sizeof 20768 B, align 8, 14 fields">awg_softc</a>.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S2010">
+        <a class="diff-ln" href="#S2010" aria-label="Link to line 2010" title="Link to line 2010">2010</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="s">"awg"</span><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2011">
+        <a class="diff-ln" href="#S2011" aria-label="Link to line 2011" title="Link to line 2011">2011</a>
+        <div class="diff-code"><pre class="line-code"><code>	<a class="ref sym-ref" href="if_awg.c.p4.html#L1996" data-pop="variable awg_methods&#10;sys/arm/allwinner/if_awg.c:1996&#10;static device_method_t awg_methods[] = { /* Device interface */ DEVMETHOD(device_probe, awg_probe), DEVMETHOD(device_attach, awg_attach), /* MII interface */ DEVMETHOD(miibus_readreg, awg_miibus_readreg), DEVMETHOD(miibus_writereg, awg_m..." data-bind="v1996:24:awg_methods" data-bind-kind="use">awg_methods</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2012">
+        <a class="diff-ln" href="#S2012" aria-label="Link to line 2012" title="Link to line 2012">2012</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">sizeof</span><span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="if_awg.c.html#L191" data-pop="struct awg_softc&#10;sys/arm/allwinner/if_awg.c:191&#10;struct awg_softc { ... }&#10;Layout: sizeof 20768 B, align 8, 14 fields">awg_softc</a><span class="p">),</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2013">
+        <a class="diff-ln" href="#S2013" aria-label="Link to line 2013" title="Link to line 2013">2013</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">};</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2014">
+        <a class="diff-ln" href="#S2014" aria-label="Link to line 2014" title="Link to line 2014">2014</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S2015">
+        <a class="diff-ln" href="#S2015" aria-label="Link to line 2015" title="Link to line 2015">2015</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../sys/bus.h.html#L940" data-pop="macro DRIVER_MODULE&#10;sys/sys/bus.h:940&#10;#define DRIVER_MODULE(name, busname, driver, evh, arg) \">DRIVER_MODULE</a></span><span class="p">(</span>awg<span class="p">,</span> simplebus<span class="p">,</span> <a class="ref sym-ref" href="if_awg.c.p4.html#L2009" data-pop="variable awg_driver&#10;sys/arm/allwinner/if_awg.c:2009&#10;static driver_t awg_driver = { &#34;awg&#34;, awg_methods, sizeof(struct awg_softc), };" data-bind="v2009:17:awg_driver" data-bind-kind="use">awg_driver</a><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"><p>Module wiring. <a class="ref sym-ref" href="../../sys/bus.h.html#L940" title="DRIVER_MODULE" data-pop="macro DRIVER_MODULE&#10;sys/sys/bus.h:940&#10;#define DRIVER_MODULE(name, busname, driver, evh, arg) \">DRIVER_MODULE</a>(awg, simplebus, ...) registers the driver against the simplebus devclass so it is matched against device tree nodes; the second <a class="ref sym-ref" href="../../sys/bus.h.html#L940" title="DRIVER_MODULE" data-pop="macro DRIVER_MODULE&#10;sys/sys/bus.h:940&#10;#define DRIVER_MODULE(name, busname, driver, evh, arg) \">DRIVER_MODULE</a> registers miibus as a child devclass of awg so the MII bus is created under this driver. The <a class="ref sym-ref" href="../../sys/module.h.html#L119" title="MODULE_DEPEND" data-pop="macro MODULE_DEPEND&#10;sys/sys/module.h:119&#10;#define MODULE_DEPEND(module, mdepend, vmin, vpref, vmax) \">MODULE_DEPEND</a>() lines pin the ether, miibus and aw_sid modules, and <a class="ref sym-ref" href="../../dev/ofw/ofw_bus_subr.h.html#L71" title="SIMPLEBUS_PNP_INFO" data-pop="macro SIMPLEBUS_PNP_INFO&#10;sys/dev/ofw/ofw_bus_subr.h:71&#10;#define SIMPLEBUS_PNP_INFO(t) FDTCOMPAT_PNP_INFO(t, simplebus)">SIMPLEBUS_PNP_INFO</a>(<a class="ref sym-ref" href="if_awg.c.html#L149" title="compat_data" data-pop="variable compat_data&#10;sys/arm/allwinner/if_awg.c:149&#10;static struct ofw_compat_data compat_data[] = { { &quot;allwinner,sun8i-a83t-emac&quot;, EMAC_A83T }, { &quot;allwinner,sun8i-h3-emac&quot;, EMAC_H3 }, { &quot;allwinner,sun50i-a64-emac&quot;, EMAC_A64 }, { &quot;allwinner,sun20i-d1-emac&quot;, EMAC_D1 }, { NULL, 0 } };">compat_data</a>) exports the compatibility strings for devinfo(8).</p></div>
+      </div>
+      
+      <div class="diff-row" id="S2016">
+        <a class="diff-ln" href="#S2016" aria-label="Link to line 2016" title="Link to line 2016">2016</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../sys/bus.h.html#L940" data-pop="macro DRIVER_MODULE&#10;sys/sys/bus.h:940&#10;#define DRIVER_MODULE(name, busname, driver, evh, arg) \">DRIVER_MODULE</a></span><span class="p">(</span>miibus<span class="p">,</span> awg<span class="p">,</span> miibus_driver<span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2017">
+        <a class="diff-ln" href="#S2017" aria-label="Link to line 2017" title="Link to line 2017">2017</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../sys/module.h.html#L119" data-pop="macro MODULE_DEPEND&#10;sys/sys/module.h:119&#10;#define MODULE_DEPEND(module, mdepend, vmin, vpref, vmax) \">MODULE_DEPEND</a></span><span class="p">(</span>awg<span class="p">,</span> ether<span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2018">
+        <a class="diff-ln" href="#S2018" aria-label="Link to line 2018" title="Link to line 2018">2018</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../sys/module.h.html#L119" data-pop="macro MODULE_DEPEND&#10;sys/sys/module.h:119&#10;#define MODULE_DEPEND(module, mdepend, vmin, vpref, vmax) \">MODULE_DEPEND</a></span><span class="p">(</span>awg<span class="p">,</span> miibus<span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2019">
+        <a class="diff-ln" href="#S2019" aria-label="Link to line 2019" title="Link to line 2019">2019</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../sys/module.h.html#L119" data-pop="macro MODULE_DEPEND&#10;sys/sys/module.h:119&#10;#define MODULE_DEPEND(module, mdepend, vmin, vpref, vmax) \">MODULE_DEPEND</a></span><span class="p">(</span>awg<span class="p">,</span> aw_sid<span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2020">
+        <a class="diff-ln" href="#S2020" aria-label="Link to line 2020" title="Link to line 2020">2020</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="../../dev/ofw/ofw_bus_subr.h.html#L71" data-pop="macro SIMPLEBUS_PNP_INFO&#10;sys/dev/ofw/ofw_bus_subr.h:71&#10;#define SIMPLEBUS_PNP_INFO(t) FDTCOMPAT_PNP_INFO(t, simplebus)">SIMPLEBUS_PNP_INFO</a></span><span class="p">(</span><a class="ref sym-ref" href="if_awg.c.html#L149" data-pop="variable compat_data&#10;sys/arm/allwinner/if_awg.c:149&#10;static struct ofw_compat_data compat_data[] = { { &#34;allwinner,sun8i-a83t-emac&#34;, EMAC_A83T }, { &#34;allwinner,sun8i-h3-emac&#34;, EMAC_H3 }, { &#34;allwinner,sun50i-a64-emac&#34;, EMAC_A64 }, { &#34;allwinner,sun20i-d1-emac&#34;, EMAC_D1 }, { NULL, 0 } };" data-bind="v149:31:compat_data" data-bind-kind="use">compat_data</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+    </div>
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 1,801–2,020 of 2,020</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="if_awg.c.p3.html?view=annotated" rel="prev">← Prev</a>
+    <a class="pager-num" href="if_awg.c.html?view=annotated">1</a><a class="pager-num" href="if_awg.c.p2.html?view=annotated">2</a><a class="pager-num" href="if_awg.c.p3.html?view=annotated">3</a><span class="pager-num current" aria-current="page">4</span>
+    
+  </div>
+</nav>
+
+  </div>
+  
+</div>
+
+
+
+<div class="code-panel" id="view-types" data-view="types" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm/allwinner/if_awg.c.p4.view-types.html"></div>
+
+
+
+
+
+<div class="code-panel" id="view-functions" data-view="functions" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm/allwinner/if_awg.c.p4.view-functions.html"></div>
+
+
+
+<div class="code-panel" id="view-source" data-view="source" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm/allwinner/if_awg.c.p4.view-source.html"></div>
+<div class="code-panel" id="view-commented" data-view="commented" role="tabpanel" hidden data-frag="../../../../_frag/sys/arm/allwinner/if_awg.c.p4.view-commented.html"></div>
+
+<script type="application/json" id="inactive-variants">{"amd64":[[242,245],[271,274],[559,562],[1147,1163],[1343,1348],[1350,1351],[1353,1353],[1355,1358],[1360,1363],[1365,1369],[1371,1371],[1373,1374],[1750,1783],[1785,1785],[1787,1790],[1865,1865],[1978,1978]],"arm64":[[242,245],[271,274],[559,562],[1147,1163],[1343,1348],[1350,1351],[1353,1353],[1355,1358],[1360,1363],[1365,1369],[1371,1371],[1373,1374],[1750,1783],[1785,1785],[1787,1790],[1865,1865],[1978,1978]],"riscv":[[242,245],[271,274],[559,562],[1147,1163],[1343,1348],[1350,1351],[1353,1353],[1355,1358],[1360,1363],[1365,1369],[1371,1371],[1373,1374],[1750,1783],[1785,1785],[1787,1790],[1865,1865],[1978,1978]]}</script>
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../../../../assets/app.js" defer></script>
+</body>
+</html>

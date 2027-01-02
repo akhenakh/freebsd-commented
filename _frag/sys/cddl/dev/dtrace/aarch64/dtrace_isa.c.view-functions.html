@@ -1,0 +1,579 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-62">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_getpcstack</h3>
+          <div class="function-sig"><code>void dtrace_getpcstack(<a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/dtrace_impl.h.html#L54" title="pc_t" data-pop="typedef pc_t&#10;sys/cddl/contrib/opensolaris/uts/common/sys/dtrace_impl.h:54&#10;typedef vm_offset_t pc_t;&#10;Alias: pc_t → vm_offset_t → __vm_offset_t → __uint64_t → unsigned long&#10;Canonical: unsigned long (sizeof 8 B, align 8 B)">pc_t</a> *pcstack, int pcstack_limit, int aframes, uint32_t *intrpc)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L62">line 62</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Kernel stack walker for the <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/sys/dtrace.h.html#L455" title="DTRACEACT_STACK" data-pop="macro DTRACEACT_STACK&#10;sys/cddl/contrib/opensolaris/uts/common/sys/dtrace.h:455&#10;#define DTRACEACT_STACK (DTRACEACT_KERNEL + 1)">DTRACEACT_STACK</a> action and the caller variable. pcstack is the caller-supplied output array of <a class="ref sym-ref" href="dtrace_isa.c.html#L62" title="pcstack_limit" data-pop="variable pcstack_limit&#10;sys/cddl/dev/dtrace/aarch64/dtrace_isa.c:62&#10;int pcstack_limit">pcstack_limit</a> entries, aframes is the number of frames to skip from the top (the framework passes dtpr_aframes + 2), and intrpc is an optional program counter to record as the innermost frame. The walk is frame-pointer based via <a class="ref sym-ref" href="../../../../arm64/arm64/unwind.c.html#fn-36" title="unwind_frame" data-pop="function unwind_frame&#10;sys/arm64/arm64/unwind.c:36&#10;bool unwind_frame(struct thread *td, struct unwind_state *frame)">unwind_frame</a>() in <a class="ref file-ref" href="../../../../arm64/arm64/unwind.c.html">sys/arm64/arm64/unwind.c</a>, so it only works for kernel code compiled with a frame pointer. The array is always fully written: unused tail entries are zeroed so the consumer never sees stale data.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../contrib/opensolaris/uts/common/sys/dtrace_impl.h.html#L1286"><code>sys/cddl/contrib/opensolaris/uts/common/sys/dtrace_impl.h:1286</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../../../contrib/opensolaris/uts/common/dtrace/dtrace.c.p6.html#fn-3348" data-pop="static uint64_t dtrace_dif_variable(dtrace_mstate_t *mstate, dtrace_state_t *state, uint64_t v, uint64_t ndx)">dtrace_dif_variable</a> <code>sys/cddl/contrib/opensolaris/uts/common/dtrace/dtrace.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../../arm64/arm64/unwind.c.html#fn-36" data-pop="bool unwind_frame(struct thread *td, struct unwind_state *frame)">unwind_frame</a> <code>sys/arm64/arm64/unwind.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-105">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_getustack_common</h3>
+          <div class="function-sig"><code>static int dtrace_getustack_common(uint64_t *pcstack, int pcstack_limit, uintptr_t pc, uintptr_t fp)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L105">line 105</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Shared user stack walker. It reads the saved frame pointer and link register out of user memory using <a class="ref sym-ref" href="dtrace_isa.c.html#fn-424" title="dtrace_fuword64" data-pop="function dtrace_fuword64&#10;sys/cddl/dev/dtrace/aarch64/dtrace_isa.c:424&#10;uint64_t dtrace_fuword64(void *uaddr)">dtrace_fuword64</a>(), which is safe in probe context: it reports a fault through cpuc_dtrace_flags instead of trapping. Passing pcstack == NULL with <a class="ref sym-ref" href="dtrace_isa.c.html#L105" title="pcstack_limit" data-pop="variable pcstack_limit&#10;sys/cddl/dev/dtrace/aarch64/dtrace_isa.c:105&#10;int pcstack_limit">pcstack_limit</a> == 0 turns the routine into a pure depth counter, which is how <a class="ref sym-ref" href="dtrace_isa.c.html#fn-229" title="dtrace_getustackdepth" data-pop="function dtrace_getustackdepth&#10;sys/cddl/dev/dtrace/aarch64/dtrace_isa.c:229&#10;int dtrace_getustackdepth(void)">dtrace_getustackdepth</a>() uses it. The return value is the number of frames consumed from pcstack.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">10</span></div>
+          <ul><li><a href="dtrace_isa.c.html#fn-168" data-pop="void dtrace_getupcstack(uint64_t *pcstack, int pcstack_limit)">dtrace_getupcstack</a> <code>sys/cddl/dev/dtrace/aarch64/dtrace_isa.c</code></li><li><a href="../amd64/dtrace_isa.c.html#fn-168" data-pop="void dtrace_getupcstack(uint64_t *pcstack, int pcstack_limit)">dtrace_getupcstack</a> <code>sys/cddl/dev/dtrace/amd64/dtrace_isa.c</code></li><li><a href="../i386/dtrace_isa.c.html#fn-213" data-pop="void dtrace_getupcstack(uint64_t *pcstack, int pcstack_limit)">dtrace_getupcstack</a> <code>sys/cddl/dev/dtrace/i386/dtrace_isa.c</code></li><li><a href="../powerpc/dtrace_isa.c.html#fn-218" data-pop="void dtrace_getupcstack(uint64_t *pcstack, int pcstack_limit)">dtrace_getupcstack</a> <code>sys/cddl/dev/dtrace/powerpc/dtrace_isa.c</code></li><li><a href="../riscv/dtrace_isa.c.html#fn-175" data-pop="void dtrace_getupcstack(uint64_t *pcstack, int pcstack_limit)">dtrace_getupcstack</a> <code>sys/cddl/dev/dtrace/riscv/dtrace_isa.c</code></li><li><a href="dtrace_isa.c.html#fn-229" data-pop="int dtrace_getustackdepth(void)">dtrace_getustackdepth</a> <code>sys/cddl/dev/dtrace/aarch64/dtrace_isa.c</code></li><li><a href="../amd64/dtrace_isa.c.html#fn-230" data-pop="int dtrace_getustackdepth(void)">dtrace_getustackdepth</a> <code>sys/cddl/dev/dtrace/amd64/dtrace_isa.c</code></li><li><a href="../i386/dtrace_isa.c.html#fn-275" data-pop="int dtrace_getustackdepth(void)">dtrace_getustackdepth</a> <code>sys/cddl/dev/dtrace/i386/dtrace_isa.c</code></li><li><a href="../powerpc/dtrace_isa.c.html#fn-279" data-pop="int dtrace_getustackdepth(void)">dtrace_getustackdepth</a> <code>sys/cddl/dev/dtrace/powerpc/dtrace_isa.c</code></li><li><a href="../riscv/dtrace_isa.c.html#fn-237" data-pop="int dtrace_getustackdepth(void)">dtrace_getustackdepth</a> <code>sys/cddl/dev/dtrace/riscv/dtrace_isa.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="dtrace_isa.c.html#fn-424" data-pop="uint64_t dtrace_fuword64(void *uaddr)">dtrace_fuword64</a> <code>sys/cddl/dev/dtrace/aarch64/dtrace_isa.c</code></li><li><a href="../arm/dtrace_isa.c.html#fn-245" data-pop="uint64_t dtrace_fuword64(void *uaddr)">dtrace_fuword64</a> <code>sys/cddl/dev/dtrace/arm/dtrace_isa.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-168">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_getupcstack</h3>
+          <div class="function-sig"><code>void dtrace_getupcstack(uint64_t *pcstack, int pcstack_limit)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L168">line 168</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>User stack walker for the ustack()/jstack() actions and the ucaller variable. The output array begins with the pid of the traced process, followed by program counters; the remaining slots are zero-filled so the consumer always sees a fixed-size record. The starting context comes from curthread-&gt;td_frame, the trapframe saved when the process last entered the kernel.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../contrib/opensolaris/uts/common/sys/dtrace_impl.h.html#L1289"><code>sys/cddl/contrib/opensolaris/uts/common/sys/dtrace_impl.h:1289</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../../../contrib/opensolaris/uts/common/dtrace/dtrace.c.p6.html#fn-3348" data-pop="static uint64_t dtrace_dif_variable(dtrace_mstate_t *mstate, dtrace_state_t *state, uint64_t v, uint64_t ndx)">dtrace_dif_variable</a> <code>sys/cddl/contrib/opensolaris/uts/common/dtrace/dtrace.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="dtrace_isa.c.html#fn-105" data-pop="static int dtrace_getustack_common(uint64_t *pcstack, int pcstack_limit, uintptr_t pc, uintptr_t fp)">dtrace_getustack_common</a> <code>sys/cddl/dev/dtrace/aarch64/dtrace_isa.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-229">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_getustackdepth</h3>
+          <div class="function-sig"><code>int dtrace_getustackdepth(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L229">line 229</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Return the number of user frames on the current stack without storing anything. It is used by the DIF ustackdepth variable and by helper code that needs a depth before allocating scratch space. A negative return signals that a fault was already pending.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../contrib/opensolaris/uts/common/sys/dtrace_impl.h.html#L1291"><code>sys/cddl/contrib/opensolaris/uts/common/sys/dtrace_impl.h:1291</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../../../contrib/opensolaris/uts/common/dtrace/dtrace.c.p6.html#fn-3348" data-pop="static uint64_t dtrace_dif_variable(dtrace_mstate_t *mstate, dtrace_state_t *state, uint64_t v, uint64_t ndx)">dtrace_dif_variable</a> <code>sys/cddl/contrib/opensolaris/uts/common/dtrace/dtrace.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="dtrace_isa.c.html#fn-105" data-pop="static int dtrace_getustack_common(uint64_t *pcstack, int pcstack_limit, uintptr_t pc, uintptr_t fp)">dtrace_getustack_common</a> <code>sys/cddl/dev/dtrace/aarch64/dtrace_isa.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-250">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_getufpstack</h3>
+          <div class="function-sig"><code>void dtrace_getufpstack(uint64_t *pcstack, uint64_t *fpstack, int pcstack_limit)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L250">line 250</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Not implemented for aarch64. <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/dtrace/dtrace.c.p12.html#fn-7126" title="dtrace_action_ustack" data-pop="function dtrace_action_ustack&#10;sys/cddl/contrib/opensolaris/uts/common/dtrace/dtrace.c:7126&#10;static void dtrace_action_ustack(dtrace_mstate_t *mstate, dtrace_state_t *state, uint64_t *buf, uint64_t arg)">dtrace_action_ustack</a>() in <a class="ref file-ref" href="../../../contrib/opensolaris/uts/common/dtrace/dtrace.c.html">sys/cddl/contrib/opensolaris/uts/common/dtrace/dtrace.c</a> calls this to obtain frame pointers alongside program counters for the ustackfp-style output; on this architecture it only emits a diagnostic and leaves both output arrays untouched, so any consumer relying on frame pointers gets no data.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../contrib/opensolaris/uts/common/sys/dtrace_impl.h.html#L1290"><code>sys/cddl/contrib/opensolaris/uts/common/sys/dtrace_impl.h:1290</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../../../contrib/opensolaris/uts/common/dtrace/dtrace.c.p12.html#fn-7126" data-pop="static void dtrace_action_ustack(dtrace_mstate_t *mstate, dtrace_state_t *state, uint64_t *buf, uint64_t arg)">dtrace_action_ustack</a> <code>sys/cddl/contrib/opensolaris/uts/common/dtrace/dtrace.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../../kern/subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-257">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_getarg</h3>
+          <div class="function-sig"><code>uint64_t dtrace_getarg(int arg, int aframes __unused)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          <span class="pill attr-pill" title="Clang attribute">__unused</span>
+          <a class="pill pill-link" href="#L257">line 257</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Fetch one argument of the current probe. Only the invop (instrumentation breakpoint) provider is supported here, so the context is the trapframe stashed in curthread-&gt;<a class="ref sym-ref" href="../dtrace_cddl.h.html#L117" title="t_dtrace_trapframe" data-pop="macro t_dtrace_trapframe&#10;sys/cddl/dev/dtrace/dtrace_cddl.h:117&#10;#define t_dtrace_trapframe td_dtrace-&gt;td_dtrace_trapframe">t_dtrace_trapframe</a> rather than a normal user trap. The aframes parameter is unused because invop probes always describe the arguments of the instrumented function itself.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../contrib/opensolaris/uts/common/sys/dtrace_impl.h.html#L1275"><code>sys/cddl/contrib/opensolaris/uts/common/sys/dtrace_impl.h:1275</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../../../contrib/opensolaris/uts/common/dtrace/dtrace.c.p6.html#fn-3348" data-pop="static uint64_t dtrace_dif_variable(dtrace_mstate_t *mstate, dtrace_state_t *state, uint64_t v, uint64_t ndx)">dtrace_dif_variable</a> <code>sys/cddl/contrib/opensolaris/uts/common/dtrace/dtrace.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../../amd64/amd64/machdep.c.p4.html#fn-2077" data-pop="void * memcpy(void * _Nonnull dst, const void * _Nonnull src, size_t len)">memcpy</a> <code>sys/amd64/amd64/machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-290">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_getstackdepth</h3>
+          <div class="function-sig"><code>int dtrace_getstackdepth(int aframes)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L290">line 290</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Count kernel frames from the current position, skipping the aframes innermost frames. Used by the DIF stackdepth variable. Returning 0 when the stack is shallower than requested tells the caller that the requested frames do not exist.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../contrib/opensolaris/uts/common/sys/dtrace_impl.h.html#L1288"><code>sys/cddl/contrib/opensolaris/uts/common/sys/dtrace_impl.h:1288</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../../../contrib/opensolaris/uts/common/dtrace/dtrace.c.p6.html#fn-3348" data-pop="static uint64_t dtrace_dif_variable(dtrace_mstate_t *mstate, dtrace_state_t *state, uint64_t v, uint64_t ndx)">dtrace_dif_variable</a> <code>sys/cddl/contrib/opensolaris/uts/common/dtrace/dtrace.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="../../../../arm64/arm64/unwind.c.html#fn-36" data-pop="bool unwind_frame(struct thread *td, struct unwind_state *frame)">unwind_frame</a> <code>sys/arm64/arm64/unwind.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-317">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_getreg</h3>
+          <div class="function-sig"><code>ulong_t dtrace_getreg(struct <a class="ref sym-ref" href="../../../../x86/include/frame.h.html#L49" title="trapframe" data-pop="struct trapframe&#10;sys/x86/include/frame.h:49&#10;struct trapframe { ... }&#10;Layout: sizeof 192 B, align 8, 32 fields">trapframe</a> *<a class="ref sym-ref" href="../../../../arm/include/frame.h.html#L126" title="frame" data-pop="struct frame&#10;sys/arm/include/frame.h:126&#10;struct frame { ... }&#10;Layout: sizeof 16 B, align 4, 4 fields">frame</a>, uint_t <a class="ref sym-ref" href="../../../../arm/include/reg.h.html#L7" title="reg" data-pop="struct reg&#10;sys/arm/include/reg.h:7&#10;struct reg { ... }&#10;Layout: sizeof 68 B, align 4, 5 fields">reg</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L317">line 317</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Map a DTrace register index onto the trapframe. The indices come from the DIF regs[] array and are defined in <a class="ref file-ref" href="regset.h.html">sys/cddl/dev/dtrace/aarch64/regset.h</a>; an index outside the known set raises <a class="ref sym-ref" href="../../../compat/opensolaris/sys/cpuvar_defs.h.html#L38" title="CPU_DTRACE_ILLOP" data-pop="macro CPU_DTRACE_ILLOP&#10;sys/cddl/compat/opensolaris/sys/cpuvar_defs.h:38&#10;#define CPU_DTRACE_ILLOP 0x0020 /* DTrace fault: illegal operation */">CPU_DTRACE_ILLOP</a> and returns zero.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../contrib/opensolaris/uts/common/sys/dtrace_impl.h.html#L1287"><code>sys/cddl/contrib/opensolaris/uts/common/sys/dtrace_impl.h:1287</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../../../contrib/opensolaris/uts/common/dtrace/dtrace.c.p6.html#fn-3348" data-pop="static uint64_t dtrace_dif_variable(dtrace_mstate_t *mstate, dtrace_state_t *state, uint64_t v, uint64_t ndx)">dtrace_dif_variable</a> <code>sys/cddl/contrib/opensolaris/uts/common/dtrace/dtrace.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-336">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_copycheck</h3>
+          <div class="function-sig"><code>static int dtrace_copycheck(uintptr_t uaddr, uintptr_t kaddr, size_t size)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L336">line 336</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Validate a user address range before a copy. It rejects ranges that would extend past <a class="ref sym-ref" href="../../../../amd64/include/vmparam.h.html#L229" title="VM_MAXUSER_ADDRESS" data-pop="macro VM_MAXUSER_ADDRESS&#10;sys/amd64/include/vmparam.h:229&#10;#define VM_MAXUSER_ADDRESS VM_MAXUSER_ADDRESS_LA57">VM_MAXUSER_ADDRESS</a> and ranges whose end wrapped around, recording the offending address in cpuc_dtrace_illval and setting <a class="ref sym-ref" href="../../../compat/opensolaris/sys/cpuvar_defs.h.html#L35" title="CPU_DTRACE_BADADDR" data-pop="macro CPU_DTRACE_BADADDR&#10;sys/cddl/compat/opensolaris/sys/cpuvar_defs.h:35&#10;#define CPU_DTRACE_BADADDR 0x0004 /* DTrace fault: bad address */">CPU_DTRACE_BADADDR</a>. The kernel-side address is not checked here; the *_pan helpers below own that side of the transfer.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">4</span></div>
+          <ul><li><a href="dtrace_isa.c.html#fn-349" data-pop="void dtrace_copyin(uintptr_t uaddr, uintptr_t kaddr, size_t size, volatile uint16_t *flags)">dtrace_copyin</a> <code>sys/cddl/dev/dtrace/aarch64/dtrace_isa.c</code></li><li><a href="dtrace_isa.c.html#fn-367" data-pop="void dtrace_copyinstr(uintptr_t uaddr, uintptr_t kaddr, size_t size, volatile uint16_t *flags)">dtrace_copyinstr</a> <code>sys/cddl/dev/dtrace/aarch64/dtrace_isa.c</code></li><li><a href="dtrace_isa.c.html#fn-358" data-pop="void dtrace_copyout(uintptr_t kaddr, uintptr_t uaddr, size_t size, volatile uint16_t *flags)">dtrace_copyout</a> <code>sys/cddl/dev/dtrace/aarch64/dtrace_isa.c</code></li><li><a href="dtrace_isa.c.html#fn-376" data-pop="void dtrace_copyoutstr(uintptr_t kaddr, uintptr_t uaddr, size_t size, volatile uint16_t *flags)">dtrace_copyoutstr</a> <code>sys/cddl/dev/dtrace/aarch64/dtrace_isa.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-349">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_copyin</h3>
+          <div class="function-sig"><code>void dtrace_copyin(uintptr_t uaddr, uintptr_t kaddr, size_t size, volatile uint16_t *flags)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L349">line 349</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Copy size bytes from user space into kernel scratch. Called by the DIF <a class="ref sym-ref" href="../../../../sys/systm.h.html#L324" title="copyin" data-pop="macro copyin&#10;sys/sys/systm.h:324&#10;#define copyin(u, k, l) SAN_INTERCEPTOR(copyin)((u), (k), (l))">copyin</a>()/alloca() subroutines with <a class="ref sym-ref" href="../../../compat/opensolaris/sys/cpuvar_defs.h.html#L33" title="CPU_DTRACE_NOFAULT" data-pop="macro CPU_DTRACE_NOFAULT&#10;sys/cddl/compat/opensolaris/sys/cpuvar_defs.h:33&#10;#define CPU_DTRACE_NOFAULT 0x0001 /* Don't fault */">CPU_DTRACE_NOFAULT</a> set around the call. The actual transfer is done by dtrace_copyin_pan(), which is not defined in this file; this wrapper only performs the address validation.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../contrib/opensolaris/uts/common/sys/dtrace_impl.h.html#L1281"><code>sys/cddl/contrib/opensolaris/uts/common/sys/dtrace_impl.h:1281</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="dtrace_isa.c.html#fn-336" data-pop="static int dtrace_copycheck(uintptr_t uaddr, uintptr_t kaddr, size_t size)">dtrace_copycheck</a> <code>sys/cddl/dev/dtrace/aarch64/dtrace_isa.c</code></li><li><a href="../arm/dtrace_isa.c.html#fn-167" data-pop="static int dtrace_copycheck(uintptr_t uaddr, uintptr_t kaddr, size_t size)">dtrace_copycheck</a> <code>sys/cddl/dev/dtrace/arm/dtrace_isa.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-358">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_copyout</h3>
+          <div class="function-sig"><code>void dtrace_copyout(uintptr_t kaddr, uintptr_t uaddr, size_t size, volatile uint16_t *flags)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L358">line 358</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Copy size bytes from kernel memory out to user space, for the DIF <a class="ref sym-ref" href="../../../../sys/systm.h.html#L326" title="copyout" data-pop="macro copyout&#10;sys/sys/systm.h:326&#10;#define copyout(k, u, l) SAN_INTERCEPTOR(copyout)((k), (u), (l))">copyout</a>() subroutine. dtrace_copyout_pan() performs the transfer and is responsible for the fault bookkeeping in the flags word.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../contrib/opensolaris/uts/common/sys/dtrace_impl.h.html#L1283"><code>sys/cddl/contrib/opensolaris/uts/common/sys/dtrace_impl.h:1283</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="dtrace_isa.c.html#fn-336" data-pop="static int dtrace_copycheck(uintptr_t uaddr, uintptr_t kaddr, size_t size)">dtrace_copycheck</a> <code>sys/cddl/dev/dtrace/aarch64/dtrace_isa.c</code></li><li><a href="../arm/dtrace_isa.c.html#fn-167" data-pop="static int dtrace_copycheck(uintptr_t uaddr, uintptr_t kaddr, size_t size)">dtrace_copycheck</a> <code>sys/cddl/dev/dtrace/arm/dtrace_isa.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-367">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_copyinstr</h3>
+          <div class="function-sig"><code>void dtrace_copyinstr(uintptr_t uaddr, uintptr_t kaddr, size_t size, volatile uint16_t *flags)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L367">line 367</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Copy a NUL-terminated string from user space into kernel scratch, for <a class="ref sym-ref" href="../../../../sys/systm.h.html#L325" title="copyinstr" data-pop="macro copyinstr&#10;sys/sys/systm.h:325&#10;#define copyinstr(u, k, l, lc) SAN_INTERCEPTOR(copyinstr)((u), (k), (l), (lc))">copyinstr</a>(). The caller is responsible for reserving size + 1 bytes so the terminating NUL fits.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../contrib/opensolaris/uts/common/sys/dtrace_impl.h.html#L1282"><code>sys/cddl/contrib/opensolaris/uts/common/sys/dtrace_impl.h:1282</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="dtrace_isa.c.html#fn-336" data-pop="static int dtrace_copycheck(uintptr_t uaddr, uintptr_t kaddr, size_t size)">dtrace_copycheck</a> <code>sys/cddl/dev/dtrace/aarch64/dtrace_isa.c</code></li><li><a href="../arm/dtrace_isa.c.html#fn-167" data-pop="static int dtrace_copycheck(uintptr_t uaddr, uintptr_t kaddr, size_t size)">dtrace_copycheck</a> <code>sys/cddl/dev/dtrace/arm/dtrace_isa.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-376">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_copyoutstr</h3>
+          <div class="function-sig"><code>void dtrace_copyoutstr(uintptr_t kaddr, uintptr_t uaddr, size_t size, volatile uint16_t *flags)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L376">line 376</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Copy a NUL-terminated string from kernel memory out to user space, for copyoutstr().</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../contrib/opensolaris/uts/common/sys/dtrace_impl.h.html#L1284"><code>sys/cddl/contrib/opensolaris/uts/common/sys/dtrace_impl.h:1284</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="dtrace_isa.c.html#fn-336" data-pop="static int dtrace_copycheck(uintptr_t uaddr, uintptr_t kaddr, size_t size)">dtrace_copycheck</a> <code>sys/cddl/dev/dtrace/aarch64/dtrace_isa.c</code></li><li><a href="../arm/dtrace_isa.c.html#fn-167" data-pop="static int dtrace_copycheck(uintptr_t uaddr, uintptr_t kaddr, size_t size)">dtrace_copycheck</a> <code>sys/cddl/dev/dtrace/arm/dtrace_isa.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-385">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_fuword8</h3>
+          <div class="function-sig"><code>uint8_t dtrace_fuword8(void *uaddr)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L385">line 385</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Safe single-byte load from user space, used by the DIF load opcodes and by <a class="ref sym-ref" href="../../../contrib/opensolaris/uts/common/dtrace/dtrace.c.p13.html#fn-7246" title="dtrace_store_by_ref" data-pop="function dtrace_store_by_ref&#10;sys/cddl/contrib/opensolaris/uts/common/dtrace/dtrace.c:7246&#10;static void dtrace_store_by_ref(dtrace_difo_t *dp, caddr_t tomax, size_t size, size_t *valoffsp, uint64_t *valp, uint64_t end, int intuple, int dtkind)">dtrace_store_by_ref</a>() when copying by-reference values. The address is only range-checked against <a class="ref sym-ref" href="../../../../amd64/include/vmparam.h.html#L229" title="VM_MAXUSER_ADDRESS" data-pop="macro VM_MAXUSER_ADDRESS&#10;sys/amd64/include/vmparam.h:229&#10;#define VM_MAXUSER_ADDRESS VM_MAXUSER_ADDRESS_LA57">VM_MAXUSER_ADDRESS</a>; the actual access is performed by dtrace_fuword8_nocheck(), which reports a fault through the DTrace flag word instead of trapping. On failure zero is returned and <a class="ref sym-ref" href="../../../compat/opensolaris/sys/cpuvar_defs.h.html#L35" title="CPU_DTRACE_BADADDR" data-pop="macro CPU_DTRACE_BADADDR&#10;sys/cddl/compat/opensolaris/sys/cpuvar_defs.h:35&#10;#define CPU_DTRACE_BADADDR 0x0004 /* DTrace fault: bad address */">CPU_DTRACE_BADADDR</a> is set with the address recorded in cpuc_dtrace_illval.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../contrib/opensolaris/uts/common/sys/dtrace_impl.h.html#L1293"><code>sys/cddl/contrib/opensolaris/uts/common/sys/dtrace_impl.h:1293</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="../../../contrib/opensolaris/uts/common/dtrace/dtrace.c.p11.html#fn-6125" data-pop="static uint64_t dtrace_dif_emulate(dtrace_difo_t *difo, dtrace_mstate_t *mstate, dtrace_vstate_t *vstate, dtrace_state_t *state)">dtrace_dif_emulate</a> <code>sys/cddl/contrib/opensolaris/uts/common/dtrace/dtrace.c</code></li><li><a href="../../../contrib/opensolaris/uts/common/dtrace/dtrace.c.p13.html#fn-7246" data-pop="static void dtrace_store_by_ref(dtrace_difo_t *dp, caddr_t tomax, size_t size, size_t *valoffsp, uint64_t *valp, uint64_t end, int intuple, int dtkind)">dtrace_store_by_ref</a> <code>sys/cddl/contrib/opensolaris/uts/common/dtrace/dtrace.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-398">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_fuword16</h3>
+          <div class="function-sig"><code>uint16_t dtrace_fuword16(void *uaddr)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L398">line 398</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Safe 16-bit load from user space; same validation and failure reporting as <a class="ref sym-ref" href="dtrace_isa.c.html#fn-385" title="dtrace_fuword8" data-pop="function dtrace_fuword8&#10;sys/cddl/dev/dtrace/aarch64/dtrace_isa.c:385&#10;uint8_t dtrace_fuword8(void *uaddr)">dtrace_fuword8</a>(), used by the DIF ldsh/lduh opcodes.</p><p>Safe 16-bit load from user space; same validation and failure reporting as <a class="ref sym-ref" href="dtrace_isa.c.html#fn-385" title="dtrace_fuword8" data-pop="function dtrace_fuword8&#10;sys/cddl/dev/dtrace/aarch64/dtrace_isa.c:385&#10;uint8_t dtrace_fuword8(void *uaddr)">dtrace_fuword8</a>(), used by the DIF ldsh/lduh opcodes.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../contrib/opensolaris/uts/common/sys/dtrace_impl.h.html#L1294"><code>sys/cddl/contrib/opensolaris/uts/common/sys/dtrace_impl.h:1294</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../../../contrib/opensolaris/uts/common/dtrace/dtrace.c.p11.html#fn-6125" data-pop="static uint64_t dtrace_dif_emulate(dtrace_difo_t *difo, dtrace_mstate_t *mstate, dtrace_vstate_t *vstate, dtrace_state_t *state)">dtrace_dif_emulate</a> <code>sys/cddl/contrib/opensolaris/uts/common/dtrace/dtrace.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-411">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_fuword32</h3>
+          <div class="function-sig"><code>uint32_t dtrace_fuword32(void *uaddr)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L411">line 411</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Safe 32-bit load from user space; same validation and failure reporting as <a class="ref sym-ref" href="dtrace_isa.c.html#fn-385" title="dtrace_fuword8" data-pop="function dtrace_fuword8&#10;sys/cddl/dev/dtrace/aarch64/dtrace_isa.c:385&#10;uint8_t dtrace_fuword8(void *uaddr)">dtrace_fuword8</a>(), used by the DIF ldsw/lduw opcodes.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../contrib/opensolaris/uts/common/sys/dtrace_impl.h.html#L1295"><code>sys/cddl/contrib/opensolaris/uts/common/sys/dtrace_impl.h:1295</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="../../../contrib/opensolaris/uts/common/dtrace/dtrace.c.p11.html#fn-6125" data-pop="static uint64_t dtrace_dif_emulate(dtrace_difo_t *difo, dtrace_mstate_t *mstate, dtrace_vstate_t *vstate, dtrace_state_t *state)">dtrace_dif_emulate</a> <code>sys/cddl/contrib/opensolaris/uts/common/dtrace/dtrace.c</code></li><li><a href="../../../contrib/opensolaris/uts/powerpc/dtrace/fasttrap_isa.c.html#fn-191" data-pop="static uint64_t fasttrap_anarg(struct reg *rp, int argno)">fasttrap_anarg</a> <code>sys/cddl/contrib/opensolaris/uts/powerpc/dtrace/fasttrap_isa.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-424">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dtrace_fuword64</h3>
+          <div class="function-sig"><code>uint64_t dtrace_fuword64(void *uaddr)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L424">line 424</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Safe 64-bit load from user space. Besides the DIF ldx opcode, <a class="ref sym-ref" href="dtrace_isa.c.html#fn-105" title="dtrace_getustack_common" data-pop="function dtrace_getustack_common&#10;sys/cddl/dev/dtrace/aarch64/dtrace_isa.c:105&#10;static int dtrace_getustack_common(uint64_t *pcstack, int pcstack_limit, uintptr_t pc, uintptr_t fp)">dtrace_getustack_common</a>() uses it to read the saved frame pointer and link register while walking a user stack, so it must be cheap and must never trap.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../contrib/opensolaris/uts/common/sys/dtrace_impl.h.html#L1296"><code>sys/cddl/contrib/opensolaris/uts/common/sys/dtrace_impl.h:1296</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">3</span></div>
+          <ul><li><a href="../../../contrib/opensolaris/uts/common/dtrace/dtrace.c.p11.html#fn-6125" data-pop="static uint64_t dtrace_dif_emulate(dtrace_difo_t *difo, dtrace_mstate_t *mstate, dtrace_vstate_t *vstate, dtrace_state_t *state)">dtrace_dif_emulate</a> <code>sys/cddl/contrib/opensolaris/uts/common/dtrace/dtrace.c</code></li><li><a href="dtrace_isa.c.html#fn-105" data-pop="static int dtrace_getustack_common(uint64_t *pcstack, int pcstack_limit, uintptr_t pc, uintptr_t fp)">dtrace_getustack_common</a> <code>sys/cddl/dev/dtrace/aarch64/dtrace_isa.c</code></li><li><a href="../../../contrib/opensolaris/uts/powerpc/dtrace/fasttrap_isa.c.html#fn-191" data-pop="static uint64_t fasttrap_anarg(struct reg *rp, int argno)">fasttrap_anarg</a> <code>sys/cddl/contrib/opensolaris/uts/powerpc/dtrace/fasttrap_isa.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

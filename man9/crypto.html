@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crypto(9) · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../assets/chroma.css">
+<link rel="stylesheet" href="../assets/chroma-light.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-search-src="../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../index.html">Home</a>
+      <a class="" href="../boot.html">Boot Guide</a>
+      <a class="" href="../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="" href="../files.html">Source Files</a>
+      <a class="active" href="../manpages.html">Man Pages</a>
+      <a class="" href="../handbook.html">Developer Handbook</a>
+      <a class="" href="../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../index.html">Home</a><span class="sep">/</span><a href="../manpages.html">Man Pages</a><span class="sep">/</span><span>crypto(9)</span>
+</nav>
+<header class="page-head man-head">
+  <div class="eyebrow">FreeBSD kernel developer manual · section 9</div>
+  <h1>CRYPTO(9)</h1>
+  <p class="page-lede">API for cryptographic services in the kernel</p>
+  <div class="page-meta">
+    <span class="pill">April 12, 2021</span>
+    <span class="pill">1 documented name</span>
+    <a class="pill pill-link" href="../manpages.html">All man pages</a>
+  </div>
+</header>
+
+<article class="man-page">
+<h2 id="name">NAME</h2><p><strong>crypto</strong> — API for cryptographic services in the kernel</p><h2 id="synopsis">SYNOPSIS</h2><div class="man-synopsis-line"><code>#include &lt;<a class="ref file-ref" href="../file/sys/opencrypto/cryptodev.h.html">opencrypto/cryptodev.h</a>&gt;</code></div><h2 id="description">DESCRIPTION</h2><p><strong>crypto</strong> is a framework for in-kernel cryptography. It permits in-kernel consumers to encrypt and decrypt data and also enables userland applications to use cryptographic hardware through the <code>/dev/crypto</code> device.</p><p><strong>crypto</strong> supports encryption and decryption operations using block and stream ciphers as well as computation and verification of message authentication codes (MACs). Consumers allocate sessions to describe a transform as discussed in <a class="man-xref" href="crypto_session.html">crypto_session(9)</a> Consumers then allocate request objects to describe each transformation such as encrypting a network packet or decrypting a disk sector. Requests are described in <a class="man-xref" href="crypto_request.html">crypto_request(9)</a></p><p>Device drivers are responsible for processing requests submitted by consumers. <a class="man-xref" href="crypto_driver.html">crypto_driver(9)</a> describes the interfaces drivers use to register with the framework, helper routines the framework provides to facilitate request processing, and the interfaces drivers are required to provide.</p><h3 id="callbacks">Callbacks</h3><p>Since the consumers may not be associated with a process, drivers may not <a class="man-xref" href="sleep.html">sleep(9)</a> The same holds for the framework. Thus, a callback mechanism is used to notify a consumer that a request has been completed (the callback is specified by the consumer on a per-request basis). The callback is invoked by the framework whether the request was successfully completed or not. Errors are reported to the callback function.</p><p>Session initialization does not use callbacks and returns errors synchronously.</p><h3 id="session-migration">Session Migration</h3><p>Operations may fail with a specific error code, <code>EAGAIN ,</code> to indicate that a session handle has changed and that the request may be re-submitted immediately with the new session. The consumer should update its saved copy of the session handle to the value of <var>crp_session</var> so that future requests use the new session.</p><h3 id="supported-algorithms">Supported Algorithms</h3><p>More details on some algorithms may be found in <span class="man-xref">crypto(7)</span></p><p>The following authentication algorithms are supported:</p><dl><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L194" title="CRYPTO_AES_CCM_CBC_MAC" data-pop="macro CRYPTO_AES_CCM_CBC_MAC&#10;sys/opencrypto/cryptodev.h:194&#10;#define CRYPTO_AES_CCM_CBC_MAC 39 /* auth side */">CRYPTO_AES_CCM_CBC_MAC</a></code></dt><dd></dd><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L177" title="CRYPTO_AES_NIST_GMAC" data-pop="macro CRYPTO_AES_NIST_GMAC&#10;sys/opencrypto/cryptodev.h:177&#10;#define CRYPTO_AES_NIST_GMAC 24 /* GMAC only */">CRYPTO_AES_NIST_GMAC</a></code></dt><dd></dd><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L184" title="CRYPTO_BLAKE2B" data-pop="macro CRYPTO_BLAKE2B&#10;sys/opencrypto/cryptodev.h:184&#10;#define CRYPTO_BLAKE2B 29 /* Blake2b hash */">CRYPTO_BLAKE2B</a></code></dt><dd></dd><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L185" title="CRYPTO_BLAKE2S" data-pop="macro CRYPTO_BLAKE2S&#10;sys/opencrypto/cryptodev.h:185&#10;#define CRYPTO_BLAKE2S 30 /* Blake2s hash */">CRYPTO_BLAKE2S</a></code></dt><dd></dd><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L168" title="CRYPTO_NULL_HMAC" data-pop="macro CRYPTO_NULL_HMAC&#10;sys/opencrypto/cryptodev.h:168&#10;#define CRYPTO_NULL_HMAC 15">CRYPTO_NULL_HMAC</a></code></dt><dd></dd><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L193" title="CRYPTO_POLY1305" data-pop="macro CRYPTO_POLY1305&#10;sys/opencrypto/cryptodev.h:193&#10;#define CRYPTO_POLY1305 38">CRYPTO_POLY1305</a></code></dt><dd></dd><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L188" title="CRYPTO_RIPEMD160" data-pop="macro CRYPTO_RIPEMD160&#10;sys/opencrypto/cryptodev.h:188&#10;#define CRYPTO_RIPEMD160 33">CRYPTO_RIPEMD160</a></code></dt><dd></dd><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L160" title="CRYPTO_RIPEMD160_HMAC" data-pop="macro CRYPTO_RIPEMD160_HMAC&#10;sys/opencrypto/cryptodev.h:160&#10;#define CRYPTO_RIPEMD160_HMAC 8">CRYPTO_RIPEMD160_HMAC</a></code></dt><dd></dd><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L167" title="CRYPTO_SHA1" data-pop="macro CRYPTO_SHA1&#10;sys/opencrypto/cryptodev.h:167&#10;#define CRYPTO_SHA1 14">CRYPTO_SHA1</a></code></dt><dd></dd><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L159" title="CRYPTO_SHA1_HMAC" data-pop="macro CRYPTO_SHA1_HMAC&#10;sys/opencrypto/cryptodev.h:159&#10;#define CRYPTO_SHA1_HMAC 7">CRYPTO_SHA1_HMAC</a></code></dt><dd></dd><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L189" title="CRYPTO_SHA2_224" data-pop="macro CRYPTO_SHA2_224&#10;sys/opencrypto/cryptodev.h:189&#10;#define CRYPTO_SHA2_224 34">CRYPTO_SHA2_224</a></code></dt><dd></dd><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L187" title="CRYPTO_SHA2_224_HMAC" data-pop="macro CRYPTO_SHA2_224_HMAC&#10;sys/opencrypto/cryptodev.h:187&#10;#define CRYPTO_SHA2_224_HMAC 32">CRYPTO_SHA2_224_HMAC</a></code></dt><dd></dd><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L190" title="CRYPTO_SHA2_256" data-pop="macro CRYPTO_SHA2_256&#10;sys/opencrypto/cryptodev.h:190&#10;#define CRYPTO_SHA2_256 35">CRYPTO_SHA2_256</a></code></dt><dd></dd><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L171" title="CRYPTO_SHA2_256_HMAC" data-pop="macro CRYPTO_SHA2_256_HMAC&#10;sys/opencrypto/cryptodev.h:171&#10;#define CRYPTO_SHA2_256_HMAC 18">CRYPTO_SHA2_256_HMAC</a></code></dt><dd></dd><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L191" title="CRYPTO_SHA2_384" data-pop="macro CRYPTO_SHA2_384&#10;sys/opencrypto/cryptodev.h:191&#10;#define CRYPTO_SHA2_384 36">CRYPTO_SHA2_384</a></code></dt><dd></dd><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L172" title="CRYPTO_SHA2_384_HMAC" data-pop="macro CRYPTO_SHA2_384_HMAC&#10;sys/opencrypto/cryptodev.h:172&#10;#define CRYPTO_SHA2_384_HMAC 19">CRYPTO_SHA2_384_HMAC</a></code></dt><dd></dd><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L192" title="CRYPTO_SHA2_512" data-pop="macro CRYPTO_SHA2_512&#10;sys/opencrypto/cryptodev.h:192&#10;#define CRYPTO_SHA2_512 37">CRYPTO_SHA2_512</a></code></dt><dd></dd><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L173" title="CRYPTO_SHA2_512_HMAC" data-pop="macro CRYPTO_SHA2_512_HMAC&#10;sys/opencrypto/cryptodev.h:173&#10;#define CRYPTO_SHA2_512_HMAC 20">CRYPTO_SHA2_512_HMAC</a></code></dt><dd></dd></dl><p>The following encryption algorithms are supported:</p><dl><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L164" title="CRYPTO_AES_CBC" data-pop="macro CRYPTO_AES_CBC&#10;sys/opencrypto/cryptodev.h:164&#10;#define CRYPTO_AES_CBC 11 /* 128 bit blocksize -- the same as above */">CRYPTO_AES_CBC</a></code></dt><dd></dd><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L176" title="CRYPTO_AES_ICM" data-pop="macro CRYPTO_AES_ICM&#10;sys/opencrypto/cryptodev.h:176&#10;#define CRYPTO_AES_ICM 23 /* commonly known as CTR mode */">CRYPTO_AES_ICM</a></code></dt><dd></dd><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L175" title="CRYPTO_AES_XTS" data-pop="macro CRYPTO_AES_XTS&#10;sys/opencrypto/cryptodev.h:175&#10;#define CRYPTO_AES_XTS 22">CRYPTO_AES_XTS</a></code></dt><dd></dd><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L174" title="CRYPTO_CAMELLIA_CBC" data-pop="macro CRYPTO_CAMELLIA_CBC&#10;sys/opencrypto/cryptodev.h:174&#10;#define CRYPTO_CAMELLIA_CBC 21">CRYPTO_CAMELLIA_CBC</a></code></dt><dd></dd><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L186" title="CRYPTO_CHACHA20" data-pop="macro CRYPTO_CHACHA20&#10;sys/opencrypto/cryptodev.h:186&#10;#define CRYPTO_CHACHA20 31 /* Chacha20 stream cipher */">CRYPTO_CHACHA20</a></code></dt><dd></dd><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L169" title="CRYPTO_NULL_CBC" data-pop="macro CRYPTO_NULL_CBC&#10;sys/opencrypto/cryptodev.h:169&#10;#define CRYPTO_NULL_CBC 16">CRYPTO_NULL_CBC</a></code></dt><dd></dd></dl><p>The following authenticated encryption with additional data (AEAD) algorithms are supported:</p><dl><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L195" title="CRYPTO_AES_CCM_16" data-pop="macro CRYPTO_AES_CCM_16&#10;sys/opencrypto/cryptodev.h:195&#10;#define CRYPTO_AES_CCM_16 40 /* cipher side */">CRYPTO_AES_CCM_16</a></code></dt><dd></dd><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L178" title="CRYPTO_AES_NIST_GCM_16" data-pop="macro CRYPTO_AES_NIST_GCM_16&#10;sys/opencrypto/cryptodev.h:178&#10;#define CRYPTO_AES_NIST_GCM_16 25 /* 16 byte ICV */">CRYPTO_AES_NIST_GCM_16</a></code></dt><dd></dd><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L196" title="CRYPTO_CHACHA20_POLY1305" data-pop="macro CRYPTO_CHACHA20_POLY1305&#10;sys/opencrypto/cryptodev.h:196&#10;#define CRYPTO_CHACHA20_POLY1305 41 /* combined AEAD cipher per RFC 8439 */">CRYPTO_CHACHA20_POLY1305</a></code></dt><dd></dd></dl><p>The following compression algorithms are supported:</p><dl><dt><code><a class="ref sym-ref" href="../file/sys/opencrypto/cryptodev.h.html#L170" title="CRYPTO_DEFLATE_COMP" data-pop="macro CRYPTO_DEFLATE_COMP&#10;sys/opencrypto/cryptodev.h:170&#10;#define CRYPTO_DEFLATE_COMP 17 /* Deflate compression algorithm */">CRYPTO_DEFLATE_COMP</a></code></dt><dd></dd></dl><h2 id="files">FILES</h2><dl><dt><code><a class="ref file-ref" href="../file/sys/opencrypto/crypto.c.html">sys/opencrypto/crypto.c</a></code></dt><dd><p>most of the framework code</p></dd></dl><h2 id="see-also">SEE ALSO</h2><p><span class="man-xref">crypto(4)</span> <span class="man-xref">ipsec(4)</span> <span class="man-xref">crypto(7)</span> <a class="man-xref" href="crypto_driver.html">crypto_driver(9)</a> <a class="man-xref" href="crypto_request.html">crypto_request(9)</a> <a class="man-xref" href="crypto_session.html">crypto_session(9)</a> <a class="man-xref" href="sleep.html">sleep(9)</a></p><h2 id="history">HISTORY</h2><p>The cryptographic framework first appeared in 2.7 and was written by Angelos D. Keromytis Aq Mt angelos@openbsd.org .</p><h2 id="bugs">BUGS</h2><p>The framework needs a mechanism for determining which driver is best for a specific set of algorithms associated with a session. Some type of benchmarking is in order here.</p>
+</article>
+
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

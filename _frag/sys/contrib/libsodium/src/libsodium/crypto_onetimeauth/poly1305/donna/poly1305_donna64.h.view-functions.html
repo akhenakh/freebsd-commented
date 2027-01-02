@@ -1,0 +1,98 @@
+
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-35">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">poly1305_init</h3>
+          <div class="function-sig"><code>static void poly1305_init(<a class="ref sym-ref" href="poly1305_donna64.h.html#L25" title="poly1305_state_internal_t" data-pop="struct poly1305_state_internal_t&#10;sys/contrib/libsodium/src/libsodium/crypto_onetimeauth/poly1305/donna/poly1305_donna64.h:25&#10;struct poly1305_state_internal_t { ... }&#10;Layout: sizeof 96 B, align 8, 6 fields">poly1305_state_internal_t</a> *st, const unsigned char key[32])</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L35">line 35</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Initialise the state from a 32 byte one-time key. The first 16 bytes become the multiplier r, the last 16 bytes are stored verbatim as pad for <a class="ref sym-ref" href="poly1305_donna64.h.html#fn-136" title="poly1305_finish" data-pop="function poly1305_finish&#10;sys/contrib/libsodium/src/libsodium/crypto_onetimeauth/poly1305/donna/poly1305_donna64.h:136&#10;static POLY1305_NOINLINE void poly1305_finish(poly1305_state_internal_t *st, unsigned char mac[16])&#10;Attributes: noinline))#else#define POLY1305_NOINLINE#endif#define poly1305_block_size 16/* 17 + sizeof(unsigned long long) + 8*sizeof(unsigned long long) */typedef struct poly1305_state_internal_t{unsigned long long r[3];unsigned long long h[3];unsigned long long pad[2];unsigned long long leftover;unsigned char buffer[poly1305_block_size];unsigned char final;}poly1305_state_internal_t;static void poly1305_init(poly1305_state_internal_t*st,const unsigned char key[32]){unsigned long long t0,t1;/* r &amp;= 0xffffffc0ffffffc0ffffffc0fffffff */t0=LOAD64_LE(&amp;key[0]);t1=LOAD64_LE(&amp;key[8]);/* wiped after finalization */st-&gt;r[0]=(t0)&amp;0xffc0fffffff;st-&gt;r[1]=((t0&gt;&gt;44)|(t1&lt;&lt;20))&amp;0xfffffc0ffff;st-&gt;r[2]=((t1&gt;&gt;24))&amp;0x00ffffffc0f;/* h = 0 */st-&gt;h[0]=0;st-&gt;h[1]=0;st-&gt;h[2]=0;/* save pad for later */st-&gt;pad[0]=LOAD64_LE(&amp;key[16]);st-&gt;pad[1]=LOAD64_LE(&amp;key[24]);st-&gt;leftover=0;st-&gt;final=0;}static void poly1305_blocks(poly1305_state_internal_t*st,const unsigned char*m,unsigned long long bytes){const unsigned long long hibit=(st-&gt;final)?0ULL:(1ULL&lt;&lt;40);/* 1 &lt;&lt; 128 */unsigned long long r0,r1,r2;unsigned long long s1,s2;unsigned long long h0,h1,h2;unsigned long long c;uint128_t d0,d1,d2,d;r0=st-&gt;r[0];r1=st-&gt;r[1];r2=st-&gt;r[2];h0=st-&gt;h[0];h1=st-&gt;h[1];h2=st-&gt;h[2];s1=r1*(5&lt;&lt;2);s2=r2*(5&lt;&lt;2);while(bytes&gt;=poly1305_block_size){unsigned long long t0,t1;/* h += m[i] */t0=LOAD64_LE(&amp;m[0]);t1=LOAD64_LE(&amp;m[8]);h0+=((t0)&amp;0xfffffffffff);h1+=(((t0&gt;&gt;44)|(t1&lt;&lt;20))&amp;0xfffffffffff);h2+=(((t1&gt;&gt;24))&amp;0x3ffffffffff)|hibit;/* h *= r */MUL(d0,h0,r0);MUL(d,h1,s2);ADD(d0,d);MUL(d,h2,s1);ADD(d0,d);MUL(d1,h0,r1);MUL(d,h1,r0);ADD(d1,d);MUL(d,h2,s2);ADD(d1,d);MUL(d2,h0,r2);MUL(d,h1,r1);ADD(d2,d);MUL(d,h2,r0);ADD(d2,d);/* (partial) h %= p */c=SHR(d0,44);h0=LO(d0)&amp;0xfffffffffff;ADDLO(d1,c);c=SHR(d1,44);h1=LO(d1)&amp;0xfffffffffff;ADDLO(d2,c);c=SHR(d2,42);h2=LO(d2)&amp;0x3ffffffffff;h0+=c*5;c=(h0&gt;&gt;44);h0=h0&amp;0xfffffffffff;h1+=c;m+=poly1305_block_size;bytes-=poly1305_block_size;}st-&gt;h[0]=h0;st-&gt;h[1]=h1;st-&gt;h[2]=h2;}static POLY1305_NOINLINE">poly1305_finish</a>(), and the accumulator h is cleared. The caller owns st and must have zeroed or otherwise initialised nothing: this function overwrites r, h, pad, leftover and final completely, so it is safe to call on a stack object. <a class="ref sym-ref" href="../../../include/sodium/private/common.h.html#L46" title="LOAD64_LE" data-pop="macro LOAD64_LE&#10;sys/contrib/libsodium/src/libsodium/include/sodium/private/common.h:46&#10;#define LOAD64_LE(SRC) load64_le(SRC)">LOAD64_LE</a>() makes the key interpretation endian independent, which is what keeps the tag reproducible across architectures.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../include/sodium/private/common.h.html#fn-48" data-pop="static inline uint64_t load64_le(const uint8_t src[8])">load64_le</a> <code>sys/contrib/libsodium/src/libsodium/include/sodium/private/common.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-62">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">poly1305_blocks</h3>
+          <div class="function-sig"><code>static void poly1305_blocks(<a class="ref sym-ref" href="poly1305_donna64.h.html#L25" title="poly1305_state_internal_t" data-pop="struct poly1305_state_internal_t&#10;sys/contrib/libsodium/src/libsodium/crypto_onetimeauth/poly1305/donna/poly1305_donna64.h:25&#10;struct poly1305_state_internal_t { ... }&#10;Layout: sizeof 96 B, align 8, 6 fields">poly1305_state_internal_t</a> *st, const unsigned char *m, unsigned long long bytes)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L62">line 62</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Absorb whole 16 byte blocks of the message into the accumulator. bytes must be a multiple of <a class="ref sym-ref" href="poly1305_donna64.h.html#L22" title="poly1305_block_size" data-pop="macro poly1305_block_size&#10;sys/contrib/libsodium/src/libsodium/crypto_onetimeauth/poly1305/donna/poly1305_donna64.h:22&#10;#define poly1305_block_size 16">poly1305_block_size</a> for the bulk path; any remainder is left for <a class="ref sym-ref" href="poly1305_donna64.h.html#fn-136" title="poly1305_finish" data-pop="function poly1305_finish&#10;sys/contrib/libsodium/src/libsodium/crypto_onetimeauth/poly1305/donna/poly1305_donna64.h:136&#10;static POLY1305_NOINLINE void poly1305_finish(poly1305_state_internal_t *st, unsigned char mac[16])&#10;Attributes: noinline))#else#define POLY1305_NOINLINE#endif#define poly1305_block_size 16/* 17 + sizeof(unsigned long long) + 8*sizeof(unsigned long long) */typedef struct poly1305_state_internal_t{unsigned long long r[3];unsigned long long h[3];unsigned long long pad[2];unsigned long long leftover;unsigned char buffer[poly1305_block_size];unsigned char final;}poly1305_state_internal_t;static void poly1305_init(poly1305_state_internal_t*st,const unsigned char key[32]){unsigned long long t0,t1;/* r &amp;= 0xffffffc0ffffffc0ffffffc0fffffff */t0=LOAD64_LE(&amp;key[0]);t1=LOAD64_LE(&amp;key[8]);/* wiped after finalization */st-&gt;r[0]=(t0)&amp;0xffc0fffffff;st-&gt;r[1]=((t0&gt;&gt;44)|(t1&lt;&lt;20))&amp;0xfffffc0ffff;st-&gt;r[2]=((t1&gt;&gt;24))&amp;0x00ffffffc0f;/* h = 0 */st-&gt;h[0]=0;st-&gt;h[1]=0;st-&gt;h[2]=0;/* save pad for later */st-&gt;pad[0]=LOAD64_LE(&amp;key[16]);st-&gt;pad[1]=LOAD64_LE(&amp;key[24]);st-&gt;leftover=0;st-&gt;final=0;}static void poly1305_blocks(poly1305_state_internal_t*st,const unsigned char*m,unsigned long long bytes){const unsigned long long hibit=(st-&gt;final)?0ULL:(1ULL&lt;&lt;40);/* 1 &lt;&lt; 128 */unsigned long long r0,r1,r2;unsigned long long s1,s2;unsigned long long h0,h1,h2;unsigned long long c;uint128_t d0,d1,d2,d;r0=st-&gt;r[0];r1=st-&gt;r[1];r2=st-&gt;r[2];h0=st-&gt;h[0];h1=st-&gt;h[1];h2=st-&gt;h[2];s1=r1*(5&lt;&lt;2);s2=r2*(5&lt;&lt;2);while(bytes&gt;=poly1305_block_size){unsigned long long t0,t1;/* h += m[i] */t0=LOAD64_LE(&amp;m[0]);t1=LOAD64_LE(&amp;m[8]);h0+=((t0)&amp;0xfffffffffff);h1+=(((t0&gt;&gt;44)|(t1&lt;&lt;20))&amp;0xfffffffffff);h2+=(((t1&gt;&gt;24))&amp;0x3ffffffffff)|hibit;/* h *= r */MUL(d0,h0,r0);MUL(d,h1,s2);ADD(d0,d);MUL(d,h2,s1);ADD(d0,d);MUL(d1,h0,r1);MUL(d,h1,r0);ADD(d1,d);MUL(d,h2,s2);ADD(d1,d);MUL(d2,h0,r2);MUL(d,h1,r1);ADD(d2,d);MUL(d,h2,r0);ADD(d2,d);/* (partial) h %= p */c=SHR(d0,44);h0=LO(d0)&amp;0xfffffffffff;ADDLO(d1,c);c=SHR(d1,44);h1=LO(d1)&amp;0xfffffffffff;ADDLO(d2,c);c=SHR(d2,42);h2=LO(d2)&amp;0x3ffffffffff;h0+=c*5;c=(h0&gt;&gt;44);h0=h0&amp;0xfffffffffff;h1+=c;m+=poly1305_block_size;bytes-=poly1305_block_size;}st-&gt;h[0]=h0;st-&gt;h[1]=h1;st-&gt;h[2]=h2;}static POLY1305_NOINLINE">poly1305_finish</a>(), which buffers it in st-&gt;buffer and processes it with st-&gt;final set. The function works entirely on local copies of r and h and writes them back only at the end, so the secret limbs are not repeatedly touched in memory. The call graph shows <a class="ref sym-ref" href="poly1305_donna64.h.html#fn-136" title="poly1305_finish" data-pop="function poly1305_finish&#10;sys/contrib/libsodium/src/libsodium/crypto_onetimeauth/poly1305/donna/poly1305_donna64.h:136&#10;static POLY1305_NOINLINE void poly1305_finish(poly1305_state_internal_t *st, unsigned char mac[16])&#10;Attributes: noinline))#else#define POLY1305_NOINLINE#endif#define poly1305_block_size 16/* 17 + sizeof(unsigned long long) + 8*sizeof(unsigned long long) */typedef struct poly1305_state_internal_t{unsigned long long r[3];unsigned long long h[3];unsigned long long pad[2];unsigned long long leftover;unsigned char buffer[poly1305_block_size];unsigned char final;}poly1305_state_internal_t;static void poly1305_init(poly1305_state_internal_t*st,const unsigned char key[32]){unsigned long long t0,t1;/* r &amp;= 0xffffffc0ffffffc0ffffffc0fffffff */t0=LOAD64_LE(&amp;key[0]);t1=LOAD64_LE(&amp;key[8]);/* wiped after finalization */st-&gt;r[0]=(t0)&amp;0xffc0fffffff;st-&gt;r[1]=((t0&gt;&gt;44)|(t1&lt;&lt;20))&amp;0xfffffc0ffff;st-&gt;r[2]=((t1&gt;&gt;24))&amp;0x00ffffffc0f;/* h = 0 */st-&gt;h[0]=0;st-&gt;h[1]=0;st-&gt;h[2]=0;/* save pad for later */st-&gt;pad[0]=LOAD64_LE(&amp;key[16]);st-&gt;pad[1]=LOAD64_LE(&amp;key[24]);st-&gt;leftover=0;st-&gt;final=0;}static void poly1305_blocks(poly1305_state_internal_t*st,const unsigned char*m,unsigned long long bytes){const unsigned long long hibit=(st-&gt;final)?0ULL:(1ULL&lt;&lt;40);/* 1 &lt;&lt; 128 */unsigned long long r0,r1,r2;unsigned long long s1,s2;unsigned long long h0,h1,h2;unsigned long long c;uint128_t d0,d1,d2,d;r0=st-&gt;r[0];r1=st-&gt;r[1];r2=st-&gt;r[2];h0=st-&gt;h[0];h1=st-&gt;h[1];h2=st-&gt;h[2];s1=r1*(5&lt;&lt;2);s2=r2*(5&lt;&lt;2);while(bytes&gt;=poly1305_block_size){unsigned long long t0,t1;/* h += m[i] */t0=LOAD64_LE(&amp;m[0]);t1=LOAD64_LE(&amp;m[8]);h0+=((t0)&amp;0xfffffffffff);h1+=(((t0&gt;&gt;44)|(t1&lt;&lt;20))&amp;0xfffffffffff);h2+=(((t1&gt;&gt;24))&amp;0x3ffffffffff)|hibit;/* h *= r */MUL(d0,h0,r0);MUL(d,h1,s2);ADD(d0,d);MUL(d,h2,s1);ADD(d0,d);MUL(d1,h0,r1);MUL(d,h1,r0);ADD(d1,d);MUL(d,h2,s2);ADD(d1,d);MUL(d2,h0,r2);MUL(d,h1,r1);ADD(d2,d);MUL(d,h2,r0);ADD(d2,d);/* (partial) h %= p */c=SHR(d0,44);h0=LO(d0)&amp;0xfffffffffff;ADDLO(d1,c);c=SHR(d1,44);h1=LO(d1)&amp;0xfffffffffff;ADDLO(d2,c);c=SHR(d2,42);h2=LO(d2)&amp;0x3ffffffffff;h0+=c*5;c=(h0&gt;&gt;44);h0=h0&amp;0xfffffffffff;h1+=c;m+=poly1305_block_size;bytes-=poly1305_block_size;}st-&gt;h[0]=h0;st-&gt;h[1]=h1;st-&gt;h[2]=h2;}static POLY1305_NOINLINE">poly1305_finish</a>() as the in-file caller for the padded tail; the update entry point of the surrounding implementation drives it for the body of the message.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="poly1305_donna64.h.html#fn-136" data-pop="static POLY1305_NOINLINE void poly1305_finish(poly1305_state_internal_t *st, unsigned char mac[16])">poly1305_finish</a> <code>sys/contrib/libsodium/src/libsodium/crypto_onetimeauth/poly1305/donna/poly1305_donna64.h</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../include/sodium/private/common.h.html#fn-48" data-pop="static inline uint64_t load64_le(const uint8_t src[8])">load64_le</a> <code>sys/contrib/libsodium/src/libsodium/include/sodium/private/common.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-136">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">poly1305_finish</h3>
+          <div class="function-sig"><code>static POLY1305_NOINLINE void poly1305_finish(<a class="ref sym-ref" href="poly1305_donna64.h.html#L25" title="poly1305_state_internal_t" data-pop="struct poly1305_state_internal_t&#10;sys/contrib/libsodium/src/libsodium/crypto_onetimeauth/poly1305/donna/poly1305_donna64.h:25&#10;struct poly1305_state_internal_t { ... }&#10;Layout: sizeof 96 B, align 8, 6 fields">poly1305_state_internal_t</a> *st, unsigned char <a class="ref sym-ref" href="../../../../../../../sys/mac.h.html#L73" title="mac" data-pop="struct mac&#10;sys/sys/mac.h:73&#10;struct mac { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">mac</a>[16])</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          <span class="pill attr-pill" title="Clang attribute">noinline))#else#define POLY1305_NOINLINE#endif#define poly1305_block_size 16/* 17 &#43; sizeof(unsigned long long) &#43; 8*sizeof(unsigned long long) */typedef struct poly1305_state_internal_t{unsigned long long r[3];unsigned long long h[3];unsigned long long pad[2];unsigned long long leftover;unsigned char buffer[poly1305_block_size];unsigned char final;}poly1305_state_internal_t;static void poly1305_init(poly1305_state_internal_t*st,const unsigned char key[32]){unsigned long long t0,t1;/* r &amp;= 0xffffffc0ffffffc0ffffffc0fffffff */t0=LOAD64_LE(&amp;key[0]);t1=LOAD64_LE(&amp;key[8]);/* wiped after finalization */st-&gt;r[0]=(t0)&amp;0xffc0fffffff;st-&gt;r[1]=((t0&gt;&gt;44)|(t1&lt;&lt;20))&amp;0xfffffc0ffff;st-&gt;r[2]=((t1&gt;&gt;24))&amp;0x00ffffffc0f;/* h = 0 */st-&gt;h[0]=0;st-&gt;h[1]=0;st-&gt;h[2]=0;/* save pad for later */st-&gt;pad[0]=LOAD64_LE(&amp;key[16]);st-&gt;pad[1]=LOAD64_LE(&amp;key[24]);st-&gt;leftover=0;st-&gt;final=0;}static void poly1305_blocks(poly1305_state_internal_t*st,const unsigned char*m,unsigned long long bytes){const unsigned long long hibit=(st-&gt;final)?0ULL:(1ULL&lt;&lt;40);/* 1 &lt;&lt; 128 */unsigned long long r0,r1,r2;unsigned long long s1,s2;unsigned long long h0,h1,h2;unsigned long long c;uint128_t d0,d1,d2,d;r0=st-&gt;r[0];r1=st-&gt;r[1];r2=st-&gt;r[2];h0=st-&gt;h[0];h1=st-&gt;h[1];h2=st-&gt;h[2];s1=r1*(5&lt;&lt;2);s2=r2*(5&lt;&lt;2);while(bytes&gt;=poly1305_block_size){unsigned long long t0,t1;/* h &#43;= m[i] */t0=LOAD64_LE(&amp;m[0]);t1=LOAD64_LE(&amp;m[8]);h0&#43;=((t0)&amp;0xfffffffffff);h1&#43;=(((t0&gt;&gt;44)|(t1&lt;&lt;20))&amp;0xfffffffffff);h2&#43;=(((t1&gt;&gt;24))&amp;0x3ffffffffff)|hibit;/* h *= r */MUL(d0,h0,r0);MUL(d,h1,s2);ADD(d0,d);MUL(d,h2,s1);ADD(d0,d);MUL(d1,h0,r1);MUL(d,h1,r0);ADD(d1,d);MUL(d,h2,s2);ADD(d1,d);MUL(d2,h0,r2);MUL(d,h1,r1);ADD(d2,d);MUL(d,h2,r0);ADD(d2,d);/* (partial) h %= p */c=SHR(d0,44);h0=LO(d0)&amp;0xfffffffffff;ADDLO(d1,c);c=SHR(d1,44);h1=LO(d1)&amp;0xfffffffffff;ADDLO(d2,c);c=SHR(d2,42);h2=LO(d2)&amp;0x3ffffffffff;h0&#43;=c*5;c=(h0&gt;&gt;44);h0=h0&amp;0xfffffffffff;h1&#43;=c;m&#43;=poly1305_block_size;bytes-=poly1305_block_size;}st-&gt;h[0]=h0;st-&gt;h[1]=h1;st-&gt;h[2]=h2;}static POLY1305_NOINLINE</span>
+          <a class="pill pill-link" href="#L136">line 136</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Finalize the MAC: process the buffered tail, fully carry the accumulator, conditionally subtract p, add pad, and emit the 16 byte tag. The noinline attribute (<a class="ref sym-ref" href="poly1305_donna64.h.html#L15" title="POLY1305_NOINLINE" data-pop="macro POLY1305_NOINLINE&#10;sys/contrib/libsodium/src/libsodium/crypto_onetimeauth/poly1305/donna/poly1305_donna64.h:15&#10;# define POLY1305_NOINLINE __declspec(noinline)">POLY1305_NOINLINE</a>) keeps the secret state out of the caller's frame so that the <a class="ref sym-ref" href="../../../sodium/utils.c.html#fn-103" title="sodium_memzero" data-pop="function sodium_memzero&#10;sys/contrib/libsodium/src/libsodium/sodium/utils.c:103&#10;void sodium_memzero(void *const pnt, const size_t len)&#10;Attributes: default">sodium_memzero</a>() at the end actually removes r and pad from memory. After this call st is all zeros and must not be used again without re-initialisation.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="poly1305_donna64.h.html#fn-62" data-pop="static void poly1305_blocks(poly1305_state_internal_t *st, const unsigned char *m, unsigned long long bytes)">poly1305_blocks</a> <code>sys/contrib/libsodium/src/libsodium/crypto_onetimeauth/poly1305/donna/poly1305_donna64.h</code></li><li><a href="../../../sodium/utils.c.html#fn-103" data-pop="void sodium_memzero(void *const pnt, const size_t len)">sodium_memzero</a> <code>sys/contrib/libsodium/src/libsodium/sodium/utils.c</code></li><li><a href="../../../../../../../crypto/libsodium/utils.c.html#fn-26" data-pop="void sodium_memzero(void *b, size_t n)">sodium_memzero</a> <code>sys/crypto/libsodium/utils.c</code></li><li><a href="../../../include/sodium/private/common.h.html#fn-69" data-pop="static inline void store64_le(uint8_t dst[8], uint64_t w)">store64_le</a> <code>sys/contrib/libsodium/src/libsodium/include/sodium/private/common.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  

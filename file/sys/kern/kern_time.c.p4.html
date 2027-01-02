@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sys/kern/kern_time.c · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../../../assets/chroma.css">
+<link rel="stylesheet" href="../../../assets/chroma-light.css">
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body data-root="../../../" data-search-src="../../../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../../../index.html">Home</a>
+      <a class="" href="../../../boot.html">Boot Guide</a>
+      <a class="" href="../../../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="active" href="../../../files.html">Source Files</a>
+      <a class="" href="../../../manpages.html">Man Pages</a>
+      <a class="" href="../../../handbook.html">Developer Handbook</a>
+      <a class="" href="../../../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../../files.html">Source Files</a><span class="sep">/</span><a href="../../../file/sys/">sys</a><span class="sep">/</span><a href="../../../file/sys/kern/">kern</a><span class="sep">/</span><span>kern_time.c</span>
+</nav>
+
+<header class="file-head">
+  <div>
+    <h1 class="file-title">kern_time.c</h1>
+    <div class="file-path"><code>sys/kern/kern_time.c</code></div>
+    
+  </div>
+  <div class="file-stats">
+    
+    <span class="pill">C</span>
+    <span class="pill">1,880 lines</span>
+    <span class="pill">43.9 KiB</span>
+    
+    <label class="arch-select file-arch-select" title="Kernel architecture used to compute inactive #if branches in this source viewer">
+      <span class="arch-select-label">inactive #if</span>
+      <select id="arch-select" aria-label="Preprocessor architecture for inactive #if branches">
+        <option value="amd64">amd64</option>
+        <option value="arm64">arm64</option>
+        <option value="riscv">riscv</option>
+      </select>
+    </label>
+    
+  </div>
+</header>
+
+
+
+
+
+
+<div class="tabs" role="tablist" aria-label="File views">
+  
+  <button class="tab" type="button" data-tab="functions" role="tab" aria-selected="false">Functions <span class="tab-count">4</span></button>
+  <button class="tab" type="button" data-tab="types" role="tab" aria-selected="false">Struct layouts <span class="tab-count">0</span></button>
+  <button class="tab" type="button" data-tab="clang" role="tab" aria-selected="false">Clang facts</button>
+  <button class="tab active" type="button" data-tab="source" role="tab" aria-selected="true">Source</button>
+  
+</div>
+
+
+
+
+
+
+<div class="code-panel" id="view-types" data-view="types" role="tabpanel" hidden>
+  <div class="annotation-note">
+    <span><strong>Clang memory layouts</strong> — <code>sizeof</code>, alignment and top-level field offsets from <code>clang -fdump-record-layouts-complete</code> with the kernel config. The bar shows byte spans across the record; bitfields are listed in the table.</span>
+  </div>
+  <div class="struct-list">
+    <div class="empty-state">No struct or union definitions start in this line range. Use the pager to visit other pages.</div>
+    
+  </div>
+</div>
+
+
+
+<div class="code-panel" id="view-clang" data-view="clang" role="tabpanel" hidden>
+  <div class="annotation-note">
+    <span><strong>Clang facts</strong> — compiler-derived facts from libclang for <code>amd64 · GENERIC</code>: active generated config options, resolved direct includes and reverse includers, evaluated enum/file constants, <code>_Static_assert</code> results, attributes/contracts, prototype ↔ implementation links, and canonical typedef types. Field offsets, constants and attributes also enrich source links and popovers. <span id="inactive-lines-note"><strong id="inactive-line-count">78</strong> lines in inactive <code>#if</code> branches are dimmed in the Source and Side-by-side views for the selected architecture <code id="inactive-arch-label">amd64</code>.</span></span>
+  </div>
+  <div class="clang-facts">
+    
+    <section class="clang-section">
+      <h4>Active generated config options</h4>
+      <div class="clang-options">
+        
+        <div class="clang-option"><code>opt_ktrace.h</code> <span class="pill">KTRACE 1</span></div>
+        
+      </div>
+    </section>
+    
+    
+    
+    
+    
+    
+    
+    
+  </div>
+</div>
+
+
+
+<div class="code-panel" id="view-functions" data-view="functions" role="tabpanel" hidden>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">4 of 65 functions on lines 1,801–1,880</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="kern_time.c.p3.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="kern_time.c.html?view=functions">1</a><a class="pager-num" href="kern_time.c.p2.html?view=functions">2</a><a class="pager-num" href="kern_time.c.p3.html?view=functions">3</a><span class="pager-num current" aria-current="page">4</span>
+    
+  </div>
+</nav>
+
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-1824">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">itimers_alloc</h3>
+          <div class="function-sig"><code>static void itimers_alloc(struct <a class="ref sym-ref" href="../sys/proc.h.html#L657" title="proc" data-pop="struct proc&#10;sys/sys/proc.h:657&#10;struct proc { ... }">proc</a> *p)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1824">line 1824</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="kern_time.c.html#L99"><code>sys/kern/kern_time.c:99</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="kern_time.c.p3.html#fn-1275" data-pop="int kern_ktimer_create(struct thread *td, clockid_t clock_id, struct sigevent *evp, int *timerid, int preset_id)">kern_ktimer_create</a> <code>sys/kern/kern_time.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="kern_malloc.c.p2.html#fn-958" data-pop="void free(void *addr, struct malloc_type *mtp)">free</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="kern_malloc.c.p2.html#fn-643" data-pop="void * (malloc)(size_t size, struct malloc_type *mtp, int flags)">malloc</a> <code>sys/kern/kern_malloc.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1842">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">itimers_event_exit_exec</h3>
+          <div class="function-sig"><code>static void itimers_event_exit_exec(int start_idx, struct <a class="ref sym-ref" href="../sys/proc.h.html#L657" title="proc" data-pop="struct proc&#10;sys/sys/proc.h:657&#10;struct proc { ... }">proc</a> *p)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L1842">line 1842</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Clean up timers when some process events are being triggered.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="kern_time.c.p4.html#fn-1867" data-pop="void itimers_exec(struct proc *p)">itimers_exec</a> <code>sys/kern/kern_time.c</code></li><li><a href="kern_time.c.p4.html#fn-1877" data-pop="void itimers_exit(struct proc *p)">itimers_exit</a> <code>sys/kern/kern_time.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../i386/include/pcpu_aux.h.html#fn-48" data-pop="thread * __curthread(void)">__curthread</a> <code>sys/i386/include/pcpu_aux.h</code></li><li><a href="kern_mutex.c.html#fn-515" data-pop="void __mtx_lock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_lock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="kern_mutex.c.html#fn-1041" data-pop="void __mtx_unlock_sleep(volatile uintptr_t *c, uintptr_t v) #endif">__mtx_unlock_sleep</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="subr_atomic64.c.html#fn-118" data-pop="int atomic_fcmpset_64(volatile uint64_t *p, uint64_t *old, uint64_t new)">atomic_fcmpset_64</a> <code>sys/kern/subr_atomic64.c</code></li><li><a href="kern_malloc.c.p2.html#fn-958" data-pop="void free(void *addr, struct malloc_type *mtp)">free</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="kern_time.c.p3.html#fn-1413" data-pop="int kern_ktimer_delete(struct thread *td, int timerid)">kern_ktimer_delete</a> <code>sys/kern/kern_time.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1867">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">itimers_exec</h3>
+          <div class="function-sig"><code>void itimers_exec(struct <a class="ref sym-ref" href="../sys/proc.h.html#L657" title="proc" data-pop="struct proc&#10;sys/sys/proc.h:657&#10;struct proc { ... }">proc</a> *p)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L1867">line 1867</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../sys/timers.h.html#L84"><code>sys/sys/timers.h:84</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="kern_exec.c.p3.html#fn-1256" data-pop="int exec_new_vmspace(struct image_params *imgp, struct sysentvec *sv)">exec_new_vmspace</a> <code>sys/kern/kern_exec.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="kern_time.c.p4.html#fn-1842" data-pop="static void itimers_event_exit_exec(int start_idx, struct proc *p)">itimers_event_exit_exec</a> <code>sys/kern/kern_time.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-1877">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">itimers_exit</h3>
+          <div class="function-sig"><code>void itimers_exit(struct <a class="ref sym-ref" href="../sys/proc.h.html#L657" title="proc" data-pop="struct proc&#10;sys/sys/proc.h:657&#10;struct proc { ... }">proc</a> *p)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L1877">line 1877</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../sys/timers.h.html#L85"><code>sys/sys/timers.h:85</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="kern_exit.c.html#fn-269" data-pop="void exit1(struct thread *td, int rval, int signo)">exit1</a> <code>sys/kern/kern_exit.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="kern_time.c.p4.html#fn-1842" data-pop="static void itimers_event_exit_exec(int start_idx, struct proc *p)">itimers_event_exit_exec</a> <code>sys/kern/kern_time.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">4 of 65 functions on lines 1,801–1,880</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="kern_time.c.p3.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="kern_time.c.html?view=functions">1</a><a class="pager-num" href="kern_time.c.p2.html?view=functions">2</a><a class="pager-num" href="kern_time.c.p3.html?view=functions">3</a><span class="pager-num current" aria-current="page">4</span>
+    
+  </div>
+</nav>
+
+</div>
+
+
+
+<div class="code-panel" id="view-source" data-view="source" role="tabpanel">
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 1,801–1,880 of 1,880</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="kern_time.c.p3.html?view=source" rel="prev">← Prev</a>
+    <a class="pager-num" href="kern_time.c.html?view=source">1</a><a class="pager-num" href="kern_time.c.p2.html?view=source">2</a><a class="pager-num" href="kern_time.c.p3.html?view=source">3</a><span class="pager-num current" aria-current="page">4</span>
+    
+  </div>
+</nav>
+
+  <pre class="chroma code-block"><code><span class="sl" id="L1801"><a class="line-link" href="#L1801" aria-label="Link to line 1801" title="Link to line 1801">1801</a>		<span class="k">if</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="kern_sig.c.p4.html#fn-2263" data-pop="function sigev_findtd&#10;sys/kern/kern_sig.c:2263&#10;int sigev_findtd(struct proc *p, struct sigevent *sigev, struct thread **ttd)">sigev_findtd</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_time.c.p3.html#L1796" data-pop="variable p&#10;sys/kern/kern_time.c:1796&#10;struct proc *p = it-&gt;it_proc;" data-bind="v1796:15:p" data-bind-kind="use">p</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="kern_time.c.p3.html#L1794" data-pop="variable it&#10;sys/kern/kern_time.c:1794&#10;struct itimer *it" data-bind="v1794:28:it" data-bind-kind="use">it</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../sys/timers.h.html#L49" data-pop="field it_sigev (struct itimer)&#10;sys/sys/timers.h:49&#10;struct sigevent&#10;Offset: +0x0020 (32 B)" data-bind="field:sys/sys/timers.h:49:it_sigev" data-bind-kind="use">it_sigev</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="kern_time.c.p3.html#L1797" data-pop="variable td&#10;sys/kern/kern_time.c:1797&#10;struct thread *td;" data-bind="v1797:17:td" data-bind-kind="use">td</a><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span></span><span class="sl" id="L1802"><a class="line-link" href="#L1802" aria-label="Link to line 1802" title="Link to line 1802">1802</a>			<span class="nf"><a class="ref sym-ref" href="../sys/timers.h.html#L67" data-pop="macro ITIMER_LOCK&#10;sys/sys/timers.h:67&#10;#define ITIMER_LOCK(it) mtx_lock(&amp;(it)-&gt;it_mtx)">ITIMER_LOCK</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_time.c.p3.html#L1794" data-pop="variable it&#10;sys/kern/kern_time.c:1794&#10;struct itimer *it" data-bind="v1794:28:it" data-bind-kind="use">it</a><span class="p">);</span></span><span class="sl" id="L1803"><a class="line-link" href="#L1803" aria-label="Link to line 1803" title="Link to line 1803">1803</a>			<span class="nf"><a class="ref sym-ref" href="../sys/time.h.html#L418" data-pop="macro timespecclear&#10;sys/sys/time.h:418&#10;#define timespecclear(tvp) ((tvp)-&gt;tv_sec = (tvp)-&gt;tv_nsec = 0)">timespecclear</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="kern_time.c.p3.html#L1794" data-pop="variable it&#10;sys/kern/kern_time.c:1794&#10;struct itimer *it" data-bind="v1794:28:it" data-bind-kind="use">it</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../sys/timers.h.html#L50" data-pop="field it_time (struct itimer)&#10;sys/sys/timers.h:50&#10;struct itimerspec&#10;Offset: +0x0070 (112 B)" data-bind="field:sys/sys/timers.h:50:it_time" data-bind-kind="use">it_time</a><span class="p">.</span><a class="ref sym-ref" href="../sys/timespec.h.html#L58" data-pop="field it_value (struct itimerspec)&#10;sys/sys/timespec.h:58&#10;struct timespec&#10;Offset: +0x0010 (16 B)" data-bind="field:sys/sys/timespec.h:58:it_value" data-bind-kind="use">it_value</a><span class="p">);</span></span><span class="sl" id="L1804"><a class="line-link" href="#L1804" aria-label="Link to line 1804" title="Link to line 1804">1804</a>			<span class="nf"><a class="ref sym-ref" href="../sys/time.h.html#L418" data-pop="macro timespecclear&#10;sys/sys/time.h:418&#10;#define timespecclear(tvp) ((tvp)-&gt;tv_sec = (tvp)-&gt;tv_nsec = 0)">timespecclear</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="kern_time.c.p3.html#L1794" data-pop="variable it&#10;sys/kern/kern_time.c:1794&#10;struct itimer *it" data-bind="v1794:28:it" data-bind-kind="use">it</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../sys/timers.h.html#L50" data-pop="field it_time (struct itimer)&#10;sys/sys/timers.h:50&#10;struct itimerspec&#10;Offset: +0x0070 (112 B)" data-bind="field:sys/sys/timers.h:50:it_time" data-bind-kind="use">it_time</a><span class="p">.</span><a class="ref sym-ref" href="../sys/timespec.h.html#L57" data-pop="field it_interval (struct itimerspec)&#10;sys/sys/timespec.h:57&#10;struct timespec&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/sys/timespec.h:57:it_interval" data-bind-kind="use">it_interval</a><span class="p">);</span></span><span class="sl" id="L1805"><a class="line-link" href="#L1805" aria-label="Link to line 1805" title="Link to line 1805">1805</a>			<span class="nf"><a class="ref sym-ref" href="../sys/callout.h.html#L119" data-pop="macro callout_stop&#10;sys/sys/callout.h:119&#10;#define callout_stop(c) _callout_stop_safe(c, 0)">callout_stop</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="kern_time.c.p3.html#L1794" data-pop="variable it&#10;sys/kern/kern_time.c:1794&#10;struct itimer *it" data-bind="v1794:28:it" data-bind-kind="use">it</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../sys/timers.h.html#L58" data-pop="field it_callout (struct itimer)&#10;sys/sys/timers.h:58&#10;struct callout&#10;Offset: +0x0120 (288 B)" data-bind="field:sys/sys/timers.h:58:it_callout" data-bind-kind="use">it_callout</a><span class="p">);</span></span><span class="sl" id="L1806"><a class="line-link" href="#L1806" aria-label="Link to line 1806" title="Link to line 1806">1806</a>			<span class="nf"><a class="ref sym-ref" href="../sys/timers.h.html#L68" data-pop="macro ITIMER_UNLOCK&#10;sys/sys/timers.h:68&#10;#define ITIMER_UNLOCK(it) mtx_unlock(&amp;(it)-&gt;it_mtx)">ITIMER_UNLOCK</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_time.c.p3.html#L1794" data-pop="variable it&#10;sys/kern/kern_time.c:1794&#10;struct itimer *it" data-bind="v1794:28:it" data-bind-kind="use">it</a><span class="p">);</span></span><span class="sl" id="L1807"><a class="line-link" href="#L1807" aria-label="Link to line 1807" title="Link to line 1807">1807</a>			<span class="k">return</span><span class="p">;</span></span><span class="sl" id="L1808"><a class="line-link" href="#L1808" aria-label="Link to line 1808" title="Link to line 1808">1808</a>		<span class="p">}</span></span><span class="sl" id="L1809"><a class="line-link" href="#L1809" aria-label="Link to line 1809" title="Link to line 1809">1809</a>		<span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nf"><a class="ref sym-ref" href="../sys/signalvar.h.html#L242" data-pop="macro KSI_ONQ&#10;sys/sys/signalvar.h:242&#10;#define KSI_ONQ(ksi) ((ksi)-&gt;ksi_sigq != NULL)">KSI_ONQ</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="kern_time.c.p3.html#L1794" data-pop="variable it&#10;sys/kern/kern_time.c:1794&#10;struct itimer *it" data-bind="v1794:28:it" data-bind-kind="use">it</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../sys/timers.h.html#L57" data-pop="field it_ksi (struct itimer)&#10;sys/sys/timers.h:57&#10;ksiginfo_t&#10;Offset: +0x00b0 (176 B)&#10;Canonical: struct ksiginfo" data-bind="field:sys/sys/timers.h:57:it_ksi" data-bind-kind="use">it_ksi</a><span class="p">))</span> <span class="p">{</span></span><span class="sl" id="L1810"><a class="line-link" href="#L1810" aria-label="Link to line 1810" title="Link to line 1810">1810</a>			<a class="ref sym-ref" href="kern_time.c.p3.html#L1794" data-pop="variable it&#10;sys/kern/kern_time.c:1794&#10;struct itimer *it" data-bind="v1794:28:it" data-bind-kind="use">it</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../sys/timers.h.html#L57" data-pop="field it_ksi (struct itimer)&#10;sys/sys/timers.h:57&#10;ksiginfo_t&#10;Offset: +0x00b0 (176 B)&#10;Canonical: struct ksiginfo" data-bind="field:sys/sys/timers.h:57:it_ksi" data-bind-kind="use">it_ksi</a><span class="p">.</span>ksi_errno <span class="o">=</span> <span class="mi">0</span><span class="p">;</span></span><span class="sl" id="L1811"><a class="line-link" href="#L1811" aria-label="Link to line 1811" title="Link to line 1811">1811</a>			<span class="nf"><a class="ref sym-ref" href="../sys/signalvar.h.html#fn-318" data-pop="function ksiginfo_set_sigev&#10;sys/sys/signalvar.h:318&#10;static __inline void ksiginfo_set_sigev(ksiginfo_t *dst, struct sigevent *sigev)">ksiginfo_set_sigev</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="kern_time.c.p3.html#L1794" data-pop="variable it&#10;sys/kern/kern_time.c:1794&#10;struct itimer *it" data-bind="v1794:28:it" data-bind-kind="use">it</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../sys/timers.h.html#L57" data-pop="field it_ksi (struct itimer)&#10;sys/sys/timers.h:57&#10;ksiginfo_t&#10;Offset: +0x00b0 (176 B)&#10;Canonical: struct ksiginfo" data-bind="field:sys/sys/timers.h:57:it_ksi" data-bind-kind="use">it_ksi</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="kern_time.c.p3.html#L1794" data-pop="variable it&#10;sys/kern/kern_time.c:1794&#10;struct itimer *it" data-bind="v1794:28:it" data-bind-kind="use">it</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../sys/timers.h.html#L49" data-pop="field it_sigev (struct itimer)&#10;sys/sys/timers.h:49&#10;struct sigevent&#10;Offset: +0x0020 (32 B)" data-bind="field:sys/sys/timers.h:49:it_sigev" data-bind-kind="use">it_sigev</a><span class="p">);</span></span><span class="sl" id="L1812"><a class="line-link" href="#L1812" aria-label="Link to line 1812" title="Link to line 1812">1812</a>			<span class="nf"><a class="ref sym-ref" href="kern_sig.c.p4.html#fn-2309" data-pop="function tdsendsignal&#10;sys/kern/kern_sig.c:2309&#10;int tdsendsignal(struct proc *p, struct thread *td, int sig, ksiginfo_t *ksi)">tdsendsignal</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_time.c.p3.html#L1796" data-pop="variable p&#10;sys/kern/kern_time.c:1796&#10;struct proc *p = it-&gt;it_proc;" data-bind="v1796:15:p" data-bind-kind="use">p</a><span class="p">,</span> <a class="ref sym-ref" href="kern_time.c.p3.html#L1797" data-pop="variable td&#10;sys/kern/kern_time.c:1797&#10;struct thread *td;" data-bind="v1797:17:td" data-bind-kind="use">td</a><span class="p">,</span> <a class="ref sym-ref" href="kern_time.c.p3.html#L1794" data-pop="variable it&#10;sys/kern/kern_time.c:1794&#10;struct itimer *it" data-bind="v1794:28:it" data-bind-kind="use">it</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../sys/timers.h.html#L57" data-pop="field it_ksi (struct itimer)&#10;sys/sys/timers.h:57&#10;ksiginfo_t&#10;Offset: +0x00b0 (176 B)&#10;Canonical: struct ksiginfo" data-bind="field:sys/sys/timers.h:57:it_ksi" data-bind-kind="use">it_ksi</a><span class="p">.</span>ksi_signo<span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="kern_time.c.p3.html#L1794" data-pop="variable it&#10;sys/kern/kern_time.c:1794&#10;struct itimer *it" data-bind="v1794:28:it" data-bind-kind="use">it</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../sys/timers.h.html#L57" data-pop="field it_ksi (struct itimer)&#10;sys/sys/timers.h:57&#10;ksiginfo_t&#10;Offset: +0x00b0 (176 B)&#10;Canonical: struct ksiginfo" data-bind="field:sys/sys/timers.h:57:it_ksi" data-bind-kind="use">it_ksi</a><span class="p">);</span></span><span class="sl" id="L1813"><a class="line-link" href="#L1813" aria-label="Link to line 1813" title="Link to line 1813">1813</a>		<span class="p">}</span> <span class="k">else</span> <span class="p">{</span></span><span class="sl" id="L1814"><a class="line-link" href="#L1814" aria-label="Link to line 1814" title="Link to line 1814">1814</a>			<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="kern_time.c.p3.html#L1794" data-pop="variable it&#10;sys/kern/kern_time.c:1794&#10;struct itimer *it" data-bind="v1794:28:it" data-bind-kind="use">it</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../sys/timers.h.html#L54" data-pop="field it_overrun (struct itimer)&#10;sys/sys/timers.h:54&#10;int&#10;Offset: +0x00a0 (160 B)" data-bind="field:sys/sys/timers.h:54:it_overrun" data-bind-kind="use">it_overrun</a> <span class="o">&lt;</span> <a class="ref sym-ref" href="../sys/limits.h.html#L58" data-pop="macro INT_MAX&#10;sys/sys/limits.h:58&#10;#define INT_MAX __INT_MAX /* max value for an int */">INT_MAX</a><span class="p">)</span></span><span class="sl" id="L1815"><a class="line-link" href="#L1815" aria-label="Link to line 1815" title="Link to line 1815">1815</a>				<a class="ref sym-ref" href="kern_time.c.p3.html#L1794" data-pop="variable it&#10;sys/kern/kern_time.c:1794&#10;struct itimer *it" data-bind="v1794:28:it" data-bind-kind="use">it</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../sys/timers.h.html#L54" data-pop="field it_overrun (struct itimer)&#10;sys/sys/timers.h:54&#10;int&#10;Offset: +0x00a0 (160 B)" data-bind="field:sys/sys/timers.h:54:it_overrun" data-bind-kind="use">it_overrun</a><span class="o">++</span><span class="p">;</span></span><span class="sl" id="L1816"><a class="line-link" href="#L1816" aria-label="Link to line 1816" title="Link to line 1816">1816</a>			<span class="k">else</span></span><span class="sl" id="L1817"><a class="line-link" href="#L1817" aria-label="Link to line 1817" title="Link to line 1817">1817</a>				<a class="ref sym-ref" href="kern_time.c.p3.html#L1794" data-pop="variable it&#10;sys/kern/kern_time.c:1794&#10;struct itimer *it" data-bind="v1794:28:it" data-bind-kind="use">it</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../sys/timers.h.html#L57" data-pop="field it_ksi (struct itimer)&#10;sys/sys/timers.h:57&#10;ksiginfo_t&#10;Offset: +0x00b0 (176 B)&#10;Canonical: struct ksiginfo" data-bind="field:sys/sys/timers.h:57:it_ksi" data-bind-kind="use">it_ksi</a><span class="p">.</span>ksi_errno <span class="o">=</span> <a class="ref sym-ref" href="../sys/errno.h.html#L88" data-pop="macro ERANGE&#10;sys/sys/errno.h:88&#10;#define ERANGE 34 /* Result too large */">ERANGE</a><span class="p">;</span></span><span class="sl" id="L1818"><a class="line-link" href="#L1818" aria-label="Link to line 1818" title="Link to line 1818">1818</a>		<span class="p">}</span></span><span class="sl" id="L1819"><a class="line-link" href="#L1819" aria-label="Link to line 1819" title="Link to line 1819">1819</a>		<span class="nf"><a class="ref sym-ref" href="../sys/proc.h.html#L987" data-pop="macro PROC_UNLOCK&#10;sys/sys/proc.h:987&#10;#define PROC_UNLOCK(p) mtx_unlock(&amp;(p)-&gt;p_mtx)">PROC_UNLOCK</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_time.c.p3.html#L1796" data-pop="variable p&#10;sys/kern/kern_time.c:1796&#10;struct proc *p = it-&gt;it_proc;" data-bind="v1796:15:p" data-bind-kind="use">p</a><span class="p">);</span></span><span class="sl" id="L1820"><a class="line-link" href="#L1820" aria-label="Link to line 1820" title="Link to line 1820">1820</a>	<span class="p">}</span></span><span class="sl" id="L1821"><a class="line-link" href="#L1821" aria-label="Link to line 1821" title="Link to line 1821">1821</a><span class="p">}</span></span><span class="sl" id="L1822"><a class="line-link" href="#L1822" aria-label="Link to line 1822" title="Link to line 1822">1822</a></span><span class="sl" id="L1823"><a class="line-link" href="#L1823" aria-label="Link to line 1823" title="Link to line 1823">1823</a><span class="k">static</span> <span class="kt">void</span></span><span class="sl" id="L1824"><a class="line-link" href="#L1824" aria-label="Link to line 1824" title="Link to line 1824">1824</a><span class="nf"><a class="ref sym-ref" href="kern_time.c.p4.html#fn-1824">itimers_alloc</a></span><span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="../vm/vm_extern.h.html#L36" data-pop="struct proc&#10;sys/vm/vm_extern.h:36">proc</a> <span class="o">*</span><span class="bind-def" data-bind="v1824:28:p" data-bind-kind="def">p</span><span class="p">)</span></span><span class="sl" id="L1825"><a class="line-link" href="#L1825" aria-label="Link to line 1825" title="Link to line 1825">1825</a><span class="p">{</span></span><span class="sl" id="L1826"><a class="line-link" href="#L1826" aria-label="Link to line 1826" title="Link to line 1826">1826</a>	<span class="k">struct</span> <a class="ref sym-ref" href="../sys/timers.h.html#L70" data-pop="struct itimers&#10;sys/sys/timers.h:70&#10;struct itimers { ... }&#10;Layout: sizeof 256 B, align 8, 1 fields">itimers</a> <span class="o">*</span><span class="bind-def" data-bind="v1826:18:its" data-bind-kind="def">its</span><span class="p">;</span></span><span class="sl" id="L1827"><a class="line-link" href="#L1827" aria-label="Link to line 1827" title="Link to line 1827">1827</a></span><span class="sl" id="L1828"><a class="line-link" href="#L1828" aria-label="Link to line 1828" title="Link to line 1828">1828</a>	<a class="ref sym-ref" href="kern_time.c.p4.html#L1826" data-pop="variable its&#10;sys/kern/kern_time.c:1826&#10;struct itimers *its;" data-bind="v1826:18:its" data-bind-kind="use">its</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="kern_malloc.c.p2.html#fn-643" data-pop="function malloc&#10;sys/kern/kern_malloc.c:643&#10;void * (malloc)(size_t size, struct malloc_type *mtp, int flags)&#10;Attributes: UnexposedAttr, warn_unused_result">malloc</a></span><span class="p">(</span><span class="k">sizeof</span> <span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="../sys/timers.h.html#L70" data-pop="struct itimers&#10;sys/sys/timers.h:70&#10;struct itimers { ... }&#10;Layout: sizeof 256 B, align 8, 1 fields">itimers</a><span class="p">),</span> M_SUBPROC<span class="p">,</span> <a class="ref sym-ref" href="../sys/malloc.h.html#L53" data-pop="macro M_WAITOK&#10;sys/sys/malloc.h:53&#10;#define M_WAITOK 0x0002 /* ok to block */">M_WAITOK</a> <span class="o">|</span> <a class="ref sym-ref" href="../sys/malloc.h.html#L55" data-pop="macro M_ZERO&#10;sys/sys/malloc.h:55&#10;#define M_ZERO 0x0100 /* bzero the allocation */">M_ZERO</a><span class="p">);</span></span><span class="sl" id="L1829"><a class="line-link" href="#L1829" aria-label="Link to line 1829" title="Link to line 1829">1829</a>	<span class="nf"><a class="ref sym-ref" href="../sys/proc.h.html#L985" data-pop="macro PROC_LOCK&#10;sys/sys/proc.h:985&#10;#define PROC_LOCK(p) mtx_lock(&amp;(p)-&gt;p_mtx)">PROC_LOCK</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_time.c.p4.html#L1824" data-pop="variable p&#10;sys/kern/kern_time.c:1824&#10;struct proc *p" data-bind="v1824:28:p" data-bind-kind="use">p</a><span class="p">);</span></span><span class="sl" id="L1830"><a class="line-link" href="#L1830" aria-label="Link to line 1830" title="Link to line 1830">1830</a>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="kern_time.c.p4.html#L1824" data-pop="variable p&#10;sys/kern/kern_time.c:1824&#10;struct proc *p" data-bind="v1824:28:p" data-bind-kind="use">p</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../sys/proc.h.html#L724" data-pop="field p_itimers (struct proc)&#10;sys/sys/proc.h:724&#10;struct itimers *&#10;Offset: +0x03b0 (944 B)" data-bind="field:sys/sys/proc.h:724:p_itimers" data-bind-kind="use">p_itimers</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span> <span class="p">{</span></span><span class="sl" id="L1831"><a class="line-link" href="#L1831" aria-label="Link to line 1831" title="Link to line 1831">1831</a>		<a class="ref sym-ref" href="kern_time.c.p4.html#L1824" data-pop="variable p&#10;sys/kern/kern_time.c:1824&#10;struct proc *p" data-bind="v1824:28:p" data-bind-kind="use">p</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../sys/proc.h.html#L724" data-pop="field p_itimers (struct proc)&#10;sys/sys/proc.h:724&#10;struct itimers *&#10;Offset: +0x03b0 (944 B)" data-bind="field:sys/sys/proc.h:724:p_itimers" data-bind-kind="use">p_itimers</a> <span class="o">=</span> <a class="ref sym-ref" href="kern_time.c.p4.html#L1826" data-pop="variable its&#10;sys/kern/kern_time.c:1826&#10;struct itimers *its;" data-bind="v1826:18:its" data-bind-kind="use">its</a><span class="p">;</span></span><span class="sl" id="L1832"><a class="line-link" href="#L1832" aria-label="Link to line 1832" title="Link to line 1832">1832</a>		<span class="nf"><a class="ref sym-ref" href="../sys/proc.h.html#L987" data-pop="macro PROC_UNLOCK&#10;sys/sys/proc.h:987&#10;#define PROC_UNLOCK(p) mtx_unlock(&amp;(p)-&gt;p_mtx)">PROC_UNLOCK</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_time.c.p4.html#L1824" data-pop="variable p&#10;sys/kern/kern_time.c:1824&#10;struct proc *p" data-bind="v1824:28:p" data-bind-kind="use">p</a><span class="p">);</span></span><span class="sl" id="L1833"><a class="line-link" href="#L1833" aria-label="Link to line 1833" title="Link to line 1833">1833</a>	<span class="p">}</span></span><span class="sl" id="L1834"><a class="line-link" href="#L1834" aria-label="Link to line 1834" title="Link to line 1834">1834</a>	<span class="k">else</span> <span class="p">{</span></span><span class="sl" id="L1835"><a class="line-link" href="#L1835" aria-label="Link to line 1835" title="Link to line 1835">1835</a>		<span class="nf"><a class="ref sym-ref" href="../sys/proc.h.html#L987" data-pop="macro PROC_UNLOCK&#10;sys/sys/proc.h:987&#10;#define PROC_UNLOCK(p) mtx_unlock(&amp;(p)-&gt;p_mtx)">PROC_UNLOCK</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_time.c.p4.html#L1824" data-pop="variable p&#10;sys/kern/kern_time.c:1824&#10;struct proc *p" data-bind="v1824:28:p" data-bind-kind="use">p</a><span class="p">);</span></span><span class="sl" id="L1836"><a class="line-link" href="#L1836" aria-label="Link to line 1836" title="Link to line 1836">1836</a>		<span class="nf"><a class="ref sym-ref" href="kern_malloc.c.p2.html#fn-958" data-pop="function free&#10;sys/kern/kern_malloc.c:958&#10;void free(void *addr, struct malloc_type *mtp)">free</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_time.c.p4.html#L1826" data-pop="variable its&#10;sys/kern/kern_time.c:1826&#10;struct itimers *its;" data-bind="v1826:18:its" data-bind-kind="use">its</a><span class="p">,</span> M_SUBPROC<span class="p">);</span></span><span class="sl" id="L1837"><a class="line-link" href="#L1837" aria-label="Link to line 1837" title="Link to line 1837">1837</a>	<span class="p">}</span></span><span class="sl" id="L1838"><a class="line-link" href="#L1838" aria-label="Link to line 1838" title="Link to line 1838">1838</a><span class="p">}</span></span><span class="sl" id="L1839"><a class="line-link" href="#L1839" aria-label="Link to line 1839" title="Link to line 1839">1839</a></span><span class="sl" id="L1840"><a class="line-link" href="#L1840" aria-label="Link to line 1840" title="Link to line 1840">1840</a><span class="cm">/* Clean up timers when some process events are being triggered. */</span></span><span class="sl" id="L1841"><a class="line-link" href="#L1841" aria-label="Link to line 1841" title="Link to line 1841">1841</a><span class="k">static</span> <span class="kt">void</span></span><span class="sl" id="L1842"><a class="line-link" href="#L1842" aria-label="Link to line 1842" title="Link to line 1842">1842</a><span class="nf"><a class="ref sym-ref" href="kern_time.c.p4.html#fn-1842">itimers_event_exit_exec</a></span><span class="p">(</span><span class="kt">int</span> <span class="bind-def" data-bind="v1842:29:start_idx" data-bind-kind="def">start_idx</span><span class="p">,</span> <span class="k">struct</span> <a class="ref sym-ref" href="../vm/vm_extern.h.html#L36" data-pop="struct proc&#10;sys/vm/vm_extern.h:36">proc</a> <span class="o">*</span><span class="bind-def" data-bind="v1842:53:p" data-bind-kind="def">p</span><span class="p">)</span></span><span class="sl" id="L1843"><a class="line-link" href="#L1843" aria-label="Link to line 1843" title="Link to line 1843">1843</a><span class="p">{</span></span><span class="sl" id="L1844"><a class="line-link" href="#L1844" aria-label="Link to line 1844" title="Link to line 1844">1844</a>	<span class="k">struct</span> <a class="ref sym-ref" href="../sys/timers.h.html#L70" data-pop="struct itimers&#10;sys/sys/timers.h:70&#10;struct itimers { ... }&#10;Layout: sizeof 256 B, align 8, 1 fields">itimers</a> <span class="o">*</span><span class="bind-def" data-bind="v1844:18:its" data-bind-kind="def">its</span><span class="p">;</span></span><span class="sl" id="L1845"><a class="line-link" href="#L1845" aria-label="Link to line 1845" title="Link to line 1845">1845</a>	<span class="k">struct</span> <a class="ref sym-ref" href="../sys/timers.h.html#L47" data-pop="struct itimer&#10;sys/sys/timers.h:47&#10;struct itimer { ... }">itimer</a> <span class="o">*</span><span class="bind-def" data-bind="v1845:17:it" data-bind-kind="def">it</span><span class="p">;</span></span><span class="sl" id="L1846"><a class="line-link" href="#L1846" aria-label="Link to line 1846" title="Link to line 1846">1846</a>	<span class="kt">int</span> <span class="bind-def" data-bind="v1846:6:i" data-bind-kind="def">i</span><span class="p">;</span></span><span class="sl" id="L1847"><a class="line-link" href="#L1847" aria-label="Link to line 1847" title="Link to line 1847">1847</a></span><span class="sl" id="L1848"><a class="line-link" href="#L1848" aria-label="Link to line 1848" title="Link to line 1848">1848</a>	<a class="ref sym-ref" href="kern_time.c.p4.html#L1844" data-pop="variable its&#10;sys/kern/kern_time.c:1844&#10;struct itimers *its;" data-bind="v1844:18:its" data-bind-kind="use">its</a> <span class="o">=</span> <a class="ref sym-ref" href="kern_time.c.p4.html#L1842" data-pop="variable p&#10;sys/kern/kern_time.c:1842&#10;struct proc *p" data-bind="v1842:53:p" data-bind-kind="use">p</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../sys/proc.h.html#L724" data-pop="field p_itimers (struct proc)&#10;sys/sys/proc.h:724&#10;struct itimers *&#10;Offset: +0x03b0 (944 B)" data-bind="field:sys/sys/proc.h:724:p_itimers" data-bind-kind="use">p_itimers</a><span class="p">;</span></span><span class="sl" id="L1849"><a class="line-link" href="#L1849" aria-label="Link to line 1849" title="Link to line 1849">1849</a>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="kern_time.c.p4.html#L1844" data-pop="variable its&#10;sys/kern/kern_time.c:1844&#10;struct itimers *its;" data-bind="v1844:18:its" data-bind-kind="use">its</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></span><span class="sl" id="L1850"><a class="line-link" href="#L1850" aria-label="Link to line 1850" title="Link to line 1850">1850</a>		<span class="k">return</span><span class="p">;</span></span><span class="sl" id="L1851"><a class="line-link" href="#L1851" aria-label="Link to line 1851" title="Link to line 1851">1851</a></span><span class="sl" id="L1852"><a class="line-link" href="#L1852" aria-label="Link to line 1852" title="Link to line 1852">1852</a>	<span class="k">for</span> <span class="p">(</span><a class="ref sym-ref" href="kern_time.c.p4.html#L1846" data-pop="variable i&#10;sys/kern/kern_time.c:1846&#10;int i;" data-bind="v1846:6:i" data-bind-kind="use">i</a> <span class="o">=</span> <a class="ref sym-ref" href="kern_time.c.p4.html#L1842" data-pop="variable start_idx&#10;sys/kern/kern_time.c:1842&#10;int start_idx" data-bind="v1842:29:start_idx" data-bind-kind="use">start_idx</a><span class="p">;</span> <a class="ref sym-ref" href="kern_time.c.p4.html#L1846" data-pop="variable i&#10;sys/kern/kern_time.c:1846&#10;int i;" data-bind="v1846:6:i" data-bind-kind="use">i</a> <span class="o">&lt;</span> <a class="ref sym-ref" href="../sys/timers.h.html#L65" data-pop="macro TIMER_MAX&#10;sys/sys/timers.h:65&#10;#define TIMER_MAX 32">TIMER_MAX</a><span class="p">;</span> <span class="o">++</span><a class="ref sym-ref" href="kern_time.c.p4.html#L1846" data-pop="variable i&#10;sys/kern/kern_time.c:1846&#10;int i;" data-bind="v1846:6:i" data-bind-kind="use">i</a><span class="p">)</span> <span class="p">{</span></span><span class="sl" id="L1853"><a class="line-link" href="#L1853" aria-label="Link to line 1853" title="Link to line 1853">1853</a>		<span class="k">if</span> <span class="p">((</span><a class="ref sym-ref" href="kern_time.c.p4.html#L1845" data-pop="variable it&#10;sys/kern/kern_time.c:1845&#10;struct itimer *it;" data-bind="v1845:17:it" data-bind-kind="use">it</a> <span class="o">=</span> <a class="ref sym-ref" href="kern_time.c.p4.html#L1844" data-pop="variable its&#10;sys/kern/kern_time.c:1844&#10;struct itimers *its;" data-bind="v1844:18:its" data-bind-kind="use">its</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../sys/timers.h.html#L71" data-pop="field its_timers (struct itimers)&#10;sys/sys/timers.h:71&#10;struct itimer *[32]&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/sys/timers.h:71:its_timers" data-bind-kind="use">its_timers</a><span class="p">[</span><a class="ref sym-ref" href="kern_time.c.p4.html#L1846" data-pop="variable i&#10;sys/kern/kern_time.c:1846&#10;int i;" data-bind="v1846:6:i" data-bind-kind="use">i</a><span class="p">])</span> <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span></span><span class="sl" id="L1854"><a class="line-link" href="#L1854" aria-label="Link to line 1854" title="Link to line 1854">1854</a>			<span class="nf"><a class="ref sym-ref" href="kern_time.c.p3.html#fn-1413" data-pop="function kern_ktimer_delete&#10;sys/kern/kern_time.c:1413&#10;int kern_ktimer_delete(struct thread *td, int timerid)">kern_ktimer_delete</a></span><span class="p">(</span>curthread<span class="p">,</span> <a class="ref sym-ref" href="kern_time.c.p4.html#L1846" data-pop="variable i&#10;sys/kern/kern_time.c:1846&#10;int i;" data-bind="v1846:6:i" data-bind-kind="use">i</a><span class="p">);</span></span><span class="sl" id="L1855"><a class="line-link" href="#L1855" aria-label="Link to line 1855" title="Link to line 1855">1855</a>	<span class="p">}</span></span><span class="sl" id="L1856"><a class="line-link" href="#L1856" aria-label="Link to line 1856" title="Link to line 1856">1856</a>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="kern_time.c.p4.html#L1844" data-pop="variable its&#10;sys/kern/kern_time.c:1844&#10;struct itimers *its;" data-bind="v1844:18:its" data-bind-kind="use">its</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../sys/timers.h.html#L71" data-pop="field its_timers (struct itimers)&#10;sys/sys/timers.h:71&#10;struct itimer *[32]&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/sys/timers.h:71:its_timers" data-bind-kind="use">its_timers</a><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span> <span class="o">&amp;&amp;</span> <a class="ref sym-ref" href="kern_time.c.p4.html#L1844" data-pop="variable its&#10;sys/kern/kern_time.c:1844&#10;struct itimers *its;" data-bind="v1844:18:its" data-bind-kind="use">its</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../sys/timers.h.html#L71" data-pop="field its_timers (struct itimers)&#10;sys/sys/timers.h:71&#10;struct itimer *[32]&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/sys/timers.h:71:its_timers" data-bind-kind="use">its_timers</a><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span> <span class="o">&amp;&amp;</span></span><span class="sl" id="L1857"><a class="line-link" href="#L1857" aria-label="Link to line 1857" title="Link to line 1857">1857</a>	    <a class="ref sym-ref" href="kern_time.c.p4.html#L1844" data-pop="variable its&#10;sys/kern/kern_time.c:1844&#10;struct itimers *its;" data-bind="v1844:18:its" data-bind-kind="use">its</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../sys/timers.h.html#L71" data-pop="field its_timers (struct itimers)&#10;sys/sys/timers.h:71&#10;struct itimer *[32]&#10;Offset: +0x0000 (0 B)" data-bind="field:sys/sys/timers.h:71:its_timers" data-bind-kind="use">its_timers</a><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span> <span class="p">{</span></span><span class="sl" id="L1858"><a class="line-link" href="#L1858" aria-label="Link to line 1858" title="Link to line 1858">1858</a>		<span class="cm">/* Synchronize with <a class="ref sym-ref" href="kern_time.c.p2.html#fn-935" title="itimer_proc_continue" data-pop="function itimer_proc_continue&#10;sys/kern/kern_time.c:935&#10;void itimer_proc_continue(struct proc *p)">itimer_proc_continue</a>(). */</span></span><span class="sl" id="L1859"><a class="line-link" href="#L1859" aria-label="Link to line 1859" title="Link to line 1859">1859</a>		<span class="nf"><a class="ref sym-ref" href="../sys/proc.h.html#L985" data-pop="macro PROC_LOCK&#10;sys/sys/proc.h:985&#10;#define PROC_LOCK(p) mtx_lock(&amp;(p)-&gt;p_mtx)">PROC_LOCK</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_time.c.p4.html#L1842" data-pop="variable p&#10;sys/kern/kern_time.c:1842&#10;struct proc *p" data-bind="v1842:53:p" data-bind-kind="use">p</a><span class="p">);</span></span><span class="sl" id="L1860"><a class="line-link" href="#L1860" aria-label="Link to line 1860" title="Link to line 1860">1860</a>		<a class="ref sym-ref" href="kern_time.c.p4.html#L1842" data-pop="variable p&#10;sys/kern/kern_time.c:1842&#10;struct proc *p" data-bind="v1842:53:p" data-bind-kind="use">p</a><span class="o">-&gt;</span><a class="ref sym-ref" href="../sys/proc.h.html#L724" data-pop="field p_itimers (struct proc)&#10;sys/sys/proc.h:724&#10;struct itimers *&#10;Offset: +0x03b0 (944 B)" data-bind="field:sys/sys/proc.h:724:p_itimers" data-bind-kind="use">p_itimers</a> <span class="o">=</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">;</span></span><span class="sl" id="L1861"><a class="line-link" href="#L1861" aria-label="Link to line 1861" title="Link to line 1861">1861</a>		<span class="nf"><a class="ref sym-ref" href="../sys/proc.h.html#L987" data-pop="macro PROC_UNLOCK&#10;sys/sys/proc.h:987&#10;#define PROC_UNLOCK(p) mtx_unlock(&amp;(p)-&gt;p_mtx)">PROC_UNLOCK</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_time.c.p4.html#L1842" data-pop="variable p&#10;sys/kern/kern_time.c:1842&#10;struct proc *p" data-bind="v1842:53:p" data-bind-kind="use">p</a><span class="p">);</span></span><span class="sl" id="L1862"><a class="line-link" href="#L1862" aria-label="Link to line 1862" title="Link to line 1862">1862</a>		<span class="nf"><a class="ref sym-ref" href="kern_malloc.c.p2.html#fn-958" data-pop="function free&#10;sys/kern/kern_malloc.c:958&#10;void free(void *addr, struct malloc_type *mtp)">free</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_time.c.p4.html#L1844" data-pop="variable its&#10;sys/kern/kern_time.c:1844&#10;struct itimers *its;" data-bind="v1844:18:its" data-bind-kind="use">its</a><span class="p">,</span> M_SUBPROC<span class="p">);</span></span><span class="sl" id="L1863"><a class="line-link" href="#L1863" aria-label="Link to line 1863" title="Link to line 1863">1863</a>	<span class="p">}</span></span><span class="sl" id="L1864"><a class="line-link" href="#L1864" aria-label="Link to line 1864" title="Link to line 1864">1864</a><span class="p">}</span></span><span class="sl" id="L1865"><a class="line-link" href="#L1865" aria-label="Link to line 1865" title="Link to line 1865">1865</a></span><span class="sl" id="L1866"><a class="line-link" href="#L1866" aria-label="Link to line 1866" title="Link to line 1866">1866</a><span class="kt">void</span></span><span class="sl" id="L1867"><a class="line-link" href="#L1867" aria-label="Link to line 1867" title="Link to line 1867">1867</a><span class="nf"><a class="ref sym-ref" href="kern_time.c.p4.html#fn-1867">itimers_exec</a></span><span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="../vm/vm_extern.h.html#L36" data-pop="struct proc&#10;sys/vm/vm_extern.h:36">proc</a> <span class="o">*</span><span class="bind-def" data-bind="v1867:27:p" data-bind-kind="def">p</span><span class="p">)</span></span><span class="sl" id="L1868"><a class="line-link" href="#L1868" aria-label="Link to line 1868" title="Link to line 1868">1868</a><span class="p">{</span></span><span class="sl" id="L1869"><a class="line-link" href="#L1869" aria-label="Link to line 1869" title="Link to line 1869">1869</a>	<span class="cm">/*</span></span><span class="sl" id="L1870"><a class="line-link" href="#L1870" aria-label="Link to line 1870" title="Link to line 1870">1870</a><span class="cm">	 * According to susv3, XSI interval timers should be inherited</span></span><span class="sl" id="L1871"><a class="line-link" href="#L1871" aria-label="Link to line 1871" title="Link to line 1871">1871</a><span class="cm">	 * by new image.</span></span><span class="sl" id="L1872"><a class="line-link" href="#L1872" aria-label="Link to line 1872" title="Link to line 1872">1872</a><span class="cm">	 */</span></span><span class="sl" id="L1873"><a class="line-link" href="#L1873" aria-label="Link to line 1873" title="Link to line 1873">1873</a>	<span class="nf"><a class="ref sym-ref" href="kern_time.c.p4.html#fn-1842" data-pop="function itimers_event_exit_exec&#10;sys/kern/kern_time.c:1842&#10;static void itimers_event_exit_exec(int start_idx, struct proc *p)">itimers_event_exit_exec</a></span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <a class="ref sym-ref" href="kern_time.c.p4.html#L1867" data-pop="variable p&#10;sys/kern/kern_time.c:1867&#10;struct proc *p" data-bind="v1867:27:p" data-bind-kind="use">p</a><span class="p">);</span></span><span class="sl" id="L1874"><a class="line-link" href="#L1874" aria-label="Link to line 1874" title="Link to line 1874">1874</a><span class="p">}</span></span><span class="sl" id="L1875"><a class="line-link" href="#L1875" aria-label="Link to line 1875" title="Link to line 1875">1875</a></span><span class="sl" id="L1876"><a class="line-link" href="#L1876" aria-label="Link to line 1876" title="Link to line 1876">1876</a><span class="kt">void</span></span><span class="sl" id="L1877"><a class="line-link" href="#L1877" aria-label="Link to line 1877" title="Link to line 1877">1877</a><span class="nf"><a class="ref sym-ref" href="kern_time.c.p4.html#fn-1877">itimers_exit</a></span><span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="../vm/vm_extern.h.html#L36" data-pop="struct proc&#10;sys/vm/vm_extern.h:36">proc</a> <span class="o">*</span><span class="bind-def" data-bind="v1877:27:p" data-bind-kind="def">p</span><span class="p">)</span></span><span class="sl" id="L1878"><a class="line-link" href="#L1878" aria-label="Link to line 1878" title="Link to line 1878">1878</a><span class="p">{</span></span><span class="sl" id="L1879"><a class="line-link" href="#L1879" aria-label="Link to line 1879" title="Link to line 1879">1879</a>	<span class="nf"><a class="ref sym-ref" href="kern_time.c.p4.html#fn-1842" data-pop="function itimers_event_exit_exec&#10;sys/kern/kern_time.c:1842&#10;static void itimers_event_exit_exec(int start_idx, struct proc *p)">itimers_event_exit_exec</a></span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <a class="ref sym-ref" href="kern_time.c.p4.html#L1877" data-pop="variable p&#10;sys/kern/kern_time.c:1877&#10;struct proc *p" data-bind="v1877:27:p" data-bind-kind="use">p</a><span class="p">);</span></span><span class="sl" id="L1880"><a class="line-link" href="#L1880" aria-label="Link to line 1880" title="Link to line 1880">1880</a><span class="p">}</span></span></code></pre>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 1,801–1,880 of 1,880</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="kern_time.c.p3.html?view=source" rel="prev">← Prev</a>
+    <a class="pager-num" href="kern_time.c.html?view=source">1</a><a class="pager-num" href="kern_time.c.p2.html?view=source">2</a><a class="pager-num" href="kern_time.c.p3.html?view=source">3</a><span class="pager-num current" aria-current="page">4</span>
+    
+  </div>
+</nav>
+
+</div>
+
+<script type="application/json" id="inactive-variants">{"amd64":[[173,177],[224,227],[391,394],[410,411],[436,439],[511,512],[600,600],[625,628],[640,645],[678,681],[704,707],[774,777],[830,833],[890,890],[931,931],[1244,1248],[1382,1384],[1445,1450],[1485,1485],[1493,1496],[1533,1535],[1652,1652],[1662,1662],[1722,1723],[1759,1759],[1781,1781]],"arm64":[[173,177],[224,227],[391,394],[410,411],[436,439],[511,512],[600,600],[625,628],[640,645],[678,681],[704,707],[774,777],[823,824],[830,833],[868,869],[890,890],[916,917],[931,931],[1244,1248],[1382,1384],[1445,1450],[1485,1485],[1493,1496],[1533,1535],[1652,1652],[1662,1662],[1722,1723],[1759,1759],[1781,1781]],"riscv":[[173,177],[224,227],[391,394],[410,411],[436,439],[511,512],[600,600],[625,628],[640,645],[678,681],[704,707],[774,777],[830,833],[890,890],[931,931],[1244,1248],[1382,1384],[1445,1450],[1485,1485],[1493,1496],[1533,1535],[1652,1652],[1662,1662],[1722,1723],[1759,1759],[1781,1781]]}</script>
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../../../assets/app.js" defer></script>
+</body>
+</html>

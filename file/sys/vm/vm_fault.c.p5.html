@@ -1,0 +1,999 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sys/vm/vm_fault.c · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../../../assets/chroma.css">
+<link rel="stylesheet" href="../../../assets/chroma-light.css">
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body data-root="../../../" data-search-src="../../../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../../../index.html">Home</a>
+      <a class="" href="../../../boot.html">Boot Guide</a>
+      <a class="" href="../../../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="active" href="../../../files.html">Source Files</a>
+      <a class="" href="../../../manpages.html">Man Pages</a>
+      <a class="" href="../../../handbook.html">Developer Handbook</a>
+      <a class="" href="../../../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../../files.html">Source Files</a><span class="sep">/</span><a href="../../../file/sys/">sys</a><span class="sep">/</span><a href="../../../file/sys/vm/">vm</a><span class="sep">/</span><span>vm_fault.c</span>
+</nav>
+
+<header class="file-head">
+  <div>
+    <h1 class="file-title">vm_fault.c</h1>
+    <div class="file-path"><code>sys/vm/vm_fault.c</code></div>
+    
+  </div>
+  <div class="file-stats">
+    <span class="badge annotated">Annotated</span>
+    <span class="pill">C</span>
+    <span class="pill">2,532 lines</span>
+    <span class="pill">71.4 KiB</span>
+    
+    <label class="arch-select file-arch-select" title="Kernel architecture used to compute inactive #if branches in this source viewer">
+      <span class="arch-select-label">inactive #if</span>
+      <select id="arch-select" aria-label="Preprocessor architecture for inactive #if branches">
+        <option value="amd64">amd64</option>
+        <option value="arm64">arm64</option>
+        <option value="riscv">riscv</option>
+      </select>
+    </label>
+    
+  </div>
+</header>
+
+
+<div class="boot-callout">
+  <div class="eyebrow">Boot sequence · arm64 · step 18 · Virtual memory</div>
+  <strong>vm_fault: handling page faults</strong>
+  <p>The fault handler: validates the address against <a class="ref sym-ref" href="vm_map.h.html#L203" title="vm_map" data-pop="struct vm_map&#10;sys/vm/vm_map.h:203&#10;struct vm_map { ... }">vm_map</a>, resolves the vm_object/page, performs COW or zero-fill, and asks the pager for missing data.</p>
+  <a href="../../../boot-arm64.html#step-18">Back to the arm64 boot guide →</a>
+</div>
+
+<div class="boot-callout">
+  <div class="eyebrow">Boot sequence · amd64 · step 18 · Virtual memory</div>
+  <strong>vm_fault: handling page faults</strong>
+  <p>The fault handler: validates the address against <a class="ref sym-ref" href="vm_map.h.html#L203" title="vm_map" data-pop="struct vm_map&#10;sys/vm/vm_map.h:203&#10;struct vm_map { ... }">vm_map</a>, resolves the vm_object/page, performs COW or zero-fill, and asks the pager for missing data.</p>
+  <a href="../../../boot.html#step-18">Back to the amd64 boot guide →</a>
+</div>
+
+<div class="boot-callout">
+  <div class="eyebrow">Boot sequence · riscv · step 18 · Virtual memory</div>
+  <strong>vm_fault: handling page faults</strong>
+  <p>The fault handler: validates the address against <a class="ref sym-ref" href="vm_map.h.html#L203" title="vm_map" data-pop="struct vm_map&#10;sys/vm/vm_map.h:203&#10;struct vm_map { ... }">vm_map</a>, resolves the vm_object/page, performs COW or zero-fill, and asks the pager for missing data.</p>
+  <a href="../../../boot-riscv.html#step-18">Back to the riscv boot guide →</a>
+</div>
+
+
+
+
+
+<div class="tabs" role="tablist" aria-label="File views">
+  <button class="tab active" type="button" data-tab="annotated" role="tab" aria-selected="true">Side by side</button>
+  <button class="tab" type="button" data-tab="functions" role="tab" aria-selected="false">Functions <span class="tab-count">2</span></button>
+  <button class="tab" type="button" data-tab="types" role="tab" aria-selected="false">Struct layouts <span class="tab-count">0</span></button>
+  <button class="tab" type="button" data-tab="clang" role="tab" aria-selected="false">Clang facts</button>
+  <button class="tab" type="button" data-tab="source" role="tab" aria-selected="false">Source</button>
+  <button class="tab" type="button" data-tab="commented" role="tab" aria-selected="false">Commented code</button>
+</div>
+
+
+
+
+<div class="code-panel" id="view-annotated" data-view="annotated" role="tabpanel">
+  <div class="annotation-note">
+    <span><strong>AI-assisted annotations</strong>, aligned to the original source by line diff. Click any linked symbol, function or file reference to jump to its definition, call graph or man page; switch tabs for plain source or the full commented copy.</span>
+    <a class="btn btn-small" href="#source">Plain source view</a>
+  </div>
+  
+  <div class="annotation-version" data-version="Qwen4-35B-A3B">
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 2,401–2,532 of 2,532</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="vm_fault.c.p4.html?view=annotated" rel="prev">← Prev</a>
+    <a class="pager-num" href="vm_fault.c.html?view=annotated">1</a><a class="pager-num" href="vm_fault.c.p2.html?view=annotated">2</a><a class="pager-num" href="vm_fault.c.p3.html?view=annotated">3</a><a class="pager-num" href="vm_fault.c.p4.html?view=annotated">4</a><span class="pager-num current" aria-current="page">5</span>
+    
+  </div>
+</nav>
+
+    <div class="diff-view" role="table" aria-label="Source with side-by-side annotations">
+      
+      <div class="diff-row" id="S2401">
+        <a class="diff-ln" href="#S2401" aria-label="Link to line 2401" title="Link to line 2401">2401</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">			 * Unless the source mapping is read-only or</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2402">
+        <a class="diff-ln" href="#S2402" aria-label="Link to line 2402" title="Link to line 2402">2402</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">			 * it is presently being upgraded from</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2403">
+        <a class="diff-ln" href="#S2403" aria-label="Link to line 2403" title="Link to line 2403">2403</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">			 * read-only, the first object in the shadow</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2404">
+        <a class="diff-ln" href="#S2404" aria-label="Link to line 2404" title="Link to line 2404">2404</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">			 * chain should provide all of the pages.  In</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2405">
+        <a class="diff-ln" href="#S2405" aria-label="Link to line 2405" title="Link to line 2405">2405</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">			 * other words, this loop body should never be</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2406">
+        <a class="diff-ln" href="#S2406" aria-label="Link to line 2406" title="Link to line 2406">2406</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">			 * executed when the source mapping is already</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2407">
+        <a class="diff-ln" href="#S2407" aria-label="Link to line 2407" title="Link to line 2407">2407</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">			 * read/write.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2408">
+        <a class="diff-ln" href="#S2408" aria-label="Link to line 2408" title="Link to line 2408">2408</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">			 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2409">
+        <a class="diff-ln" href="#S2409" aria-label="Link to line 2409" title="Link to line 2409">2409</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="../sys/kassert.h.html#L144" data-pop="macro KASSERT&#10;sys/sys/kassert.h:144&#10;#define KASSERT(exp,msg) do { \">KASSERT</a></span><span class="p">((</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2285" data-pop="variable src_entry&#10;sys/vm/vm_fault.c:2285&#10;vm_map_entry_t src_entry" data-bind="v2285:46:src_entry" data-bind-kind="use">src_entry</a><span class="o">-&gt;</span>protection <span class="o">&amp;</span> <a class="ref sym-ref" href="vm.h.html#L74" data-pop="macro VM_PROT_WRITE&#10;sys/vm/vm.h:74&#10;#define VM_PROT_WRITE ((vm_prot_t) 0x02)">VM_PROT_WRITE</a><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span> <span class="o">||</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2410">
+        <a class="diff-ln" href="#S2410" aria-label="Link to line 2410" title="Link to line 2410">2410</a>
+        <div class="diff-code"><pre class="line-code"><code>			    <a class="ref sym-ref" href="vm_fault.c.p4.html#L2296" data-pop="variable upgrade&#10;sys/vm/vm_fault.c:2296&#10;bool upgrade;" data-bind="v2296:7:upgrade" data-bind-kind="use">upgrade</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2411">
+        <a class="diff-ln" href="#S2411" aria-label="Link to line 2411" title="Link to line 2411">2411</a>
+        <div class="diff-code"><pre class="line-code"><code>			    <span class="p">(</span><span class="s">"vm_fault_copy_entry: main object missing page"</span><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2412">
+        <a class="diff-ln" href="#S2412" aria-label="Link to line 2412" title="Link to line 2412">2412</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2413">
+        <a class="diff-ln" href="#S2413" aria-label="Link to line 2413" title="Link to line 2413">2413</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="vm_object.h.html#L257" data-pop="macro VM_OBJECT_RLOCK&#10;sys/vm/vm_object.h:257&#10;#define VM_OBJECT_RLOCK(object) \">VM_OBJECT_RLOCK</a></span><span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2289" data-pop="variable backing_object&#10;sys/vm/vm_fault.c:2289&#10;vm_object_t backing_object, dst_object, object, src_object;" data-bind="v2289:14:backing_object" data-bind-kind="use">backing_object</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2414">
+        <a class="diff-ln" href="#S2414" aria-label="Link to line 2414" title="Link to line 2414">2414</a>
+        <div class="diff-code"><pre class="line-code"><code>			<a class="ref sym-ref" href="vm_fault.c.p4.html#L2290" data-pop="variable pindex&#10;sys/vm/vm_fault.c:2290&#10;vm_pindex_t dst_pindex, pindex, src_pindex;" data-bind="v2290:26:pindex" data-bind-kind="use">pindex</a> <span class="o">+=</span> <span class="nf"><a class="ref sym-ref" href="vm_object.h.html#L214" data-pop="macro OFF_TO_IDX&#10;sys/vm/vm_object.h:214&#10;#define OFF_TO_IDX(off) ((vm_pindex_t)(((vm_ooffset_t)(off)) &gt;&gt; PAGE_SHIFT))">OFF_TO_IDX</a></span><span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2289" data-pop="variable object&#10;sys/vm/vm_fault.c:2289&#10;vm_object_t backing_object, dst_object, object, src_object;" data-bind="v2289:42:object" data-bind-kind="use">object</a><span class="o">-&gt;</span><a class="ref sym-ref" href="vm_object.h.html#L116" data-pop="field backing_object_offset (struct vm_object)&#10;sys/vm/vm_object.h:116&#10;vm_ooffset_t&#10;Offset: +0x0098 (152 B)&#10;Canonical: unsigned long" data-bind="field:sys/vm/vm_object.h:116:backing_object_offset" data-bind-kind="use">backing_object_offset</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2415">
+        <a class="diff-ln" href="#S2415" aria-label="Link to line 2415" title="Link to line 2415">2415</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2289" data-pop="variable object&#10;sys/vm/vm_fault.c:2289&#10;vm_object_t backing_object, dst_object, object, src_object;" data-bind="v2289:42:object" data-bind-kind="use">object</a> <span class="o">!=</span> <a class="ref sym-ref" href="vm_fault.c.p4.html#L2289" data-pop="variable dst_object&#10;sys/vm/vm_fault.c:2289&#10;vm_object_t backing_object, dst_object, object, src_object;" data-bind="v2289:30:dst_object" data-bind-kind="use">dst_object</a><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2416">
+        <a class="diff-ln" href="#S2416" aria-label="Link to line 2416" title="Link to line 2416">2416</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="nf"><a class="ref sym-ref" href="vm_object.h.html#L259" data-pop="macro VM_OBJECT_RUNLOCK&#10;sys/vm/vm_object.h:259&#10;#define VM_OBJECT_RUNLOCK(object) \">VM_OBJECT_RUNLOCK</a></span><span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2289" data-pop="variable object&#10;sys/vm/vm_fault.c:2289&#10;vm_object_t backing_object, dst_object, object, src_object;" data-bind="v2289:42:object" data-bind-kind="use">object</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2417">
+        <a class="diff-ln" href="#S2417" aria-label="Link to line 2417" title="Link to line 2417">2417</a>
+        <div class="diff-code"><pre class="line-code"><code>			<a class="ref sym-ref" href="vm_fault.c.p4.html#L2289" data-pop="variable object&#10;sys/vm/vm_fault.c:2289&#10;vm_object_t backing_object, dst_object, object, src_object;" data-bind="v2289:42:object" data-bind-kind="use">object</a> <span class="o">=</span> <a class="ref sym-ref" href="vm_fault.c.p4.html#L2289" data-pop="variable backing_object&#10;sys/vm/vm_fault.c:2289&#10;vm_object_t backing_object, dst_object, object, src_object;" data-bind="v2289:14:backing_object" data-bind-kind="use">backing_object</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2418">
+        <a class="diff-ln" href="#S2418" aria-label="Link to line 2418" title="Link to line 2418">2418</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2419">
+        <a class="diff-ln" href="#S2419" aria-label="Link to line 2419" title="Link to line 2419">2419</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="../sys/kassert.h.html#L144" data-pop="macro KASSERT&#10;sys/sys/kassert.h:144&#10;#define KASSERT(exp,msg) do { \">KASSERT</a></span><span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2293" data-pop="variable src_m&#10;sys/vm/vm_fault.c:2293&#10;vm_page_t dst_m, m, src_m;" data-bind="v2293:22:src_m" data-bind-kind="use">src_m</a> <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">,</span> <span class="p">(</span><span class="s">"vm_fault_copy_entry: page missing"</span><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2420">
+        <a class="diff-ln" href="#S2420" aria-label="Link to line 2420" title="Link to line 2420">2420</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S2421">
+        <a class="diff-ln" href="#S2421" aria-label="Link to line 2421" title="Link to line 2421">2421</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2289" data-pop="variable object&#10;sys/vm/vm_fault.c:2289&#10;vm_object_t backing_object, dst_object, object, src_object;" data-bind="v2289:42:object" data-bind-kind="use">object</a> <span class="o">!=</span> <a class="ref sym-ref" href="vm_fault.c.p4.html#L2289" data-pop="variable dst_object&#10;sys/vm/vm_fault.c:2289&#10;vm_object_t backing_object, dst_object, object, src_object;" data-bind="v2289:30:dst_object" data-bind-kind="use">dst_object</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>Allocation of the destination page. If the source object differs from the destination object the page must be copied; if they are the same object (the upgrade case) the source page is used directly. On allocation failure the destination object lock and the source object lock are both dropped, <a class="ref sym-ref" href="vm_page.c.p6.html#fn-3571" title="vm_wait" data-pop="function vm_wait&#10;sys/vm/vm_page.c:3571&#10;void vm_wait(vm_object_t obj)">vm_wait</a>() sleeps for free pages, and the loop restarts at the again label with the pctrie iterator reset, because the iterator may have been invalidated while the lock was dropped.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S2422">
+        <a class="diff-ln" href="#S2422" aria-label="Link to line 2422" title="Link to line 2422">2422</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2423">
+        <a class="diff-ln" href="#S2423" aria-label="Link to line 2423" title="Link to line 2423">2423</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">			 * Allocate a page in the destination object.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2424">
+        <a class="diff-ln" href="#S2424" aria-label="Link to line 2424" title="Link to line 2424">2424</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">			 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2425">
+        <a class="diff-ln" href="#S2425" aria-label="Link to line 2425" title="Link to line 2425">2425</a>
+        <div class="diff-code"><pre class="line-code"><code>			<a class="ref sym-ref" href="vm_fault.c.p4.html#L2290" data-pop="variable pindex&#10;sys/vm/vm_fault.c:2290&#10;vm_pindex_t dst_pindex, pindex, src_pindex;" data-bind="v2290:26:pindex" data-bind-kind="use">pindex</a> <span class="o">=</span> <span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2289" data-pop="variable src_object&#10;sys/vm/vm_fault.c:2289&#10;vm_object_t backing_object, dst_object, object, src_object;" data-bind="v2289:50:src_object" data-bind-kind="use">src_object</a> <span class="o">==</span> <a class="ref sym-ref" href="vm_fault.c.p4.html#L2289" data-pop="variable dst_object&#10;sys/vm/vm_fault.c:2289&#10;vm_object_t backing_object, dst_object, object, src_object;" data-bind="v2289:30:dst_object" data-bind-kind="use">dst_object</a> <span class="o">?</span> <span class="nl"><a class="ref sym-ref" href="vm_fault.c.p4.html#L2290" data-pop="variable src_pindex&#10;sys/vm/vm_fault.c:2290&#10;vm_pindex_t dst_pindex, pindex, src_pindex;" data-bind="v2290:34:src_pindex" data-bind-kind="use">src_pindex</a></span> <span class="p">:</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2426">
+        <a class="diff-ln" href="#S2426" aria-label="Link to line 2426" title="Link to line 2426">2426</a>
+        <div class="diff-code"><pre class="line-code"><code>			    <a class="ref sym-ref" href="vm_fault.c.p4.html#L2290" data-pop="variable dst_pindex&#10;sys/vm/vm_fault.c:2290&#10;vm_pindex_t dst_pindex, pindex, src_pindex;" data-bind="v2290:14:dst_pindex" data-bind-kind="use">dst_pindex</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2427">
+        <a class="diff-ln" href="#S2427" aria-label="Link to line 2427" title="Link to line 2427">2427</a>
+        <div class="diff-code"><pre class="line-code"><code>			<a class="ref sym-ref" href="vm_fault.c.p4.html#L2293" data-pop="variable dst_m&#10;sys/vm/vm_fault.c:2293&#10;vm_page_t dst_m, m, src_m;" data-bind="v2293:12:dst_m" data-bind-kind="use">dst_m</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="vm_page.c.p4.html#fn-2021" data-pop="function vm_page_alloc_iter&#10;sys/vm/vm_page.c:2021&#10;vm_page_t vm_page_alloc_iter(vm_object_t object, vm_pindex_t pindex, int req, struct pctrie_iter *pages)">vm_page_alloc_iter</a></span><span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2289" data-pop="variable dst_object&#10;sys/vm/vm_fault.c:2289&#10;vm_object_t backing_object, dst_object, object, src_object;" data-bind="v2289:30:dst_object" data-bind-kind="use">dst_object</a><span class="p">,</span> <a class="ref sym-ref" href="vm_fault.c.p4.html#L2290" data-pop="variable pindex&#10;sys/vm/vm_fault.c:2290&#10;vm_pindex_t dst_pindex, pindex, src_pindex;" data-bind="v2290:26:pindex" data-bind-kind="use">pindex</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2428">
+        <a class="diff-ln" href="#S2428" aria-label="Link to line 2428" title="Link to line 2428">2428</a>
+        <div class="diff-code"><pre class="line-code"><code>			    <a class="ref sym-ref" href="vm_page.h.html#L486" data-pop="macro VM_ALLOC_NORMAL&#10;sys/vm/vm_page.h:486&#10;#define VM_ALLOC_NORMAL 0">VM_ALLOC_NORMAL</a><span class="p">,</span> <span class="o">&amp;</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2288" data-pop="variable pages&#10;sys/vm/vm_fault.c:2288&#10;struct pctrie_iter pages;" data-bind="v2288:21:pages" data-bind-kind="use">pages</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S2429">
+        <a class="diff-ln" href="#S2429" aria-label="Link to line 2429" title="Link to line 2429">2429</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2293" data-pop="variable dst_m&#10;sys/vm/vm_fault.c:2293&#10;vm_page_t dst_m, m, src_m;" data-bind="v2293:12:dst_m" data-bind-kind="use">dst_m</a> <span class="o">==</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>Allocation failure: drop both object locks, wait for free pages and retry the page. The pctrie iterator is reset because the object lock was dropped.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S2430">
+        <a class="diff-ln" href="#S2430" aria-label="Link to line 2430" title="Link to line 2430">2430</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="nf"><a class="ref sym-ref" href="vm_object.h.html#L273" data-pop="macro VM_OBJECT_WUNLOCK&#10;sys/vm/vm_object.h:273&#10;#define VM_OBJECT_WUNLOCK(object) \">VM_OBJECT_WUNLOCK</a></span><span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2289" data-pop="variable dst_object&#10;sys/vm/vm_fault.c:2289&#10;vm_object_t backing_object, dst_object, object, src_object;" data-bind="v2289:30:dst_object" data-bind-kind="use">dst_object</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2431">
+        <a class="diff-ln" href="#S2431" aria-label="Link to line 2431" title="Link to line 2431">2431</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="nf"><a class="ref sym-ref" href="vm_object.h.html#L259" data-pop="macro VM_OBJECT_RUNLOCK&#10;sys/vm/vm_object.h:259&#10;#define VM_OBJECT_RUNLOCK(object) \">VM_OBJECT_RUNLOCK</a></span><span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2289" data-pop="variable object&#10;sys/vm/vm_fault.c:2289&#10;vm_object_t backing_object, dst_object, object, src_object;" data-bind="v2289:42:object" data-bind-kind="use">object</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2432">
+        <a class="diff-ln" href="#S2432" aria-label="Link to line 2432" title="Link to line 2432">2432</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="nf"><a class="ref sym-ref" href="vm_page.c.p6.html#fn-3571" data-pop="function vm_wait&#10;sys/vm/vm_page.c:3571&#10;void vm_wait(vm_object_t obj)">vm_wait</a></span><span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2289" data-pop="variable dst_object&#10;sys/vm/vm_fault.c:2289&#10;vm_object_t backing_object, dst_object, object, src_object;" data-bind="v2289:30:dst_object" data-bind-kind="use">dst_object</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2433">
+        <a class="diff-ln" href="#S2433" aria-label="Link to line 2433" title="Link to line 2433">2433</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="nf"><a class="ref sym-ref" href="vm_object.h.html#L269" data-pop="macro VM_OBJECT_WLOCK&#10;sys/vm/vm_object.h:269&#10;#define VM_OBJECT_WLOCK(object) \">VM_OBJECT_WLOCK</a></span><span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2289" data-pop="variable dst_object&#10;sys/vm/vm_fault.c:2289&#10;vm_object_t backing_object, dst_object, object, src_object;" data-bind="v2289:30:dst_object" data-bind-kind="use">dst_object</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2434">
+        <a class="diff-ln" href="#S2434" aria-label="Link to line 2434" title="Link to line 2434">2434</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="nf"><a class="ref sym-ref" href="../sys/pctrie.h.html#fn-45" data-pop="function pctrie_iter_reset&#10;sys/sys/pctrie.h:45&#10;static __inline void pctrie_iter_reset(struct pctrie_iter *it)">pctrie_iter_reset</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2288" data-pop="variable pages&#10;sys/vm/vm_fault.c:2288&#10;struct pctrie_iter pages;" data-bind="v2288:21:pages" data-bind-kind="use">pages</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2435">
+        <a class="diff-ln" href="#S2435" aria-label="Link to line 2435" title="Link to line 2435">2435</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="k">goto</span> again<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2436">
+        <a class="diff-ln" href="#S2436" aria-label="Link to line 2436" title="Link to line 2436">2436</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2437">
+        <a class="diff-ln" href="#S2437" aria-label="Link to line 2437" title="Link to line 2437">2437</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2438">
+        <a class="diff-ln" href="#S2438" aria-label="Link to line 2438" title="Link to line 2438">2438</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2439">
+        <a class="diff-ln" href="#S2439" aria-label="Link to line 2439" title="Link to line 2439">2439</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">			 * See the comment in <a class="ref sym-ref" href="vm_fault.c.p2.html#fn-1045" title="vm_fault_cow" data-pop="function vm_fault_cow&#10;sys/vm/vm_fault.c:1045&#10;static void vm_fault_cow(struct faultstate *fs)">vm_fault_cow</a>().</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2440">
+        <a class="diff-ln" href="#S2440" aria-label="Link to line 2440" title="Link to line 2440">2440</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">			 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2441">
+        <a class="diff-ln" href="#S2441" aria-label="Link to line 2441" title="Link to line 2441">2441</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2289" data-pop="variable src_object&#10;sys/vm/vm_fault.c:2289&#10;vm_object_t backing_object, dst_object, object, src_object;" data-bind="v2289:50:src_object" data-bind-kind="use">src_object</a> <span class="o">==</span> <a class="ref sym-ref" href="vm_fault.c.p4.html#L2289" data-pop="variable dst_object&#10;sys/vm/vm_fault.c:2289&#10;vm_object_t backing_object, dst_object, object, src_object;" data-bind="v2289:30:dst_object" data-bind-kind="use">dst_object</a> <span class="o">&amp;&amp;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2442">
+        <a class="diff-ln" href="#S2442" aria-label="Link to line 2442" title="Link to line 2442">2442</a>
+        <div class="diff-code"><pre class="line-code"><code>			    <span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2289" data-pop="variable object&#10;sys/vm/vm_fault.c:2289&#10;vm_object_t backing_object, dst_object, object, src_object;" data-bind="v2289:42:object" data-bind-kind="use">object</a><span class="o">-&gt;</span><a class="ref sym-ref" href="vm_object.h.html#L111" data-pop="field flags (struct vm_object)&#10;sys/vm/vm_object.h:111&#10;u_int&#10;Offset: +0x007c (124 B)&#10;Canonical: unsigned int" data-bind="field:sys/vm/vm_object.h:111:flags" data-bind-kind="use">flags</a> <span class="o">&amp;</span> <a class="ref sym-ref" href="vm_object.h.html#L199" data-pop="macro OBJ_ONEMAPPING&#10;sys/vm/vm_object.h:199&#10;#define OBJ_ONEMAPPING 0x00002000 /* Each page has at most one managed">OBJ_ONEMAPPING</a><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2443">
+        <a class="diff-ln" href="#S2443" aria-label="Link to line 2443" title="Link to line 2443">2443</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="nf"><a class="ref sym-ref" href="../amd64/amd64/pmap.c.p11.html#fn-6505" data-pop="function pmap_remove_all&#10;sys/amd64/amd64/pmap.c:6505&#10;void pmap_remove_all(vm_page_t m)">pmap_remove_all</a></span><span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2293" data-pop="variable src_m&#10;sys/vm/vm_fault.c:2293&#10;vm_page_t dst_m, m, src_m;" data-bind="v2293:22:src_m" data-bind-kind="use">src_m</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2444">
+        <a class="diff-ln" href="#S2444" aria-label="Link to line 2444" title="Link to line 2444">2444</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="../amd64/amd64/pmap.c.p14.html#fn-8294" data-pop="function pmap_copy_page&#10;sys/amd64/amd64/pmap.c:8294&#10;void pmap_copy_page(vm_page_t msrc, vm_page_t mdst)">pmap_copy_page</a></span><span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2293" data-pop="variable src_m&#10;sys/vm/vm_fault.c:2293&#10;vm_page_t dst_m, m, src_m;" data-bind="v2293:22:src_m" data-bind-kind="use">src_m</a><span class="p">,</span> <a class="ref sym-ref" href="vm_fault.c.p4.html#L2293" data-pop="variable dst_m&#10;sys/vm/vm_fault.c:2293&#10;vm_page_t dst_m, m, src_m;" data-bind="v2293:12:dst_m" data-bind-kind="use">dst_m</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2445">
+        <a class="diff-ln" href="#S2445" aria-label="Link to line 2445" title="Link to line 2445">2445</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2446">
+        <a class="diff-ln" href="#S2446" aria-label="Link to line 2446" title="Link to line 2446">2446</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2447">
+        <a class="diff-ln" href="#S2447" aria-label="Link to line 2447" title="Link to line 2447">2447</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">			 * The object lock does not guarantee that "src_m" will</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2448">
+        <a class="diff-ln" href="#S2448" aria-label="Link to line 2448" title="Link to line 2448">2448</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">			 * transition from invalid to valid, but it does ensure</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2449">
+        <a class="diff-ln" href="#S2449" aria-label="Link to line 2449" title="Link to line 2449">2449</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">			 * that "src_m" will not transition from valid to</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2450">
+        <a class="diff-ln" href="#S2450" aria-label="Link to line 2450" title="Link to line 2450">2450</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">			 * invalid.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2451">
+        <a class="diff-ln" href="#S2451" aria-label="Link to line 2451" title="Link to line 2451">2451</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">			 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2452">
+        <a class="diff-ln" href="#S2452" aria-label="Link to line 2452" title="Link to line 2452">2452</a>
+        <div class="diff-code"><pre class="line-code"><code>			<a class="ref sym-ref" href="vm_fault.c.p4.html#L2293" data-pop="variable dst_m&#10;sys/vm/vm_fault.c:2293&#10;vm_page_t dst_m, m, src_m;" data-bind="v2293:12:dst_m" data-bind-kind="use">dst_m</a><span class="o">-&gt;</span><a class="ref sym-ref" href="vm_page.h.html#L248" data-pop="field dirty (struct vm_page)&#10;sys/vm/vm_page.h:248&#10;vm_page_bits_t&#10;Offset: +0x0053 (83 B)&#10;Canonical: unsigned char" data-bind="field:sys/vm/vm_page.h:248:dirty" data-bind-kind="use">dirty</a> <span class="o">=</span> <a class="ref sym-ref" href="vm_fault.c.p4.html#L2293" data-pop="variable dst_m&#10;sys/vm/vm_fault.c:2293&#10;vm_page_t dst_m, m, src_m;" data-bind="v2293:12:dst_m" data-bind-kind="use">dst_m</a><span class="o">-&gt;</span><a class="ref sym-ref" href="vm_page.h.html#L247" data-pop="field valid (struct vm_page)&#10;sys/vm/vm_page.h:247&#10;vm_page_bits_t&#10;Offset: +0x0052 (82 B)&#10;Canonical: unsigned char" data-bind="field:sys/vm/vm_page.h:247:valid" data-bind-kind="use">valid</a> <span class="o">=</span> <a class="ref sym-ref" href="vm_fault.c.p4.html#L2293" data-pop="variable src_m&#10;sys/vm/vm_fault.c:2293&#10;vm_page_t dst_m, m, src_m;" data-bind="v2293:22:src_m" data-bind-kind="use">src_m</a><span class="o">-&gt;</span><a class="ref sym-ref" href="vm_page.h.html#L247" data-pop="field valid (struct vm_page)&#10;sys/vm/vm_page.h:247&#10;vm_page_bits_t&#10;Offset: +0x0052 (82 B)&#10;Canonical: unsigned char" data-bind="field:sys/vm/vm_page.h:247:valid" data-bind-kind="use">valid</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2453">
+        <a class="diff-ln" href="#S2453" aria-label="Link to line 2453" title="Link to line 2453">2453</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="vm_object.h.html#L259" data-pop="macro VM_OBJECT_RUNLOCK&#10;sys/vm/vm_object.h:259&#10;#define VM_OBJECT_RUNLOCK(object) \">VM_OBJECT_RUNLOCK</a></span><span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2289" data-pop="variable object&#10;sys/vm/vm_fault.c:2289&#10;vm_object_t backing_object, dst_object, object, src_object;" data-bind="v2289:42:object" data-bind-kind="use">object</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2454">
+        <a class="diff-ln" href="#S2454" aria-label="Link to line 2454" title="Link to line 2454">2454</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">}</span> <span class="k">else</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2455">
+        <a class="diff-ln" href="#S2455" aria-label="Link to line 2455" title="Link to line 2455">2455</a>
+        <div class="diff-code"><pre class="line-code"><code>			<a class="ref sym-ref" href="vm_fault.c.p4.html#L2293" data-pop="variable dst_m&#10;sys/vm/vm_fault.c:2293&#10;vm_page_t dst_m, m, src_m;" data-bind="v2293:12:dst_m" data-bind-kind="use">dst_m</a> <span class="o">=</span> <a class="ref sym-ref" href="vm_fault.c.p4.html#L2293" data-pop="variable src_m&#10;sys/vm/vm_fault.c:2293&#10;vm_page_t dst_m, m, src_m;" data-bind="v2293:22:src_m" data-bind-kind="use">src_m</a><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S2456">
+        <a class="diff-ln" href="#S2456" aria-label="Link to line 2456" title="Link to line 2456">2456</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">if</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="vm_page.c.p2.html#fn-936" data-pop="function vm_page_busy_acquire&#10;sys/vm/vm_page.c:936&#10;bool vm_page_busy_acquire(vm_page_t m, int allocflags)">vm_page_busy_acquire</a></span><span class="p">(</span></code></pre></div>
+        <div class="diff-ann"><p>Upgrade case where the destination page is the source page: acquire the exclusive busy, and if it is already busy give up on this page and retry later.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S2457">
+        <a class="diff-ln" href="#S2457" aria-label="Link to line 2457" title="Link to line 2457">2457</a>
+        <div class="diff-code"><pre class="line-code"><code>			    <a class="ref sym-ref" href="vm_fault.c.p4.html#L2293" data-pop="variable dst_m&#10;sys/vm/vm_fault.c:2293&#10;vm_page_t dst_m, m, src_m;" data-bind="v2293:12:dst_m" data-bind-kind="use">dst_m</a><span class="p">,</span> <a class="ref sym-ref" href="vm_page.h.html#L492" data-pop="macro VM_ALLOC_WAITFAIL&#10;sys/vm/vm_page.h:492&#10;#define VM_ALLOC_WAITFAIL 0x0010 /* (acgnp) Sleep and return error */">VM_ALLOC_WAITFAIL</a><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2458">
+        <a class="diff-ln" href="#S2458" aria-label="Link to line 2458" title="Link to line 2458">2458</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="nf"><a class="ref sym-ref" href="../sys/pctrie.h.html#fn-45" data-pop="function pctrie_iter_reset&#10;sys/sys/pctrie.h:45&#10;static __inline void pctrie_iter_reset(struct pctrie_iter *it)">pctrie_iter_reset</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2288" data-pop="variable pages&#10;sys/vm/vm_fault.c:2288&#10;struct pctrie_iter pages;" data-bind="v2288:21:pages" data-bind-kind="use">pages</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2459">
+        <a class="diff-ln" href="#S2459" aria-label="Link to line 2459" title="Link to line 2459">2459</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="k">goto</span> again<span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2460">
+        <a class="diff-ln" href="#S2460" aria-label="Link to line 2460" title="Link to line 2460">2460</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2461">
+        <a class="diff-ln" href="#S2461" aria-label="Link to line 2461" title="Link to line 2461">2461</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2293" data-pop="variable dst_m&#10;sys/vm/vm_fault.c:2293&#10;vm_page_t dst_m, m, src_m;" data-bind="v2293:12:dst_m" data-bind-kind="use">dst_m</a><span class="o">-&gt;</span><a class="ref sym-ref" href="vm_page.h.html#L233" data-pop="field pindex (struct vm_page)&#10;sys/vm/vm_page.h:233&#10;vm_pindex_t&#10;Offset: +0x0018 (24 B)&#10;Canonical: unsigned long" data-bind="field:sys/vm/vm_page.h:233:pindex" data-bind-kind="use">pindex</a> <span class="o">&gt;=</span> <a class="ref sym-ref" href="vm_fault.c.p4.html#L2289" data-pop="variable dst_object&#10;sys/vm/vm_fault.c:2289&#10;vm_object_t backing_object, dst_object, object, src_object;" data-bind="v2289:30:dst_object" data-bind-kind="use">dst_object</a><span class="o">-&gt;</span><a class="ref sym-ref" href="vm_object.h.html#L102" data-pop="field size (struct vm_object)&#10;sys/vm/vm_object.h:102&#10;vm_pindex_t&#10;Offset: +0x0050 (80 B)&#10;Canonical: unsigned long" data-bind="field:sys/vm/vm_object.h:102:size" data-bind-kind="use">size</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2462">
+        <a class="diff-ln" href="#S2462" aria-label="Link to line 2462" title="Link to line 2462">2462</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2463">
+        <a class="diff-ln" href="#S2463" aria-label="Link to line 2463" title="Link to line 2463">2463</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">				 * We are upgrading.  Index can occur</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2464">
+        <a class="diff-ln" href="#S2464" aria-label="Link to line 2464" title="Link to line 2464">2464</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">				 * out of bounds if the object type is</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2465">
+        <a class="diff-ln" href="#S2465" aria-label="Link to line 2465" title="Link to line 2465">2465</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">				 * vnode and the file was truncated.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2466">
+        <a class="diff-ln" href="#S2466" aria-label="Link to line 2466" title="Link to line 2466">2466</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">				 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2467">
+        <a class="diff-ln" href="#S2467" aria-label="Link to line 2467" title="Link to line 2467">2467</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="nf"><a class="ref sym-ref" href="vm_page.h.html#L719" data-pop="macro vm_page_xunbusy&#10;sys/vm/vm_page.h:719&#10;#define vm_page_xunbusy(m) do { \">vm_page_xunbusy</a></span><span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2293" data-pop="variable dst_m&#10;sys/vm/vm_fault.c:2293&#10;vm_page_t dst_m, m, src_m;" data-bind="v2293:12:dst_m" data-bind-kind="use">dst_m</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2468">
+        <a class="diff-ln" href="#S2468" aria-label="Link to line 2468" title="Link to line 2468">2468</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="k">break</span><span class="p">;</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2469">
+        <a class="diff-ln" href="#S2469" aria-label="Link to line 2469" title="Link to line 2469">2469</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2470">
+        <a class="diff-ln" href="#S2470" aria-label="Link to line 2470" title="Link to line 2470">2470</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2471">
+        <a class="diff-ln" href="#S2471" aria-label="Link to line 2471" title="Link to line 2471">2471</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2472">
+        <a class="diff-ln" href="#S2472" aria-label="Link to line 2472" title="Link to line 2472">2472</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2473">
+        <a class="diff-ln" href="#S2473" aria-label="Link to line 2473" title="Link to line 2473">2473</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">		 * Enter it in the pmap. If a wired, copy-on-write</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2474">
+        <a class="diff-ln" href="#S2474" aria-label="Link to line 2474" title="Link to line 2474">2474</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">		 * mapping is being replaced by a write-enabled</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2475">
+        <a class="diff-ln" href="#S2475" aria-label="Link to line 2475" title="Link to line 2475">2475</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">		 * mapping, then wire that new mapping.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2476">
+        <a class="diff-ln" href="#S2476" aria-label="Link to line 2476" title="Link to line 2476">2476</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">		 *</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2477">
+        <a class="diff-ln" href="#S2477" aria-label="Link to line 2477" title="Link to line 2477">2477</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">		 * The page can be invalid if the user called</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2478">
+        <a class="diff-ln" href="#S2478" aria-label="Link to line 2478" title="Link to line 2478">2478</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">		 * msync(<a class="ref sym-ref" href="../sys/mman.h.html#L147" title="MS_INVALIDATE" data-pop="macro MS_INVALIDATE&#10;sys/sys/mman.h:147&#10;#define MS_INVALIDATE 0x0002 /* invalidate all cached data */">MS_INVALIDATE</a>) or truncated the backing vnode</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2479">
+        <a class="diff-ln" href="#S2479" aria-label="Link to line 2479" title="Link to line 2479">2479</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">		 * or shared memory object.  In this case, do not</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2480">
+        <a class="diff-ln" href="#S2480" aria-label="Link to line 2480" title="Link to line 2480">2480</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">		 * insert it into pmap, but still do the copy so that</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2481">
+        <a class="diff-ln" href="#S2481" aria-label="Link to line 2481" title="Link to line 2481">2481</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">		 * all copies of the wired map entry have similar</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2482">
+        <a class="diff-ln" href="#S2482" aria-label="Link to line 2482" title="Link to line 2482">2482</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">		 * backing pages.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2483">
+        <a class="diff-ln" href="#S2483" aria-label="Link to line 2483" title="Link to line 2483">2483</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">		 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S2484">
+        <a class="diff-ln" href="#S2484" aria-label="Link to line 2484" title="Link to line 2484">2484</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="vm_page.h.html#fn-988" data-pop="function vm_page_all_valid&#10;sys/vm/vm_page.h:988&#10;static inline bool vm_page_all_valid(vm_page_t m)">vm_page_all_valid</a></span><span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2293" data-pop="variable dst_m&#10;sys/vm/vm_fault.c:2293&#10;vm_page_t dst_m, m, src_m;" data-bind="v2293:12:dst_m" data-bind-kind="use">dst_m</a><span class="p">))</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>Enter the mapping. The object lock is dropped around <a class="ref sym-ref" href="../amd64/amd64/pmap.c.p12.html#fn-7106" title="pmap_enter" data-pop="function pmap_enter&#10;sys/amd64/amd64/pmap.c:7106&#10;int pmap_enter(pmap_t pmap, vm_offset_t va, vm_page_t m, vm_prot_t prot, u_int flags, int8_t psind)">pmap_enter</a>() because it may sleep. The page may be invalid if the user called msync(<a class="ref sym-ref" href="../sys/mman.h.html#L147" title="MS_INVALIDATE" data-pop="macro MS_INVALIDATE&#10;sys/sys/mman.h:147&#10;#define MS_INVALIDATE 0x0002 /* invalidate all cached data */">MS_INVALIDATE</a>) or the backing vnode was truncated; in that case the copy is still performed so that all copies of the wired entry have similar backing pages, but no mapping is created.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S2485">
+        <a class="diff-ln" href="#S2485" aria-label="Link to line 2485" title="Link to line 2485">2485</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="vm_object.h.html#L273" data-pop="macro VM_OBJECT_WUNLOCK&#10;sys/vm/vm_object.h:273&#10;#define VM_OBJECT_WUNLOCK(object) \">VM_OBJECT_WUNLOCK</a></span><span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2289" data-pop="variable dst_object&#10;sys/vm/vm_fault.c:2289&#10;vm_object_t backing_object, dst_object, object, src_object;" data-bind="v2289:30:dst_object" data-bind-kind="use">dst_object</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2486">
+        <a class="diff-ln" href="#S2486" aria-label="Link to line 2486" title="Link to line 2486">2486</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="../amd64/amd64/pmap.c.p12.html#fn-7106" data-pop="function pmap_enter&#10;sys/amd64/amd64/pmap.c:7106&#10;int pmap_enter(pmap_t pmap, vm_offset_t va, vm_page_t m, vm_prot_t prot, u_int flags, int8_t psind)">pmap_enter</a></span><span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2284" data-pop="variable dst_map&#10;sys/vm/vm_fault.c:2284&#10;vm_map_t dst_map&#10;Attributes: __unused" data-bind="v2284:30:dst_map" data-bind-kind="use">dst_map</a><span class="o">-&gt;</span><a class="ref sym-ref" href="vm_map.h.html#L214" data-pop="field pmap (struct vm_map)&#10;sys/vm/vm_map.h:214&#10;pmap_t&#10;Offset: +0x00a0 (160 B)&#10;Canonical: struct pmap *" data-bind="field:sys/vm/vm_map.h:214:pmap" data-bind-kind="use">pmap</a><span class="p">,</span> <a class="ref sym-ref" href="vm_fault.c.p4.html#L2292" data-pop="variable va&#10;sys/vm/vm_fault.c:2292&#10;vm_offset_t va;" data-bind="v2292:14:va" data-bind-kind="use">va</a><span class="p">,</span> <a class="ref sym-ref" href="vm_fault.c.p4.html#L2293" data-pop="variable dst_m&#10;sys/vm/vm_fault.c:2293&#10;vm_page_t dst_m, m, src_m;" data-bind="v2293:12:dst_m" data-bind-kind="use">dst_m</a><span class="p">,</span> <a class="ref sym-ref" href="vm_fault.c.p4.html#L2291" data-pop="variable prot&#10;sys/vm/vm_fault.c:2291&#10;vm_prot_t access, prot;" data-bind="v2291:20:prot" data-bind-kind="use">prot</a><span class="p">,</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2487">
+        <a class="diff-ln" href="#S2487" aria-label="Link to line 2487" title="Link to line 2487">2487</a>
+        <div class="diff-code"><pre class="line-code"><code>			    <a class="ref sym-ref" href="vm_fault.c.p4.html#L2291" data-pop="variable access&#10;sys/vm/vm_fault.c:2291&#10;vm_prot_t access, prot;" data-bind="v2291:12:access" data-bind-kind="use">access</a> <span class="o">|</span> <span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2296" data-pop="variable upgrade&#10;sys/vm/vm_fault.c:2296&#10;bool upgrade;" data-bind="v2296:7:upgrade" data-bind-kind="use">upgrade</a> <span class="o">?</span> <span class="nl"><a class="ref sym-ref" href="pmap.h.html#L105" data-pop="macro PMAP_ENTER_WIRED&#10;sys/vm/pmap.h:105&#10;#define PMAP_ENTER_WIRED 0x00000200">PMAP_ENTER_WIRED</a></span> <span class="p">:</span> <span class="mi">0</span><span class="p">),</span> <span class="mi">0</span><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2488">
+        <a class="diff-ln" href="#S2488" aria-label="Link to line 2488" title="Link to line 2488">2488</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="vm_object.h.html#L269" data-pop="macro VM_OBJECT_WLOCK&#10;sys/vm/vm_object.h:269&#10;#define VM_OBJECT_WLOCK(object) \">VM_OBJECT_WLOCK</a></span><span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2289" data-pop="variable dst_object&#10;sys/vm/vm_fault.c:2289&#10;vm_object_t backing_object, dst_object, object, src_object;" data-bind="v2289:30:dst_object" data-bind-kind="use">dst_object</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2489">
+        <a class="diff-ln" href="#S2489" aria-label="Link to line 2489" title="Link to line 2489">2489</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2490">
+        <a class="diff-ln" href="#S2490" aria-label="Link to line 2490" title="Link to line 2490">2490</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2491">
+        <a class="diff-ln" href="#S2491" aria-label="Link to line 2491" title="Link to line 2491">2491</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2492">
+        <a class="diff-ln" href="#S2492" aria-label="Link to line 2492" title="Link to line 2492">2492</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">		 * Mark it no longer busy, and put it on the active list.</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2493">
+        <a class="diff-ln" href="#S2493" aria-label="Link to line 2493" title="Link to line 2493">2493</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">		 */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S2494">
+        <a class="diff-ln" href="#S2494" aria-label="Link to line 2494" title="Link to line 2494">2494</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2296" data-pop="variable upgrade&#10;sys/vm/vm_fault.c:2296&#10;bool upgrade;" data-bind="v2296:7:upgrade" data-bind-kind="use">upgrade</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"><p>Wiring bookkeeping. In the upgrade case the wiring moves from the source page to the destination page unless they are the same page; in the fork case the new pages are simply activated.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S2495">
+        <a class="diff-ln" href="#S2495" aria-label="Link to line 2495" title="Link to line 2495">2495</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2293" data-pop="variable src_m&#10;sys/vm/vm_fault.c:2293&#10;vm_page_t dst_m, m, src_m;" data-bind="v2293:22:src_m" data-bind-kind="use">src_m</a> <span class="o">!=</span> <a class="ref sym-ref" href="vm_fault.c.p4.html#L2293" data-pop="variable dst_m&#10;sys/vm/vm_fault.c:2293&#10;vm_page_t dst_m, m, src_m;" data-bind="v2293:12:dst_m" data-bind-kind="use">dst_m</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2496">
+        <a class="diff-ln" href="#S2496" aria-label="Link to line 2496" title="Link to line 2496">2496</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="nf"><a class="ref sym-ref" href="vm_page.c.p8.html#fn-4356" data-pop="function vm_page_unwire&#10;sys/vm/vm_page.c:4356&#10;void vm_page_unwire(vm_page_t m, uint8_t nqueue)">vm_page_unwire</a></span><span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2293" data-pop="variable src_m&#10;sys/vm/vm_fault.c:2293&#10;vm_page_t dst_m, m, src_m;" data-bind="v2293:22:src_m" data-bind-kind="use">src_m</a><span class="p">,</span> <a class="ref sym-ref" href="vm_page.h.html#L323" data-pop="macro PQ_INACTIVE&#10;sys/vm/vm_page.h:323&#10;#define PQ_INACTIVE 0">PQ_INACTIVE</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2497">
+        <a class="diff-ln" href="#S2497" aria-label="Link to line 2497" title="Link to line 2497">2497</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="nf"><a class="ref sym-ref" href="vm_page.c.p8.html#fn-4236" data-pop="function vm_page_wire&#10;sys/vm/vm_page.c:4236&#10;void vm_page_wire(vm_page_t m)">vm_page_wire</a></span><span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2293" data-pop="variable dst_m&#10;sys/vm/vm_fault.c:2293&#10;vm_page_t dst_m, m, src_m;" data-bind="v2293:12:dst_m" data-bind-kind="use">dst_m</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2498">
+        <a class="diff-ln" href="#S2498" aria-label="Link to line 2498" title="Link to line 2498">2498</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="p">}</span> <span class="k">else</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2499">
+        <a class="diff-ln" href="#S2499" aria-label="Link to line 2499" title="Link to line 2499">2499</a>
+        <div class="diff-code"><pre class="line-code"><code>				<span class="nf"><a class="ref sym-ref" href="../sys/kassert.h.html#L144" data-pop="macro KASSERT&#10;sys/sys/kassert.h:144&#10;#define KASSERT(exp,msg) do { \">KASSERT</a></span><span class="p">(</span><span class="nf"><a class="ref sym-ref" href="vm_page.h.html#fn-981" data-pop="function vm_page_wired&#10;sys/vm/vm_page.h:981&#10;static inline bool vm_page_wired(vm_page_t m)">vm_page_wired</a></span><span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2293" data-pop="variable dst_m&#10;sys/vm/vm_fault.c:2293&#10;vm_page_t dst_m, m, src_m;" data-bind="v2293:12:dst_m" data-bind-kind="use">dst_m</a><span class="p">),</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row inactive" id="S2500">
+        <a class="diff-ln" href="#S2500" aria-label="Link to line 2500" title="Link to line 2500">2500</a>
+        <div class="diff-code"><pre class="line-code"><code>				    <span class="p">(</span><span class="s">"dst_m %p is not wired"</span><span class="p">,</span> <a class="ref sym-ref" href="vm_fault.c.p4.html#L2293" data-pop="variable dst_m&#10;sys/vm/vm_fault.c:2293&#10;vm_page_t dst_m, m, src_m;" data-bind="v2293:12:dst_m" data-bind-kind="use">dst_m</a><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2501">
+        <a class="diff-ln" href="#S2501" aria-label="Link to line 2501" title="Link to line 2501">2501</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2502">
+        <a class="diff-ln" href="#S2502" aria-label="Link to line 2502" title="Link to line 2502">2502</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">}</span> <span class="k">else</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2503">
+        <a class="diff-ln" href="#S2503" aria-label="Link to line 2503" title="Link to line 2503">2503</a>
+        <div class="diff-code"><pre class="line-code"><code>			<span class="nf"><a class="ref sym-ref" href="vm_page.c.p8.html#fn-4439" data-pop="function vm_page_activate&#10;sys/vm/vm_page.c:4439&#10;void vm_page_activate(vm_page_t m)">vm_page_activate</a></span><span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2293" data-pop="variable dst_m&#10;sys/vm/vm_fault.c:2293&#10;vm_page_t dst_m, m, src_m;" data-bind="v2293:12:dst_m" data-bind-kind="use">dst_m</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2504">
+        <a class="diff-ln" href="#S2504" aria-label="Link to line 2504" title="Link to line 2504">2504</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2505">
+        <a class="diff-ln" href="#S2505" aria-label="Link to line 2505" title="Link to line 2505">2505</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="vm_page.h.html#L719" data-pop="macro vm_page_xunbusy&#10;sys/vm/vm_page.h:719&#10;#define vm_page_xunbusy(m) do { \">vm_page_xunbusy</a></span><span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2293" data-pop="variable dst_m&#10;sys/vm/vm_fault.c:2293&#10;vm_page_t dst_m, m, src_m;" data-bind="v2293:12:dst_m" data-bind-kind="use">dst_m</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2506">
+        <a class="diff-ln" href="#S2506" aria-label="Link to line 2506" title="Link to line 2506">2506</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2507">
+        <a class="diff-ln" href="#S2507" aria-label="Link to line 2507" title="Link to line 2507">2507</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="vm_object.h.html#L273" data-pop="macro VM_OBJECT_WUNLOCK&#10;sys/vm/vm_object.h:273&#10;#define VM_OBJECT_WUNLOCK(object) \">VM_OBJECT_WUNLOCK</a></span><span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2289" data-pop="variable dst_object&#10;sys/vm/vm_fault.c:2289&#10;vm_object_t backing_object, dst_object, object, src_object;" data-bind="v2289:30:dst_object" data-bind-kind="use">dst_object</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2508">
+        <a class="diff-ln" href="#S2508" aria-label="Link to line 2508" title="Link to line 2508">2508</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2296" data-pop="variable upgrade&#10;sys/vm/vm_fault.c:2296&#10;bool upgrade;" data-bind="v2296:7:upgrade" data-bind-kind="use">upgrade</a><span class="p">)</span> <span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2509">
+        <a class="diff-ln" href="#S2509" aria-label="Link to line 2509" title="Link to line 2509">2509</a>
+        <div class="diff-code"><pre class="line-code"><code>		<a class="ref sym-ref" href="vm_fault.c.p4.html#L2285" data-pop="variable dst_entry&#10;sys/vm/vm_fault.c:2285&#10;vm_map_entry_t dst_entry" data-bind="v2285:20:dst_entry" data-bind-kind="use">dst_entry</a><span class="o">-&gt;</span><a class="ref sym-ref" href="vm_map.h.html#L109" data-pop="field eflags (struct vm_map_entry)&#10;sys/vm/vm_map.h:109&#10;vm_eflags_t&#10;Offset: +0x0040 (64 B)&#10;Canonical: unsigned int" data-bind="field:sys/vm/vm_map.h:109:eflags" data-bind-kind="use">eflags</a> <span class="o">&amp;=</span> <span class="o">~</span><span class="p">(</span><a class="ref sym-ref" href="vm_map.h.html#L121" data-pop="macro MAP_ENTRY_COW&#10;sys/vm/vm_map.h:121&#10;#define MAP_ENTRY_COW 0x00000004">MAP_ENTRY_COW</a> <span class="o">|</span> <a class="ref sym-ref" href="vm_map.h.html#L122" data-pop="macro MAP_ENTRY_NEEDS_COPY&#10;sys/vm/vm_map.h:122&#10;#define MAP_ENTRY_NEEDS_COPY 0x00000008">MAP_ENTRY_NEEDS_COPY</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2510">
+        <a class="diff-ln" href="#S2510" aria-label="Link to line 2510" title="Link to line 2510">2510</a>
+        <div class="diff-code"><pre class="line-code"><code>		<span class="nf"><a class="ref sym-ref" href="vm_object.c.p2.html#fn-616" data-pop="function vm_object_deallocate&#10;sys/vm/vm_object.c:616&#10;void vm_object_deallocate(vm_object_t object)">vm_object_deallocate</a></span><span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p4.html#L2289" data-pop="variable src_object&#10;sys/vm/vm_fault.c:2289&#10;vm_object_t backing_object, dst_object, object, src_object;" data-bind="v2289:50:src_object" data-bind-kind="use">src_object</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2511">
+        <a class="diff-ln" href="#S2511" aria-label="Link to line 2511" title="Link to line 2511">2511</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2512">
+        <a class="diff-ln" href="#S2512" aria-label="Link to line 2512" title="Link to line 2512">2512</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2513">
+        <a class="diff-ln" href="#S2513" aria-label="Link to line 2513" title="Link to line 2513">2513</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2514">
+        <a class="diff-ln" href="#S2514" aria-label="Link to line 2514" title="Link to line 2514">2514</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm">/*</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2515">
+        <a class="diff-ln" href="#S2515" aria-label="Link to line 2515" title="Link to line 2515">2515</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * Block entry into the machine-independent layer's page fault handler by</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2516">
+        <a class="diff-ln" href="#S2516" aria-label="Link to line 2516" title="Link to line 2516">2516</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * the calling thread.  Subsequent calls to <a class="ref sym-ref" href="vm_fault.c.p3.html#fn-1686" title="vm_fault" data-pop="function vm_fault&#10;sys/vm/vm_fault.c:1686&#10;int vm_fault(vm_map_t map, vm_offset_t vaddr, vm_prot_t fault_type, int fault_flags, vm_page_t *m_hold)">vm_fault</a>() by that thread will</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2517">
+        <a class="diff-ln" href="#S2517" aria-label="Link to line 2517" title="Link to line 2517">2517</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * return <a class="ref sym-ref" href="vm_param.h.html#L105" title="KERN_PROTECTION_FAILURE" data-pop="macro KERN_PROTECTION_FAILURE&#10;sys/vm/vm_param.h:105&#10;#define KERN_PROTECTION_FAILURE 2">KERN_PROTECTION_FAILURE</a>.  Enable machine-dependent handling of</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2518">
+        <a class="diff-ln" href="#S2518" aria-label="Link to line 2518" title="Link to line 2518">2518</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> * spurious page faults. </span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2519">
+        <a class="diff-ln" href="#S2519" aria-label="Link to line 2519" title="Link to line 2519">2519</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="cm"> */</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S2520">
+        <a class="diff-ln" href="#S2520" aria-label="Link to line 2520" title="Link to line 2520">2520</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">int</span></code></pre></div>
+        <div class="diff-ann"><p>Set <a class="ref sym-ref" href="../sys/proc.h.html#L549" title="TDP_NOFAULTING" data-pop="macro TDP_NOFAULTING&#10;sys/sys/proc.h:549&#10;#define TDP_NOFAULTING 0x00000080 /* Do not handle page faults. */">TDP_NOFAULTING</a> and <a class="ref sym-ref" href="../sys/proc.h.html#L568" title="TDP_RESETSPUR" data-pop="macro TDP_RESETSPUR&#10;sys/sys/proc.h:568&#10;#define TDP_RESETSPUR 0x04000000 /* Reset spurious page fault history. */">TDP_RESETSPUR</a> on the current thread and return the previous flags so that <a class="ref sym-ref" href="vm_fault.c.p5.html#fn-2528" title="vm_fault_enable_pagefaults" data-pop="function vm_fault_enable_pagefaults&#10;sys/vm/vm_fault.c:2528&#10;void vm_fault_enable_pagefaults(int save)">vm_fault_enable_pagefaults</a>() can restore them. While the flag is set, <a class="ref sym-ref" href="vm_fault.c.p3.html#fn-1686" title="vm_fault" data-pop="function vm_fault&#10;sys/vm/vm_fault.c:1686&#10;int vm_fault(vm_map_t map, vm_offset_t vaddr, vm_prot_t fault_type, int fault_flags, vm_page_t *m_hold)">vm_fault</a>() returns <a class="ref sym-ref" href="vm_param.h.html#L105" title="KERN_PROTECTION_FAILURE" data-pop="macro KERN_PROTECTION_FAILURE&#10;sys/vm/vm_param.h:105&#10;#define KERN_PROTECTION_FAILURE 2">KERN_PROTECTION_FAILURE</a> immediately, which lets machine-dependent code detect and handle spurious faults instead of recursing into the fault handler.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S2521">
+        <a class="diff-ln" href="#S2521" aria-label="Link to line 2521" title="Link to line 2521">2521</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="vm_fault.c.p5.html#fn-2521">vm_fault_disable_pagefaults</a></span><span class="p">(</span><span class="kt">void</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2522">
+        <a class="diff-ln" href="#S2522" aria-label="Link to line 2522" title="Link to line 2522">2522</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2523">
+        <a class="diff-ln" href="#S2523" aria-label="Link to line 2523" title="Link to line 2523">2523</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2524">
+        <a class="diff-ln" href="#S2524" aria-label="Link to line 2524" title="Link to line 2524">2524</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="k">return</span> <span class="p">(</span><span class="nf"><a class="ref sym-ref" href="../sys/proc.h.html#fn-1315" data-pop="function curthread_pflags_set&#10;sys/sys/proc.h:1315&#10;static __inline int curthread_pflags_set(int flags)">curthread_pflags_set</a></span><span class="p">(</span><a class="ref sym-ref" href="../sys/proc.h.html#L549" data-pop="macro TDP_NOFAULTING&#10;sys/sys/proc.h:549&#10;#define TDP_NOFAULTING 0x00000080 /* Do not handle page faults. */">TDP_NOFAULTING</a> <span class="o">|</span> <a class="ref sym-ref" href="../sys/proc.h.html#L568" data-pop="macro TDP_RESETSPUR&#10;sys/sys/proc.h:568&#10;#define TDP_RESETSPUR 0x04000000 /* Reset spurious page fault history. */">TDP_RESETSPUR</a><span class="p">));</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2525">
+        <a class="diff-ln" href="#S2525" aria-label="Link to line 2525" title="Link to line 2525">2525</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2526">
+        <a class="diff-ln" href="#S2526" aria-label="Link to line 2526" title="Link to line 2526">2526</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row has-annotation" id="S2527">
+        <a class="diff-ln" href="#S2527" aria-label="Link to line 2527" title="Link to line 2527">2527</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="kt">void</span></code></pre></div>
+        <div class="diff-ann"><p>Restore the thread flags saved by <a class="ref sym-ref" href="vm_fault.c.p5.html#fn-2521" title="vm_fault_disable_pagefaults" data-pop="function vm_fault_disable_pagefaults&#10;sys/vm/vm_fault.c:2521&#10;int vm_fault_disable_pagefaults(void)">vm_fault_disable_pagefaults</a>(), re-enabling fault handling for this thread.</p></div>
+      </div>
+      
+      <div class="diff-row" id="S2528">
+        <a class="diff-ln" href="#S2528" aria-label="Link to line 2528" title="Link to line 2528">2528</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="nf"><a class="ref sym-ref" href="vm_fault.c.p5.html#fn-2528">vm_fault_enable_pagefaults</a></span><span class="p">(</span><span class="kt">int</span> <span class="bind-def" data-bind="v2528:32:save" data-bind-kind="def">save</span><span class="p">)</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2529">
+        <a class="diff-ln" href="#S2529" aria-label="Link to line 2529" title="Link to line 2529">2529</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">{</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2530">
+        <a class="diff-ln" href="#S2530" aria-label="Link to line 2530" title="Link to line 2530">2530</a>
+        <div class="diff-code"><pre class="line-code"><code></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2531">
+        <a class="diff-ln" href="#S2531" aria-label="Link to line 2531" title="Link to line 2531">2531</a>
+        <div class="diff-code"><pre class="line-code"><code>	<span class="nf"><a class="ref sym-ref" href="../sys/proc.h.html#fn-1327" data-pop="function curthread_pflags_restore&#10;sys/sys/proc.h:1327&#10;static __inline void curthread_pflags_restore(int save)">curthread_pflags_restore</a></span><span class="p">(</span><a class="ref sym-ref" href="vm_fault.c.p5.html#L2528" data-pop="variable save&#10;sys/vm/vm_fault.c:2528&#10;int save" data-bind="v2528:32:save" data-bind-kind="use">save</a><span class="p">);</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+      <div class="diff-row" id="S2532">
+        <a class="diff-ln" href="#S2532" aria-label="Link to line 2532" title="Link to line 2532">2532</a>
+        <div class="diff-code"><pre class="line-code"><code><span class="p">}</span></code></pre></div>
+        <div class="diff-ann"></div>
+      </div>
+      
+    </div>
+    
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">Lines 2,401–2,532 of 2,532</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="vm_fault.c.p4.html?view=annotated" rel="prev">← Prev</a>
+    <a class="pager-num" href="vm_fault.c.html?view=annotated">1</a><a class="pager-num" href="vm_fault.c.p2.html?view=annotated">2</a><a class="pager-num" href="vm_fault.c.p3.html?view=annotated">3</a><a class="pager-num" href="vm_fault.c.p4.html?view=annotated">4</a><span class="pager-num current" aria-current="page">5</span>
+    
+  </div>
+</nav>
+
+  </div>
+  
+</div>
+
+
+
+<div class="code-panel" id="view-types" data-view="types" role="tabpanel" hidden data-frag="../../../_frag/sys/vm/vm_fault.c.p5.view-types.html"></div>
+
+
+
+<div class="code-panel" id="view-clang" data-view="clang" role="tabpanel" hidden data-frag="../../../_frag/sys/vm/vm_fault.c.p5.view-clang.html"></div>
+
+
+
+<div class="code-panel" id="view-functions" data-view="functions" role="tabpanel" hidden data-frag="../../../_frag/sys/vm/vm_fault.c.p5.view-functions.html"></div>
+
+
+
+<div class="code-panel" id="view-source" data-view="source" role="tabpanel" hidden data-frag="../../../_frag/sys/vm/vm_fault.c.p5.view-source.html"></div>
+<div class="code-panel" id="view-commented" data-view="commented" role="tabpanel" hidden data-frag="../../../_frag/sys/vm/vm_fault.c.p5.view-commented.html"></div>
+
+<script type="application/json" id="inactive-variants">{"amd64":[[185,187],[191,193],[403,403],[426,426],[428,429],[589,589],[597,599],[601,602],[648,648],[686,686],[688,688],[719,720],[725,725],[756,760],[807,807],[941,941],[977,977],[1029,1029],[1050,1050],[1242,1245],[1247,1257],[1430,1430],[1483,1483],[1596,1597],[1789,1789],[1910,1910],[1920,1920],[1952,1952],[1967,1979],[2029,2030],[2125,2125],[2300,2300],[2318,2318],[2320,2320],[2349,2349],[2364,2364],[2371,2371],[2410,2411],[2500,2500]],"arm64":[[185,187],[191,193],[403,403],[426,426],[428,429],[589,589],[597,599],[601,602],[648,648],[686,686],[688,688],[719,720],[725,725],[750,751],[756,760],[762,763],[807,807],[941,941],[977,977],[1029,1029],[1050,1050],[1242,1245],[1247,1257],[1430,1430],[1483,1483],[1596,1597],[1789,1789],[1910,1910],[1920,1920],[1952,1952],[1967,1979],[2029,2030],[2125,2125],[2300,2300],[2318,2318],[2320,2320],[2349,2349],[2364,2364],[2371,2371],[2410,2411],[2500,2500]],"riscv":[[185,187],[191,193],[403,403],[426,426],[428,429],[589,589],[597,599],[601,602],[648,648],[686,686],[688,688],[719,720],[725,725],[756,760],[807,807],[941,941],[977,977],[1029,1029],[1050,1050],[1242,1245],[1247,1257],[1430,1430],[1483,1483],[1596,1597],[1789,1789],[1910,1910],[1920,1920],[1952,1952],[1967,1979],[2029,2030],[2125,2125],[2300,2300],[2318,2318],[2320,2320],[2349,2349],[2364,2364],[2371,2371],[2410,2411],[2500,2500]]}</script>
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../../../assets/app.js" defer></script>
+</body>
+</html>

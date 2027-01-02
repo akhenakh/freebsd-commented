@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sys/kern/kern_mtxpool.c · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../../../assets/chroma.css">
+<link rel="stylesheet" href="../../../assets/chroma-light.css">
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body data-root="../../../" data-search-src="../../../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../../../index.html">Home</a>
+      <a class="" href="../../../boot.html">Boot Guide</a>
+      <a class="" href="../../../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="active" href="../../../files.html">Source Files</a>
+      <a class="" href="../../../manpages.html">Man Pages</a>
+      <a class="" href="../../../handbook.html">Developer Handbook</a>
+      <a class="" href="../../../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../../files.html">Source Files</a><span class="sep">/</span><a href="../../../file/sys/">sys</a><span class="sep">/</span><a href="../../../file/sys/kern/">kern</a><span class="sep">/</span><span>kern_mtxpool.c</span>
+</nav>
+
+<header class="file-head">
+  <div>
+    <h1 class="file-title">kern_mtxpool.c</h1>
+    <div class="file-path"><code>sys/kern/kern_mtxpool.c</code></div>
+    
+  </div>
+  <div class="file-stats">
+    
+    <span class="pill">C</span>
+    <span class="pill">186 lines</span>
+    <span class="pill">5.8 KiB</span>
+    
+    <label class="arch-select file-arch-select" title="Kernel architecture used to compute inactive #if branches in this source viewer">
+      <span class="arch-select-label">inactive #if</span>
+      <select id="arch-select" aria-label="Preprocessor architecture for inactive #if branches">
+        <option value="amd64">amd64</option>
+        <option value="arm64">arm64</option>
+        <option value="riscv">riscv</option>
+      </select>
+    </label>
+    
+  </div>
+</header>
+
+
+
+
+
+
+<div class="tabs" role="tablist" aria-label="File views">
+  
+  <button class="tab" type="button" data-tab="functions" role="tab" aria-selected="false">Functions <span class="tab-count">6</span></button>
+  <button class="tab" type="button" data-tab="types" role="tab" aria-selected="false">Struct layouts <span class="tab-count">2</span></button>
+  <button class="tab" type="button" data-tab="clang" role="tab" aria-selected="false">Clang facts</button>
+  <button class="tab active" type="button" data-tab="source" role="tab" aria-selected="true">Source</button>
+  
+</div>
+
+
+
+
+
+
+<div class="code-panel" id="view-types" data-view="types" role="tabpanel" hidden>
+  <div class="annotation-note">
+    <span><strong>Clang memory layouts</strong> — <code>sizeof</code>, alignment and top-level field offsets from <code>clang -fdump-record-layouts-complete</code> with the kernel config. The bar shows byte spans across the record; bitfields are listed in the table.</span>
+  </div>
+  <div class="struct-list">
+    
+    
+    <article class="struct-card" id="struct-64">
+      <header class="struct-head">
+        <div>
+          <h3 class="struct-name">struct mtxpool_header</h3>
+          <div class="struct-meta">sizeof 128 B · align 64 B · 4 fields</div>
+        </div>
+        <div class="function-meta">
+          <a class="pill pill-link" href="#L64">line 64</a>
+        </div>
+      </header>
+      
+      <div class="layout-variant-wrap">
+        <table class="layout-variant-table">
+          <thead><tr><th>Variant</th><th>sizeof</th><th>align</th><th>fields</th><th>Differences vs base</th></tr></thead>
+          <tbody>
+            
+            <tr class="">
+              <td class="layout-variant-name">amd64 · GENERIC <span class="layout-base-pill">base</span></td>
+              
+              <td>128 B</td>
+              <td>64 B</td>
+              <td>4</td>
+              
+              <td class="muted">same</td>
+            </tr>
+            
+            <tr class="diff">
+              <td class="layout-variant-name">arm64 · GENERIC</td>
+              
+              <td>256 B</td>
+              <td>128 B</td>
+              <td>4</td>
+              
+              <td class="layout-delta-diff">sizeof &#43;128 B, align &#43;64 B</td>
+            </tr>
+            
+            <tr class="">
+              <td class="layout-variant-name">riscv · GENERIC</td>
+              
+              <td>128 B</td>
+              <td>64 B</td>
+              <td>4</td>
+              
+              <td class="muted">same</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+      
+      <div class="mem-map" role="img" aria-label="Memory map of mtxpool_header">
+        <span class="mem-seg seg-0" style="left:0.0000%;width:3.1250%" title="mtxpool_size @ &#43;0x0 (bytes 0x0–0x3, 4 B)"></span><span class="mem-seg seg-1" style="left:3.1250%;width:3.1250%" title="mtxpool_mask @ &#43;0x4 (bytes 0x4–0x7, 4 B)"></span><span class="mem-seg seg-2" style="left:6.2500%;width:43.7500%" title="mtxpool_shift @ &#43;0x8 (bytes 0x8–0x3f, 56 B)"></span><span class="mem-seg seg-3" style="left:50.0000%;width:50.0000%" title="mtxpool_next @ &#43;0x40 (bytes 0x40–0x7f, 64 B)"></span>
+      </div>
+      <div class="mem-scale"><span>+0x0</span><span>+0x80</span></div>
+      
+      <div class="layout-wrap">
+        <table class="layout-table">
+          <thead><tr><th>Offset</th><th>Field</th><th>Type</th></tr></thead>
+          <tbody>
+            
+            <tr>
+              <td class="layout-off">&#43;0x0000</td>
+              <td class="layout-name">mtxpool_size</td>
+              <td class="layout-type">int</td>
+            </tr>
+            
+            <tr>
+              <td class="layout-off">&#43;0x0004</td>
+              <td class="layout-name">mtxpool_mask</td>
+              <td class="layout-type">int</td>
+            </tr>
+            
+            <tr>
+              <td class="layout-off">&#43;0x0008</td>
+              <td class="layout-name">mtxpool_shift</td>
+              <td class="layout-type">int</td>
+            </tr>
+            
+            <tr>
+              <td class="layout-off">&#43;0x0040</td>
+              <td class="layout-name">mtxpool_next</td>
+              <td class="layout-type">int</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+      <div class="layout-diff-wrap">
+        <div class="layout-section-title">Fields that differ across variants</div>
+        <table class="layout-table layout-diff-table">
+          <thead><tr><th>Field</th><th>amd64 · GENERIC</th><th>arm64 · GENERIC</th><th>riscv · GENERIC</th></tr></thead>
+          <tbody>
+            
+            <tr>
+              <td class="layout-name">mtxpool_next</td>
+              <td class="layout-off layout-cell-changed">&#43;0x0040</td><td class="layout-off layout-cell-changed">&#43;0x0080</td><td class="layout-off">&#43;0x0040</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+    </article>
+    
+    <article class="struct-card" id="struct-71">
+      <header class="struct-head">
+        <div>
+          <h3 class="struct-name">struct mtx_pool</h3>
+          <div class="struct-meta">sizeof 192 B · align 64 B · 2 fields</div>
+        </div>
+        <div class="function-meta">
+          <a class="pill pill-link" href="#L71">line 71</a>
+        </div>
+      </header>
+      
+      <div class="layout-variant-wrap">
+        <table class="layout-variant-table">
+          <thead><tr><th>Variant</th><th>sizeof</th><th>align</th><th>fields</th><th>Differences vs base</th></tr></thead>
+          <tbody>
+            
+            <tr class="">
+              <td class="layout-variant-name">amd64 · GENERIC <span class="layout-base-pill">base</span></td>
+              
+              <td>192 B</td>
+              <td>64 B</td>
+              <td>2</td>
+              
+              <td class="muted">same</td>
+            </tr>
+            
+            <tr class="diff">
+              <td class="layout-variant-name">arm64 · GENERIC</td>
+              
+              <td>384 B</td>
+              <td>128 B</td>
+              <td>2</td>
+              
+              <td class="layout-delta-diff">sizeof &#43;192 B, align &#43;64 B</td>
+            </tr>
+            
+            <tr class="">
+              <td class="layout-variant-name">riscv · GENERIC</td>
+              
+              <td>192 B</td>
+              <td>64 B</td>
+              <td>2</td>
+              
+              <td class="muted">same</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+      
+      <div class="mem-map" role="img" aria-label="Memory map of mtx_pool">
+        <span class="mem-seg seg-0" style="left:0.0000%;width:66.6667%" title="mtx_pool_header @ &#43;0x0 (bytes 0x0–0x7f, 128 B)"></span><span class="mem-seg seg-1" style="left:66.6667%;width:33.3333%" title="mtx_pool_ary @ &#43;0x80 (bytes 0x80–0xbf, 64 B)"></span>
+      </div>
+      <div class="mem-scale"><span>+0x0</span><span>+0xc0</span></div>
+      
+      <div class="layout-wrap">
+        <table class="layout-table">
+          <thead><tr><th>Offset</th><th>Field</th><th>Type</th></tr></thead>
+          <tbody>
+            
+            <tr>
+              <td class="layout-off">&#43;0x0000</td>
+              <td class="layout-name">mtx_pool_header</td>
+              <td class="layout-type">struct mtxpool_header</td>
+            </tr>
+            
+            <tr>
+              <td class="layout-off">&#43;0x0080</td>
+              <td class="layout-name">mtx_pool_ary</td>
+              <td class="layout-type">struct mtx[1]</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+      <div class="layout-diff-wrap">
+        <div class="layout-section-title">Fields that differ across variants</div>
+        <table class="layout-table layout-diff-table">
+          <thead><tr><th>Field</th><th>amd64 · GENERIC</th><th>arm64 · GENERIC</th><th>riscv · GENERIC</th></tr></thead>
+          <tbody>
+            
+            <tr>
+              <td class="layout-name">mtx_pool_ary</td>
+              <td class="layout-off layout-cell-changed">&#43;0x0080</td><td class="layout-off layout-cell-changed">&#43;0x0100</td><td class="layout-off">&#43;0x0080</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+    </article>
+    
+  </div>
+</div>
+
+
+
+<div class="code-panel" id="view-clang" data-view="clang" role="tabpanel" hidden>
+  <div class="annotation-note">
+    <span><strong>Clang facts</strong> — compiler-derived facts from libclang for <code>amd64 · GENERIC</code>: active generated config options, resolved direct includes and reverse includers, evaluated enum/file constants, <code>_Static_assert</code> results, attributes/contracts, prototype ↔ implementation links, and canonical typedef types. Field offsets, constants and attributes also enrich source links and popovers. <span id="inactive-lines-note"><strong id="inactive-line-count">3</strong> lines in inactive <code>#if</code> branches are dimmed in the Source and Side-by-side views for the selected architecture <code id="inactive-arch-label">amd64</code>.</span></span>
+  </div>
+  <div class="clang-facts">
+    
+    
+    <section class="clang-section">
+      <h4>Direct includes resolved by clang</h4>
+      <ul class="clang-list">
+        
+        <li><span class="clang-line">line 49</span> <a href="../sys/proc.h.html"><code>sys/sys/proc.h</code></a> <span class="muted">· #include sys/proc.h</span></li>
+        
+        <li><span class="clang-line">line 50</span> <a href="../sys/kernel.h.html"><code>sys/sys/kernel.h</code></a> <span class="muted">· #include sys/kernel.h</span></li>
+        
+        <li><span class="clang-line">line 51</span> <a href="../sys/ktr.h.html"><code>sys/sys/ktr.h</code></a> <span class="muted">· #include sys/ktr.h</span></li>
+        
+        <li><span class="clang-line">line 52</span> <a href="../sys/lock.h.html"><code>sys/sys/lock.h</code></a> <span class="muted">· #include sys/lock.h</span></li>
+        
+        <li><span class="clang-line">line 53</span> <a href="../sys/malloc.h.html"><code>sys/sys/malloc.h</code></a> <span class="muted">· #include sys/malloc.h</span></li>
+        
+        <li><span class="clang-line">line 54</span> <a href="../sys/mutex.h.html"><code>sys/sys/mutex.h</code></a> <span class="muted">· #include sys/mutex.h</span></li>
+        
+      </ul>
+    </section>
+    
+    
+    
+    
+    
+    <section class="clang-section">
+      <h4>Attributes and contracts</h4>
+      <table class="clang-table">
+        <thead><tr><th>Line</th><th>Declaration</th><th>Kind</th><th>Attribute</th></tr></thead>
+        <tbody>
+          
+          <tr><td><a href="#L68">68</a></td><td><code>mtxpool_next</code></td><td><span class="pill">FieldDecl</span></td><td><code class="attr-code">aligned</code></td></tr>
+          
+          <tr><td><a href="#L158">158</a></td><td><code>mtx_pool_setup_dynamic</code></td><td><span class="pill">FunctionDecl</span></td><td><code class="attr-code">__unused</code></td></tr>
+          
+        </tbody>
+      </table>
+    </section>
+    
+    
+    
+  </div>
+</div>
+
+
+
+<div class="code-panel" id="view-functions" data-view="functions" role="tabpanel" hidden>
+  
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-98">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mtx_pool_find</h3>
+          <div class="function-sig"><code>struct <a class="ref sym-ref" href="subr_unit.c.html#L133" title="mtx" data-pop="struct mtx&#10;sys/kern/subr_unit.c:133&#10;struct mtx { ... }&#10;Layout: sizeof 32 B, align 8, 2 fields">mtx</a> * mtx_pool_find(struct <a class="ref sym-ref" href="kern_mtxpool.c.html#L71" title="mtx_pool" data-pop="struct mtx_pool&#10;sys/kern/kern_mtxpool.c:71&#10;struct mtx_pool { ... }&#10;Layout: sizeof 192 B, align 64, 2 fields">mtx_pool</a> *pool, void *ptr)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L98">line 98</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Return the (shared) pool mutex associated with the specified address. The returned mutex is a leaf level mutex, meaning that if you obtain it you cannot obtain any other mutexes until you release it.  You can legally <a class="ref sym-ref" href="../sys/systm.h.html#L465" title="msleep" data-pop="macro msleep&#10;sys/sys/systm.h:465&#10;#define msleep(chan, mtx, pri, wmesg, timo) \">msleep</a>() on the mutex.</p></div>
+      
+      <div class="function-man">
+        <span class="call-title">Man page</span>
+        <a class="man-link" href="../../../man9/mtx_pool.html" title="mutex pool routines">mtx_pool(9)</a>
+      </div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../sys/mutex.h.html#L397"><code>sys/sys/mutex.h:397</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">37</span></div>
+          <ul><li><a href="vfs_bio.c.p9.html#fn-5160" data-pop="void bdone(struct buf *bp)">bdone</a> <code>sys/kern/vfs_bio.c</code></li><li><a href="vfs_bio.c.p8.html#fn-4470" data-pop="void biodone(struct bio *bp)">biodone</a> <code>sys/kern/vfs_bio.c</code></li><li><a href="vfs_bio.c.p8.html#fn-4534" data-pop="int biowait(struct bio *bp, const char *wmesg)">biowait</a> <code>sys/kern/vfs_bio.c</code></li><li><a href="vfs_bio.c.p9.html#fn-5172" data-pop="void bwait(struct buf *bp, u_char pri, const char *wchan)">bwait</a> <code>sys/kern/vfs_bio.c</code></li><li><a href="../geom/geom_disk.c.html#fn-957" data-pop="void disk_gone(struct disk *dp)">disk_gone</a> <code>sys/geom/geom_disk.c</code></li><li><a href="../dev/cxgbe/tom/t4_tom.c.p2.html#fn-996" data-pop="void final_cpl_received(struct toepcb *toep)">final_cpl_received</a> <code>sys/dev/cxgbe/tom/t4_tom.c</code></li><li><a href="vfs_vnops.c.p2.html#fn-991" data-pop="off_t foffset_lock(struct file *fp, int flags)">foffset_lock</a> <code>sys/kern/vfs_vnops.c</code></li><li><a href="vfs_vnops.c.p2.html#fn-1010" data-pop="void foffset_unlock(struct file *fp, off_t val, int flags)">foffset_unlock</a> <code>sys/kern/vfs_vnops.c</code></li><li><a href="vfs_vnops.c.p2.html#fn-1039" data-pop="void fsetfl_lock(struct file *fp)">fsetfl_lock</a> <code>sys/kern/vfs_vnops.c</code></li><li><a href="vfs_vnops.c.p2.html#fn-1051" data-pop="void fsetfl_unlock(struct file *fp)">fsetfl_unlock</a> <code>sys/kern/vfs_vnops.c</code></li><li><a href="../geom/geom_disk.c.html#fn-697" data-pop="static void g_disk_create(void *arg, int flag)">g_disk_create</a> <code>sys/geom/geom_disk.c</code></li><li><a href="../geom/geom_io.c.html#fn-605" data-pop="void g_io_deliver(struct bio *bp, int error)">g_io_deliver</a> <code>sys/geom/geom_io.c</code></li><li><a href="vfs_vnops.c.p2.html#fn-1100" data-pop="static int get_advice(struct file *fp, struct uio *uio)">get_advice</a> <code>sys/kern/vfs_vnops.c</code></li><li><a href="../dev/cxgbe/cxgbei/icl_cxgbei.c.p2.html#fn-1148" data-pop="void icl_cxgbei_conn_close(struct icl_conn *ic)">icl_cxgbei_conn_close</a> <code>sys/dev/cxgbe/cxgbei/icl_cxgbei.c</code></li><li><a href="vfs_syscalls.c.p9.html#fn-5014" data-pop="int kern_posix_fadvise(struct thread *td, int fd, off_t offset, off_t len, int advice)">kern_posix_fadvise</a> <code>sys/kern/vfs_syscalls.c</code></li><li><a href="uipc_ktls.c.p4.html#fn-1855" data-pop="void ktls_input_ifp_mismatch(struct sockbuf *sb, struct ifnet *ifp)">ktls_input_ifp_mismatch</a> <code>sys/kern/uipc_ktls.c</code></li><li><a href="uipc_ktls.c.p4.html#fn-1886" data-pop="int ktls_output_eagain(struct inpcb *inp, struct ktls_session *tls)">ktls_output_eagain</a> <code>sys/kern/uipc_ktls.c</code></li><li><a href="uipc_ktls.c.p3.html#fn-1691" data-pop="static void ktls_reset_receive_tag(void *context, int pending)">ktls_reset_receive_tag</a> <code>sys/kern/uipc_ktls.c</code></li><li><a href="uipc_ktls.c.p3.html#fn-1780" data-pop="static void ktls_reset_send_tag(void *context, int pending)">ktls_reset_send_tag</a> <code>sys/kern/uipc_ktls.c</code></li><li><a href="../dev/nvme/nvme_ctrlr.c.p3.html#fn-1431" data-pop="int nvme_ctrlr_linux_passthru_cmd(struct nvme_controller *ctrlr, struct nvme_passthru_cmd *npc, uint32_t nsid, bool is_user, bool is_admin)">nvme_ctrlr_linux_passthru_cmd</a> <code>sys/dev/nvme/nvme_ctrlr.c</code></li><li><a href="../dev/nvme/nvme_ctrlr.c.p3.html#fn-1353" data-pop="int nvme_ctrlr_passthrough_cmd(struct nvme_controller *ctrlr, struct nvme_pt_command *pt, uint32_t nsid, int is_user, int is_admin_cmd)">nvme_ctrlr_passthrough_cmd</a> <code>sys/dev/nvme/nvme_ctrlr.c</code></li><li><a href="../dev/nvme/nvme_test.c.html#fn-82" data-pop="static void nvme_ns_bio_test(void *arg)">nvme_ns_bio_test</a> <code>sys/dev/nvme/nvme_test.c</code></li><li><a href="../dev/nvme/nvme_test.c.html#fn-71" data-pop="static void nvme_ns_bio_test_cb(struct bio *bio)">nvme_ns_bio_test_cb</a> <code>sys/dev/nvme/nvme_test.c</code></li><li><a href="../dev/nvmf/host/nvmf.c.html#fn-46" data-pop="void nvmf_complete(void *arg, const struct nvme_completion *cqe)">nvmf_complete</a> <code>sys/dev/nvmf/host/nvmf.c</code></li><li><a href="../dev/nvmf/host/nvmf_aer.c.html#fn-241" data-pop="void nvmf_init_aer(struct nvmf_softc *sc)">nvmf_init_aer</a> <code>sys/dev/nvmf/host/nvmf_aer.c</code></li><li><a href="../dev/nvmf/host/nvmf.c.html#fn-60" data-pop="void nvmf_io_complete(void *arg, size_t xfered, int error)">nvmf_io_complete</a> <code>sys/dev/nvmf/host/nvmf.c</code></li><li><a href="../dev/nvmf/host/nvmf.c.html#fn-74" data-pop="void nvmf_wait_for_reply(struct nvmf_completion_status *status)">nvmf_wait_for_reply</a> <code>sys/dev/nvmf/host/nvmf.c</code></li><li><a href="../dev/hwpmc/hwpmc_mod.c.p7.html#fn-3712" data-pop="static int pmc_do_op_pmcrw(const struct pmc_op_pmcrw *prw, pmc_value_t *valp)">pmc_do_op_pmcrw</a> <code>sys/dev/hwpmc/hwpmc_mod.c</code></li><li><a href="../dev/hwpmc/hwpmc_mod.c.p5.html#fn-2581" data-pop="static struct pmc_process * pmc_find_process_descriptor(struct proc *p, uint32_t mode)">pmc_find_process_descriptor</a> <code>sys/dev/hwpmc/hwpmc_mod.c</code></li><li><a href="../dev/hwpmc/hwpmc_mod.c.p3.html#fn-1423" data-pop="static void pmc_process_csw_in(struct thread *td)">pmc_process_csw_in</a> <code>sys/dev/hwpmc/hwpmc_mod.c</code></li><li><a href="../dev/hwpmc/hwpmc_mod.c.p3.html#fn-1654" data-pop="static void pmc_process_csw_out(struct thread *td)">pmc_process_csw_out</a> <code>sys/dev/hwpmc/hwpmc_mod.c</code></li><li><a href="../dev/hwpmc/hwpmc_mod.c.p9.html#fn-5064" data-pop="static void pmc_process_exit(void *arg __unused, struct proc *p)">pmc_process_exit</a> <code>sys/dev/hwpmc/hwpmc_mod.c</code></li><li><a href="../dev/hwpmc/hwpmc_mod.c.p3.html#fn-1607" data-pop="static void pmc_reclaim_pmc_from_cpu(struct pmc *pm, struct pmc_process *pp, int cpu)">pmc_reclaim_pmc_from_cpu</a> <code>sys/dev/hwpmc/hwpmc_mod.c</code></li><li><a href="sys_generic.c.p4.html#fn-1955" data-pop="void selrecord(struct thread *selector, struct selinfo *sip)">selrecord</a> <code>sys/kern/sys_generic.c</code></li><li><a href="uipc_usrreq.c.p2.html#fn-723" data-pop="static void uipc_close(struct socket *so)">uipc_close</a> <code>sys/kern/uipc_usrreq.c</code></li><li><a href="uipc_usrreq.c.p5.html#fn-2869" data-pop="static int unp_connectat(int fd, struct socket *so, struct sockaddr *nam, struct thread *td, bool return_locked)">unp_connectat</a> <code>sys/kern/uipc_usrreq.c</code></li><li><a href="uipc_usrreq.c.p8.html#fn-4529" data-pop="void vfs_unp_reclaim(struct vnode *vp)">vfs_unp_reclaim</a> <code>sys/kern/uipc_usrreq.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-113">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mtx_pool_initialize</h3>
+          <div class="function-sig"><code>static void mtx_pool_initialize(struct <a class="ref sym-ref" href="kern_mtxpool.c.html#L71" title="mtx_pool" data-pop="struct mtx_pool&#10;sys/kern/kern_mtxpool.c:71&#10;struct mtx_pool { ... }&#10;Layout: sizeof 192 B, align 64, 2 fields">mtx_pool</a> *pool, const char *mtx_name, int pool_size, int opts)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L113">line 113</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="kern_mtxpool.c.html#fn-129" data-pop="struct mtx_pool * mtx_pool_create(const char *mtx_name, int pool_size, int opts)">mtx_pool_create</a> <code>sys/kern/kern_mtxpool.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="kern_mutex.c.html#fn-1154" data-pop="void _mtx_init(volatile uintptr_t *c, const char *name, const char *type, int opts)">_mtx_init</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="../../lib/libstdthreads/mtx.c.html#fn-43" data-pop="int mtx_init(mtx_t *mtx, int type)">mtx_init</a> <code>lib/libstdthreads/mtx.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-129">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mtx_pool_create</h3>
+          <div class="function-sig"><code>struct <a class="ref sym-ref" href="kern_mtxpool.c.html#L71" title="mtx_pool" data-pop="struct mtx_pool&#10;sys/kern/kern_mtxpool.c:71&#10;struct mtx_pool { ... }&#10;Layout: sizeof 192 B, align 64, 2 fields">mtx_pool</a> * mtx_pool_create(const char *mtx_name, int pool_size, int opts)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L129">line 129</a>
+        </div>
+      </header>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Man page</span>
+        <a class="man-link" href="../../../man9/mtx_pool.html" title="mutex pool routines">mtx_pool(9)</a>
+      </div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../sys/mutex.h.html#L395"><code>sys/sys/mutex.h:395</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">4</span></div>
+          <ul><li><a href="kern_mtxpool.c.html#fn-158" data-pop="static void mtx_pool_setup_dynamic(void *dummy __unused)">mtx_pool_setup_dynamic</a> <code>sys/kern/kern_mtxpool.c</code></li><li><a href="../dev/hwpmc/hwpmc_mod.c.p10.html#fn-5508" data-pop="static int pmc_initialize(void)">pmc_initialize</a> <code>sys/dev/hwpmc/hwpmc_mod.c</code></li><li><a href="sys_generic.c.p4.html#fn-2145" data-pop="static void selectinit(void *dummy __unused)">selectinit</a> <code>sys/kern/sys_generic.c</code></li><li><a href="uipc_usrreq.c.p7.html#fn-3654" data-pop="static void unp_init(void *arg __unused)">unp_init</a> <code>sys/kern/uipc_usrreq.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="kern_malloc.c.p2.html#fn-643" data-pop="void * (malloc)(size_t size, struct malloc_type *mtp, int flags)">malloc</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="kern_mtxpool.c.html#fn-113" data-pop="static void mtx_pool_initialize(struct mtx_pool *pool, const char *mtx_name, int pool_size, int opts)">mtx_pool_initialize</a> <code>sys/kern/kern_mtxpool.c</code></li><li><a href="subr_prf.c.html#fn-391" data-pop="int printf(const char *fmt, ...)">printf</a> <code>sys/kern/subr_prf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-146">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mtx_pool_destroy</h3>
+          <div class="function-sig"><code>void mtx_pool_destroy(struct <a class="ref sym-ref" href="kern_mtxpool.c.html#L71" title="mtx_pool" data-pop="struct mtx_pool&#10;sys/kern/kern_mtxpool.c:71&#10;struct mtx_pool { ... }&#10;Layout: sizeof 192 B, align 64, 2 fields">mtx_pool</a> **poolp)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L146">line 146</a>
+        </div>
+      </header>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Man page</span>
+        <a class="man-link" href="../../../man9/mtx_pool.html" title="mutex pool routines">mtx_pool(9)</a>
+      </div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../sys/mutex.h.html#L396"><code>sys/sys/mutex.h:396</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../dev/hwpmc/hwpmc_mod.c.p10.html#fn-5774" data-pop="static void pmc_cleanup(void)">pmc_cleanup</a> <code>sys/dev/hwpmc/hwpmc_mod.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="kern_mutex.c.html#fn-1201" data-pop="void _mtx_destroy(volatile uintptr_t *c)">_mtx_destroy</a> <code>sys/kern/kern_mutex.c</code></li><li><a href="kern_malloc.c.p2.html#fn-958" data-pop="void free(void *addr, struct malloc_type *mtp)">free</a> <code>sys/kern/kern_malloc.c</code></li><li><a href="../../lib/libstdthreads/mtx.c.html#fn-36" data-pop="void mtx_destroy(mtx_t *mtx)">mtx_destroy</a> <code>lib/libstdthreads/mtx.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-158">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mtx_pool_setup_dynamic</h3>
+          <div class="function-sig"><code>static void mtx_pool_setup_dynamic(void *dummy __unused)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          <span class="pill attr-pill" title="Clang attribute">__unused</span>
+          <a class="pill pill-link" href="#L158">line 158</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="kern_mtxpool.c.html#L185"><code>sys/kern/kern_mtxpool.c:185</code></a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="kern_mtxpool.c.html#fn-129" data-pop="struct mtx_pool * mtx_pool_create(const char *mtx_name, int pool_size, int opts)">mtx_pool_create</a> <code>sys/kern/kern_mtxpool.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-170">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mtx_pool_alloc</h3>
+          <div class="function-sig"><code>struct <a class="ref sym-ref" href="subr_unit.c.html#L133" title="mtx" data-pop="struct mtx&#10;sys/kern/subr_unit.c:133&#10;struct mtx { ... }&#10;Layout: sizeof 32 B, align 8, 2 fields">mtx</a> * mtx_pool_alloc(struct <a class="ref sym-ref" href="kern_mtxpool.c.html#L71" title="mtx_pool" data-pop="struct mtx_pool&#10;sys/kern/kern_mtxpool.c:71&#10;struct mtx_pool { ... }&#10;Layout: sizeof 192 B, align 64, 2 fields">mtx_pool</a> *pool)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L170">line 170</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Obtain a (shared) mutex from the pool.  The returned mutex is a leaf level mutex, meaning that if you obtain it you cannot obtain any other mutexes until you release it.  You can legally <a class="ref sym-ref" href="../sys/systm.h.html#L465" title="msleep" data-pop="macro msleep&#10;sys/sys/systm.h:465&#10;#define msleep(chan, mtx, pri, wmesg, timo) \">msleep</a>() on the mutex.</p></div>
+      
+      <div class="function-man">
+        <span class="call-title">Man page</span>
+        <a class="man-link" href="../../../man9/mtx_pool.html" title="mutex pool routines">mtx_pool(9)</a>
+      </div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../sys/mutex.h.html#L398"><code>sys/sys/mutex.h:398</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  
+</div>
+
+
+
+<div class="code-panel" id="view-source" data-view="source" role="tabpanel">
+  
+  <pre class="chroma code-block"><code><span class="sl" id="L1"><a class="line-link" href="#L1" aria-label="Link to line 1" title="Link to line 1">1</a><span class="cm">/*-</span></span><span class="sl" id="L2"><a class="line-link" href="#L2" aria-label="Link to line 2" title="Link to line 2">2</a><span class="cm"> * SPDX-License-Identifier: BSD-2-Clause</span></span><span class="sl" id="L3"><a class="line-link" href="#L3" aria-label="Link to line 3" title="Link to line 3">3</a><span class="cm"> *</span></span><span class="sl" id="L4"><a class="line-link" href="#L4" aria-label="Link to line 4" title="Link to line 4">4</a><span class="cm"> * Copyright (c) 2001 Matthew Dillon.  All Rights Reserved.</span></span><span class="sl" id="L5"><a class="line-link" href="#L5" aria-label="Link to line 5" title="Link to line 5">5</a><span class="cm"> *</span></span><span class="sl" id="L6"><a class="line-link" href="#L6" aria-label="Link to line 6" title="Link to line 6">6</a><span class="cm"> * Redistribution and use in source and binary forms, with or without</span></span><span class="sl" id="L7"><a class="line-link" href="#L7" aria-label="Link to line 7" title="Link to line 7">7</a><span class="cm"> * modification, are permitted provided that the following conditions</span></span><span class="sl" id="L8"><a class="line-link" href="#L8" aria-label="Link to line 8" title="Link to line 8">8</a><span class="cm"> * are met:</span></span><span class="sl" id="L9"><a class="line-link" href="#L9" aria-label="Link to line 9" title="Link to line 9">9</a><span class="cm"> * 1. Redistributions of source code must retain the above copyright</span></span><span class="sl" id="L10"><a class="line-link" href="#L10" aria-label="Link to line 10" title="Link to line 10">10</a><span class="cm"> *    notice, this list of conditions and the following disclaimer.</span></span><span class="sl" id="L11"><a class="line-link" href="#L11" aria-label="Link to line 11" title="Link to line 11">11</a><span class="cm"> * 2. Redistributions in binary form must reproduce the above copyright</span></span><span class="sl" id="L12"><a class="line-link" href="#L12" aria-label="Link to line 12" title="Link to line 12">12</a><span class="cm"> *    notice, this list of conditions and the following disclaimer in the</span></span><span class="sl" id="L13"><a class="line-link" href="#L13" aria-label="Link to line 13" title="Link to line 13">13</a><span class="cm"> *    documentation and/or other materials provided with the distribution.</span></span><span class="sl" id="L14"><a class="line-link" href="#L14" aria-label="Link to line 14" title="Link to line 14">14</a><span class="cm"> *</span></span><span class="sl" id="L15"><a class="line-link" href="#L15" aria-label="Link to line 15" title="Link to line 15">15</a><span class="cm"> * THIS SOFTWARE IS PROVIDED BY AUTHOR AND CONTRIBUTORS ``AS IS'' AND</span></span><span class="sl" id="L16"><a class="line-link" href="#L16" aria-label="Link to line 16" title="Link to line 16">16</a><span class="cm"> * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE</span></span><span class="sl" id="L17"><a class="line-link" href="#L17" aria-label="Link to line 17" title="Link to line 17">17</a><span class="cm"> * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE</span></span><span class="sl" id="L18"><a class="line-link" href="#L18" aria-label="Link to line 18" title="Link to line 18">18</a><span class="cm"> * ARE DISCLAIMED.  IN NO EVENT SHALL AUTHOR OR CONTRIBUTORS BE LIABLE</span></span><span class="sl" id="L19"><a class="line-link" href="#L19" aria-label="Link to line 19" title="Link to line 19">19</a><span class="cm"> * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL</span></span><span class="sl" id="L20"><a class="line-link" href="#L20" aria-label="Link to line 20" title="Link to line 20">20</a><span class="cm"> * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS</span></span><span class="sl" id="L21"><a class="line-link" href="#L21" aria-label="Link to line 21" title="Link to line 21">21</a><span class="cm"> * OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)</span></span><span class="sl" id="L22"><a class="line-link" href="#L22" aria-label="Link to line 22" title="Link to line 22">22</a><span class="cm"> * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT</span></span><span class="sl" id="L23"><a class="line-link" href="#L23" aria-label="Link to line 23" title="Link to line 23">23</a><span class="cm"> * LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY</span></span><span class="sl" id="L24"><a class="line-link" href="#L24" aria-label="Link to line 24" title="Link to line 24">24</a><span class="cm"> * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF</span></span><span class="sl" id="L25"><a class="line-link" href="#L25" aria-label="Link to line 25" title="Link to line 25">25</a><span class="cm"> * SUCH DAMAGE.</span></span><span class="sl" id="L26"><a class="line-link" href="#L26" aria-label="Link to line 26" title="Link to line 26">26</a><span class="cm"> */</span></span><span class="sl" id="L27"><a class="line-link" href="#L27" aria-label="Link to line 27" title="Link to line 27">27</a></span><span class="sl" id="L28"><a class="line-link" href="#L28" aria-label="Link to line 28" title="Link to line 28">28</a><span class="cm">/* Mutex pool routines.  These routines are designed to be used as short</span></span><span class="sl" id="L29"><a class="line-link" href="#L29" aria-label="Link to line 29" title="Link to line 29">29</a><span class="cm"> * term leaf mutexes (e.g. the last mutex you might acquire other then</span></span><span class="sl" id="L30"><a class="line-link" href="#L30" aria-label="Link to line 30" title="Link to line 30">30</a><span class="cm"> * calling <a class="ref sym-ref" href="../sys/systm.h.html#L465" title="msleep" data-pop="macro msleep&#10;sys/sys/systm.h:465&#10;#define msleep(chan, mtx, pri, wmesg, timo) \">msleep</a>()).  They operate using a shared pool.  A mutex is chosen</span></span><span class="sl" id="L31"><a class="line-link" href="#L31" aria-label="Link to line 31" title="Link to line 31">31</a><span class="cm"> * from the pool based on the supplied pointer (which may or may not be</span></span><span class="sl" id="L32"><a class="line-link" href="#L32" aria-label="Link to line 32" title="Link to line 32">32</a><span class="cm"> * valid).</span></span><span class="sl" id="L33"><a class="line-link" href="#L33" aria-label="Link to line 33" title="Link to line 33">33</a><span class="cm"> *</span></span><span class="sl" id="L34"><a class="line-link" href="#L34" aria-label="Link to line 34" title="Link to line 34">34</a><span class="cm"> * Advantages:</span></span><span class="sl" id="L35"><a class="line-link" href="#L35" aria-label="Link to line 35" title="Link to line 35">35</a><span class="cm"> *	- no structural overhead.  Mutexes can be associated with structures</span></span><span class="sl" id="L36"><a class="line-link" href="#L36" aria-label="Link to line 36" title="Link to line 36">36</a><span class="cm"> *	  without adding bloat to the structures.</span></span><span class="sl" id="L37"><a class="line-link" href="#L37" aria-label="Link to line 37" title="Link to line 37">37</a><span class="cm"> *	- mutexes can be obtained for invalid pointers, useful when uses</span></span><span class="sl" id="L38"><a class="line-link" href="#L38" aria-label="Link to line 38" title="Link to line 38">38</a><span class="cm"> *	  mutexes to interlock destructor ops.</span></span><span class="sl" id="L39"><a class="line-link" href="#L39" aria-label="Link to line 39" title="Link to line 39">39</a><span class="cm"> *	- no initialization/destructor overhead.</span></span><span class="sl" id="L40"><a class="line-link" href="#L40" aria-label="Link to line 40" title="Link to line 40">40</a><span class="cm"> *	- can be used with msleep.</span></span><span class="sl" id="L41"><a class="line-link" href="#L41" aria-label="Link to line 41" title="Link to line 41">41</a><span class="cm"> *</span></span><span class="sl" id="L42"><a class="line-link" href="#L42" aria-label="Link to line 42" title="Link to line 42">42</a><span class="cm"> * Disadvantages:</span></span><span class="sl" id="L43"><a class="line-link" href="#L43" aria-label="Link to line 43" title="Link to line 43">43</a><span class="cm"> *	- should generally only be used as leaf mutexes.</span></span><span class="sl" id="L44"><a class="line-link" href="#L44" aria-label="Link to line 44" title="Link to line 44">44</a><span class="cm"> *	- pool/pool dependency ordering cannot be depended on.</span></span><span class="sl" id="L45"><a class="line-link" href="#L45" aria-label="Link to line 45" title="Link to line 45">45</a><span class="cm"> *	- possible L1 cache mastersip contention between cpus.</span></span><span class="sl" id="L46"><a class="line-link" href="#L46" aria-label="Link to line 46" title="Link to line 46">46</a><span class="cm"> */</span></span><span class="sl" id="L47"><a class="line-link" href="#L47" aria-label="Link to line 47" title="Link to line 47">47</a></span><span class="sl" id="L48"><a class="line-link" href="#L48" aria-label="Link to line 48" title="Link to line 48">48</a><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../sys/param.h.html">sys/param.h</a>&gt;</span></span><span class="sl" id="L49"><a class="line-link" href="#L49" aria-label="Link to line 49" title="Link to line 49">49</a><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../sys/proc.h.html">sys/proc.h</a>&gt;</span></span><span class="sl" id="L50"><a class="line-link" href="#L50" aria-label="Link to line 50" title="Link to line 50">50</a><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../sys/kernel.h.html">sys/kernel.h</a>&gt;</span></span><span class="sl" id="L51"><a class="line-link" href="#L51" aria-label="Link to line 51" title="Link to line 51">51</a><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../sys/ktr.h.html">sys/ktr.h</a>&gt;</span></span><span class="sl" id="L52"><a class="line-link" href="#L52" aria-label="Link to line 52" title="Link to line 52">52</a><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../sys/lock.h.html">sys/lock.h</a>&gt;</span></span><span class="sl" id="L53"><a class="line-link" href="#L53" aria-label="Link to line 53" title="Link to line 53">53</a><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../sys/malloc.h.html">sys/malloc.h</a>&gt;</span></span><span class="sl" id="L54"><a class="line-link" href="#L54" aria-label="Link to line 54" title="Link to line 54">54</a><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../sys/mutex.h.html">sys/mutex.h</a>&gt;</span></span><span class="sl" id="L55"><a class="line-link" href="#L55" aria-label="Link to line 55" title="Link to line 55">55</a><span class="cp">#include</span> <span class="cpf">&lt;<a class="ref file-ref" href="../sys/systm.h.html">sys/systm.h</a>&gt;</span></span><span class="sl" id="L56"><a class="line-link" href="#L56" aria-label="Link to line 56" title="Link to line 56">56</a></span><span class="sl" id="L57"><a class="line-link" href="#L57" aria-label="Link to line 57" title="Link to line 57">57</a><span class="k">static</span> <span class="nf"><a class="ref sym-ref" href="../sys/malloc.h.html#L143" data-pop="macro MALLOC_DEFINE&#10;sys/sys/malloc.h:143&#10;#define MALLOC_DEFINE(type, shortdesc, longdesc) \">MALLOC_DEFINE</a></span><span class="p">(</span>M_MTXPOOL<span class="p">,</span> <span class="s">"mtx_pool"</span><span class="p">,</span> <span class="s">"mutex pool"</span><span class="p">);</span></span><span class="sl" id="L58"><a class="line-link" href="#L58" aria-label="Link to line 58" title="Link to line 58">58</a></span><span class="sl" id="L59"><a class="line-link" href="#L59" aria-label="Link to line 59" title="Link to line 59">59</a><span class="cm">/* Pool sizes must be a power of two */</span></span><span class="sl" id="L60"><a class="line-link" href="#L60" aria-label="Link to line 60" title="Link to line 60">60</a><span class="cp">#ifndef MTX_POOL_SLEEP_SIZE</span></span><span class="sl" id="L61"><a class="line-link" href="#L61" aria-label="Link to line 61" title="Link to line 61">61</a><span class="cp">#define MTX_POOL_SLEEP_SIZE		1024</span></span><span class="sl" id="L62"><a class="line-link" href="#L62" aria-label="Link to line 62" title="Link to line 62">62</a><span class="cp">#endif</span></span><span class="sl" id="L63"><a class="line-link" href="#L63" aria-label="Link to line 63" title="Link to line 63">63</a></span><span class="sl" id="L64"><a class="line-link" href="#L64" aria-label="Link to line 64" title="Link to line 64">64</a><span class="k">struct</span> mtxpool_header <span class="p">{</span></span><span class="sl" id="L65"><a class="line-link" href="#L65" aria-label="Link to line 65" title="Link to line 65">65</a>	<span class="kt">int</span>		<span class="bind-def" data-bind="field:sys/kern/kern_mtxpool.c:65:mtxpool_size" data-bind-kind="def">mtxpool_size</span><span class="p">;</span></span><span class="sl" id="L66"><a class="line-link" href="#L66" aria-label="Link to line 66" title="Link to line 66">66</a>	<span class="kt">int</span>		<span class="bind-def" data-bind="field:sys/kern/kern_mtxpool.c:66:mtxpool_mask" data-bind-kind="def">mtxpool_mask</span><span class="p">;</span></span><span class="sl" id="L67"><a class="line-link" href="#L67" aria-label="Link to line 67" title="Link to line 67">67</a>	<span class="kt">int</span>		<span class="bind-def" data-bind="field:sys/kern/kern_mtxpool.c:67:mtxpool_shift" data-bind-kind="def">mtxpool_shift</span><span class="p">;</span></span><span class="sl" id="L68"><a class="line-link" href="#L68" aria-label="Link to line 68" title="Link to line 68">68</a>	<span class="kt">int</span>		<span class="bind-def" data-bind="field:sys/kern/kern_mtxpool.c:68:mtxpool_next" data-bind-kind="def">mtxpool_next</span> <span class="nf"><a class="ref sym-ref" href="../sys/cdefs.h.html#L155" data-pop="macro __aligned&#10;sys/sys/cdefs.h:155&#10;#define __aligned(x) __attribute__((__aligned__(x)))">__aligned</a></span><span class="p">(</span><a class="ref sym-ref" href="../amd64/include/param.h.html#L87" data-pop="macro CACHE_LINE_SIZE&#10;sys/amd64/include/param.h:87&#10;#define CACHE_LINE_SIZE (1 &lt;&lt; CACHE_LINE_SHIFT)">CACHE_LINE_SIZE</a><span class="p">);</span></span><span class="sl" id="L69"><a class="line-link" href="#L69" aria-label="Link to line 69" title="Link to line 69">69</a><span class="p">};</span></span><span class="sl" id="L70"><a class="line-link" href="#L70" aria-label="Link to line 70" title="Link to line 70">70</a></span><span class="sl" id="L71"><a class="line-link" href="#L71" aria-label="Link to line 71" title="Link to line 71">71</a><span class="k">struct</span> mtx_pool <span class="p">{</span></span><span class="sl" id="L72"><a class="line-link" href="#L72" aria-label="Link to line 72" title="Link to line 72">72</a>	<span class="k">struct</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L64" data-pop="struct mtxpool_header&#10;sys/kern/kern_mtxpool.c:64&#10;struct mtxpool_header { ... }&#10;Layout: sizeof 128 B, align 64, 4 fields">mtxpool_header</a> <span class="bind-def" data-bind="field:sys/kern/kern_mtxpool.c:72:mtx_pool_header" data-bind-kind="def">mtx_pool_header</span><span class="p">;</span></span><span class="sl" id="L73"><a class="line-link" href="#L73" aria-label="Link to line 73" title="Link to line 73">73</a>	<span class="k">struct</span> <a class="ref sym-ref" href="../sys/systm.h.html#L133" data-pop="struct mtx&#10;sys/sys/systm.h:133">mtx</a>	<span class="bind-def" data-bind="field:sys/kern/kern_mtxpool.c:73:mtx_pool_ary" data-bind-kind="def">mtx_pool_ary</span><span class="p">[</span><span class="mi">1</span><span class="p">];</span></span><span class="sl" id="L74"><a class="line-link" href="#L74" aria-label="Link to line 74" title="Link to line 74">74</a><span class="p">};</span></span><span class="sl" id="L75"><a class="line-link" href="#L75" aria-label="Link to line 75" title="Link to line 75">75</a></span><span class="sl" id="L76"><a class="line-link" href="#L76" aria-label="Link to line 76" title="Link to line 76">76</a><span class="cp">#define mtx_pool_size	mtx_pool_header.mtxpool_size</span></span><span class="sl" id="L77"><a class="line-link" href="#L77" aria-label="Link to line 77" title="Link to line 77">77</a><span class="cp">#define mtx_pool_mask	mtx_pool_header.mtxpool_mask</span></span><span class="sl" id="L78"><a class="line-link" href="#L78" aria-label="Link to line 78" title="Link to line 78">78</a><span class="cp">#define mtx_pool_shift	mtx_pool_header.mtxpool_shift</span></span><span class="sl" id="L79"><a class="line-link" href="#L79" aria-label="Link to line 79" title="Link to line 79">79</a><span class="cp">#define mtx_pool_next	mtx_pool_header.mtxpool_next</span></span><span class="sl" id="L80"><a class="line-link" href="#L80" aria-label="Link to line 80" title="Link to line 80">80</a></span><span class="sl" id="L81"><a class="line-link" href="#L81" aria-label="Link to line 81" title="Link to line 81">81</a><span class="k">struct</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L71" data-pop="struct mtx_pool&#10;sys/kern/kern_mtxpool.c:71&#10;struct mtx_pool { ... }&#10;Layout: sizeof 192 B, align 64, 2 fields">mtx_pool</a> <span class="bind-def" data-bind="v81:17:__read_mostly" data-bind-kind="def">__read_mostly</span> <span class="o">*</span>mtxpool_sleep<span class="p">;</span></span><span class="sl" id="L82"><a class="line-link" href="#L82" aria-label="Link to line 82" title="Link to line 82">82</a></span><span class="sl" id="L83"><a class="line-link" href="#L83" aria-label="Link to line 83" title="Link to line 83">83</a><span class="cp">#if UINTPTR_MAX == UINT64_MAX	</span><span class="cm">/* 64 bits */</span></span><span class="sl" id="L84"><a class="line-link" href="#L84" aria-label="Link to line 84" title="Link to line 84">84</a><span class="cp"># define POINTER_BITS		64</span></span><span class="sl" id="L85"><a class="line-link" href="#L85" aria-label="Link to line 85" title="Link to line 85">85</a><span class="cp"># define HASH_MULTIPLIER	11400714819323198485u </span><span class="cm">/* (2^64)*(sqrt(5)-1)/2 */</span></span><span class="sl" id="L86"><a class="line-link" href="#L86" aria-label="Link to line 86" title="Link to line 86">86</a><span class="cp">#else				</span><span class="cm">/* assume 32 bits */</span></span><span class="sl" id="L87"><a class="line-link" href="#L87" aria-label="Link to line 87" title="Link to line 87">87</a><span class="cp"># define POINTER_BITS		32</span></span><span class="sl" id="L88"><a class="line-link" href="#L88" aria-label="Link to line 88" title="Link to line 88">88</a><span class="cp"># define HASH_MULTIPLIER	2654435769u	      </span><span class="cm">/* (2^32)*(sqrt(5)-1)/2 */</span></span><span class="sl" id="L89"><a class="line-link" href="#L89" aria-label="Link to line 89" title="Link to line 89">89</a><span class="cp">#endif</span></span><span class="sl" id="L90"><a class="line-link" href="#L90" aria-label="Link to line 90" title="Link to line 90">90</a></span><span class="sl" id="L91"><a class="line-link" href="#L91" aria-label="Link to line 91" title="Link to line 91">91</a><span class="cm">/*</span></span><span class="sl" id="L92"><a class="line-link" href="#L92" aria-label="Link to line 92" title="Link to line 92">92</a><span class="cm"> * Return the (shared) pool mutex associated with the specified address.</span></span><span class="sl" id="L93"><a class="line-link" href="#L93" aria-label="Link to line 93" title="Link to line 93">93</a><span class="cm"> * The returned mutex is a leaf level mutex, meaning that if you obtain it</span></span><span class="sl" id="L94"><a class="line-link" href="#L94" aria-label="Link to line 94" title="Link to line 94">94</a><span class="cm"> * you cannot obtain any other mutexes until you release it.  You can</span></span><span class="sl" id="L95"><a class="line-link" href="#L95" aria-label="Link to line 95" title="Link to line 95">95</a><span class="cm"> * legally <a class="ref sym-ref" href="../sys/systm.h.html#L465" title="msleep" data-pop="macro msleep&#10;sys/sys/systm.h:465&#10;#define msleep(chan, mtx, pri, wmesg, timo) \">msleep</a>() on the mutex.</span></span><span class="sl" id="L96"><a class="line-link" href="#L96" aria-label="Link to line 96" title="Link to line 96">96</a><span class="cm"> */</span></span><span class="sl" id="L97"><a class="line-link" href="#L97" aria-label="Link to line 97" title="Link to line 97">97</a><span class="k">struct</span> <a class="ref sym-ref" href="../sys/systm.h.html#L133" data-pop="struct mtx&#10;sys/sys/systm.h:133">mtx</a> <span class="o">*</span></span><span class="sl" id="L98"><a class="line-link" href="#L98" aria-label="Link to line 98" title="Link to line 98">98</a><span class="nf"><a class="ref sym-ref" href="kern_mtxpool.c.html#fn-98">mtx_pool_find</a></span><span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L71" data-pop="struct mtx_pool&#10;sys/kern/kern_mtxpool.c:71&#10;struct mtx_pool { ... }&#10;Layout: sizeof 192 B, align 64, 2 fields">mtx_pool</a> <span class="o">*</span><span class="bind-def" data-bind="v98:32:pool" data-bind-kind="def">pool</span><span class="p">,</span> <span class="kt">void</span> <span class="o">*</span><span class="bind-def" data-bind="v98:44:ptr" data-bind-kind="def">ptr</span><span class="p">)</span></span><span class="sl" id="L99"><a class="line-link" href="#L99" aria-label="Link to line 99" title="Link to line 99">99</a><span class="p">{</span></span><span class="sl" id="L100"><a class="line-link" href="#L100" aria-label="Link to line 100" title="Link to line 100">100</a>	<span class="kt">int</span> <span class="bind-def" data-bind="v100:6:p" data-bind-kind="def">p</span><span class="p">;</span></span><span class="sl" id="L101"><a class="line-link" href="#L101" aria-label="Link to line 101" title="Link to line 101">101</a></span><span class="sl" id="L102"><a class="line-link" href="#L102" aria-label="Link to line 102" title="Link to line 102">102</a>	<span class="nf"><a class="ref sym-ref" href="../sys/kassert.h.html#L144" data-pop="macro KASSERT&#10;sys/sys/kassert.h:144&#10;#define KASSERT(exp,msg) do { \">KASSERT</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L98" data-pop="variable pool&#10;sys/kern/kern_mtxpool.c:98&#10;struct mtx_pool *pool" data-bind="v98:32:pool" data-bind-kind="use">pool</a> <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">,</span> <span class="p">(</span><span class="s">"_mtx_pool_find(): null pool"</span><span class="p">));</span></span><span class="sl" id="L103"><a class="line-link" href="#L103" aria-label="Link to line 103" title="Link to line 103">103</a>	<span class="cm">/*</span></span><span class="sl" id="L104"><a class="line-link" href="#L104" aria-label="Link to line 104" title="Link to line 104">104</a><span class="cm">	 * Fibonacci hash, see Knuth's</span></span><span class="sl" id="L105"><a class="line-link" href="#L105" aria-label="Link to line 105" title="Link to line 105">105</a><span class="cm">	 * _Art of Computer Programming, Volume 3 / Sorting and Searching_</span></span><span class="sl" id="L106"><a class="line-link" href="#L106" aria-label="Link to line 106" title="Link to line 106">106</a><span class="cm">	 */</span></span><span class="sl" id="L107"><a class="line-link" href="#L107" aria-label="Link to line 107" title="Link to line 107">107</a>	<a class="ref sym-ref" href="kern_mtxpool.c.html#L100" data-pop="variable p&#10;sys/kern/kern_mtxpool.c:100&#10;int p;" data-bind="v100:6:p" data-bind-kind="use">p</a> <span class="o">=</span> <span class="p">((</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L85" data-pop="macro HASH_MULTIPLIER&#10;sys/kern/kern_mtxpool.c:85&#10;# define HASH_MULTIPLIER 11400714819323198485u /* (2^64)*(sqrt(5)-1)/2 */">HASH_MULTIPLIER</a> <span class="o">*</span> <span class="p">(</span><span class="kt">uintptr_t</span><span class="p">)</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L98" data-pop="variable ptr&#10;sys/kern/kern_mtxpool.c:98&#10;void *ptr" data-bind="v98:44:ptr" data-bind-kind="use">ptr</a><span class="p">)</span> <span class="o">&gt;&gt;</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L98" data-pop="variable pool&#10;sys/kern/kern_mtxpool.c:98&#10;struct mtx_pool *pool" data-bind="v98:32:pool" data-bind-kind="use">pool</a><span class="o">-&gt;</span>mtx_pool_shift<span class="p">)</span> <span class="o">&amp;</span></span><span class="sl" id="L108"><a class="line-link" href="#L108" aria-label="Link to line 108" title="Link to line 108">108</a>	    <a class="ref sym-ref" href="kern_mtxpool.c.html#L98" data-pop="variable pool&#10;sys/kern/kern_mtxpool.c:98&#10;struct mtx_pool *pool" data-bind="v98:32:pool" data-bind-kind="use">pool</a><span class="o">-&gt;</span>mtx_pool_mask<span class="p">;</span></span><span class="sl" id="L109"><a class="line-link" href="#L109" aria-label="Link to line 109" title="Link to line 109">109</a>	<span class="k">return</span> <span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L98" data-pop="variable pool&#10;sys/kern/kern_mtxpool.c:98&#10;struct mtx_pool *pool" data-bind="v98:32:pool" data-bind-kind="use">pool</a><span class="o">-&gt;</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L73" data-pop="field mtx_pool_ary (struct mtx_pool)&#10;sys/kern/kern_mtxpool.c:73&#10;struct mtx[1]&#10;Offset: +0x0080 (128 B)" data-bind="field:sys/kern/kern_mtxpool.c:73:mtx_pool_ary" data-bind-kind="use">mtx_pool_ary</a><span class="p">[</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L100" data-pop="variable p&#10;sys/kern/kern_mtxpool.c:100&#10;int p;" data-bind="v100:6:p" data-bind-kind="use">p</a><span class="p">]);</span></span><span class="sl" id="L110"><a class="line-link" href="#L110" aria-label="Link to line 110" title="Link to line 110">110</a><span class="p">}</span></span><span class="sl" id="L111"><a class="line-link" href="#L111" aria-label="Link to line 111" title="Link to line 111">111</a></span><span class="sl" id="L112"><a class="line-link" href="#L112" aria-label="Link to line 112" title="Link to line 112">112</a><span class="k">static</span> <span class="kt">void</span></span><span class="sl" id="L113"><a class="line-link" href="#L113" aria-label="Link to line 113" title="Link to line 113">113</a><span class="nf"><a class="ref sym-ref" href="kern_mtxpool.c.html#fn-113">mtx_pool_initialize</a></span><span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L71" data-pop="struct mtx_pool&#10;sys/kern/kern_mtxpool.c:71&#10;struct mtx_pool { ... }&#10;Layout: sizeof 192 B, align 64, 2 fields">mtx_pool</a> <span class="o">*</span><span class="bind-def" data-bind="v113:38:pool" data-bind-kind="def">pool</span><span class="p">,</span> <span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v113:56:mtx_name" data-bind-kind="def">mtx_name</span><span class="p">,</span> <span class="kt">int</span> <span class="bind-def" data-bind="v113:70:pool_size" data-bind-kind="def">pool_size</span><span class="p">,</span></span><span class="sl" id="L114"><a class="line-link" href="#L114" aria-label="Link to line 114" title="Link to line 114">114</a>    <span class="kt">int</span> <span class="bind-def" data-bind="v114:9:opts" data-bind-kind="def">opts</span><span class="p">)</span></span><span class="sl" id="L115"><a class="line-link" href="#L115" aria-label="Link to line 115" title="Link to line 115">115</a><span class="p">{</span></span><span class="sl" id="L116"><a class="line-link" href="#L116" aria-label="Link to line 116" title="Link to line 116">116</a>	<span class="kt">int</span> <span class="bind-def" data-bind="v116:6:i" data-bind-kind="def">i</span><span class="p">,</span> <span class="bind-def" data-bind="v116:9:maskbits" data-bind-kind="def">maskbits</span><span class="p">;</span></span><span class="sl" id="L117"><a class="line-link" href="#L117" aria-label="Link to line 117" title="Link to line 117">117</a></span><span class="sl" id="L118"><a class="line-link" href="#L118" aria-label="Link to line 118" title="Link to line 118">118</a>	<a class="ref sym-ref" href="kern_mtxpool.c.html#L113" data-pop="variable pool&#10;sys/kern/kern_mtxpool.c:113&#10;struct mtx_pool *pool" data-bind="v113:38:pool" data-bind-kind="use">pool</a><span class="o">-&gt;</span>mtx_pool_size <span class="o">=</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L113" data-pop="variable pool_size&#10;sys/kern/kern_mtxpool.c:113&#10;int pool_size" data-bind="v113:70:pool_size" data-bind-kind="use">pool_size</a><span class="p">;</span></span><span class="sl" id="L119"><a class="line-link" href="#L119" aria-label="Link to line 119" title="Link to line 119">119</a>	<a class="ref sym-ref" href="kern_mtxpool.c.html#L113" data-pop="variable pool&#10;sys/kern/kern_mtxpool.c:113&#10;struct mtx_pool *pool" data-bind="v113:38:pool" data-bind-kind="use">pool</a><span class="o">-&gt;</span>mtx_pool_mask <span class="o">=</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L113" data-pop="variable pool_size&#10;sys/kern/kern_mtxpool.c:113&#10;int pool_size" data-bind="v113:70:pool_size" data-bind-kind="use">pool_size</a> <span class="o">-</span> <span class="mi">1</span><span class="p">;</span></span><span class="sl" id="L120"><a class="line-link" href="#L120" aria-label="Link to line 120" title="Link to line 120">120</a>	<span class="k">for</span> <span class="p">(</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L116" data-pop="variable i&#10;sys/kern/kern_mtxpool.c:116&#10;int i, maskbits;" data-bind="v116:6:i" data-bind-kind="use">i</a> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L116" data-pop="variable maskbits&#10;sys/kern/kern_mtxpool.c:116&#10;int i, maskbits;" data-bind="v116:9:maskbits" data-bind-kind="use">maskbits</a> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="p">(</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L116" data-pop="variable i&#10;sys/kern/kern_mtxpool.c:116&#10;int i, maskbits;" data-bind="v116:6:i" data-bind-kind="use">i</a> <span class="o">&amp;</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L113" data-pop="variable pool_size&#10;sys/kern/kern_mtxpool.c:113&#10;int pool_size" data-bind="v113:70:pool_size" data-bind-kind="use">pool_size</a><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">;</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L116" data-pop="variable i&#10;sys/kern/kern_mtxpool.c:116&#10;int i, maskbits;" data-bind="v116:6:i" data-bind-kind="use">i</a> <span class="o">=</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L116" data-pop="variable i&#10;sys/kern/kern_mtxpool.c:116&#10;int i, maskbits;" data-bind="v116:6:i" data-bind-kind="use">i</a> <span class="o">&lt;&lt;</span> <span class="mi">1</span><span class="p">)</span></span><span class="sl" id="L121"><a class="line-link" href="#L121" aria-label="Link to line 121" title="Link to line 121">121</a>		<a class="ref sym-ref" href="kern_mtxpool.c.html#L116" data-pop="variable maskbits&#10;sys/kern/kern_mtxpool.c:116&#10;int i, maskbits;" data-bind="v116:9:maskbits" data-bind-kind="use">maskbits</a><span class="o">++</span><span class="p">;</span></span><span class="sl" id="L122"><a class="line-link" href="#L122" aria-label="Link to line 122" title="Link to line 122">122</a>	<a class="ref sym-ref" href="kern_mtxpool.c.html#L113" data-pop="variable pool&#10;sys/kern/kern_mtxpool.c:113&#10;struct mtx_pool *pool" data-bind="v113:38:pool" data-bind-kind="use">pool</a><span class="o">-&gt;</span>mtx_pool_shift <span class="o">=</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L84" data-pop="macro POINTER_BITS&#10;sys/kern/kern_mtxpool.c:84&#10;# define POINTER_BITS 64">POINTER_BITS</a> <span class="o">-</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L116" data-pop="variable maskbits&#10;sys/kern/kern_mtxpool.c:116&#10;int i, maskbits;" data-bind="v116:9:maskbits" data-bind-kind="use">maskbits</a><span class="p">;</span></span><span class="sl" id="L123"><a class="line-link" href="#L123" aria-label="Link to line 123" title="Link to line 123">123</a>	<a class="ref sym-ref" href="kern_mtxpool.c.html#L113" data-pop="variable pool&#10;sys/kern/kern_mtxpool.c:113&#10;struct mtx_pool *pool" data-bind="v113:38:pool" data-bind-kind="use">pool</a><span class="o">-&gt;</span>mtx_pool_next <span class="o">=</span> <span class="mi">0</span><span class="p">;</span></span><span class="sl" id="L124"><a class="line-link" href="#L124" aria-label="Link to line 124" title="Link to line 124">124</a>	<span class="k">for</span> <span class="p">(</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L116" data-pop="variable i&#10;sys/kern/kern_mtxpool.c:116&#10;int i, maskbits;" data-bind="v116:6:i" data-bind-kind="use">i</a> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L116" data-pop="variable i&#10;sys/kern/kern_mtxpool.c:116&#10;int i, maskbits;" data-bind="v116:6:i" data-bind-kind="use">i</a> <span class="o">&lt;</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L113" data-pop="variable pool_size&#10;sys/kern/kern_mtxpool.c:113&#10;int pool_size" data-bind="v113:70:pool_size" data-bind-kind="use">pool_size</a><span class="p">;</span> <span class="o">++</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L116" data-pop="variable i&#10;sys/kern/kern_mtxpool.c:116&#10;int i, maskbits;" data-bind="v116:6:i" data-bind-kind="use">i</a><span class="p">)</span></span><span class="sl" id="L125"><a class="line-link" href="#L125" aria-label="Link to line 125" title="Link to line 125">125</a>		<span class="nf"><a class="ref sym-ref" href="../sys/mutex.h.html#L168" data-pop="macro mtx_init&#10;sys/sys/mutex.h:168&#10;#define mtx_init(m, n, t, o) \">mtx_init</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L113" data-pop="variable pool&#10;sys/kern/kern_mtxpool.c:113&#10;struct mtx_pool *pool" data-bind="v113:38:pool" data-bind-kind="use">pool</a><span class="o">-&gt;</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L73" data-pop="field mtx_pool_ary (struct mtx_pool)&#10;sys/kern/kern_mtxpool.c:73&#10;struct mtx[1]&#10;Offset: +0x0080 (128 B)" data-bind="field:sys/kern/kern_mtxpool.c:73:mtx_pool_ary" data-bind-kind="use">mtx_pool_ary</a><span class="p">[</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L116" data-pop="variable i&#10;sys/kern/kern_mtxpool.c:116&#10;int i, maskbits;" data-bind="v116:6:i" data-bind-kind="use">i</a><span class="p">],</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L113" data-pop="variable mtx_name&#10;sys/kern/kern_mtxpool.c:113&#10;const char *mtx_name" data-bind="v113:56:mtx_name" data-bind-kind="use">mtx_name</a><span class="p">,</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">,</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L114" data-pop="variable opts&#10;sys/kern/kern_mtxpool.c:114&#10;int opts" data-bind="v114:9:opts" data-bind-kind="use">opts</a><span class="p">);</span></span><span class="sl" id="L126"><a class="line-link" href="#L126" aria-label="Link to line 126" title="Link to line 126">126</a><span class="p">}</span></span><span class="sl" id="L127"><a class="line-link" href="#L127" aria-label="Link to line 127" title="Link to line 127">127</a></span><span class="sl" id="L128"><a class="line-link" href="#L128" aria-label="Link to line 128" title="Link to line 128">128</a><span class="k">struct</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L71" data-pop="struct mtx_pool&#10;sys/kern/kern_mtxpool.c:71&#10;struct mtx_pool { ... }&#10;Layout: sizeof 192 B, align 64, 2 fields">mtx_pool</a> <span class="o">*</span></span><span class="sl" id="L129"><a class="line-link" href="#L129" aria-label="Link to line 129" title="Link to line 129">129</a><span class="nf"><a class="ref sym-ref" href="kern_mtxpool.c.html#fn-129">mtx_pool_create</a></span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="bind-def" data-bind="v129:29:mtx_name" data-bind-kind="def">mtx_name</span><span class="p">,</span> <span class="kt">int</span> <span class="bind-def" data-bind="v129:43:pool_size" data-bind-kind="def">pool_size</span><span class="p">,</span> <span class="kt">int</span> <span class="bind-def" data-bind="v129:58:opts" data-bind-kind="def">opts</span><span class="p">)</span></span><span class="sl" id="L130"><a class="line-link" href="#L130" aria-label="Link to line 130" title="Link to line 130">130</a><span class="p">{</span></span><span class="sl" id="L131"><a class="line-link" href="#L131" aria-label="Link to line 131" title="Link to line 131">131</a>	<span class="k">struct</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L71" data-pop="struct mtx_pool&#10;sys/kern/kern_mtxpool.c:71&#10;struct mtx_pool { ... }&#10;Layout: sizeof 192 B, align 64, 2 fields">mtx_pool</a> <span class="o">*</span><span class="bind-def" data-bind="v131:19:pool" data-bind-kind="def">pool</span><span class="p">;</span></span><span class="sl" id="L132"><a class="line-link" href="#L132" aria-label="Link to line 132" title="Link to line 132">132</a></span><span class="sl" id="L133"><a class="line-link" href="#L133" aria-label="Link to line 133" title="Link to line 133">133</a>	<span class="k">if</span> <span class="p">(</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L129" data-pop="variable pool_size&#10;sys/kern/kern_mtxpool.c:129&#10;int pool_size" data-bind="v129:43:pool_size" data-bind-kind="use">pool_size</a> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="o">||</span> <span class="o">!</span><span class="nf"><a class="ref sym-ref" href="../sys/_param.h.html#L26" data-pop="macro powerof2&#10;sys/sys/_param.h:26&#10;#define powerof2(x) ((((x)-1)&amp;(x))==0)">powerof2</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L129" data-pop="variable pool_size&#10;sys/kern/kern_mtxpool.c:129&#10;int pool_size" data-bind="v129:43:pool_size" data-bind-kind="use">pool_size</a><span class="p">))</span> <span class="p">{</span></span><span class="sl" id="L134"><a class="line-link" href="#L134" aria-label="Link to line 134" title="Link to line 134">134</a>		<span class="nf"><a class="ref sym-ref" href="subr_prf.c.html#fn-391" data-pop="function printf&#10;sys/kern/subr_prf.c:391&#10;int printf(const char *fmt, ...)&#10;Attributes: UnexposedAttr">printf</a></span><span class="p">(</span><span class="s">"WARNING: %s pool size is not a power of 2.</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span></span><span class="sl" id="L135"><a class="line-link" href="#L135" aria-label="Link to line 135" title="Link to line 135">135</a>		    <a class="ref sym-ref" href="kern_mtxpool.c.html#L129" data-pop="variable mtx_name&#10;sys/kern/kern_mtxpool.c:129&#10;const char *mtx_name" data-bind="v129:29:mtx_name" data-bind-kind="use">mtx_name</a><span class="p">);</span></span><span class="sl" id="L136"><a class="line-link" href="#L136" aria-label="Link to line 136" title="Link to line 136">136</a>		<a class="ref sym-ref" href="kern_mtxpool.c.html#L129" data-pop="variable pool_size&#10;sys/kern/kern_mtxpool.c:129&#10;int pool_size" data-bind="v129:43:pool_size" data-bind-kind="use">pool_size</a> <span class="o">=</span> <span class="mi">128</span><span class="p">;</span></span><span class="sl" id="L137"><a class="line-link" href="#L137" aria-label="Link to line 137" title="Link to line 137">137</a>	<span class="p">}</span></span><span class="sl" id="L138"><a class="line-link" href="#L138" aria-label="Link to line 138" title="Link to line 138">138</a>	<a class="ref sym-ref" href="kern_mtxpool.c.html#L131" data-pop="variable pool&#10;sys/kern/kern_mtxpool.c:131&#10;struct mtx_pool *pool;" data-bind="v131:19:pool" data-bind-kind="use">pool</a> <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="kern_malloc.c.p2.html#fn-643" data-pop="function malloc&#10;sys/kern/kern_malloc.c:643&#10;void * (malloc)(size_t size, struct malloc_type *mtp, int flags)&#10;Attributes: UnexposedAttr, warn_unused_result">malloc</a></span><span class="p">(</span><span class="k">sizeof</span> <span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L71" data-pop="struct mtx_pool&#10;sys/kern/kern_mtxpool.c:71&#10;struct mtx_pool { ... }&#10;Layout: sizeof 192 B, align 64, 2 fields">mtx_pool</a><span class="p">)</span> <span class="o">+</span></span><span class="sl inactive" id="L139"><a class="line-link" href="#L139" aria-label="Link to line 139" title="Link to line 139">139</a>	    <span class="p">((</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L129" data-pop="variable pool_size&#10;sys/kern/kern_mtxpool.c:129&#10;int pool_size" data-bind="v129:43:pool_size" data-bind-kind="use">pool_size</a> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="k">sizeof</span> <span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="subr_unit.c.html#L133" data-pop="struct mtx&#10;sys/kern/subr_unit.c:133&#10;struct mtx { ... }&#10;Layout: sizeof 32 B, align 8, 2 fields">mtx</a><span class="p">)),</span></span><span class="sl inactive" id="L140"><a class="line-link" href="#L140" aria-label="Link to line 140" title="Link to line 140">140</a>	    M_MTXPOOL<span class="p">,</span> <a class="ref sym-ref" href="../sys/malloc.h.html#L53" data-pop="macro M_WAITOK&#10;sys/sys/malloc.h:53&#10;#define M_WAITOK 0x0002 /* ok to block */">M_WAITOK</a> <span class="o">|</span> <a class="ref sym-ref" href="../sys/malloc.h.html#L55" data-pop="macro M_ZERO&#10;sys/sys/malloc.h:55&#10;#define M_ZERO 0x0100 /* bzero the allocation */">M_ZERO</a><span class="p">);</span></span><span class="sl" id="L141"><a class="line-link" href="#L141" aria-label="Link to line 141" title="Link to line 141">141</a>	<span class="nf"><a class="ref sym-ref" href="kern_mtxpool.c.html#fn-113" data-pop="function mtx_pool_initialize&#10;sys/kern/kern_mtxpool.c:113&#10;static void mtx_pool_initialize(struct mtx_pool *pool, const char *mtx_name, int pool_size, int opts)">mtx_pool_initialize</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L131" data-pop="variable pool&#10;sys/kern/kern_mtxpool.c:131&#10;struct mtx_pool *pool;" data-bind="v131:19:pool" data-bind-kind="use">pool</a><span class="p">,</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L129" data-pop="variable mtx_name&#10;sys/kern/kern_mtxpool.c:129&#10;const char *mtx_name" data-bind="v129:29:mtx_name" data-bind-kind="use">mtx_name</a><span class="p">,</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L129" data-pop="variable pool_size&#10;sys/kern/kern_mtxpool.c:129&#10;int pool_size" data-bind="v129:43:pool_size" data-bind-kind="use">pool_size</a><span class="p">,</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L129" data-pop="variable opts&#10;sys/kern/kern_mtxpool.c:129&#10;int opts" data-bind="v129:58:opts" data-bind-kind="use">opts</a><span class="p">);</span></span><span class="sl" id="L142"><a class="line-link" href="#L142" aria-label="Link to line 142" title="Link to line 142">142</a>	<span class="k">return</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L131" data-pop="variable pool&#10;sys/kern/kern_mtxpool.c:131&#10;struct mtx_pool *pool;" data-bind="v131:19:pool" data-bind-kind="use">pool</a><span class="p">;</span></span><span class="sl" id="L143"><a class="line-link" href="#L143" aria-label="Link to line 143" title="Link to line 143">143</a><span class="p">}</span></span><span class="sl" id="L144"><a class="line-link" href="#L144" aria-label="Link to line 144" title="Link to line 144">144</a></span><span class="sl" id="L145"><a class="line-link" href="#L145" aria-label="Link to line 145" title="Link to line 145">145</a><span class="kt">void</span></span><span class="sl" id="L146"><a class="line-link" href="#L146" aria-label="Link to line 146" title="Link to line 146">146</a><span class="nf"><a class="ref sym-ref" href="kern_mtxpool.c.html#fn-146">mtx_pool_destroy</a></span><span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L71" data-pop="struct mtx_pool&#10;sys/kern/kern_mtxpool.c:71&#10;struct mtx_pool { ... }&#10;Layout: sizeof 192 B, align 64, 2 fields">mtx_pool</a> <span class="o">**</span><span class="bind-def" data-bind="v146:36:poolp" data-bind-kind="def">poolp</span><span class="p">)</span></span><span class="sl" id="L147"><a class="line-link" href="#L147" aria-label="Link to line 147" title="Link to line 147">147</a><span class="p">{</span></span><span class="sl" id="L148"><a class="line-link" href="#L148" aria-label="Link to line 148" title="Link to line 148">148</a>	<span class="kt">int</span> <span class="bind-def" data-bind="v148:6:i" data-bind-kind="def">i</span><span class="p">;</span></span><span class="sl" id="L149"><a class="line-link" href="#L149" aria-label="Link to line 149" title="Link to line 149">149</a>	<span class="k">struct</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L71" data-pop="struct mtx_pool&#10;sys/kern/kern_mtxpool.c:71&#10;struct mtx_pool { ... }&#10;Layout: sizeof 192 B, align 64, 2 fields">mtx_pool</a> <span class="o">*</span><span class="bind-def" data-bind="v149:19:pool" data-bind-kind="def">pool</span> <span class="o">=</span> <span class="o">*</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L146" data-pop="variable poolp&#10;sys/kern/kern_mtxpool.c:146&#10;struct mtx_pool **poolp" data-bind="v146:36:poolp" data-bind-kind="use">poolp</a><span class="p">;</span></span><span class="sl" id="L150"><a class="line-link" href="#L150" aria-label="Link to line 150" title="Link to line 150">150</a></span><span class="sl" id="L151"><a class="line-link" href="#L151" aria-label="Link to line 151" title="Link to line 151">151</a>	<span class="k">for</span> <span class="p">(</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L148" data-pop="variable i&#10;sys/kern/kern_mtxpool.c:148&#10;int i;" data-bind="v148:6:i" data-bind-kind="use">i</a> <span class="o">=</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L149" data-pop="variable pool&#10;sys/kern/kern_mtxpool.c:149&#10;struct mtx_pool *pool = *poolp;" data-bind="v149:19:pool" data-bind-kind="use">pool</a><span class="o">-&gt;</span>mtx_pool_size <span class="o">-</span> <span class="mi">1</span><span class="p">;</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L148" data-pop="variable i&#10;sys/kern/kern_mtxpool.c:148&#10;int i;" data-bind="v148:6:i" data-bind-kind="use">i</a> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">;</span> <span class="o">--</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L148" data-pop="variable i&#10;sys/kern/kern_mtxpool.c:148&#10;int i;" data-bind="v148:6:i" data-bind-kind="use">i</a><span class="p">)</span></span><span class="sl" id="L152"><a class="line-link" href="#L152" aria-label="Link to line 152" title="Link to line 152">152</a>		<span class="nf"><a class="ref sym-ref" href="../sys/mutex.h.html#L170" data-pop="macro mtx_destroy&#10;sys/sys/mutex.h:170&#10;#define mtx_destroy(m) \">mtx_destroy</a></span><span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L149" data-pop="variable pool&#10;sys/kern/kern_mtxpool.c:149&#10;struct mtx_pool *pool = *poolp;" data-bind="v149:19:pool" data-bind-kind="use">pool</a><span class="o">-&gt;</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L73" data-pop="field mtx_pool_ary (struct mtx_pool)&#10;sys/kern/kern_mtxpool.c:73&#10;struct mtx[1]&#10;Offset: +0x0080 (128 B)" data-bind="field:sys/kern/kern_mtxpool.c:73:mtx_pool_ary" data-bind-kind="use">mtx_pool_ary</a><span class="p">[</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L148" data-pop="variable i&#10;sys/kern/kern_mtxpool.c:148&#10;int i;" data-bind="v148:6:i" data-bind-kind="use">i</a><span class="p">]);</span></span><span class="sl" id="L153"><a class="line-link" href="#L153" aria-label="Link to line 153" title="Link to line 153">153</a>	<span class="nf"><a class="ref sym-ref" href="kern_malloc.c.p2.html#fn-958" data-pop="function free&#10;sys/kern/kern_malloc.c:958&#10;void free(void *addr, struct malloc_type *mtp)">free</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L149" data-pop="variable pool&#10;sys/kern/kern_mtxpool.c:149&#10;struct mtx_pool *pool = *poolp;" data-bind="v149:19:pool" data-bind-kind="use">pool</a><span class="p">,</span> M_MTXPOOL<span class="p">);</span></span><span class="sl" id="L154"><a class="line-link" href="#L154" aria-label="Link to line 154" title="Link to line 154">154</a>	<span class="o">*</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L146" data-pop="variable poolp&#10;sys/kern/kern_mtxpool.c:146&#10;struct mtx_pool **poolp" data-bind="v146:36:poolp" data-bind-kind="use">poolp</a> <span class="o">=</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">;</span></span><span class="sl" id="L155"><a class="line-link" href="#L155" aria-label="Link to line 155" title="Link to line 155">155</a><span class="p">}</span></span><span class="sl" id="L156"><a class="line-link" href="#L156" aria-label="Link to line 156" title="Link to line 156">156</a></span><span class="sl" id="L157"><a class="line-link" href="#L157" aria-label="Link to line 157" title="Link to line 157">157</a><span class="k">static</span> <span class="kt">void</span></span><span class="sl" id="L158"><a class="line-link" href="#L158" aria-label="Link to line 158" title="Link to line 158">158</a><span class="nf"><a class="ref sym-ref" href="kern_mtxpool.c.html#fn-158">mtx_pool_setup_dynamic</a></span><span class="p">(</span><span class="kt">void</span> <span class="o">*</span>dummy <span class="bind-def" data-bind="v158:36:__unused" data-bind-kind="def">__unused</span><span class="p">)</span></span><span class="sl" id="L159"><a class="line-link" href="#L159" aria-label="Link to line 159" title="Link to line 159">159</a><span class="p">{</span></span><span class="sl" id="L160"><a class="line-link" href="#L160" aria-label="Link to line 160" title="Link to line 160">160</a>	mtxpool_sleep <span class="o">=</span> <span class="nf"><a class="ref sym-ref" href="kern_mtxpool.c.html#fn-129" data-pop="function mtx_pool_create&#10;sys/kern/kern_mtxpool.c:129&#10;struct mtx_pool * mtx_pool_create(const char *mtx_name, int pool_size, int opts)">mtx_pool_create</a></span><span class="p">(</span><span class="s">"sleep mtxpool"</span><span class="p">,</span></span><span class="sl" id="L161"><a class="line-link" href="#L161" aria-label="Link to line 161" title="Link to line 161">161</a>	    <a class="ref sym-ref" href="kern_mtxpool.c.html#L61" data-pop="macro MTX_POOL_SLEEP_SIZE&#10;sys/kern/kern_mtxpool.c:61&#10;#define MTX_POOL_SLEEP_SIZE 1024">MTX_POOL_SLEEP_SIZE</a><span class="p">,</span> <a class="ref sym-ref" href="../sys/mutex.h.html#L51" data-pop="macro MTX_DEF&#10;sys/sys/mutex.h:51&#10;#define MTX_DEF 0x00000000 /* DEFAULT (sleep) lock */">MTX_DEF</a><span class="p">);</span></span><span class="sl" id="L162"><a class="line-link" href="#L162" aria-label="Link to line 162" title="Link to line 162">162</a><span class="p">}</span></span><span class="sl" id="L163"><a class="line-link" href="#L163" aria-label="Link to line 163" title="Link to line 163">163</a></span><span class="sl" id="L164"><a class="line-link" href="#L164" aria-label="Link to line 164" title="Link to line 164">164</a><span class="cm">/*</span></span><span class="sl" id="L165"><a class="line-link" href="#L165" aria-label="Link to line 165" title="Link to line 165">165</a><span class="cm"> * Obtain a (shared) mutex from the pool.  The returned mutex is a leaf</span></span><span class="sl" id="L166"><a class="line-link" href="#L166" aria-label="Link to line 166" title="Link to line 166">166</a><span class="cm"> * level mutex, meaning that if you obtain it you cannot obtain any other</span></span><span class="sl" id="L167"><a class="line-link" href="#L167" aria-label="Link to line 167" title="Link to line 167">167</a><span class="cm"> * mutexes until you release it.  You can legally <a class="ref sym-ref" href="../sys/systm.h.html#L465" title="msleep" data-pop="macro msleep&#10;sys/sys/systm.h:465&#10;#define msleep(chan, mtx, pri, wmesg, timo) \">msleep</a>() on the mutex.</span></span><span class="sl" id="L168"><a class="line-link" href="#L168" aria-label="Link to line 168" title="Link to line 168">168</a><span class="cm"> */</span></span><span class="sl" id="L169"><a class="line-link" href="#L169" aria-label="Link to line 169" title="Link to line 169">169</a><span class="k">struct</span> <a class="ref sym-ref" href="../sys/systm.h.html#L133" data-pop="struct mtx&#10;sys/sys/systm.h:133">mtx</a> <span class="o">*</span></span><span class="sl" id="L170"><a class="line-link" href="#L170" aria-label="Link to line 170" title="Link to line 170">170</a><span class="nf"><a class="ref sym-ref" href="kern_mtxpool.c.html#fn-170">mtx_pool_alloc</a></span><span class="p">(</span><span class="k">struct</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L71" data-pop="struct mtx_pool&#10;sys/kern/kern_mtxpool.c:71&#10;struct mtx_pool { ... }&#10;Layout: sizeof 192 B, align 64, 2 fields">mtx_pool</a> <span class="o">*</span><span class="bind-def" data-bind="v170:33:pool" data-bind-kind="def">pool</span><span class="p">)</span></span><span class="sl" id="L171"><a class="line-link" href="#L171" aria-label="Link to line 171" title="Link to line 171">171</a><span class="p">{</span></span><span class="sl" id="L172"><a class="line-link" href="#L172" aria-label="Link to line 172" title="Link to line 172">172</a>	<span class="kt">int</span> <span class="bind-def" data-bind="v172:6:i" data-bind-kind="def">i</span><span class="p">;</span></span><span class="sl" id="L173"><a class="line-link" href="#L173" aria-label="Link to line 173" title="Link to line 173">173</a></span><span class="sl" id="L174"><a class="line-link" href="#L174" aria-label="Link to line 174" title="Link to line 174">174</a>	<span class="nf"><a class="ref sym-ref" href="../sys/kassert.h.html#L144" data-pop="macro KASSERT&#10;sys/sys/kassert.h:144&#10;#define KASSERT(exp,msg) do { \">KASSERT</a></span><span class="p">(</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L170" data-pop="variable pool&#10;sys/kern/kern_mtxpool.c:170&#10;struct mtx_pool *pool" data-bind="v170:33:pool" data-bind-kind="use">pool</a> <span class="o">!=</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">,</span> <span class="p">(</span><span class="s">"mtx_pool_alloc(): null pool"</span><span class="p">));</span></span><span class="sl" id="L175"><a class="line-link" href="#L175" aria-label="Link to line 175" title="Link to line 175">175</a>	<span class="cm">/*</span></span><span class="sl" id="L176"><a class="line-link" href="#L176" aria-label="Link to line 176" title="Link to line 176">176</a><span class="cm">	 * <a class="ref sym-ref" href="kern_mtxpool.c.html#L79" title="mtx_pool_next" data-pop="macro mtx_pool_next&#10;sys/kern/kern_mtxpool.c:79&#10;#define mtx_pool_next mtx_pool_header.mtxpool_next">mtx_pool_next</a> is unprotected against multiple accesses,</span></span><span class="sl" id="L177"><a class="line-link" href="#L177" aria-label="Link to line 177" title="Link to line 177">177</a><span class="cm">	 * but simultaneous access by two CPUs should not be very</span></span><span class="sl" id="L178"><a class="line-link" href="#L178" aria-label="Link to line 178" title="Link to line 178">178</a><span class="cm">	 * harmful.</span></span><span class="sl" id="L179"><a class="line-link" href="#L179" aria-label="Link to line 179" title="Link to line 179">179</a><span class="cm">	 */</span></span><span class="sl" id="L180"><a class="line-link" href="#L180" aria-label="Link to line 180" title="Link to line 180">180</a>	<a class="ref sym-ref" href="kern_mtxpool.c.html#L172" data-pop="variable i&#10;sys/kern/kern_mtxpool.c:172&#10;int i;" data-bind="v172:6:i" data-bind-kind="use">i</a> <span class="o">=</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L170" data-pop="variable pool&#10;sys/kern/kern_mtxpool.c:170&#10;struct mtx_pool *pool" data-bind="v170:33:pool" data-bind-kind="use">pool</a><span class="o">-&gt;</span>mtx_pool_next<span class="p">;</span></span><span class="sl" id="L181"><a class="line-link" href="#L181" aria-label="Link to line 181" title="Link to line 181">181</a>	<a class="ref sym-ref" href="kern_mtxpool.c.html#L170" data-pop="variable pool&#10;sys/kern/kern_mtxpool.c:170&#10;struct mtx_pool *pool" data-bind="v170:33:pool" data-bind-kind="use">pool</a><span class="o">-&gt;</span>mtx_pool_next <span class="o">=</span> <span class="p">(</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L172" data-pop="variable i&#10;sys/kern/kern_mtxpool.c:172&#10;int i;" data-bind="v172:6:i" data-bind-kind="use">i</a> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&amp;</span> <a class="ref sym-ref" href="kern_mtxpool.c.html#L170" data-pop="variable pool&#10;sys/kern/kern_mtxpool.c:170&#10;struct mtx_pool *pool" data-bind="v170:33:pool" data-bind-kind="use">pool</a><span class="o">-&gt;</span>mtx_pool_mask<span class="p">;</span></span><span class="sl" id="L182"><a class="line-link" href="#L182" aria-label="Link to line 182" title="Link to line 182">182</a>	<span class="k">return</span> <span class="p">(</span><span class="o">&amp;</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L170" data-pop="variable pool&#10;sys/kern/kern_mtxpool.c:170&#10;struct mtx_pool *pool" data-bind="v170:33:pool" data-bind-kind="use">pool</a><span class="o">-&gt;</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L73" data-pop="field mtx_pool_ary (struct mtx_pool)&#10;sys/kern/kern_mtxpool.c:73&#10;struct mtx[1]&#10;Offset: +0x0080 (128 B)" data-bind="field:sys/kern/kern_mtxpool.c:73:mtx_pool_ary" data-bind-kind="use">mtx_pool_ary</a><span class="p">[</span><a class="ref sym-ref" href="kern_mtxpool.c.html#L172" data-pop="variable i&#10;sys/kern/kern_mtxpool.c:172&#10;int i;" data-bind="v172:6:i" data-bind-kind="use">i</a><span class="p">]);</span></span><span class="sl" id="L183"><a class="line-link" href="#L183" aria-label="Link to line 183" title="Link to line 183">183</a><span class="p">}</span></span><span class="sl" id="L184"><a class="line-link" href="#L184" aria-label="Link to line 184" title="Link to line 184">184</a></span><span class="sl" id="L185"><a class="line-link" href="#L185" aria-label="Link to line 185" title="Link to line 185">185</a><span class="nf"><a class="ref sym-ref" href="../sys/kernel.h.html#L280" data-pop="macro SYSINIT&#10;sys/sys/kernel.h:280&#10;#define SYSINIT(uniquifier, subsystem, order, func, ident) \">SYSINIT</a></span><span class="p">(</span>mtxpooli2<span class="p">,</span> <a class="ref sym-ref" href="../sys/kernel.h.html#L108" data-pop="enum constant SI_SUB_MTX_POOL_DYNAMIC&#10;sys/sys/kernel.h:108&#10;int = 28049408 (0x1ac0000)" data-bind="const:sys/sys/kernel.h:108:SI_SUB_MTX_POOL_DYNAMIC" data-bind-kind="use">SI_SUB_MTX_POOL_DYNAMIC</a><span class="p">,</span> <a class="ref sym-ref" href="../sys/kernel.h.html#L188" data-pop="enum constant SI_ORDER_FIRST&#10;sys/sys/kernel.h:188&#10;int = 0" data-bind="const:sys/sys/kernel.h:188:SI_ORDER_FIRST" data-bind-kind="use">SI_ORDER_FIRST</a><span class="p">,</span></span><span class="sl inactive" id="L186"><a class="line-link" href="#L186" aria-label="Link to line 186" title="Link to line 186">186</a>    mtx_pool_setup_dynamic<span class="p">,</span> <span class="nb"><a class="ref sym-ref" href="../sys/_null.h.html#L32" data-pop="macro NULL&#10;sys/sys/_null.h:32&#10;#define NULL ((void *)0)">NULL</a></span><span class="p">);</span></span></code></pre>
+  
+</div>
+
+<script type="application/json" id="inactive-variants">{"amd64":[[139,140],[186,186]],"arm64":[[139,140],[186,186]],"riscv":[[139,140],[186,186]]}</script>
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../../../assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>buf(9) · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="../assets/chroma.css">
+<link rel="stylesheet" href="../assets/chroma-light.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-search-src="../data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="../index.html">Home</a>
+      <a class="" href="../boot.html">Boot Guide</a>
+      <a class="" href="../boot-sequence.html">Follow Boot Sequence</a>
+      <a class="" href="../files.html">Source Files</a>
+      <a class="active" href="../manpages.html">Man Pages</a>
+      <a class="" href="../handbook.html">Developer Handbook</a>
+      <a class="" href="../help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../index.html">Home</a><span class="sep">/</span><a href="../manpages.html">Man Pages</a><span class="sep">/</span><span>buf(9)</span>
+</nav>
+<header class="page-head man-head">
+  <div class="eyebrow">FreeBSD kernel developer manual · section 9</div>
+  <h1>BUF(9)</h1>
+  <p class="page-lede">kernel buffer I/O scheme used in FreeBSD VM system</p>
+  <div class="page-meta">
+    <span class="pill">December 22, 1998</span>
+    <span class="pill">1 documented name</span>
+    <a class="pill pill-link" href="../manpages.html">All man pages</a>
+  </div>
+</header>
+
+<article class="man-page">
+<h2 id="name">NAME</h2><p><strong>buf</strong> — kernel buffer I/O scheme used in FreeBSD VM system</p><h2 id="description">DESCRIPTION</h2><p>The kernel implements a KVM abstraction of the buffer cache which allows it to map potentially disparate <a class="ref sym-ref" href="../file/sys/vm/vm_page.h.html#L217" title="vm_page" data-pop="struct vm_page&#10;sys/vm/vm_page.h:217&#10;struct vm_page { ... }">vm_page</a>'s into contiguous KVM for use by (mainly file system) devices and device I/O. This abstraction supports block sizes from <code><a class="ref sym-ref" href="../file/sys/sys/param.h.html#L172" title="DEV_BSIZE" data-pop="macro DEV_BSIZE&#10;sys/sys/param.h:172&#10;#define DEV_BSIZE (1&lt;&lt;DEV_BSHIFT)">DEV_BSIZE</a></code> (usually 512) to upwards of several pages or more. It also supports a relatively primitive byte-granular valid range and dirty range currently hardcoded for use by NFS. The code implementing the VM Buffer abstraction is mostly concentrated in <code><a class="ref file-ref" href="../file/sys/kern/vfs_bio.c.html">sys/kern/vfs_bio.c</a></code> in the source tree.</p><p>One of the most important things to remember when dealing with buffer pointers (<span class="man-type">struct</span> buf) is that the underlying pages are mapped directly from the buffer cache. No data copying occurs in the scheme proper, though some file systems such as UFS do have to copy a little when dealing with file fragments. The second most important thing to remember is that due to the underlying page mapping, the <var>b_data</var> base pointer in a buf is always <em>page Ns -aligned ,</em> not <em>block Ns -aligned .</em> When you have a VM buffer representing some <var>b_offset</var> and <var>b_size ,</var> the actual start of the buffer is <code>b_data + (b_offset &amp; <a class="ref sym-ref" href="../file/sys/amd64/include/param.h.html#L94" title="PAGE_MASK" data-pop="macro PAGE_MASK&#10;sys/amd64/include/param.h:94&#10;#define PAGE_MASK (PAGE_SIZE-1)">PAGE_MASK</a>)</code> and not just <code>b_data .</code> Finally, the VM system's core buffer cache supports valid and dirty bits (<var>m-&gt;valid</var>, m-&gt;dirty) for pages in <code><a class="ref sym-ref" href="../file/sys/sys/param.h.html#L172" title="DEV_BSIZE" data-pop="macro DEV_BSIZE&#10;sys/sys/param.h:172&#10;#define DEV_BSIZE (1&lt;&lt;DEV_BSHIFT)">DEV_BSIZE</a></code> chunks. Thus a platform with a hardware page size of 4096 bytes has 8 valid and 8 dirty bits. These bits are generally set and cleared in groups based on the device block size of the device backing the page. Complete page's worth are often referred to using the <code><a class="ref sym-ref" href="../file/sys/vm/vm_page.h.html#L195" title="VM_PAGE_BITS_ALL" data-pop="macro VM_PAGE_BITS_ALL&#10;sys/vm/vm_page.h:195&#10;#define VM_PAGE_BITS_ALL 0xffu">VM_PAGE_BITS_ALL</a></code> bitmask (i.e., 0xFF if the hardware page size is 4096).</p><p>VM buffers also keep track of a byte-granular dirty range and valid range. This feature is normally only used by the NFS subsystem. I am not sure why it is used at all, actually, since we have <code><a class="ref sym-ref" href="../file/sys/sys/param.h.html#L172" title="DEV_BSIZE" data-pop="macro DEV_BSIZE&#10;sys/sys/param.h:172&#10;#define DEV_BSIZE (1&lt;&lt;DEV_BSHIFT)">DEV_BSIZE</a></code> valid/dirty granularity within the VM buffer. If a buffer dirty operation creates a “hole,” the dirty range will extend to cover the hole. If a buffer validation operation creates a “hole” the byte-granular valid range is left alone and will not take into account the new extension. Thus the whole byte-granular abstraction is considered a bad hack and it would be nice if we could get rid of it completely.</p><p>A VM buffer is capable of mapping the underlying VM cache pages into KVM in order to allow the kernel to directly manipulate the data associated with the (<var>vnode</var>, b_offset, b_size.) The kernel typically unmaps VM buffers the moment they are no longer needed but often keeps the <span class="man-type">struct buf</span> structure instantiated and even <var>bp-&gt;b_pages</var> array instantiated despite having unmapped them from KVM. If a page making up a VM buffer is about to undergo I/O, the system typically unmaps it from KVM and replaces the page in the <var>b_pages[]</var> array with a place-marker called <a class="ref sym-ref" href="../file/sys/vm/vm_page.c.html#L160" title="bogus_page" data-pop="variable bogus_page&#10;sys/vm/vm_page.c:160&#10;vm_page_t bogus_page;">bogus_page</a>. The place-marker forces any kernel subsystems referencing the associated <span class="man-type">struct buf</span> to re-lookup the associated page. I believe the place-marker hack is used to allow sophisticated devices such as file system devices to remap underlying pages in order to deal with, for example, re-mapping a file fragment into a file block.</p><p>VM buffers are used to track I/O operations within the kernel. Unfortunately, the I/O implementation is also somewhat of a hack because the kernel wants to clear the dirty bit on the underlying pages the moment it queues the I/O to the VFS device, not when the physical I/O is actually initiated. This can create confusion within file system devices that use delayed-writes because you wind up with pages marked clean that are actually still dirty. If not treated carefully, these pages could be thrown away! Indeed, a number of serious bugs related to this hack were not fixed until the 2.2.8 / 3.0 release. The kernel uses an instantiated VM buffer (i.e., <span class="man-type">struct buf)</span> to place-mark pages in this special state. The buffer is typically flagged <code><a class="ref sym-ref" href="../file/sys/sys/buf.h.html#L223" title="B_DELWRI" data-pop="macro B_DELWRI&#10;sys/sys/buf.h:223&#10;#define B_DELWRI 0x00000080 /* Delay I/O until buffer reused. */">B_DELWRI</a> .</code> When a device no longer needs a buffer it typically flags it as <code><a class="ref sym-ref" href="../file/sys/sys/buf.h.html#L238" title="B_RELBUF" data-pop="macro B_RELBUF&#10;sys/sys/buf.h:238&#10;#define B_RELBUF 0x00400000 /* Release VMIO buffer. */">B_RELBUF</a> .</code> Due to the underlying pages being marked clean, the <code><a class="ref sym-ref" href="../file/sys/sys/buf.h.html#L223" title="B_DELWRI" data-pop="macro B_DELWRI&#10;sys/sys/buf.h:223&#10;#define B_DELWRI 0x00000080 /* Delay I/O until buffer reused. */">B_DELWRI</a>|<a class="ref sym-ref" href="../file/sys/sys/buf.h.html#L238" title="B_RELBUF" data-pop="macro B_RELBUF&#10;sys/sys/buf.h:238&#10;#define B_RELBUF 0x00400000 /* Release VMIO buffer. */">B_RELBUF</a></code> combination must be interpreted to mean that the buffer is still actually dirty and must be written to its backing store before it can actually be released. In the case where <code><a class="ref sym-ref" href="../file/sys/sys/buf.h.html#L223" title="B_DELWRI" data-pop="macro B_DELWRI&#10;sys/sys/buf.h:223&#10;#define B_DELWRI 0x00000080 /* Delay I/O until buffer reused. */">B_DELWRI</a></code> is not set, the underlying dirty pages are still properly marked as dirty and the buffer can be completely freed without losing that clean/dirty state information. (XXX do we have to check other flags in regards to this situation ???)</p><p>The kernel reserves a portion of its KVM space to hold VM Buffer's data maps. Even though this is virtual space (since the buffers are mapped from the buffer cache), we cannot make it arbitrarily large because instantiated VM Buffers (<span class="man-type">struct</span> buf Ap s) prevent their underlying pages in the buffer cache from being freed. This can complicate the life of the paging system.</p><h2 id="history">HISTORY</h2><p>The <strong>buf</strong> manual page was originally written by Matthew Dillon and first appeared in 3.1 , December 1998.</p>
+</article>
+
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

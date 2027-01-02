@@ -1,0 +1,411 @@
+
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">13 of 127 functions on lines 3,001–3,600</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="dsl_scan.c.p5.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="dsl_scan.c.html?view=functions">1</a><a class="pager-num" href="dsl_scan.c.p2.html?view=functions">2</a><a class="pager-num" href="dsl_scan.c.p3.html?view=functions">3</a><a class="pager-num" href="dsl_scan.c.p4.html?view=functions">4</a><a class="pager-num" href="dsl_scan.c.p5.html?view=functions">5</a><span class="pager-num current" aria-current="page">6</span><a class="pager-num" href="dsl_scan.c.p7.html?view=functions">7</a><a class="pager-num" href="dsl_scan.c.p8.html?view=functions">8</a><a class="pager-num" href="dsl_scan.c.p9.html?view=functions">9</a>
+    <a class="pager-btn" href="dsl_scan.c.p7.html?view=functions" rel="next">Next →</a>
+  </div>
+</nav>
+
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-3058">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dsl_scan_ddt</h3>
+          <div class="function-sig"><code>static void dsl_scan_ddt(<a class="ref sym-ref" href="../../include/sys/dsl_scan.h.html#L181" title="dsl_scan_t" data-pop="typedef dsl_scan_t&#10;sys/contrib/openzfs/include/sys/dsl_scan.h:181&#10;typedef struct dsl_scan { struct dsl_pool *scn_dp; uint64_t scn_restart_txg; uint64_t scn_done_txg; uint64_t scn_sync_start_time; uint64_t scn_issued_before_pass; /* for freeing blocks */ boolean_t scn_is_bptree; boolean_t scn_async_dest...&#10;Canonical: struct dsl_scan (sizeof 1 B, align 1 B)">dsl_scan_t</a> *scn, <a class="ref sym-ref" href="../../include/sys/dmu.h.html#L82" title="dmu_tx_t" data-pop="typedef dmu_tx_t&#10;sys/contrib/openzfs/include/sys/dmu.h:82&#10;typedef struct dmu_tx dmu_tx_t;&#10;Alias: dmu_tx_t → struct dmu_tx&#10;Canonical: struct dmu_tx">dmu_tx_t</a> *tx)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L3058">line 3058</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Scrub/dedup interaction. If there are N references to a deduped block, we don't want to scrub it N times -- ideally, we should scrub it exactly once. We leverage the fact that the dde's replication class (<a class="ref sym-ref" href="../../include/sys/ddt.h.html#L85" title="ddt_class_t" data-pop="typedef ddt_class_t&#10;sys/contrib/openzfs/include/sys/ddt.h:85&#10;typedef enum { DDT_CLASS_DITTO = 0, /* entry has ditto blocks (obsolete) */ DDT_CLASS_DUPLICATE, /* entry has multiple references */ DDT_CLASS_UNIQUE, /* entry has a single reference */ DDT_CLASSES } ddt_class_t;&#10;Canonical: ddt_class_t (sizeof 4 B, align 4 B)">ddt_class_t</a>) is ordered from highest replication class (DDT_CLASS_DITTO) to lowest (DDT_CLASS_UNIQUE) so that we may walk the DDT in that order. To prevent excess scrubbing, the scrub begins by walking the DDT to find all blocks with refcnt &gt; 1, and scrubs each of these once. Since there are two replication classes which contain blocks with refcnt &gt; 1, we scrub the highest replication class (DDT_CLASS_DITTO) first. Finally the top-down scrub begins, only visiting blocks with refcnt == 1. There would be nothing more to say if a block's refcnt couldn't change during a scrub, but of course it can so we must account for changes in a block's replication class. Here's an example of what can occur: If a block has refcnt &gt; 1 during the DDT scrub phase, but has refcnt == 1 when visited during the top-down scrub phase, it will be scrubbed twice. This negates our scrub optimization, but is otherwise harmless. If a block has refcnt == 1 during the DDT scrub phase, but has refcnt &gt; 1 on each visit during the top-down scrub phase, it will never be scrubbed. To catch this, ddt_sync_entry() notifies the scrub code whenever a block's reference class transitions to a higher level (i.e DDT_CLASS_UNIQUE to DDT_CLASS_DUPLICATE); if it transitions from refcnt == 1 to refcnt &gt; 1 while a scrub is in progress, it scrubs the block right then.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="dsl_scan.c.p6.html#fn-3118" data-pop="static void dsl_scan_visit(dsl_scan_t *scn, dmu_tx_t *tx)">dsl_scan_visit</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../avl/avl.c.html#fn-177" data-pop="void * avl_first(avl_tree_t *tree)">avl_first</a> <code>sys/contrib/openzfs/module/avl/avl.c</code></li><li><a href="ddt.c.p5.html#fn-2649" data-pop="int ddt_walk(spa_t *spa, ddt_bookmark_t *ddb, ddt_lightweight_entry_t *ddlwe)">ddt_walk</a> <code>sys/contrib/openzfs/module/zfs/ddt.c</code></li><li><a href="../../../../../lib/libc/stdio/dprintf.c.html#fn-35" data-pop="int dprintf(int fd, const char * __restrict fmt, ...)">dprintf</a> <code>lib/libc/stdio/dprintf.c</code></li><li><a href="dsl_scan.c.p3.html#fn-1643" data-pop="static boolean_t dsl_scan_check_suspend(dsl_scan_t *scn, const zbookmark_phys_t *zb)">dsl_scan_check_suspend</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li><li><a href="dsl_scan.c.p5.html#fn-2986" data-pop="void dsl_scan_ddt_entry(dsl_scan_t *scn, enum zio_checksum checksum, ddt_t *ddt, ddt_lightweight_entry_t *ddlwe, dmu_tx_t *tx)">dsl_scan_ddt_entry</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li><li><a href="../../include/os/freebsd/spl/sys/debug.h.html#fn-94" data-pop="static inline int spl_assert(const char *buf, const char *file, const char *func, int line)">spl_assert</a> <code>sys/contrib/openzfs/include/os/freebsd/spl/sys/debug.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-3109">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dsl_scan_ds_maxtxg</h3>
+          <div class="function-sig"><code>static uint64_t dsl_scan_ds_maxtxg(<a class="ref sym-ref" href="../../include/sys/dsl_dataset.h.html#L271" title="dsl_dataset_t" data-pop="typedef dsl_dataset_t&#10;sys/contrib/openzfs/include/sys/dsl_dataset.h:271&#10;typedef struct dsl_dataset { dmu_buf_user_t ds_dbu; rrwlock_t ds_bp_rwlock; /* Protects ds_phys-&gt;ds_bp */ /* Immutable: */ struct dsl_dir *ds_dir; dmu_buf_t *ds_dbuf; uint64_t ds_object; uint64_t ds_fsid_guid; boolean_t ds_is_snapshot; s...&#10;Canonical: struct dsl_dataset (sizeof 1 B, align 1 B)">dsl_dataset_t</a> *ds)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L3109">line 3109</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="dsl_scan.c.p6.html#fn-3118" data-pop="static void dsl_scan_visit(dsl_scan_t *scn, dmu_tx_t *tx)">dsl_scan_visit</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../include/sys/dsl_dataset.h.html#fn-274" data-pop="static inline dsl_dataset_phys_t * dsl_dataset_phys(dsl_dataset_t *ds)">dsl_dataset_phys</a> <code>sys/contrib/openzfs/include/sys/dsl_dataset.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-3118">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dsl_scan_visit</h3>
+          <div class="function-sig"><code>static void dsl_scan_visit(<a class="ref sym-ref" href="../../include/sys/dsl_scan.h.html#L181" title="dsl_scan_t" data-pop="typedef dsl_scan_t&#10;sys/contrib/openzfs/include/sys/dsl_scan.h:181&#10;typedef struct dsl_scan { struct dsl_pool *scn_dp; uint64_t scn_restart_txg; uint64_t scn_done_txg; uint64_t scn_sync_start_time; uint64_t scn_issued_before_pass; /* for freeing blocks */ boolean_t scn_is_bptree; boolean_t scn_async_dest...&#10;Canonical: struct dsl_scan (sizeof 1 B, align 1 B)">dsl_scan_t</a> *scn, <a class="ref sym-ref" href="../../include/sys/dmu.h.html#L82" title="dmu_tx_t" data-pop="typedef dmu_tx_t&#10;sys/contrib/openzfs/include/sys/dmu.h:82&#10;typedef struct dmu_tx dmu_tx_t;&#10;Alias: dmu_tx_t → struct dmu_tx&#10;Canonical: struct dmu_tx">dmu_tx_t</a> *tx)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L3118">line 3118</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="dsl_scan.c.p8.html#fn-4354" data-pop="void dsl_scan_sync(dsl_pool_t *dp, dmu_tx_t *tx)">dsl_scan_sync</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">14</span></div>
+          <ul><li><a href="../avl/avl.c.html#fn-177" data-pop="void * avl_first(avl_tree_t *tree)">avl_first</a> <code>sys/contrib/openzfs/module/avl/avl.c</code></li><li><a href="dmu_objset.c.p5.html#fn-2783" data-pop="int dmu_objset_find_dp(dsl_pool_t *dp, uint64_t ddobj, int func(dsl_pool_t *, dsl_dataset_t *, void *), void *arg, int flags)">dmu_objset_find_dp</a> <code>sys/contrib/openzfs/module/zfs/dmu_objset.c</code></li><li><a href="dsl_dataset.c.html#fn-599" data-pop="int dsl_dataset_hold_obj(dsl_pool_t *dp, uint64_t dsobj, const void *tag, dsl_dataset_t **dsp)">dsl_dataset_hold_obj</a> <code>sys/contrib/openzfs/module/zfs/dsl_dataset.c</code></li><li><a href="../../include/sys/dsl_dataset.h.html#fn-274" data-pop="static inline dsl_dataset_phys_t * dsl_dataset_phys(dsl_dataset_t *ds)">dsl_dataset_phys</a> <code>sys/contrib/openzfs/include/sys/dsl_dataset.h</code></li><li><a href="dsl_dataset.c.p2.html#fn-1008" data-pop="void dsl_dataset_rele(dsl_dataset_t *ds, const void *tag)">dsl_dataset_rele</a> <code>sys/contrib/openzfs/module/zfs/dsl_dataset.c</code></li><li><a href="dsl_scan.c.p6.html#fn-3058" data-pop="static void dsl_scan_ddt(dsl_scan_t *scn, dmu_tx_t *tx)">dsl_scan_ddt</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li><li><a href="dsl_scan.c.p6.html#fn-3109" data-pop="static uint64_t dsl_scan_ds_maxtxg(dsl_dataset_t *ds)">dsl_scan_ds_maxtxg</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li><li><a href="dsl_scan.c.p5.html#fn-2444" data-pop="static void dsl_scan_visit_rootbp(dsl_scan_t *scn, dsl_dataset_t *ds, blkptr_t *bp, dmu_tx_t *tx)">dsl_scan_visit_rootbp</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li><li><a href="dsl_scan.c.p5.html#fn-2791" data-pop="static void dsl_scan_visitds(dsl_scan_t *scn, uint64_t dsobj, dmu_tx_t *tx)">dsl_scan_visitds</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li><li><a href="../../../../amd64/amd64/machdep.c.p4.html#fn-2063" data-pop="void * memset(void *buf, int c, size_t len)">memset</a> <code>sys/amd64/amd64/machdep.c</code></li><li><a href="dsl_scan.c.p3.html#fn-1522" data-pop="static void scan_ds_queue_remove(dsl_scan_t *scn, uint64_t dsobj)">scan_ds_queue_remove</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li><li><a href="spa_misc.c.p4.html#fn-2064" data-pop="uint64_t spa_version(spa_t *spa)">spa_version</a> <code>sys/contrib/openzfs/module/zfs/spa_misc.c</code></li><li><a href="../../include/os/freebsd/spl/sys/debug.h.html#fn-94" data-pop="static inline int spl_assert(const char *buf, const char *file, const char *func, int line)">spl_assert</a> <code>sys/contrib/openzfs/include/os/freebsd/spl/sys/debug.h</code></li><li><a href="../os/freebsd/spl/spl_misc.c.html#fn-95" data-pop="void spl_panic(const char *file, const char *func, int line, const char *fmt, ...)">spl_panic</a> <code>sys/contrib/openzfs/module/os/freebsd/spl/spl_misc.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-3207">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dsl_scan_count_data_disks</h3>
+          <div class="function-sig"><code>static uint64_t dsl_scan_count_data_disks(<a class="ref sym-ref" href="../../include/sys/spa.h.html#L58" title="spa_t" data-pop="typedef spa_t&#10;sys/contrib/openzfs/include/sys/spa.h:58&#10;typedef struct spa spa_t;&#10;Alias: spa_t → struct spa&#10;Canonical: struct spa">spa_t</a> *<a class="ref sym-ref" href="../../include/sys/spa_impl.h.html#L219" title="spa" data-pop="struct spa&#10;sys/contrib/openzfs/include/sys/spa_impl.h:219&#10;struct spa { ... }">spa</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L3207">line 3207</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="dsl_scan.c.html#L133"><code>sys/contrib/openzfs/module/zfs/dsl_scan.c:133</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="dsl_scan.c.html#fn-478" data-pop="int dsl_scan_init(dsl_pool_t *dp, uint64_t txg)">dsl_scan_init</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li><li><a href="dsl_scan.c.p8.html#fn-4354" data-pop="void dsl_scan_sync(dsl_pool_t *dp, dmu_tx_t *tx)">dsl_scan_sync</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="vdev.c.html#fn-506" data-pop="uint64_t vdev_get_ndisks(vdev_t *vd)">vdev_get_ndisks</a> <code>sys/contrib/openzfs/module/zfs/vdev.c</code></li><li><a href="vdev.c.html#fn-443" data-pop="uint64_t vdev_get_nparity(vdev_t *vd)">vdev_get_nparity</a> <code>sys/contrib/openzfs/module/zfs/vdev.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-3222">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">scan_io_queues_update_zio_stats</h3>
+          <div class="function-sig"><code>static void scan_io_queues_update_zio_stats(<a class="ref sym-ref" href="../../include/sys/dsl_scan.h.html#L189" title="dsl_scan_io_queue_t" data-pop="typedef dsl_scan_io_queue_t&#10;sys/contrib/openzfs/include/sys/dsl_scan.h:189&#10;typedef struct dsl_scan_io_queue dsl_scan_io_queue_t;&#10;Alias: dsl_scan_io_queue_t → struct dsl_scan_io_queue&#10;Canonical: struct dsl_scan_io_queue">dsl_scan_io_queue_t</a> *q, const <a class="ref sym-ref" href="../../include/sys/spa.h.html#L382" title="blkptr_t" data-pop="typedef blkptr_t&#10;sys/contrib/openzfs/include/sys/spa.h:382&#10;typedef struct blkptr { dva_t blk_dva[SPA_DVAS_PER_BP]; /* Data Virtual Addresses */ uint64_t blk_prop; /* size, compression, type, etc */ uint64_t blk_prop2; /* additional properties */ uint64_t blk_pad; /* Extra space for the future */...&#10;Canonical: struct blkptr (sizeof 128 B, align 8 B)">blkptr_t</a> *bp)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L3222">line 3222</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="dsl_scan.c.p6.html#fn-3272" data-pop="static boolean_t scan_io_queue_issue(dsl_scan_io_queue_t *queue, list_t *io_list)">scan_io_queue_issue</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-3236">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">scan_io_queues_update_seg_stats</h3>
+          <div class="function-sig"><code>static void scan_io_queues_update_seg_stats(<a class="ref sym-ref" href="../../include/sys/dsl_scan.h.html#L189" title="dsl_scan_io_queue_t" data-pop="typedef dsl_scan_io_queue_t&#10;sys/contrib/openzfs/include/sys/dsl_scan.h:189&#10;typedef struct dsl_scan_io_queue dsl_scan_io_queue_t;&#10;Alias: dsl_scan_io_queue_t → struct dsl_scan_io_queue&#10;Canonical: struct dsl_scan_io_queue">dsl_scan_io_queue_t</a> *q, uint64_t start, uint64_t end)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L3236">line 3236</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="dsl_scan.c.p6.html#fn-3444" data-pop="static void scan_io_queues_run_one(void *arg)">scan_io_queues_run_one</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-3244">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">scan_io_queue_check_suspend</h3>
+          <div class="function-sig"><code>static boolean_t scan_io_queue_check_suspend(<a class="ref sym-ref" href="../../include/sys/dsl_scan.h.html#L181" title="dsl_scan_t" data-pop="typedef dsl_scan_t&#10;sys/contrib/openzfs/include/sys/dsl_scan.h:181&#10;typedef struct dsl_scan { struct dsl_pool *scn_dp; uint64_t scn_restart_txg; uint64_t scn_done_txg; uint64_t scn_sync_start_time; uint64_t scn_issued_before_pass; /* for freeing blocks */ boolean_t scn_is_bptree; boolean_t scn_async_dest...&#10;Canonical: struct dsl_scan (sizeof 1 B, align 1 B)">dsl_scan_t</a> *scn)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L3244">line 3244</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="dsl_scan.c.p6.html#fn-3272" data-pop="static boolean_t scan_io_queue_issue(dsl_scan_io_queue_t *queue, list_t *io_list)">scan_io_queue_issue</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="spa_misc.c.p3.html#fn-1768" data-pop="boolean_t spa_shutting_down(spa_t *spa)">spa_shutting_down</a> <code>sys/contrib/openzfs/module/zfs/spa_misc.c</code></li><li><a href="txg.c.html#fn-845" data-pop="boolean_t txg_sync_waiting(dsl_pool_t *dp)">txg_sync_waiting</a> <code>sys/contrib/openzfs/module/zfs/txg.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-3272">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">scan_io_queue_issue</h3>
+          <div class="function-sig"><code>static boolean_t scan_io_queue_issue(<a class="ref sym-ref" href="../../include/sys/dsl_scan.h.html#L189" title="dsl_scan_io_queue_t" data-pop="typedef dsl_scan_io_queue_t&#10;sys/contrib/openzfs/include/sys/dsl_scan.h:189&#10;typedef struct dsl_scan_io_queue dsl_scan_io_queue_t;&#10;Alias: dsl_scan_io_queue_t → struct dsl_scan_io_queue&#10;Canonical: struct dsl_scan_io_queue">dsl_scan_io_queue_t</a> *queue, <a class="ref sym-ref" href="../../include/os/freebsd/spl/sys/list.h.html#L37" title="list_t" data-pop="typedef list_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/list.h:37&#10;typedef struct list list_t;&#10;Alias: list_t → struct list&#10;Canonical: struct list (sizeof 24 B, align 8 B)">list_t</a> *io_list)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L3272">line 3272</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Given a list of <a class="ref sym-ref" href="dsl_scan.c.html#L315" title="scan_io_t" data-pop="typedef scan_io_t&#10;sys/contrib/openzfs/module/zfs/dsl_scan.c:315&#10;typedef struct scan_io { /* fields from blkptr_t */ uint64_t sio_blk_prop; uint64_t sio_phys_birth; uint64_t sio_birth; zio_cksum_t sio_cksum; uint32_t sio_nr_dvas; /* fields from zio_t */ uint32_t sio_flags; zbookmark_phys_t sio_zb; /* ...&#10;Canonical: struct scan_io (sizeof 120 B, align 8 B)">scan_io_t</a>'s in io_list, this issues the I/Os out to disk. This consumes the io_list and frees the <a class="ref sym-ref" href="dsl_scan.c.html#L315" title="scan_io_t" data-pop="typedef scan_io_t&#10;sys/contrib/openzfs/module/zfs/dsl_scan.c:315&#10;typedef struct scan_io { /* fields from blkptr_t */ uint64_t sio_blk_prop; uint64_t sio_phys_birth; uint64_t sio_birth; zio_cksum_t sio_cksum; uint32_t sio_nr_dvas; /* fields from zio_t */ uint32_t sio_flags; zbookmark_phys_t sio_zb; /* ...&#10;Canonical: struct scan_io (sizeof 120 B, align 8 B)">scan_io_t</a>'s. This is called when emptying queues, either when we're up against the memory limit or when we have finished scanning. Returns <a class="ref sym-ref" href="../../include/os/freebsd/spl/sys/types.h.html#L100" title="B_TRUE" data-pop="macro B_TRUE&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/types.h:100&#10;#define B_TRUE 1">B_TRUE</a> if we stopped processing the list before we finished. Any sios that were not issued will remain in the io_list.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="dsl_scan.c.p6.html#fn-3444" data-pop="static void scan_io_queues_run_one(void *arg)">scan_io_queues_run_one</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">7</span></div>
+          <ul><li><a href="../../lib/libspl/list.c.html#fn-153" data-pop="void * list_head(list_t *list)">list_head</a> <code>sys/contrib/openzfs/lib/libspl/list.c</code></li><li><a href="../../lib/libspl/list.c.html#fn-133" data-pop="void * list_remove_head(list_t *list)">list_remove_head</a> <code>sys/contrib/openzfs/lib/libspl/list.c</code></li><li><a href="dsl_scan.c.p9.html#fn-4938" data-pop="static void scan_exec_io(dsl_pool_t *dp, const blkptr_t *bp, int zio_flags, const zbookmark_phys_t *zb, dsl_scan_io_queue_t *queue)">scan_exec_io</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li><li><a href="dsl_scan.c.p6.html#fn-3244" data-pop="static boolean_t scan_io_queue_check_suspend(dsl_scan_t *scn)">scan_io_queue_check_suspend</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li><li><a href="dsl_scan.c.p6.html#fn-3222" data-pop="static void scan_io_queues_update_zio_stats(dsl_scan_io_queue_t *q, const blkptr_t *bp)">scan_io_queues_update_zio_stats</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li><li><a href="dsl_scan.c.html#fn-442" data-pop="static inline void sio2bp(const scan_io_t *sio, blkptr_t *bp)">sio2bp</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li><li><a href="dsl_scan.c.html#fn-379" data-pop="static void sio_free(scan_io_t *sio)">sio_free</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-3304">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">scan_io_queue_gather</h3>
+          <div class="function-sig"><code>static boolean_t scan_io_queue_gather(<a class="ref sym-ref" href="../../include/sys/dsl_scan.h.html#L189" title="dsl_scan_io_queue_t" data-pop="typedef dsl_scan_io_queue_t&#10;sys/contrib/openzfs/include/sys/dsl_scan.h:189&#10;typedef struct dsl_scan_io_queue dsl_scan_io_queue_t;&#10;Alias: dsl_scan_io_queue_t → struct dsl_scan_io_queue&#10;Canonical: struct dsl_scan_io_queue">dsl_scan_io_queue_t</a> *queue, <a class="ref sym-ref" href="../../include/sys/range_tree.h.html#L116" title="zfs_range_seg_t" data-pop="typedef zfs_range_seg_t&#10;sys/contrib/openzfs/include/sys/range_tree.h:116&#10;typedef void zfs_range_seg_t;&#10;Alias: zfs_range_seg_t → void&#10;Canonical: void">zfs_range_seg_t</a> *rs, <a class="ref sym-ref" href="../../include/os/freebsd/spl/sys/list.h.html#L37" title="list_t" data-pop="typedef list_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/list.h:37&#10;typedef struct list list_t;&#10;Alias: list_t → struct list&#10;Canonical: struct list (sizeof 24 B, align 8 B)">list_t</a> *<a class="ref sym-ref" href="../../include/os/freebsd/spl/sys/list_impl.h.html#L42" title="list" data-pop="struct list&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/list_impl.h:42&#10;struct list { ... }&#10;Layout: sizeof 24 B, align 8, 2 fields">list</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L3304">line 3304</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>This function removes sios from an IO queue which reside within a given <a class="ref sym-ref" href="../../include/sys/range_tree.h.html#L116" title="zfs_range_seg_t" data-pop="typedef zfs_range_seg_t&#10;sys/contrib/openzfs/include/sys/range_tree.h:116&#10;typedef void zfs_range_seg_t;&#10;Alias: zfs_range_seg_t → void&#10;Canonical: void">zfs_range_seg_t</a> and inserts them (in offset order) into a list. Note that we only ever return a maximum of 32 sios at once. If there are more sios to process within this segment that did not make it onto the list we return <a class="ref sym-ref" href="../../include/os/freebsd/spl/sys/types.h.html#L100" title="B_TRUE" data-pop="macro B_TRUE&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/types.h:100&#10;#define B_TRUE 1">B_TRUE</a> and otherwise <a class="ref sym-ref" href="../../include/os/freebsd/spl/sys/types.h.html#L99" title="B_FALSE" data-pop="macro B_FALSE&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/types.h:99&#10;#define B_FALSE 0">B_FALSE</a>.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="dsl_scan.c.p6.html#fn-3444" data-pop="static void scan_io_queues_run_one(void *arg)">scan_io_queues_run_one</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">16</span></div>
+          <ul><li><a href="../os/freebsd/spl/spl_atomic.c.html#fn-58" data-pop="void atomic_add_64(volatile uint64_t *target, int64_t delta)">atomic_add_64</a> <code>sys/contrib/openzfs/module/os/freebsd/spl/spl_atomic.c</code></li><li><a href="../avl/avl.c.html#fn-249" data-pop="void * avl_find(avl_tree_t *tree, const void *value, avl_index_t *where)">avl_find</a> <code>sys/contrib/openzfs/module/avl/avl.c</code></li><li><a href="../avl/avl.c.html#fn-916" data-pop="boolean_t avl_is_empty(avl_tree_t *tree)">avl_is_empty</a> <code>sys/contrib/openzfs/module/avl/avl.c</code></li><li><a href="../avl/avl.c.html#fn-220" data-pop="void * avl_nearest(avl_tree_t *tree, avl_index_t where, int direction)">avl_nearest</a> <code>sys/contrib/openzfs/module/avl/avl.c</code></li><li><a href="../avl/avl.c.html#fn-654" data-pop="void avl_remove(avl_tree_t *tree, void *data)">avl_remove</a> <code>sys/contrib/openzfs/module/avl/avl.c</code></li><li><a href="../avl/avl.c.html#fn-130" data-pop="void * avl_walk(avl_tree_t *tree, void *oldnode, int left)">avl_walk</a> <code>sys/contrib/openzfs/module/avl/avl.c</code></li><li><a href="../../lib/libspl/list.c.html#fn-117" data-pop="void list_insert_tail(list_t *list, void *object)">list_insert_tail</a> <code>sys/contrib/openzfs/lib/libspl/list.c</code></li><li><a href="dsl_scan.c.html#fn-389" data-pop="static scan_io_t * sio_alloc(unsigned short nr_dvas)">sio_alloc</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li><li><a href="dsl_scan.c.html#fn-379" data-pop="static void sio_free(scan_io_t *sio)">sio_free</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li><li><a href="../../include/os/freebsd/spl/sys/debug.h.html#fn-94" data-pop="static inline int spl_assert(const char *buf, const char *file, const char *func, int line)">spl_assert</a> <code>sys/contrib/openzfs/include/os/freebsd/spl/sys/debug.h</code></li><li><a href="../os/freebsd/spl/spl_misc.c.html#fn-95" data-pop="void spl_panic(const char *file, const char *func, int line, const char *fmt, ...)">spl_panic</a> <code>sys/contrib/openzfs/module/os/freebsd/spl/spl_misc.c</code></li><li><a href="range_tree.c.html#fn-294" data-pop="void zfs_range_tree_adjust_fill(zfs_range_tree_t *rt, zfs_range_seg_t *rs, int64_t delta)">zfs_range_tree_adjust_fill</a> <code>sys/contrib/openzfs/module/zfs/range_tree.c</code></li><li><a href="range_tree.c.html#fn-600" data-pop="void zfs_range_tree_remove(void *arg, uint64_t start, uint64_t size)">zfs_range_tree_remove</a> <code>sys/contrib/openzfs/module/zfs/range_tree.c</code></li><li><a href="range_tree.c.html#fn-612" data-pop="void zfs_range_tree_resize_segment(zfs_range_tree_t *rt, zfs_range_seg_t *rs, uint64_t newstart, uint64_t newsize)">zfs_range_tree_resize_segment</a> <code>sys/contrib/openzfs/module/zfs/range_tree.c</code></li><li><a href="../../include/sys/range_tree.h.html#fn-189" data-pop="static inline uint64_t zfs_rs_get_end(const zfs_range_seg_t *rs, const zfs_range_tree_t *rt)">zfs_rs_get_end</a> <code>sys/contrib/openzfs/include/sys/range_tree.h</code></li><li><a href="../../include/sys/range_tree.h.html#fn-183" data-pop="static inline uint64_t zfs_rs_get_start(const zfs_range_seg_t *rs, const zfs_range_tree_t *rt)">zfs_rs_get_start</a> <code>sys/contrib/openzfs/include/sys/range_tree.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-3385">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">scan_io_queue_fetch_ext</h3>
+          <div class="function-sig"><code>static <a class="ref sym-ref" href="../../include/sys/range_tree.h.html#L116" title="zfs_range_seg_t" data-pop="typedef zfs_range_seg_t&#10;sys/contrib/openzfs/include/sys/range_tree.h:116&#10;typedef void zfs_range_seg_t;&#10;Alias: zfs_range_seg_t → void&#10;Canonical: void">zfs_range_seg_t</a> * scan_io_queue_fetch_ext(<a class="ref sym-ref" href="../../include/sys/dsl_scan.h.html#L189" title="dsl_scan_io_queue_t" data-pop="typedef dsl_scan_io_queue_t&#10;sys/contrib/openzfs/include/sys/dsl_scan.h:189&#10;typedef struct dsl_scan_io_queue dsl_scan_io_queue_t;&#10;Alias: dsl_scan_io_queue_t → struct dsl_scan_io_queue&#10;Canonical: struct dsl_scan_io_queue">dsl_scan_io_queue_t</a> *queue)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L3385">line 3385</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>This is called from the queue emptying thread and selects the next extent from which we are to issue I/Os. The behavior of this function depends on the state of the scan, the current memory consumption and whether or not we are performing a scan shutdown. 1) We select extents in an elevator algorithm (LBA-order) if the scan needs to perform a checkpoint 2) We select the largest available extent if we are up against the memory limit. 3) Otherwise we don't select any extents.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="dsl_scan.c.p6.html#fn-3444" data-pop="static void scan_io_queues_run_one(void *arg)">scan_io_queues_run_one</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">7</span></div>
+          <ul><li><a href="../../include/os/freebsd/spl/sys/debug.h.html#fn-94" data-pop="static inline int spl_assert(const char *buf, const char *file, const char *func, int line)">spl_assert</a> <code>sys/contrib/openzfs/include/os/freebsd/spl/sys/debug.h</code></li><li><a href="../os/freebsd/spl/spl_misc.c.html#fn-95" data-pop="void spl_panic(const char *file, const char *func, int line, const char *fmt, ...)">spl_panic</a> <code>sys/contrib/openzfs/module/os/freebsd/spl/spl_misc.c</code></li><li><a href="btree.c.p2.html#fn-1179" data-pop="void * zfs_btree_first(zfs_btree_t *tree, zfs_btree_index_t *where)">zfs_btree_first</a> <code>sys/contrib/openzfs/module/zfs/btree.c</code></li><li><a href="range_tree.c.html#fn-646" data-pop="zfs_range_seg_t * zfs_range_tree_find(zfs_range_tree_t *rt, uint64_t start, uint64_t size)">zfs_range_tree_find</a> <code>sys/contrib/openzfs/module/zfs/range_tree.c</code></li><li><a href="range_tree.c.html#fn-781" data-pop="zfs_range_seg_t * zfs_range_tree_first(zfs_range_tree_t *rt)">zfs_range_tree_first</a> <code>sys/contrib/openzfs/module/zfs/range_tree.c</code></li><li><a href="../../include/sys/range_tree.h.html#fn-189" data-pop="static inline uint64_t zfs_rs_get_end(const zfs_range_seg_t *rs, const zfs_range_tree_t *rt)">zfs_rs_get_end</a> <code>sys/contrib/openzfs/include/sys/range_tree.h</code></li><li><a href="../../include/sys/range_tree.h.html#fn-183" data-pop="static inline uint64_t zfs_rs_get_start(const zfs_range_seg_t *rs, const zfs_range_tree_t *rt)">zfs_rs_get_start</a> <code>sys/contrib/openzfs/include/sys/range_tree.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-3444">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">scan_io_queues_run_one</h3>
+          <div class="function-sig"><code>static void scan_io_queues_run_one(void *arg)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L3444">line 3444</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">0</span></div>
+          <p class="muted">None indexed</p>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">18</span></div>
+          <ul><li><a href="../../lib/libspl/list.c.html#fn-63" data-pop="void list_create(list_t *list, size_t size, size_t offset)">list_create</a> <code>sys/contrib/openzfs/lib/libspl/list.c</code></li><li><a href="../../lib/libspl/list.c.html#fn-76" data-pop="void list_destroy(list_t *list)">list_destroy</a> <code>sys/contrib/openzfs/lib/libspl/list.c</code></li><li><a href="../../lib/libspl/list.c.html#fn-153" data-pop="void * list_head(list_t *list)">list_head</a> <code>sys/contrib/openzfs/lib/libspl/list.c</code></li><li><a href="../../lib/libspl/list.c.html#fn-241" data-pop="int list_is_empty(list_t *list)">list_is_empty</a> <code>sys/contrib/openzfs/lib/libspl/list.c</code></li><li><a href="../../lib/libspl/list.c.html#fn-133" data-pop="void * list_remove_head(list_t *list)">list_remove_head</a> <code>sys/contrib/openzfs/lib/libspl/list.c</code></li><li><a href="../../lib/libspl/list.c.html#fn-161" data-pop="void * list_tail(list_t *list)">list_tail</a> <code>sys/contrib/openzfs/lib/libspl/list.c</code></li><li><a href="../../lib/libzpool/kernel.c.html#fn-208" data-pop="void mutex_enter(kmutex_t *mp)">mutex_enter</a> <code>sys/contrib/openzfs/lib/libzpool/kernel.c</code></li><li><a href="../../lib/libzpool/kernel.c.html#fn-237" data-pop="void mutex_exit(kmutex_t *mp)">mutex_exit</a> <code>sys/contrib/openzfs/lib/libzpool/kernel.c</code></li><li><a href="dsl_scan.c.p6.html#fn-3385" data-pop="static zfs_range_seg_t * scan_io_queue_fetch_ext(dsl_scan_io_queue_t *queue)">scan_io_queue_fetch_ext</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li><li><a href="dsl_scan.c.p6.html#fn-3304" data-pop="static boolean_t scan_io_queue_gather(dsl_scan_io_queue_t *queue, zfs_range_seg_t *rs, list_t *list)">scan_io_queue_gather</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li><li><a href="dsl_scan.c.p8.html#fn-4749" data-pop="static void scan_io_queue_insert_impl(dsl_scan_io_queue_t *queue, scan_io_t *sio)">scan_io_queue_insert_impl</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li><li><a href="dsl_scan.c.p6.html#fn-3272" data-pop="static boolean_t scan_io_queue_issue(dsl_scan_io_queue_t *queue, list_t *io_list)">scan_io_queue_issue</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li><li><a href="dsl_scan.c.p6.html#fn-3236" data-pop="static void scan_io_queues_update_seg_stats(dsl_scan_io_queue_t *q, uint64_t start, uint64_t end)">scan_io_queues_update_seg_stats</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li><li><a href="../../include/os/freebsd/spl/sys/debug.h.html#fn-94" data-pop="static inline int spl_assert(const char *buf, const char *file, const char *func, int line)">spl_assert</a> <code>sys/contrib/openzfs/include/os/freebsd/spl/sys/debug.h</code></li><li><a href="vdev.c.html#fn-506" data-pop="uint64_t vdev_get_ndisks(vdev_t *vd)">vdev_get_ndisks</a> <code>sys/contrib/openzfs/module/zfs/vdev.c</code></li><li><a href="vdev.c.html#fn-443" data-pop="uint64_t vdev_get_nparity(vdev_t *vd)">vdev_get_nparity</a> <code>sys/contrib/openzfs/module/zfs/vdev.c</code></li><li><a href="zio.c.p5.html#fn-2557" data-pop="void zio_nowait(zio_t *zio)">zio_nowait</a> <code>sys/contrib/openzfs/module/zfs/zio.c</code></li><li><a href="zio.c.p2.html#fn-1061" data-pop="zio_t * zio_null(zio_t *pio, spa_t *spa, vdev_t *vd, zio_done_func_t *done, void *private, zio_flag_t flags)">zio_null</a> <code>sys/contrib/openzfs/module/zfs/zio.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-3542">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">scan_io_queues_run</h3>
+          <div class="function-sig"><code>static void scan_io_queues_run(<a class="ref sym-ref" href="../../include/sys/dsl_scan.h.html#L181" title="dsl_scan_t" data-pop="typedef dsl_scan_t&#10;sys/contrib/openzfs/include/sys/dsl_scan.h:181&#10;typedef struct dsl_scan { struct dsl_pool *scn_dp; uint64_t scn_restart_txg; uint64_t scn_done_txg; uint64_t scn_sync_start_time; uint64_t scn_issued_before_pass; /* for freeing blocks */ boolean_t scn_is_bptree; boolean_t scn_async_dest...&#10;Canonical: struct dsl_scan (sizeof 1 B, align 1 B)">dsl_scan_t</a> *scn)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L3542">line 3542</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Performs an emptying run on all scan queues in the pool. This just punches out one thread per top-level vdev, each of which processes only that vdev's scan queue. We can parallelize the I/O here because we know that each queue's I/Os only affect its own top-level vdev. This function waits for the queue runs to complete, and must be called from <a class="ref sym-ref" href="dsl_scan.c.p8.html#fn-4354" title="dsl_scan_sync" data-pop="function dsl_scan_sync&#10;sys/contrib/openzfs/module/zfs/dsl_scan.c:4354&#10;void dsl_scan_sync(dsl_pool_t *dp, dmu_tx_t *tx)">dsl_scan_sync</a> (or in general, syncing context).</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="dsl_scan.c.p8.html#fn-4354" data-pop="void dsl_scan_sync(dsl_pool_t *dp, dmu_tx_t *tx)">dsl_scan_sync</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">9</span></div>
+          <ul><li><a href="../../lib/libzpool/kernel.c.html#fn-208" data-pop="void mutex_enter(kmutex_t *mp)">mutex_enter</a> <code>sys/contrib/openzfs/lib/libzpool/kernel.c</code></li><li><a href="../../lib/libzpool/kernel.c.html#fn-237" data-pop="void mutex_exit(kmutex_t *mp)">mutex_exit</a> <code>sys/contrib/openzfs/lib/libzpool/kernel.c</code></li><li><a href="spa_misc.c.html#fn-590" data-pop="int spa_config_held(spa_t *spa, int locks, krw_t rw)">spa_config_held</a> <code>sys/contrib/openzfs/module/zfs/spa_misc.c</code></li><li><a href="../../include/os/freebsd/spl/sys/debug.h.html#fn-94" data-pop="static inline int spl_assert(const char *buf, const char *file, const char *func, int line)">spl_assert</a> <code>sys/contrib/openzfs/include/os/freebsd/spl/sys/debug.h</code></li><li><a href="../../../../cddl/compat/opensolaris/kern/opensolaris_taskq.c.html#fn-83" data-pop="taskq_t * taskq_create(const char *name, int nthreads, pri_t pri, int minalloc __unused, int maxalloc __unused, uint_t flags)">taskq_create</a> <code>sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c</code></li><li><a href="../../lib/libzpool/taskq.c.html#fn-255" data-pop="taskq_t * taskq_create(const char *name, int nthreads, pri_t pri, int minalloc, int maxalloc, uint_t flags)">taskq_create</a> <code>sys/contrib/openzfs/lib/libzpool/taskq.c</code></li><li><a href="../../lib/libzpool/taskq.c.html#fn-105" data-pop="taskqid_t taskq_dispatch(taskq_t *tq, task_func_t func, void *arg, uint_t tqflags)">taskq_dispatch</a> <code>sys/contrib/openzfs/lib/libzpool/taskq.c</code></li><li><a href="../../../../cddl/compat/opensolaris/kern/opensolaris_taskq.c.html#fn-178" data-pop="void taskq_wait(taskq_t *tq)">taskq_wait</a> <code>sys/cddl/compat/opensolaris/kern/opensolaris_taskq.c</code></li><li><a href="../../lib/libzpool/taskq.c.html#fn-193" data-pop="void taskq_wait(taskq_t *tq)">taskq_wait</a> <code>sys/contrib/openzfs/lib/libzpool/taskq.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-3587">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">dsl_scan_async_block_should_pause</h3>
+          <div class="function-sig"><code>static boolean_t dsl_scan_async_block_should_pause(<a class="ref sym-ref" href="../../include/sys/dsl_scan.h.html#L181" title="dsl_scan_t" data-pop="typedef dsl_scan_t&#10;sys/contrib/openzfs/include/sys/dsl_scan.h:181&#10;typedef struct dsl_scan { struct dsl_pool *scn_dp; uint64_t scn_restart_txg; uint64_t scn_done_txg; uint64_t scn_sync_start_time; uint64_t scn_issued_before_pass; /* for freeing blocks */ boolean_t scn_is_bptree; boolean_t scn_async_dest...&#10;Canonical: struct dsl_scan (sizeof 1 B, align 1 B)">dsl_scan_t</a> *scn)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L3587">line 3587</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="dsl_scan.c.p7.html#fn-3612" data-pop="static int dsl_scan_free_block_cb(void *arg, const blkptr_t *bp, dmu_tx_t *tx)">dsl_scan_free_block_cb</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li><li><a href="dsl_scan.c.p7.html#fn-3695" data-pop="static int dsl_scan_obsolete_block_cb(void *arg, const blkptr_t *bp, boolean_t bp_freed, dmu_tx_t *tx)">dsl_scan_obsolete_block_cb</a> <code>sys/contrib/openzfs/module/zfs/dsl_scan.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="spa_misc.c.p3.html#fn-1768" data-pop="boolean_t spa_shutting_down(spa_t *spa)">spa_shutting_down</a> <code>sys/contrib/openzfs/module/zfs/spa_misc.c</code></li><li><a href="txg.c.html#fn-845" data-pop="boolean_t txg_sync_waiting(dsl_pool_t *dp)">txg_sync_waiting</a> <code>sys/contrib/openzfs/module/zfs/txg.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">13 of 127 functions on lines 3,001–3,600</div>
+  <div class="pager-links">
+    <a class="pager-btn" href="dsl_scan.c.p5.html?view=functions" rel="prev">← Prev</a>
+    <a class="pager-num" href="dsl_scan.c.html?view=functions">1</a><a class="pager-num" href="dsl_scan.c.p2.html?view=functions">2</a><a class="pager-num" href="dsl_scan.c.p3.html?view=functions">3</a><a class="pager-num" href="dsl_scan.c.p4.html?view=functions">4</a><a class="pager-num" href="dsl_scan.c.p5.html?view=functions">5</a><span class="pager-num current" aria-current="page">6</span><a class="pager-num" href="dsl_scan.c.p7.html?view=functions">7</a><a class="pager-num" href="dsl_scan.c.p8.html?view=functions">8</a><a class="pager-num" href="dsl_scan.c.p9.html?view=functions">9</a>
+    <a class="pager-btn" href="dsl_scan.c.p7.html?view=functions" rel="next">Next →</a>
+  </div>
+</nav>
+

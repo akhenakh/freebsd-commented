@@ -1,0 +1,426 @@
+
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">13 of 108 functions on lines 1–600</div>
+  <div class="pager-links">
+    
+    <span class="pager-num current" aria-current="page">1</span><a class="pager-num" href="zfs_vnops_os.c.p2.html?view=functions">2</a><a class="pager-num" href="zfs_vnops_os.c.p3.html?view=functions">3</a><span class="pager-gap" aria-hidden="true">…</span><a class="pager-num" href="zfs_vnops_os.c.p12.html?view=functions">12</a>
+    <a class="pager-btn" href="zfs_vnops_os.c.p2.html?view=functions" rel="next">Next →</a>
+  </div>
+</nav>
+
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-217">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">zfs_open</h3>
+          <div class="function-sig"><code>static int zfs_open(<a class="ref sym-ref" href="../../../../include/os/freebsd/spl/sys/vnode.h.html#L38" title="vnode_t" data-pop="typedef vnode_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/vnode.h:38&#10;typedef struct vnode vnode_t;&#10;Alias: vnode_t → struct vnode&#10;Canonical: struct vnode (sizeof 440 B, align 8 B)">vnode_t</a> **vpp, int flag, <a class="ref sym-ref" href="../../../../include/os/freebsd/spl/sys/cred.h.html#L49" title="cred_t" data-pop="typedef cred_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/cred.h:49&#10;typedef struct ucred cred_t;&#10;Alias: cred_t → struct ucred&#10;Canonical: struct ucred">cred_t</a> *cr)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L217">line 217</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Programming rules. Each vnode op performs some logical unit of work.  To do this, the ZPL must properly lock its in-core state, create a DMU transaction, do the work, record this work in the intent log (ZIL), commit the DMU transaction, and wait for the intent log to commit if it is a synchronous operation. Moreover, the vnode ops must work in both normal and log replay context. The ordering of events is important to avoid deadlocks and references to freed memory.  The example below illustrates the following Big Rules: (1)	A check must be made in each zfs thread for a mounted file system. This is done avoiding races using <a class="ref sym-ref" href="../../../../include/os/freebsd/zfs/sys/zfs_znode_impl.h.html#fn-133" title="zfs_enter" data-pop="function zfs_enter&#10;sys/contrib/openzfs/include/os/freebsd/zfs/sys/zfs_znode_impl.h:133&#10;static inline int zfs_enter(zfsvfs_t *zfsvfs, const char *tag)">zfs_enter</a>(zfsvfs). A <a class="ref sym-ref" href="../../../../include/os/freebsd/zfs/sys/zfs_znode_impl.h.html#fn-145" title="zfs_exit" data-pop="function zfs_exit&#10;sys/contrib/openzfs/include/os/freebsd/zfs/sys/zfs_znode_impl.h:145&#10;static inline void zfs_exit(zfsvfs_t *zfsvfs, const char *tag)">zfs_exit</a>(zfsvfs) is needed before all returns.  Any znodes must be checked with <a class="ref sym-ref" href="../../../../include/sys/zfs_znode.h.html#fn-226" title="zfs_verify_zp" data-pop="function zfs_verify_zp&#10;sys/contrib/openzfs/include/sys/zfs_znode.h:226&#10;static inline int zfs_verify_zp(znode_t *zp)">zfs_verify_zp</a>(zp).  Both of these macros can return EIO from the calling function. (2)	<a class="ref sym-ref" href="../../../../include/os/freebsd/spl/sys/vnode.h.html#L99" title="VN_RELE" data-pop="macro VN_RELE&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/vnode.h:99&#10;#define VN_RELE(v) vrele(v)">VN_RELE</a>() should always be the last thing except for <a class="ref sym-ref" href="../../../zfs/zil.c.p7.html#fn-3967" title="zil_commit" data-pop="function zil_commit&#10;sys/contrib/openzfs/module/zfs/zil.c:3967&#10;int zil_commit(zilog_t *zilog, uint64_t foid)&#10;Attributes: warn_unused_result">zil_commit</a>() (if necessary) and <a class="ref sym-ref" href="../../../../include/os/freebsd/zfs/sys/zfs_znode_impl.h.html#fn-145" title="zfs_exit" data-pop="function zfs_exit&#10;sys/contrib/openzfs/include/os/freebsd/zfs/sys/zfs_znode_impl.h:145&#10;static inline void zfs_exit(zfsvfs_t *zfsvfs, const char *tag)">zfs_exit</a>(). This is for 3 reasons: First, if it's the last reference, the vnode/znode can be freed, so the zp may point to freed memory.  Second, the last reference will call <a class="ref sym-ref" href="zfs_znode_os.c.p3.html#fn-1266" title="zfs_zinactive" data-pop="function zfs_zinactive&#10;sys/contrib/openzfs/module/os/freebsd/zfs/zfs_znode_os.c:1266&#10;void zfs_zinactive(znode_t *zp)">zfs_zinactive</a>(), which may induce a lot of work -- pushing cached pages (which acquires range locks) and syncing out cached atime changes.  Third, <a class="ref sym-ref" href="zfs_znode_os.c.p3.html#fn-1266" title="zfs_zinactive" data-pop="function zfs_zinactive&#10;sys/contrib/openzfs/module/os/freebsd/zfs/zfs_znode_os.c:1266&#10;void zfs_zinactive(znode_t *zp)">zfs_zinactive</a>() may require a new tx, which could deadlock the system if you were already holding one. If you must call <a class="ref sym-ref" href="../../../../include/os/freebsd/spl/sys/vnode.h.html#L99" title="VN_RELE" data-pop="macro VN_RELE&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/vnode.h:99&#10;#define VN_RELE(v) vrele(v)">VN_RELE</a>() within a tx then use <a class="ref sym-ref" href="../../../../include/os/freebsd/spl/sys/vnode_impl.h.html#L238" title="VN_RELE_ASYNC" data-pop="macro VN_RELE_ASYNC&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/vnode_impl.h:238&#10;#define VN_RELE_ASYNC(vp, taskq) { \">VN_RELE_ASYNC</a>(). (3)	All range locks must be grabbed before calling <a class="ref sym-ref" href="../../../zfs/dmu_tx.c.p3.html#fn-1232" title="dmu_tx_assign" data-pop="function dmu_tx_assign&#10;sys/contrib/openzfs/module/zfs/dmu_tx.c:1232&#10;int dmu_tx_assign(dmu_tx_t *tx, dmu_tx_flag_t flags)">dmu_tx_assign</a>(), as they can span <a class="ref sym-ref" href="../../../zfs/dmu_tx.c.p3.html#fn-1232" title="dmu_tx_assign" data-pop="function dmu_tx_assign&#10;sys/contrib/openzfs/module/zfs/dmu_tx.c:1232&#10;int dmu_tx_assign(dmu_tx_t *tx, dmu_tx_flag_t flags)">dmu_tx_assign</a>() calls. (4) If ZPL locks are held, pass DMU_TX_NOWAIT as the second argument to <a class="ref sym-ref" href="../../../zfs/dmu_tx.c.p3.html#fn-1232" title="dmu_tx_assign" data-pop="function dmu_tx_assign&#10;sys/contrib/openzfs/module/zfs/dmu_tx.c:1232&#10;int dmu_tx_assign(dmu_tx_t *tx, dmu_tx_flag_t flags)">dmu_tx_assign</a>().  This is critical because we don't want to block while holding locks. If no ZPL locks are held (aside from <a class="ref sym-ref" href="../../../../include/os/freebsd/zfs/sys/zfs_znode_impl.h.html#fn-133" title="zfs_enter" data-pop="function zfs_enter&#10;sys/contrib/openzfs/include/os/freebsd/zfs/sys/zfs_znode_impl.h:133&#10;static inline int zfs_enter(zfsvfs_t *zfsvfs, const char *tag)">zfs_enter</a>()), use DMU_TX_WAIT. This reduces lock contention and CPU usage when we must wait (note that if throughput is constrained by the storage, nearly every transaction must wait). Note, in particular, that if a lock is sometimes acquired before the tx assigns, and sometimes after (e.g. z_lock), then failing to use a non-blocking assign can deadlock the system.  The scenario: Thread A has grabbed a lock before calling <a class="ref sym-ref" href="../../../zfs/dmu_tx.c.p3.html#fn-1232" title="dmu_tx_assign" data-pop="function dmu_tx_assign&#10;sys/contrib/openzfs/module/zfs/dmu_tx.c:1232&#10;int dmu_tx_assign(dmu_tx_t *tx, dmu_tx_flag_t flags)">dmu_tx_assign</a>(). Thread B is in an already-assigned tx, and blocks for this lock. Thread A calls <a class="ref sym-ref" href="../../../zfs/dmu_tx.c.p3.html#fn-1232" title="dmu_tx_assign" data-pop="function dmu_tx_assign&#10;sys/contrib/openzfs/module/zfs/dmu_tx.c:1232&#10;int dmu_tx_assign(dmu_tx_t *tx, dmu_tx_flag_t flags)">dmu_tx_assign</a>(DMU_TX_WAIT) and blocks in <a class="ref sym-ref" href="../../../zfs/txg.c.html#fn-783" title="txg_wait_open" data-pop="function txg_wait_open&#10;sys/contrib/openzfs/module/zfs/txg.c:783&#10;void txg_wait_open(dsl_pool_t *dp, uint64_t txg, boolean_t should_quiesce)">txg_wait_open</a>() forever, because the previous txg can't quiesce until B's tx commits. If <a class="ref sym-ref" href="../../../zfs/dmu_tx.c.p3.html#fn-1232" title="dmu_tx_assign" data-pop="function dmu_tx_assign&#10;sys/contrib/openzfs/module/zfs/dmu_tx.c:1232&#10;int dmu_tx_assign(dmu_tx_t *tx, dmu_tx_flag_t flags)">dmu_tx_assign</a>() returns ERESTART and zfsvfs-&gt;z_assign is DMU_TX_NOWAIT, then drop all locks, call <a class="ref sym-ref" href="../../../zfs/dmu_tx.c.p3.html#fn-1326" title="dmu_tx_wait" data-pop="function dmu_tx_wait&#10;sys/contrib/openzfs/module/zfs/dmu_tx.c:1326&#10;void dmu_tx_wait(dmu_tx_t *tx)">dmu_tx_wait</a>(), and try again.  On subsequent calls to <a class="ref sym-ref" href="../../../zfs/dmu_tx.c.p3.html#fn-1232" title="dmu_tx_assign" data-pop="function dmu_tx_assign&#10;sys/contrib/openzfs/module/zfs/dmu_tx.c:1232&#10;int dmu_tx_assign(dmu_tx_t *tx, dmu_tx_flag_t flags)">dmu_tx_assign</a>(), pass DMU_TX_NOTHROTTLE in addition to DMU_TX_NOWAIT, to indicate that this operation has already called <a class="ref sym-ref" href="../../../zfs/dmu_tx.c.p3.html#fn-1326" title="dmu_tx_wait" data-pop="function dmu_tx_wait&#10;sys/contrib/openzfs/module/zfs/dmu_tx.c:1326&#10;void dmu_tx_wait(dmu_tx_t *tx)">dmu_tx_wait</a>().  This will ensure that we don't retry forever, waiting a short bit each time. (5)	If the operation succeeded, generate the intent log entry for it before dropping locks.  This ensures that the ordering of events in the intent log matches the order in which they actually occurred. During ZIL replay the zfs_log_* functions will update the sequence number to indicate the zil transaction has replayed. (6)	At the end of each vnode op, the DMU tx must always commit, regardless of whether there were any errors. (7)	After dropping all locks, invoke <a class="ref sym-ref" href="../../../zfs/zil.c.p7.html#fn-3967" title="zil_commit" data-pop="function zil_commit&#10;sys/contrib/openzfs/module/zfs/zil.c:3967&#10;int zil_commit(zilog_t *zilog, uint64_t foid)&#10;Attributes: warn_unused_result">zil_commit</a>(zilog, foid) to ensure that synchronous semantics are provided when necessary. In general, this is how things should be ordered in each vnode op: <a class="ref sym-ref" href="../../../../include/os/freebsd/zfs/sys/zfs_znode_impl.h.html#fn-133" title="zfs_enter" data-pop="function zfs_enter&#10;sys/contrib/openzfs/include/os/freebsd/zfs/sys/zfs_znode_impl.h:133&#10;static inline int zfs_enter(zfsvfs_t *zfsvfs, const char *tag)">zfs_enter</a>(zfsvfs);		// exit if unmounted top: <a class="ref sym-ref" href="zfs_dir.c.html#fn-112" title="zfs_dirent_lookup" data-pop="function zfs_dirent_lookup&#10;sys/contrib/openzfs/module/os/freebsd/zfs/zfs_dir.c:112&#10;int zfs_dirent_lookup(znode_t *dzp, const char *name, znode_t **zpp, int flag)">zfs_dirent_lookup</a>(&amp;dl, ...)	// lock directory entry (may <a class="ref sym-ref" href="../../../../include/os/freebsd/spl/sys/vnode.h.html#L98" title="VN_HOLD" data-pop="macro VN_HOLD&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/vnode.h:98&#10;#define VN_HOLD(v) vref(v)">VN_HOLD</a>()) <a class="ref sym-ref" href="../../../../lib/libzpool/kernel.c.html#fn-265" title="rw_enter" data-pop="function rw_enter&#10;sys/contrib/openzfs/lib/libzpool/kernel.c:265&#10;void rw_enter(krwlock_t *rwlp, krw_t rw)">rw_enter</a>(...);			// grab any other locks you need tx = <a class="ref sym-ref" href="../../../zfs/dmu_tx.c.html#fn-82" title="dmu_tx_create" data-pop="function dmu_tx_create&#10;sys/contrib/openzfs/module/zfs/dmu_tx.c:82&#10;dmu_tx_t * dmu_tx_create(objset_t *os)">dmu_tx_create</a>(...);	// get DMU tx dmu_tx_hold_*();		// hold each object you might modify error = <a class="ref sym-ref" href="../../../zfs/dmu_tx.c.p3.html#fn-1232" title="dmu_tx_assign" data-pop="function dmu_tx_assign&#10;sys/contrib/openzfs/module/zfs/dmu_tx.c:1232&#10;int dmu_tx_assign(dmu_tx_t *tx, dmu_tx_flag_t flags)">dmu_tx_assign</a>(tx, (waited ? DMU_TX_NOTHROTTLE : 0) | DMU_TX_NOWAIT); if (error) { <a class="ref sym-ref" href="../../../../lib/libzpool/kernel.c.html#fn-277" title="rw_exit" data-pop="function rw_exit&#10;sys/contrib/openzfs/lib/libzpool/kernel.c:277&#10;void rw_exit(krwlock_t *rwlp)">rw_exit</a>(...);		// drop locks zfs_dirent_unlock(dl);	// unlock directory entry <a class="ref sym-ref" href="../../../../include/os/freebsd/spl/sys/vnode.h.html#L99" title="VN_RELE" data-pop="macro VN_RELE&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/vnode.h:99&#10;#define VN_RELE(v) vrele(v)">VN_RELE</a>(...);		// release held vnodes if (error == ERESTART) { waited = <a class="ref sym-ref" href="../../../../include/os/freebsd/spl/sys/types.h.html#L100" title="B_TRUE" data-pop="macro B_TRUE&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/types.h:100&#10;#define B_TRUE 1">B_TRUE</a>; <a class="ref sym-ref" href="../../../zfs/dmu_tx.c.p3.html#fn-1326" title="dmu_tx_wait" data-pop="function dmu_tx_wait&#10;sys/contrib/openzfs/module/zfs/dmu_tx.c:1326&#10;void dmu_tx_wait(dmu_tx_t *tx)">dmu_tx_wait</a>(tx); <a class="ref sym-ref" href="../../../zfs/dmu_tx.c.p3.html#fn-1466" title="dmu_tx_abort" data-pop="function dmu_tx_abort&#10;sys/contrib/openzfs/module/zfs/dmu_tx.c:1466&#10;void dmu_tx_abort(dmu_tx_t *tx)">dmu_tx_abort</a>(tx); goto top; } <a class="ref sym-ref" href="../../../zfs/dmu_tx.c.p3.html#fn-1466" title="dmu_tx_abort" data-pop="function dmu_tx_abort&#10;sys/contrib/openzfs/module/zfs/dmu_tx.c:1466&#10;void dmu_tx_abort(dmu_tx_t *tx)">dmu_tx_abort</a>(tx);	// abort DMU tx <a class="ref sym-ref" href="../../../../include/os/freebsd/zfs/sys/zfs_znode_impl.h.html#fn-145" title="zfs_exit" data-pop="function zfs_exit&#10;sys/contrib/openzfs/include/os/freebsd/zfs/sys/zfs_znode_impl.h:145&#10;static inline void zfs_exit(zfsvfs_t *zfsvfs, const char *tag)">zfs_exit</a>(zfsvfs);	// finished in zfs return (error);		// really out of space } error = do_real_work();		// do whatever this VOP does if (error == 0) zfs_log_*(...);		// on success, make ZIL entry <a class="ref sym-ref" href="../../../zfs/dmu_tx.c.p3.html#fn-1427" title="dmu_tx_commit" data-pop="function dmu_tx_commit&#10;sys/contrib/openzfs/module/zfs/dmu_tx.c:1427&#10;void dmu_tx_commit(dmu_tx_t *tx)">dmu_tx_commit</a>(tx);		// commit DMU tx -- error or not <a class="ref sym-ref" href="../../../../lib/libzpool/kernel.c.html#fn-277" title="rw_exit" data-pop="function rw_exit&#10;sys/contrib/openzfs/lib/libzpool/kernel.c:277&#10;void rw_exit(krwlock_t *rwlp)">rw_exit</a>(...);			// drop locks zfs_dirent_unlock(dl);		// unlock directory entry <a class="ref sym-ref" href="../../../../include/os/freebsd/spl/sys/vnode.h.html#L99" title="VN_RELE" data-pop="macro VN_RELE&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/vnode.h:99&#10;#define VN_RELE(v) vrele(v)">VN_RELE</a>(...);			// release held vnodes <a class="ref sym-ref" href="../../../zfs/zil.c.p7.html#fn-3967" title="zil_commit" data-pop="function zil_commit&#10;sys/contrib/openzfs/module/zfs/zil.c:3967&#10;int zil_commit(zilog_t *zilog, uint64_t foid)&#10;Attributes: warn_unused_result">zil_commit</a>(zilog, foid);	// synchronous when necessary <a class="ref sym-ref" href="../../../../include/os/freebsd/zfs/sys/zfs_znode_impl.h.html#fn-145" title="zfs_exit" data-pop="function zfs_exit&#10;sys/contrib/openzfs/include/os/freebsd/zfs/sys/zfs_znode_impl.h:145&#10;static inline void zfs_exit(zfsvfs_t *zfsvfs, const char *tag)">zfs_exit</a>(zfsvfs);		// finished in zfs return (error);			// done, report error</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="zfs_vnops_os.c.p8.html#fn-4622" data-pop="static int zfs_freebsd_open(struct vop_open_args *ap)">zfs_freebsd_open</a> <code>sys/contrib/openzfs/module/os/freebsd/zfs/zfs_vnops_os.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="../../../../../../cddl/compat/opensolaris/sys/atomic.h.html#fn-75" data-pop="static __inline uint32_t atomic_inc_32_nv(volatile uint32_t *target)">atomic_inc_32_nv</a> <code>sys/cddl/compat/opensolaris/sys/atomic.h</code></li><li><a href="../../../../include/sys/zfs_znode.h.html#fn-235" data-pop="static inline int zfs_enter_verify_zp(zfsvfs_t *zfsvfs, znode_t *zp, const char *tag)">zfs_enter_verify_zp</a> <code>sys/contrib/openzfs/include/sys/zfs_znode.h</code></li><li><a href="../../../../include/os/freebsd/zfs/sys/zfs_znode_impl.h.html#fn-145" data-pop="static inline void zfs_exit(zfsvfs_t *zfsvfs, const char *tag)">zfs_exit</a> <code>sys/contrib/openzfs/include/os/freebsd/zfs/sys/zfs_znode_impl.h</code></li><li><a href="../../../zfs/zil.c.p5.html#fn-2977" data-pop="void zil_async_to_sync(zilog_t *zilog, uint64_t foid)">zil_async_to_sync</a> <code>sys/contrib/openzfs/module/zfs/zil.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-249">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">zfs_close</h3>
+          <div class="function-sig"><code>static int zfs_close(<a class="ref sym-ref" href="../../../../include/os/freebsd/spl/sys/vnode.h.html#L38" title="vnode_t" data-pop="typedef vnode_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/vnode.h:38&#10;typedef struct vnode vnode_t;&#10;Alias: vnode_t → struct vnode&#10;Canonical: struct vnode (sizeof 440 B, align 8 B)">vnode_t</a> *vp, int flag, int count, <a class="ref sym-ref" href="../../../../include/os/freebsd/spl/sys/types.h.html#L83" title="offset_t" data-pop="typedef offset_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/types.h:83&#10;typedef off_t offset_t;&#10;Alias: offset_t → off_t → __off_t → __int64_t → long&#10;Canonical: long (sizeof 8 B, align 8 B)">offset_t</a> offset, <a class="ref sym-ref" href="../../../../include/os/freebsd/spl/sys/cred.h.html#L49" title="cred_t" data-pop="typedef cred_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/cred.h:49&#10;typedef struct ucred cred_t;&#10;Alias: cred_t → struct ucred&#10;Canonical: struct ucred">cred_t</a> *cr)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L249">line 249</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="zfs_vnops_os.c.p8.html#fn-4644" data-pop="static int zfs_freebsd_close(struct vop_close_args *ap)">zfs_freebsd_close</a> <code>sys/contrib/openzfs/module/os/freebsd/zfs/zfs_vnops_os.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../../../../../cddl/compat/opensolaris/sys/atomic.h.html#fn-81" data-pop="static __inline void atomic_dec_32(volatile uint32_t *target)">atomic_dec_32</a> <code>sys/cddl/compat/opensolaris/sys/atomic.h</code></li><li><a href="../../../../include/sys/zfs_znode.h.html#fn-235" data-pop="static inline int zfs_enter_verify_zp(zfsvfs_t *zfsvfs, znode_t *zp, const char *tag)">zfs_enter_verify_zp</a> <code>sys/contrib/openzfs/include/sys/zfs_znode.h</code></li><li><a href="../../../../include/os/freebsd/zfs/sys/zfs_znode_impl.h.html#fn-145" data-pop="static inline void zfs_exit(zfsvfs_t *zfsvfs, const char *tag)">zfs_exit</a> <code>sys/contrib/openzfs/include/os/freebsd/zfs/sys/zfs_znode_impl.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-268">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">zfs_ioctl_getxattr</h3>
+          <div class="function-sig"><code>static int zfs_ioctl_getxattr(<a class="ref sym-ref" href="../../../../include/os/freebsd/spl/sys/vnode.h.html#L38" title="vnode_t" data-pop="typedef vnode_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/vnode.h:38&#10;typedef struct vnode vnode_t;&#10;Alias: vnode_t → struct vnode&#10;Canonical: struct vnode (sizeof 440 B, align 8 B)">vnode_t</a> *vp, <a class="ref sym-ref" href="../../../../include/sys/zfs_project.h.html#L39" title="zfsxattr_t" data-pop="typedef zfsxattr_t&#10;sys/contrib/openzfs/include/sys/zfs_project.h:39&#10;typedef struct fsxattr zfsxattr_t;&#10;Alias: zfsxattr_t → struct fsxattr">zfsxattr_t</a> *fsx)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L268">line 268</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="zfs_vnops_os.c.html#fn-333" data-pop="static int zfs_ioctl(vnode_t *vp, ulong_t com, intptr_t data, int flag, cred_t *cred, int *rvalp)">zfs_ioctl</a> <code>sys/contrib/openzfs/module/os/freebsd/zfs/zfs_vnops_os.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../../../../amd64/amd64/machdep.c.p4.html#fn-2063" data-pop="void * memset(void *buf, int c, size_t len)">memset</a> <code>sys/amd64/amd64/machdep.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-281">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">zfs_ioctl_setflags</h3>
+          <div class="function-sig"><code>static int zfs_ioctl_setflags(<a class="ref sym-ref" href="../../../../include/os/freebsd/spl/sys/vnode.h.html#L38" title="vnode_t" data-pop="typedef vnode_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/vnode.h:38&#10;typedef struct vnode vnode_t;&#10;Alias: vnode_t → struct vnode&#10;Canonical: struct vnode (sizeof 440 B, align 8 B)">vnode_t</a> *vp, uint32_t ioctl_flags, <a class="ref sym-ref" href="../../../../include/sys/xvattr.h.html#L145" title="xvattr_t" data-pop="typedef xvattr_t&#10;sys/contrib/openzfs/include/sys/xvattr.h:145&#10;typedef struct xvattr { vattr_t xva_vattr; /* Embedded vattr structure */ uint32_t xva_magic; /* Magic Number */ uint32_t xva_mapsize; /* Size of attr bitmap (32-bit words) */ uint32_t *xva_rtnattrmapp; /* Ptr to xva_rtnattrmap[] */ uint...&#10;Canonical: struct xvattr (sizeof 1 B, align 1 B)">xvattr_t</a> *xva)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L281">line 281</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="zfs_vnops_os.c.html#fn-309" data-pop="static int zfs_ioctl_setxattr(vnode_t *vp, zfsxattr_t *fsx, cred_t *cr)">zfs_ioctl_setxattr</a> <code>sys/contrib/openzfs/module/os/freebsd/zfs/zfs_vnops_os.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../../../include/os/freebsd/spl/sys/debug.h.html#fn-94" data-pop="static inline int spl_assert(const char *buf, const char *file, const char *func, int line)">spl_assert</a> <code>sys/contrib/openzfs/include/os/freebsd/spl/sys/debug.h</code></li><li><a href="../../../../include/sys/xvattr.h.html#fn-298" data-pop="static inline xoptattr_t * xva_getxoptattr(xvattr_t *xvap)">xva_getxoptattr</a> <code>sys/contrib/openzfs/include/sys/xvattr.h</code></li><li><a href="../../../../include/sys/xvattr.h.html#fn-284" data-pop="static inline void xva_init(xvattr_t *xvap)">xva_init</a> <code>sys/contrib/openzfs/include/sys/xvattr.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-309">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">zfs_ioctl_setxattr</h3>
+          <div class="function-sig"><code>static int zfs_ioctl_setxattr(<a class="ref sym-ref" href="../../../../include/os/freebsd/spl/sys/vnode.h.html#L38" title="vnode_t" data-pop="typedef vnode_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/vnode.h:38&#10;typedef struct vnode vnode_t;&#10;Alias: vnode_t → struct vnode&#10;Canonical: struct vnode (sizeof 440 B, align 8 B)">vnode_t</a> *vp, <a class="ref sym-ref" href="../../../../include/sys/zfs_project.h.html#L39" title="zfsxattr_t" data-pop="typedef zfsxattr_t&#10;sys/contrib/openzfs/include/sys/zfs_project.h:39&#10;typedef struct fsxattr zfsxattr_t;&#10;Alias: zfsxattr_t → struct fsxattr">zfsxattr_t</a> *fsx, <a class="ref sym-ref" href="../../../../include/os/freebsd/spl/sys/cred.h.html#L49" title="cred_t" data-pop="typedef cred_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/cred.h:49&#10;typedef struct ucred cred_t;&#10;Alias: cred_t → struct ucred&#10;Canonical: struct ucred">cred_t</a> *cr)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L309">line 309</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="zfs_vnops_os.c.html#fn-333" data-pop="static int zfs_ioctl(vnode_t *vp, ulong_t com, intptr_t data, int flag, cred_t *cred, int *rvalp)">zfs_ioctl</a> <code>sys/contrib/openzfs/module/os/freebsd/zfs/zfs_vnops_os.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../../../include/os/freebsd/spl/sys/debug.h.html#fn-94" data-pop="static inline int spl_assert(const char *buf, const char *file, const char *func, int line)">spl_assert</a> <code>sys/contrib/openzfs/include/os/freebsd/spl/sys/debug.h</code></li><li><a href="../../../../include/sys/xvattr.h.html#fn-298" data-pop="static inline xoptattr_t * xva_getxoptattr(xvattr_t *xvap)">xva_getxoptattr</a> <code>sys/contrib/openzfs/include/sys/xvattr.h</code></li><li><a href="zfs_vnops_os.c.html#fn-281" data-pop="static int zfs_ioctl_setflags(vnode_t *vp, uint32_t ioctl_flags, xvattr_t *xva)">zfs_ioctl_setflags</a> <code>sys/contrib/openzfs/module/os/freebsd/zfs/zfs_vnops_os.c</code></li><li><a href="zfs_vnops_os.c.p4.html#fn-2291" data-pop="int zfs_setattr(znode_t *zp, vattr_t *vap, int flags, cred_t *cr, zidmap_t *mnt_ns)">zfs_setattr</a> <code>sys/contrib/openzfs/module/os/freebsd/zfs/zfs_vnops_os.c</code></li><li><a href="../../../../include/sys/zfs_project.h.html#fn-70" data-pop="static inline boolean_t zpl_is_valid_projid(uint32_t projid)">zpl_is_valid_projid</a> <code>sys/contrib/openzfs/include/sys/zfs_project.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-333">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">zfs_ioctl</h3>
+          <div class="function-sig"><code>static int zfs_ioctl(<a class="ref sym-ref" href="../../../../include/os/freebsd/spl/sys/vnode.h.html#L38" title="vnode_t" data-pop="typedef vnode_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/vnode.h:38&#10;typedef struct vnode vnode_t;&#10;Alias: vnode_t → struct vnode&#10;Canonical: struct vnode (sizeof 440 B, align 8 B)">vnode_t</a> *vp, ulong_t com, intptr_t data, int flag, <a class="ref sym-ref" href="../../../../include/os/freebsd/spl/sys/cred.h.html#L49" title="cred_t" data-pop="typedef cred_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/cred.h:49&#10;typedef struct ucred cred_t;&#10;Alias: cred_t → struct ucred&#10;Canonical: struct ucred">cred_t</a> *cred, int *rvalp)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L333">line 333</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="zfs_vnops_os.c.p8.html#fn-4662" data-pop="static int zfs_freebsd_ioctl(struct vop_ioctl_args *ap)">zfs_freebsd_ioctl</a> <code>sys/contrib/openzfs/module/os/freebsd/zfs/zfs_vnops_os.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">7</span></div>
+          <ul><li><a href="../../../../../../kern/vfs_vnops.c.p4.html#fn-2087" data-pop="int _vn_lock(struct vnode *vp, int flags, const char *file, int line)">_vn_lock</a> <code>sys/kern/vfs_vnops.c</code></li><li><a href="../../../../../../kern/vfs_subr.c.p13.html#fn-7341" data-pop="void vn_seqc_write_begin(struct vnode *vp)">vn_seqc_write_begin</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../../../../../kern/vfs_subr.c.p13.html#fn-7361" data-pop="void vn_seqc_write_end(struct vnode *vp)">vn_seqc_write_end</a> <code>sys/kern/vfs_subr.c</code></li><li><a href="../../../zfs/zfs_vnops.c.html#fn-189" data-pop="int zfs_holey(znode_t *zp, ulong_t cmd, loff_t *off)">zfs_holey</a> <code>sys/contrib/openzfs/module/zfs/zfs_vnops.c</code></li><li><a href="zfs_vnops_os.c.html#fn-268" data-pop="static int zfs_ioctl_getxattr(vnode_t *vp, zfsxattr_t *fsx)">zfs_ioctl_getxattr</a> <code>sys/contrib/openzfs/module/os/freebsd/zfs/zfs_vnops_os.c</code></li><li><a href="zfs_vnops_os.c.html#fn-309" data-pop="static int zfs_ioctl_setxattr(vnode_t *vp, zfsxattr_t *fsx, cred_t *cr)">zfs_ioctl_setxattr</a> <code>sys/contrib/openzfs/module/os/freebsd/zfs/zfs_vnops_os.c</code></li><li><a href="../../../zfs/zfs_vnops.c.p2.html#fn-1119" data-pop="int zfs_rewrite(znode_t *zp, uint64_t off, uint64_t len, uint64_t flags, uint64_t arg)">zfs_rewrite</a> <code>sys/contrib/openzfs/module/zfs/zfs_vnops.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-408">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">page_busy</h3>
+          <div class="function-sig"><code>static <a class="ref sym-ref" href="../../../../../../sys/types.h.html#L292" title="vm_page_t" data-pop="typedef vm_page_t&#10;sys/sys/types.h:292&#10;typedef struct vm_page *vm_page_t;&#10;Canonical: struct vm_page * (sizeof 8 B, align 8 B)">vm_page_t</a> page_busy(<a class="ref sym-ref" href="../../../../include/os/freebsd/spl/sys/vnode.h.html#L38" title="vnode_t" data-pop="typedef vnode_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/vnode.h:38&#10;typedef struct vnode vnode_t;&#10;Alias: vnode_t → struct vnode&#10;Canonical: struct vnode (sizeof 440 B, align 8 B)">vnode_t</a> *vp, int64_t start, int64_t off, int64_t nbytes)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L408">line 408</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="zfs_vnops_os.c.html#fn-477" data-pop="void update_pages(znode_t *zp, int64_t start, int len, objset_t *os)">update_pages</a> <code>sys/contrib/openzfs/module/os/freebsd/zfs/zfs_vnops_os.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../../../../../../amd64/amd64/pmap.c.p15.html#fn-8846" data-pop="void pmap_remove_write(vm_page_t m)">pmap_remove_write</a> <code>sys/amd64/amd64/pmap.c</code></li><li><a href="../../../../../../i386/i386/pmap_base.c.html#fn-775" data-pop="void pmap_remove_write(vm_page_t m)">pmap_remove_write</a> <code>sys/i386/i386/pmap_base.c</code></li><li><a href="../spl/spl_misc.c.html#fn-95" data-pop="void spl_panic(const char *file, const char *func, int line, const char *fmt, ...)">spl_panic</a> <code>sys/contrib/openzfs/module/os/freebsd/spl/spl_misc.c</code></li><li><a href="../../../../../../vm/vm_object.c.html#fn-339" data-pop="void vm_object_pip_add(vm_object_t object, short i)">vm_object_pip_add</a> <code>sys/vm/vm_object.c</code></li><li><a href="../../../../../../vm/vm_page.c.p10.html#fn-5678" data-pop="void vm_page_clear_dirty(vm_page_t m, int base, int size)">vm_page_clear_dirty</a> <code>sys/vm/vm_page.c</code></li><li><a href="../../../../../../vm/vm_page.c.p9.html#fn-5150" data-pop="int vm_page_grab_valid_unlocked(vm_page_t *mp, vm_object_t object, vm_pindex_t pindex, int allocflags)">vm_page_grab_valid_unlocked</a> <code>sys/vm/vm_page.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-443">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">page_unbusy</h3>
+          <div class="function-sig"><code>static void page_unbusy(<a class="ref sym-ref" href="../../../../../../sys/types.h.html#L292" title="vm_page_t" data-pop="typedef vm_page_t&#10;sys/sys/types.h:292&#10;typedef struct vm_page *vm_page_t;&#10;Canonical: struct vm_page * (sizeof 8 B, align 8 B)">vm_page_t</a> pp)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L443">line 443</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="zfs_vnops_os.c.html#fn-477" data-pop="void update_pages(znode_t *zp, int64_t start, int len, objset_t *os)">update_pages</a> <code>sys/contrib/openzfs/module/os/freebsd/zfs/zfs_vnops_os.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../../../../vm/vm_object.c.html#fn-347" data-pop="void vm_object_pip_wakeup(vm_object_t object)">vm_object_pip_wakeup</a> <code>sys/vm/vm_object.c</code></li><li><a href="../../../../../../vm/vm_page.c.p2.html#fn-1039" data-pop="void vm_page_sunbusy(vm_page_t m)">vm_page_sunbusy</a> <code>sys/vm/vm_page.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-451">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">page_hold</h3>
+          <div class="function-sig"><code>static <a class="ref sym-ref" href="../../../../../../sys/types.h.html#L292" title="vm_page_t" data-pop="typedef vm_page_t&#10;sys/sys/types.h:292&#10;typedef struct vm_page *vm_page_t;&#10;Canonical: struct vm_page * (sizeof 8 B, align 8 B)">vm_page_t</a> page_hold(<a class="ref sym-ref" href="../../../../include/os/freebsd/spl/sys/vnode.h.html#L38" title="vnode_t" data-pop="typedef vnode_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/vnode.h:38&#10;typedef struct vnode vnode_t;&#10;Alias: vnode_t → struct vnode&#10;Canonical: struct vnode (sizeof 440 B, align 8 B)">vnode_t</a> *vp, int64_t start)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L451">line 451</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="zfs_vnops_os.c.html#fn-586" data-pop="int mappedread(znode_t *zp, int nbytes, zfs_uio_t *uio)">mappedread</a> <code>sys/contrib/openzfs/module/os/freebsd/zfs/zfs_vnops_os.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../../../../vm/vm_page.c.p9.html#fn-5150" data-pop="int vm_page_grab_valid_unlocked(vm_page_t *mp, vm_object_t object, vm_pindex_t pindex, int allocflags)">vm_page_grab_valid_unlocked</a> <code>sys/vm/vm_page.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-464">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">page_unhold</h3>
+          <div class="function-sig"><code>static void page_unhold(<a class="ref sym-ref" href="../../../../../../sys/types.h.html#L292" title="vm_page_t" data-pop="typedef vm_page_t&#10;sys/sys/types.h:292&#10;typedef struct vm_page *vm_page_t;&#10;Canonical: struct vm_page * (sizeof 8 B, align 8 B)">vm_page_t</a> pp)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L464">line 464</a>
+        </div>
+      </header>
+      
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="zfs_vnops_os.c.html#fn-586" data-pop="int mappedread(znode_t *zp, int nbytes, zfs_uio_t *uio)">mappedread</a> <code>sys/contrib/openzfs/module/os/freebsd/zfs/zfs_vnops_os.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="../../../../../../vm/vm_page.c.p8.html#fn-4356" data-pop="void vm_page_unwire(vm_page_t m, uint8_t nqueue)">vm_page_unwire</a> <code>sys/vm/vm_page.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-477">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">update_pages</h3>
+          <div class="function-sig"><code>void update_pages(<a class="ref sym-ref" href="../../../../include/sys/zfs_znode.h.html#L220" title="znode_t" data-pop="typedef znode_t&#10;sys/contrib/openzfs/include/sys/zfs_znode.h:220&#10;typedef struct znode { uint64_t z_id; /* object ID for this znode */ kmutex_t z_lock; /* znode modification lock */ krwlock_t z_parent_lock; /* parent lock for directories */ krwlock_t z_name_lock; /* &quot;master&quot; lock for dirent locks */ zf...&#10;Canonical: struct znode (sizeof 1 B, align 1 B)">znode_t</a> *zp, int64_t start, int len, <a class="ref sym-ref" href="../../../../include/sys/dmu.h.html#L81" title="objset_t" data-pop="typedef objset_t&#10;sys/contrib/openzfs/include/sys/dmu.h:81&#10;typedef struct objset objset_t;&#10;Alias: objset_t → struct objset&#10;Canonical: struct objset">objset_t</a> *os)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L477">line 477</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>When a file is memory mapped, we must keep the IO data synchronized between the DMU cache and the memory mapped pages.  What this means: On Write:	If we find a memory mapped page, we write to *both* the page and the dmu buffer.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../../include/sys/zfs_vnops.h.html#L52"><code>sys/contrib/openzfs/include/sys/zfs_vnops.h:52</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="../../../zfs/zfs_vnops.c.p2.html#L995"><code>sys/contrib/openzfs/module/zfs/zfs_vnops.c:995</code> · zfs_write()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="../../../zfs/zfs_vnops.c.p3.html#fn-1571" data-pop="int zfs_clone_range(znode_t *inzp, uint64_t *inoffp, znode_t *outzp, uint64_t *outoffp, uint64_t *lenp, cred_t *cr)">zfs_clone_range</a> <code>sys/contrib/openzfs/module/zfs/zfs_vnops.c</code></li><li><a href="../../../zfs/zfs_vnops.c.p2.html#fn-625" data-pop="int zfs_write(znode_t *zp, zfs_uio_t *uio, int ioflag, cred_t *cr)">zfs_write</a> <code>sys/contrib/openzfs/module/zfs/zfs_vnops.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">8</span></div>
+          <ul><li><a href="../../../zfs/dmu.c.p3.html#fn-1268" data-pop="int dmu_read(objset_t *os, uint64_t object, uint64_t offset, uint64_t size, void *buf, dmu_flags_t flags)">dmu_read</a> <code>sys/contrib/openzfs/module/zfs/dmu.c</code></li><li><a href="zfs_vnops_os.c.html#fn-408" data-pop="static vm_page_t page_busy(vnode_t *vp, int64_t start, int64_t off, int64_t nbytes)">page_busy</a> <code>sys/contrib/openzfs/module/os/freebsd/zfs/zfs_vnops_os.c</code></li><li><a href="zfs_vnops_os.c.html#fn-443" data-pop="static void page_unbusy(vm_page_t pp)">page_unbusy</a> <code>sys/contrib/openzfs/module/os/freebsd/zfs/zfs_vnops_os.c</code></li><li><a href="../spl/spl_misc.c.html#fn-95" data-pop="void spl_panic(const char *file, const char *func, int line, const char *fmt, ...)">spl_panic</a> <code>sys/contrib/openzfs/module/os/freebsd/spl/spl_misc.c</code></li><li><a href="../../../../../../vm/vm_object.c.html#fn-339" data-pop="void vm_object_pip_add(vm_object_t object, short i)">vm_object_pip_add</a> <code>sys/vm/vm_object.c</code></li><li><a href="../../../../../../vm/vm_object.c.html#fn-347" data-pop="void vm_object_pip_wakeup(vm_object_t object)">vm_object_pip_wakeup</a> <code>sys/vm/vm_object.c</code></li><li><a href="../../../../../../cddl/compat/opensolaris/sys/vm.h.html#fn-45" data-pop="static inline caddr_t zfs_map_page(vm_page_t pp, struct sf_buf **sfp)">zfs_map_page</a> <code>sys/cddl/compat/opensolaris/sys/vm.h</code></li><li><a href="../../../../../../cddl/compat/opensolaris/sys/vm.h.html#fn-52" data-pop="static inline void zfs_unmap_page(struct sf_buf *sf)">zfs_unmap_page</a> <code>sys/cddl/compat/opensolaris/sys/vm.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-518">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mappedread_sf</h3>
+          <div class="function-sig"><code>int mappedread_sf(<a class="ref sym-ref" href="../../../../include/sys/zfs_znode.h.html#L220" title="znode_t" data-pop="typedef znode_t&#10;sys/contrib/openzfs/include/sys/zfs_znode.h:220&#10;typedef struct znode { uint64_t z_id; /* object ID for this znode */ kmutex_t z_lock; /* znode modification lock */ krwlock_t z_parent_lock; /* parent lock for directories */ krwlock_t z_name_lock; /* &quot;master&quot; lock for dirent locks */ zf...&#10;Canonical: struct znode (sizeof 1 B, align 1 B)">znode_t</a> *zp, int nbytes, <a class="ref sym-ref" href="../../../../include/os/freebsd/spl/sys/uio.h.html#L62" title="zfs_uio_t" data-pop="typedef zfs_uio_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/uio.h:62&#10;typedef struct zfs_uio { struct uio *uio; offset_t uio_soffset; uint16_t uio_extflg; zfs_uio_dio_t uio_dio; } zfs_uio_t;&#10;Canonical: struct zfs_uio (sizeof 1 B, align 1 B)">zfs_uio_t</a> *<a class="ref sym-ref" href="../../../../../../sys/uio.h.html#L52" title="uio" data-pop="struct uio&#10;sys/sys/uio.h:52&#10;struct uio { ... }&#10;Layout: sizeof 48 B, align 8, 7 fields">uio</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L518">line 518</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Read with UIO_NOCOPY flag means that sendfile(2) requests ZFS to populate a range of page cache pages with data. NOTE: this function could be optimized to pre-allocate all pages in advance, drain exclusive busy on all of them, map them into contiguous KVA region and populate them in one single <a class="ref sym-ref" href="../../../zfs/dmu.c.p3.html#fn-1268" title="dmu_read" data-pop="function dmu_read&#10;sys/contrib/openzfs/module/zfs/dmu.c:1268&#10;int dmu_read(objset_t *os, uint64_t object, uint64_t offset, uint64_t size, void *buf, dmu_flags_t flags)">dmu_read</a>() call.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../../include/sys/zfs_vnops.h.html#L51"><code>sys/contrib/openzfs/include/sys/zfs_vnops.h:51</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../../../zfs/zfs_vnops.c.html#fn-329" data-pop="int zfs_read(struct znode *zp, zfs_uio_t *uio, int ioflag, cred_t *cr)">zfs_read</a> <code>sys/contrib/openzfs/module/zfs/zfs_vnops.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">18</span></div>
+          <ul><li><a href="../../../zfs/dmu.c.p3.html#fn-1268" data-pop="int dmu_read(objset_t *os, uint64_t object, uint64_t offset, uint64_t size, void *buf, dmu_flags_t flags)">dmu_read</a> <code>sys/contrib/openzfs/module/zfs/dmu.c</code></li><li><a href="../../../../../../amd64/amd64/machdep.c.p4.html#fn-2063" data-pop="void * memset(void *buf, int c, size_t len)">memset</a> <code>sys/amd64/amd64/machdep.c</code></li><li><a href="../spl/spl_misc.c.html#fn-95" data-pop="void spl_panic(const char *file, const char *func, int line, const char *fmt, ...)">spl_panic</a> <code>sys/contrib/openzfs/module/os/freebsd/spl/spl_misc.c</code></li><li><a href="../../../../../../vm/vm_page.c.p8.html#fn-4439" data-pop="void vm_page_activate(vm_page_t m)">vm_page_activate</a> <code>sys/vm/vm_page.c</code></li><li><a href="../../../../../../vm/vm_page.c.p2.html#fn-999" data-pop="int vm_page_busy_tryupgrade(vm_page_t m)">vm_page_busy_tryupgrade</a> <code>sys/vm/vm_page.c</code></li><li><a href="../../../../../../vm/vm_page.c.p8.html#fn-4457" data-pop="void vm_page_deactivate_noreuse(vm_page_t m)">vm_page_deactivate_noreuse</a> <code>sys/vm/vm_page.c</code></li><li><a href="../../../../../../vm/vm_page.c.p3.html#fn-1395" data-pop="void vm_page_free(vm_page_t m)">vm_page_free</a> <code>sys/vm/vm_page.c</code></li><li><a href="../../../../../../vm/vm_page.c.p9.html#fn-4914" data-pop="vm_page_t vm_page_grab_unlocked(vm_object_t object, vm_pindex_t pindex, int allocflags)">vm_page_grab_unlocked</a> <code>sys/vm/vm_page.c</code></li><li><a href="../../../../../../vm/vm_page.h.html#fn-1002" data-pop="static inline bool vm_page_none_valid(vm_page_t m)">vm_page_none_valid</a> <code>sys/vm/vm_page.h</code></li><li><a href="../../../../../../vm/vm_page.c.p2.html#fn-1039" data-pop="void vm_page_sunbusy(vm_page_t m)">vm_page_sunbusy</a> <code>sys/vm/vm_page.c</code></li><li><a href="../../../../../../vm/vm_page.c.p10.html#fn-5869" data-pop="void vm_page_valid(vm_page_t m)">vm_page_valid</a> <code>sys/vm/vm_page.c</code></li><li><a href="../../../../../../vm/vm_page.h.html#fn-981" data-pop="static inline bool vm_page_wired(vm_page_t m)">vm_page_wired</a> <code>sys/vm/vm_page.h</code></li><li><a href="../../../../../../cddl/compat/opensolaris/sys/vm.h.html#fn-45" data-pop="static inline caddr_t zfs_map_page(vm_page_t pp, struct sf_buf **sfp)">zfs_map_page</a> <code>sys/cddl/compat/opensolaris/sys/vm.h</code></li><li><a href="../../../../../../cddl/compat/opensolaris/sys/vm.h.html#fn-52" data-pop="static inline void zfs_unmap_page(struct sf_buf *sf)">zfs_unmap_page</a> <code>sys/cddl/compat/opensolaris/sys/vm.h</code></li><li><a href="../../../../../../cddl/compat/opensolaris/kern/opensolaris_vm.c.html#fn-57" data-pop="void zfs_vmobject_wlock(vm_object_t object)">zfs_vmobject_wlock</a> <code>sys/cddl/compat/opensolaris/kern/opensolaris_vm.c</code></li><li><a href="../spl/spl_vm.c.html#fn-63" data-pop="void zfs_vmobject_wlock(vm_object_t object)">zfs_vmobject_wlock</a> <code>sys/contrib/openzfs/module/os/freebsd/spl/spl_vm.c</code></li><li><a href="../../../../../../cddl/compat/opensolaris/kern/opensolaris_vm.c.html#fn-64" data-pop="void zfs_vmobject_wunlock(vm_object_t object)">zfs_vmobject_wunlock</a> <code>sys/cddl/compat/opensolaris/kern/opensolaris_vm.c</code></li><li><a href="../spl/spl_vm.c.html#fn-70" data-pop="void zfs_vmobject_wunlock(vm_object_t object)">zfs_vmobject_wunlock</a> <code>sys/contrib/openzfs/module/os/freebsd/spl/spl_vm.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-586">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">mappedread</h3>
+          <div class="function-sig"><code>int mappedread(<a class="ref sym-ref" href="../../../../include/sys/zfs_znode.h.html#L220" title="znode_t" data-pop="typedef znode_t&#10;sys/contrib/openzfs/include/sys/zfs_znode.h:220&#10;typedef struct znode { uint64_t z_id; /* object ID for this znode */ kmutex_t z_lock; /* znode modification lock */ krwlock_t z_parent_lock; /* parent lock for directories */ krwlock_t z_name_lock; /* &quot;master&quot; lock for dirent locks */ zf...&#10;Canonical: struct znode (sizeof 1 B, align 1 B)">znode_t</a> *zp, int nbytes, <a class="ref sym-ref" href="../../../../include/os/freebsd/spl/sys/uio.h.html#L62" title="zfs_uio_t" data-pop="typedef zfs_uio_t&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/uio.h:62&#10;typedef struct zfs_uio { struct uio *uio; offset_t uio_soffset; uint16_t uio_extflg; zfs_uio_dio_t uio_dio; } zfs_uio_t;&#10;Canonical: struct zfs_uio (sizeof 1 B, align 1 B)">zfs_uio_t</a> *<a class="ref sym-ref" href="../../../../../../sys/uio.h.html#L52" title="uio" data-pop="struct uio&#10;sys/sys/uio.h:52&#10;struct uio { ... }&#10;Layout: sizeof 48 B, align 8, 7 fields">uio</a>)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L586">line 586</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>When a file is memory mapped, we must keep the IO data synchronized between the DMU cache and the memory mapped pages.  What this means: On Read:	We "read" preferentially from memory mapped pages, else we default from the dmu buffer. NOTE: We will always "break up" the IO into PAGESIZE uiomoves when the file is memory mapped.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../../../include/sys/zfs_vnops.h.html#L50"><code>sys/contrib/openzfs/include/sys/zfs_vnops.h:50</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../../../zfs/zfs_vnops.c.html#fn-329" data-pop="int zfs_read(struct znode *zp, zfs_uio_t *uio, int ioflag, cred_t *cr)">zfs_read</a> <code>sys/contrib/openzfs/module/zfs/zfs_vnops.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">8</span></div>
+          <ul><li><a href="../../../zfs/dmu.c.p3.html#fn-1485" data-pop="int dmu_read_uio_dbuf(dmu_buf_t *zdb, zfs_uio_t *uio, uint64_t size, dmu_flags_t flags)">dmu_read_uio_dbuf</a> <code>sys/contrib/openzfs/module/zfs/dmu.c</code></li><li><a href="zfs_vnops_os.c.html#fn-451" data-pop="static vm_page_t page_hold(vnode_t *vp, int64_t start)">page_hold</a> <code>sys/contrib/openzfs/module/os/freebsd/zfs/zfs_vnops_os.c</code></li><li><a href="zfs_vnops_os.c.html#fn-464" data-pop="static void page_unhold(vm_page_t pp)">page_unhold</a> <code>sys/contrib/openzfs/module/os/freebsd/zfs/zfs_vnops_os.c</code></li><li><a href="../../../zfs/sa.c.p4.html#fn-2192" data-pop="dmu_buf_t * sa_get_db(sa_handle_t *hdl)">sa_get_db</a> <code>sys/contrib/openzfs/module/zfs/sa.c</code></li><li><a href="../spl/spl_misc.c.html#fn-95" data-pop="void spl_panic(const char *file, const char *func, int line, const char *fmt, ...)">spl_panic</a> <code>sys/contrib/openzfs/module/os/freebsd/spl/spl_misc.c</code></li><li><a href="../../../../../../kern/vfs_vnops.c.p3.html#fn-1722" data-pop="int vn_io_fault_uiomove(char *data, int xfersize, struct uio *uio)">vn_io_fault_uiomove</a> <code>sys/kern/vfs_vnops.c</code></li><li><a href="../../../../../../cddl/compat/opensolaris/sys/vm.h.html#fn-45" data-pop="static inline caddr_t zfs_map_page(vm_page_t pp, struct sf_buf **sfp)">zfs_map_page</a> <code>sys/cddl/compat/opensolaris/sys/vm.h</code></li><li><a href="../../../../../../cddl/compat/opensolaris/sys/vm.h.html#fn-52" data-pop="static inline void zfs_unmap_page(struct sf_buf *sf)">zfs_unmap_page</a> <code>sys/cddl/compat/opensolaris/sys/vm.h</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">13 of 108 functions on lines 1–600</div>
+  <div class="pager-links">
+    
+    <span class="pager-num current" aria-current="page">1</span><a class="pager-num" href="zfs_vnops_os.c.p2.html?view=functions">2</a><a class="pager-num" href="zfs_vnops_os.c.p3.html?view=functions">3</a><span class="pager-gap" aria-hidden="true">…</span><a class="pager-num" href="zfs_vnops_os.c.p12.html?view=functions">12</a>
+    <a class="pager-btn" href="zfs_vnops_os.c.p2.html?view=functions" rel="next">Next →</a>
+  </div>
+</nav>
+

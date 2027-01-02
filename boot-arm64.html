@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How FreeBSD Boots · FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium</title>
+<meta name="description" content="Static browser and annotated reading guide for the FreeBSD kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
+<script>
+(function () {
+  var arch = "amd64";
+  try {
+    var saved = localStorage.getItem("freebsd-arch");
+    if (saved === "amd64" || saved === "arm64" || saved === "riscv") arch = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-arch", arch);
+})();
+</script>
+<link rel="stylesheet" href="assets/chroma.css">
+<link rel="stylesheet" href="assets/chroma-light.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-root="" data-search-src="data/search.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">F</span>
+      <span class="brand-text">FreeBSD <small>15.2-RELEASE</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="" href="index.html">Home</a>
+      <a class="active" href="boot.html">Boot Guide</a>
+      <a class="" href="boot-sequence.html">Follow Boot Sequence</a>
+      <a class="" href="files.html">Source Files</a>
+      <a class="" href="manpages.html">Man Pages</a>
+      <a class="" href="handbook.html">Developer Handbook</a>
+      <a class="" href="help.html">Help</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+      </button>
+      <button class="search-trigger" id="search-open" type="button" aria-label="Search files and symbols">
+        <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span class="search-label">Search files &amp; symbols</span>
+        <kbd>/</kbd>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<header class="page-head">
+  <div class="eyebrow">Path 01 · Guided reading</div>
+  <h1>How FreeBSD boots on arm64</h1>
+  <p class="page-lede">From the bootloader's jump into the architecture entry code to <code>init(8)</code> in user space, then into the process and VM machinery. The numbered sequence below links each step to its source and, where available, its annotated walkthrough.</p>
+  <nav class="arch-switch" aria-label="Boot guide architecture">
+    
+    <a class="arch-tab active" href="boot-arm64.html" aria-current="page">arm64</a>
+    
+    <a class="arch-tab" href="boot.html">amd64</a>
+    
+    <a class="arch-tab" href="boot-riscv.html">riscv</a>
+    
+  </nav>
+  
+  <div class="page-meta">
+    <span class="pill">21 sequence steps</span>
+    <span class="pill">21 annotated</span>
+    <a class="pill" href="boot-sequence-arm64.html">Follow captured arm64 boot →</a>
+  </div>
+  
+</header>
+
+
+<article class="prose">
+<p>This guide follows the FreeBSD 15.2 <strong>arm64</strong> boot path from the EFI loader's jump into the kernel to the moment <code>init(8)</code> begins executing in user space. It then continues into the core kernel files that make the process and virtual memory machinery work.</p>
+<p>The source tree is the real FreeBSD 15.2-RELEASE <code><a class="ref sym-ref" href="file/sbin/ping/ping6.c.html#L205" title="src" data-pop="variable src&#10;sbin/ping/ping6.c:205&#10;static struct sockaddr_in6 src;">src</a>.txz</code>. Files marked <strong>Annotated</strong> have an AI-assisted walkthrough prepared by the second pass; files without the badge link directly to the original source and can be annotated later with the same tool.</p>
+<h2>1. From the EFI loader to C code</h2>
+<p>arm64 platforms boot through UEFI firmware (EDK II in the QEMU <code>virt</code> capture, or U-Boot on many boards) and the FreeBSD EFI loader <code>stand/efi/loader</code>, installed as <code>BOOTAA64.EFI</code>. Its arm64 <code><a class="ref sym-ref" href="file/stand/efi/loader/arch/arm64/exec.c.html#fn-56" title="elf64_exec" data-pop="function elf64_exec&#10;stand/efi/loader/arch/arm64/exec.c:56&#10;static int elf64_exec(struct preloaded_file *fp)">elf64_exec</a>()</code> in <code><a class="ref file-ref" href="file/stand/efi/loader/arch/arm64/exec.c.html">stand/efi/loader/arch/arm64/exec.c</a></code> calls <code><a class="ref sym-ref" href="file/stand/libsa/dev.c.html#fn-169" title="dev_cleanup" data-pop="function dev_cleanup&#10;stand/libsa/dev.c:169&#10;void dev_cleanup(void)">dev_cleanup</a>()</code>, loads the kernel and modules and builds the metadata block with <code><a class="ref sym-ref" href="file/stand/efi/loader/bootinfo.c.html#fn-340" title="bi_load" data-pop="function bi_load&#10;stand/efi/loader/bootinfo.c:340&#10;int bi_load(char *args, vm_offset_t *modulep, vm_offset_t *kernendp, bool exit_bs)">bi_load</a>()</code> in <code><a class="ref file-ref" href="file/stand/efi/loader/bootinfo.c.html">stand/efi/loader/bootinfo.c</a></code>, translates the ELF entry address with <code><a class="ref sym-ref" href="file/stand/efi/loader/copy.c.html#fn-469" title="efi_translate" data-pop="function efi_translate&#10;stand/efi/loader/copy.c:469&#10;void * efi_translate(vm_offset_t ptr)">efi_translate</a>()</code>, flushes the D-cache over the kernel image and invalidates the I-cache, then branches to the entry point with the metadata pointer in <code><a class="ref sym-ref" href="file/lib/msun/ld80/b_tgammal.c.html#L247" title="x0" data-pop="macro x0&#10;lib/msun/ld80/b_tgammal.c:247&#10;#define x0 (xm1u.e)">x0</a></code>.</p>
+<p><code><a class="ref file-ref" href="file/sys/arm64/arm64/locore.S.html">sys/arm64/arm64/locore.S</a></code> defines that ELF entry as <code>_start</code>. It enters the kernel exception level with <code>enter_kernel_el()</code>, finds the physical load offset with <code>get_load_phys_addr()</code>, builds bootstrap page tables with <code>create_pagetables()</code>, enables the MMU with <code>start_mmu()</code>, and jumps to the kernel virtual address. Once in the virtual mapping it sets up the initial stack, zeroes BSS, fills a <code>struct <a class="ref sym-ref" href="file/sys/arm64/include/machdep.h.html#L32" title="arm64_bootparams" data-pop="struct arm64_bootparams&#10;sys/arm64/include/machdep.h:32&#10;struct arm64_bootparams { ... }">arm64_bootparams</a></code> (<code>modulep</code>, <code>kern_stack</code>, <code>kern_ttbr0</code>, <code><a class="ref sym-ref" href="file/sys/arm64/arm64/machdep.c.html#L135" title="boot_el" data-pop="variable boot_el&#10;sys/arm64/arm64/machdep.c:135&#10;static int boot_el;">boot_el</a></code>) on the stack, calls <code><a class="ref sym-ref" href="file/sys/arm64/arm64/machdep.c.html#fn-777" title="initarm" data-pop="function initarm&#10;sys/arm64/arm64/machdep.c:777&#10;void initarm(struct arm64_bootparams *abp)">initarm</a>()</code> in <code><a class="ref file-ref" href="file/sys/arm64/arm64/machdep.c.html">sys/arm64/arm64/machdep.c</a></code>, enables pointer authentication with <code><a class="ref sym-ref" href="file/sys/arm64/arm64/ptrauth.c.html#fn-249" title="ptrauth_start" data-pop="function ptrauth_start&#10;sys/arm64/arm64/ptrauth.c:249&#10;void ptrauth_start(void)">ptrauth_start</a>()</code>, and calls <code><a class="ref sym-ref" href="file/sys/kern/init_main.c.html#fn-259" title="mi_startup" data-pop="function mi_startup&#10;sys/kern/init_main.c:259&#10;void mi_startup(void)">mi_startup</a>()</code>.</p>
+<p><code><a class="ref sym-ref" href="file/sys/arm64/arm64/machdep.c.html#fn-777" title="initarm" data-pop="function initarm&#10;sys/arm64/arm64/machdep.c:777&#10;void initarm(struct arm64_bootparams *abp)">initarm</a>()</code> turns the loader and firmware information into a running FreeBSD kernel. It parses the boot parameters (<code><a class="ref sym-ref" href="file/sys/arm64/arm64/machdep_boot.c.html#fn-223" title="parse_boot_param" data-pop="function parse_boot_param&#10;sys/arm64/arm64/machdep_boot.c:223&#10;vm_offset_t parse_boot_param(struct arm64_bootparams *abp)">parse_boot_param</a>()</code> in <code><a class="ref file-ref" href="file/sys/arm64/arm64/machdep_boot.c.html">sys/arm64/arm64/machdep_boot.c</a></code>), identifies the boot CPU (<code><a class="ref sym-ref" href="file/sys/arm64/arm64/identcpu.c.p6.html#fn-3337" title="identify_cpu" data-pop="function identify_cpu&#10;sys/arm64/arm64/identcpu.c:3337&#10;void identify_cpu(u_int cpu)">identify_cpu</a>()</code> in <code><a class="ref file-ref" href="file/sys/arm64/arm64/identcpu.c.html">sys/arm64/arm64/identcpu.c</a></code>), configures special registers and the early per-CPU pointer, selects the scheduler, relocates ifuncs, loads the EFI memory map or the device-tree memory regions, and applies <code><a class="ref sym-ref" href="file/sys/kern/subr_param.c.html#fn-170" title="init_param1" data-pop="function init_param1&#10;sys/kern/subr_param.c:170&#10;void init_param1(void)">init_param1</a>()</code>. It then bootstraps the DMAP and final kernel page tables with <code><a class="ref sym-ref" href="file/sys/arm64/arm64/pmap.c.p3.html#fn-1238" title="pmap_bootstrap_dmap" data-pop="function pmap_bootstrap_dmap&#10;sys/arm64/arm64/pmap.c:1238&#10;void pmap_bootstrap_dmap(vm_size_t kernlen)">pmap_bootstrap_dmap</a>()</code> and <code><a class="ref sym-ref" href="file/sys/arm64/arm64/pmap.c.p3.html#fn-1354" title="pmap_bootstrap" data-pop="function pmap_bootstrap&#10;sys/arm64/arm64/pmap.c:1354&#10;void pmap_bootstrap(void)">pmap_bootstrap</a>()</code> in <code><a class="ref file-ref" href="file/sys/arm64/arm64/pmap.c.html">sys/arm64/arm64/pmap.c</a></code>, populates the physical-memory globals, chooses ACPI or FDT through <code><a class="ref sym-ref" href="file/sys/arm64/arm64/machdep.c.html#fn-643" title="bus_probe" data-pop="function bus_probe&#10;sys/arm64/arm64/machdep.c:643&#10;static bool bus_probe(void)">bus_probe</a>()</code>, starts the console with <code><a class="ref sym-ref" href="file/sys/kern/kern_cons.c.html#fn-154" title="cninit" data-pop="function cninit&#10;sys/kern/kern_cons.c:154&#10;void cninit(void)">cninit</a>()</code>, installs the full TTBR0 table, enables early CPU features, sets up <code><a class="ref sym-ref" href="file/sys/kern/init_main.c.html#L106" title="proc0" data-pop="variable proc0&#10;sys/kern/init_main.c:106&#10;struct proc proc0;">proc0</a></code>/<code><a class="ref sym-ref" href="file/sys/sys/proc.h.html#L1113" title="thread0" data-pop="macro thread0&#10;sys/sys/proc.h:1113&#10;#define thread0 (thread0_st.t0st_thread)">thread0</a></code> with <code><a class="ref sym-ref" href="file/sys/arm64/arm64/machdep.c.html#fn-431" title="init_proc0" data-pop="function init_proc0&#10;sys/arm64/arm64/machdep.c:431&#10;static void init_proc0(vm_offset_t kstack)">init_proc0</a>()</code>, and calls <code><a class="ref sym-ref" href="file/sys/kern/subr_param.c.html#fn-274" title="init_param2" data-pop="function init_param2&#10;sys/kern/subr_param.c:274&#10;void init_param2(long physpages)">init_param2</a>(<a class="ref sym-ref" href="file/sys/vm/vm_init.c.html#L95" title="physmem" data-pop="variable physmem&#10;sys/vm/vm_init.c:95&#10;long physmem;">physmem</a>)</code> before returning to <code>locore.S</code>.</p>
+<p>arm64 supports both ACPI and FDT enumeration. On the QEMU <code>virt</code> capture used by <strong>Follow the boot sequence</strong>, no DTB is supplied and the kernel boots through ACPI; <code><a class="ref sym-ref" href="file/sys/arm64/arm64/machdep.c.html#fn-611" title="try_load_dtb" data-pop="function try_load_dtb&#10;sys/arm64/arm64/machdep.c:611&#10;static void try_load_dtb(void)">try_load_dtb</a>()</code> and the FDT memory callbacks remain the path on device-tree platforms.</p>
+<h2>2. <code><a class="ref sym-ref" href="file/sys/kern/init_main.c.html#fn-259" title="mi_startup" data-pop="function mi_startup&#10;sys/kern/init_main.c:259&#10;void mi_startup(void)">mi_startup</a>()</code> and the SYSINIT framework</h2>
+<p>FreeBSD does not call subsystem initialisation functions in a giant hard-coded <code>main()</code>. Instead, each subsystem registers a <code><a class="ref sym-ref" href="file/sys/sys/kernel.h.html#L280" title="SYSINIT" data-pop="macro SYSINIT&#10;sys/sys/kernel.h:280&#10;#define SYSINIT(uniquifier, subsystem, order, func, ident) \">SYSINIT</a>()</code> entry in a linker set (<code><a class="ref sym-ref" href="file/sys/kern/init_main.c.html#L162" title="sysinit_set" data-pop="variable sysinit_set&#10;sys/kern/init_main.c:162&#10;SET_DECLARE(sysinit_set, ...)">sysinit_set</a></code>). At boot, <code><a class="ref sym-ref" href="file/sys/kern/init_main.c.html#fn-259" title="mi_startup" data-pop="function mi_startup&#10;sys/kern/init_main.c:259&#10;void mi_startup(void)">mi_startup</a>()</code>:</p>
+<ol>
+<li>Builds and sorts a linked list of every <code>struct <a class="ref sym-ref" href="file/sys/sys/kernel.h.html#L226" title="sysinit" data-pop="struct sysinit&#10;sys/sys/kernel.h:226&#10;struct sysinit { ... }">sysinit</a></code> in <code><a class="ref sym-ref" href="file/sys/kern/init_main.c.html#L162" title="sysinit_set" data-pop="variable sysinit_set&#10;sys/kern/init_main.c:162&#10;SET_DECLARE(sysinit_set, ...)">sysinit_set</a></code> by <code>(subsystem, order)</code>.</li>
+<li>Walks that list in order, invoking each <code>func(udata)</code> exactly once. The symbolic subsystem values live in <code><a class="ref file-ref" href="file/sys/sys/kernel.h.html">sys/sys/kernel.h</a></code>: <code>SI_SUB_TUNABLES</code>, <code>SI_SUB_VM</code>, <code>SI_SUB_KMEM</code>, <code>SI_SUB_LOCK</code>, <code>SI_SUB_KLD</code>, <code>SI_SUB_CPU</code>, <code>SI_SUB_INTRINSIC</code>, <code>SI_SUB_CREATE_INIT</code>, <code>SI_SUB_DRIVERS</code>, <code>SI_SUB_CONFIGURE</code>, <code>SI_SUB_VFS</code>, <code>SI_SUB_KTHREAD_INIT</code>, and so on.</li>
+<li><code>SI_SUB_INTRINSIC</code> runs <code><a class="ref sym-ref" href="file/sys/kern/init_main.c.html#fn-464" title="proc0_init" data-pop="function proc0_init&#10;sys/kern/init_main.c:464&#10;static void proc0_init(void *dummy __unused)">proc0_init</a>()</code>, which fills in <code><a class="ref sym-ref" href="file/sys/kern/init_main.c.html#L106" title="proc0" data-pop="variable proc0&#10;sys/kern/init_main.c:106&#10;struct proc proc0;">proc0</a></code>, <code><a class="ref sym-ref" href="file/sys/sys/proc.h.html#L1113" title="thread0" data-pop="macro thread0&#10;sys/sys/proc.h:1113&#10;#define thread0 (thread0_st.t0st_thread)">thread0</a></code>, <code><a class="ref sym-ref" href="file/sys/kern/init_main.c.html#L118" title="vmspace0" data-pop="variable vmspace0&#10;sys/kern/init_main.c:118&#10;struct vmspace vmspace0;">vmspace0</a></code>, credentials and the initial session/process group.</li>
+<li><code>SI_SUB_CREATE_INIT</code> runs <code><a class="ref sym-ref" href="file/sys/kern/init_main.c.html#fn-820" title="create_init" data-pop="function create_init&#10;sys/kern/init_main.c:820&#10;static void create_init(const void *udata __unused)">create_init</a>()</code>, which <code><a class="ref sym-ref" href="file/sys/kern/kern_fork.c.html#fn-932" title="fork1" data-pop="function fork1&#10;sys/kern/kern_fork.c:932&#10;int fork1(struct thread *td, struct fork_req *fr)">fork1</a>()</code>s PID 1 in a stopped state (<code><a class="ref sym-ref" href="file/sys/sys/unistd.h.html#L188" title="RFSTOPPED" data-pop="macro RFSTOPPED&#10;sys/sys/unistd.h:188&#10;#define RFSTOPPED (1&lt;&lt;17) /* leave child in a stopped state */">RFSTOPPED</a></code>).</li>
+<li>Much later, at <code>SI_SUB_KTHREAD_INIT</code>, <code><a class="ref sym-ref" href="file/sys/kern/init_main.c.html#fn-865" title="kick_init" data-pop="function kick_init&#10;sys/kern/init_main.c:865&#10;static void kick_init(const void *udata __unused)">kick_init</a>()</code> puts PID 1 on the run queue. Its thread entry point is <code><a class="ref sym-ref" href="file/sys/kern/init_main.c.html#fn-731" title="start_init" data-pop="function start_init&#10;sys/kern/init_main.c:731&#10;static void start_init(void *dummy)">start_init</a>()</code>, which calls <code><a class="ref sym-ref" href="file/sys/kern/vfs_mountroot.c.html#fn-1064" title="vfs_mountroot" data-pop="function vfs_mountroot&#10;sys/kern/vfs_mountroot.c:1064&#10;void vfs_mountroot(void)">vfs_mountroot</a>()</code>, tries each path in <code>init_path</code> (by default <code>/sbin/init:/sbin/oinit:/sbin/init.bak:/rescue/init</code>, overridable through the <code>init_path</code> environment variable), and enters user space via <code><a class="ref sym-ref" href="file/sys/kern/kern_exec.c.html#fn-351" title="kern_execve" data-pop="function kern_execve&#10;sys/kern/kern_exec.c:351&#10;int kern_execve(struct thread *td, struct image_args *args, struct mac *mac_p, struct vmspace *oldvmspace)">kern_execve</a>()</code>.</li>
+</ol>
+<p>The boot log's <code>VERBOSE_SYSINIT</code> output is simply this sorted list being printed as it executes.</p>
+<h2>3. The main subsystems reached during boot</h2>
+<ul>
+<li><strong>Machine-dependent startup</strong> — at <code>SI_SUB_CPU</code>, <code><a class="ref sym-ref" href="file/sys/arm64/arm64/machdep.c.html#fn-264" title="cpu_startup" data-pop="function cpu_startup&#10;sys/arm64/arm64/machdep.c:264&#10;static void cpu_startup(void *dummy)">cpu_startup</a>()</code> in <code><a class="ref file-ref" href="file/sys/arm64/arm64/machdep.c.html">sys/arm64/arm64/machdep.c</a></code> reports memory and initialises undefined-instruction handling, errata and kernel submap/buffer resources. <code><a class="ref sym-ref" href="file/sys/arm64/arm64/identcpu.c.p5.html#fn-2806" title="identify_cpu_sysinit" data-pop="function identify_cpu_sysinit&#10;sys/arm64/arm64/identcpu.c:2806&#10;static void identify_cpu_sysinit(void *dummy __unused)&#10;Attributes: __unused">identify_cpu_sysinit</a>()</code> at <code>SI_SUB_CPU</code> and <code><a class="ref sym-ref" href="file/sys/arm64/arm64/identcpu.c.p5.html#fn-2896" title="cpu_features_sysinit" data-pop="function cpu_features_sysinit&#10;sys/arm64/arm64/identcpu.c:2896&#10;static void cpu_features_sysinit(void *dummy __unused)&#10;Attributes: __unused">cpu_features_sysinit</a>()</code> just before <code>SI_SUB_SMP</code> in <code><a class="ref file-ref" href="file/sys/arm64/arm64/identcpu.c.html">sys/arm64/arm64/identcpu.c</a></code> finalise CPU registers, hwcaps and feature support across all CPUs.</li>
+<li><strong>Sizing</strong> — <code><a class="ref file-ref" href="file/sys/kern/subr_param.c.html">sys/kern/subr_param.c</a></code> computes the kernel's boot-time limits. <code><a class="ref sym-ref" href="file/sys/kern/subr_param.c.html#fn-170" title="init_param1" data-pop="function init_param1&#10;sys/kern/subr_param.c:170&#10;void init_param1(void)">init_param1</a>()</code> runs early in <code><a class="ref sym-ref" href="file/sys/arm64/arm64/machdep.c.html#fn-777" title="initarm" data-pop="function initarm&#10;sys/arm64/arm64/machdep.c:777&#10;void initarm(struct arm64_bootparams *abp)">initarm</a>()</code> to set <code><a class="ref sym-ref" href="file/sys/kern/kern_proc.c.html#L167" title="kstack_pages" data-pop="variable kstack_pages&#10;sys/kern/kern_proc.c:167&#10;int kstack_pages = KSTACK_PAGES;">kstack_pages</a></code>, <code><a class="ref sym-ref" href="file/sys/kern/subr_param.c.html#L83" title="hz" data-pop="variable hz&#10;sys/kern/subr_param.c:83&#10;int hz;">hz</a></code>, <code><a class="ref sym-ref" href="file/sys/kern/subr_param.c.html#L93" title="msgbufsize" data-pop="variable msgbufsize&#10;sys/kern/subr_param.c:93&#10;int msgbufsize;">msgbufsize</a></code>, <code><a class="ref sym-ref" href="file/sys/kern/subr_param.c.html#L102" title="maxphys" data-pop="variable maxphys&#10;sys/kern/subr_param.c:102&#10;u_long maxphys;">maxphys</a></code> and related globals before the pmap bootstrap; <code><a class="ref sym-ref" href="file/sys/kern/subr_param.c.html#fn-274" title="init_param2" data-pop="function init_param2&#10;sys/kern/subr_param.c:274&#10;void init_param2(long physpages)">init_param2</a>(<a class="ref sym-ref" href="file/sys/vm/vm_init.c.html#L95" title="physmem" data-pop="variable physmem&#10;sys/vm/vm_init.c:95&#10;long physmem;">physmem</a>)</code> runs after the memory map is loaded and derives <code><a class="ref sym-ref" href="file/sys/kern/subr_param.c.html#L88" title="maxusers" data-pop="variable maxusers&#10;sys/kern/subr_param.c:88&#10;int maxusers;">maxusers</a></code>, <code><a class="ref sym-ref" href="file/sys/kern/subr_param.c.html#L89" title="maxproc" data-pop="variable maxproc&#10;sys/kern/subr_param.c:89&#10;int maxproc;">maxproc</a></code>, <code><a class="ref sym-ref" href="file/sys/kern/subr_param.c.html#L91" title="maxfiles" data-pop="variable maxfiles&#10;sys/kern/subr_param.c:91&#10;int maxfiles;">maxfiles</a></code> and the other limits from physical memory and tunables.</li>
+<li><strong>Virtual memory</strong> — <code><a class="ref file-ref" href="file/sys/vm/vm_init.c.html">sys/vm/vm_init.c</a></code> runs <code><a class="ref sym-ref" href="file/sys/dev/vmm/vmm_mem.c.html#fn-31" title="vm_mem_init" data-pop="function vm_mem_init&#10;sys/dev/vmm/vmm_mem.c:31&#10;int vm_mem_init(struct vm_mem *mem, vm_offset_t lo, vm_offset_t hi)">vm_mem_init</a>()</code> at <code>SI_SUB_VM</code>. It initialises page accounting with <code><a class="ref sym-ref" href="file/sys/vm/vm_page.c.html#fn-568" title="vm_page_startup" data-pop="function vm_page_startup&#10;sys/vm/vm_page.c:568&#10;vm_offset_t vm_page_startup(vm_offset_t vaddr)">vm_page_startup</a>()</code>, bootstraps the Universal Memory Allocator (slab caches) through <code><a class="ref sym-ref" href="file/sys/vm/uma_core.c.p6.html#fn-3132" title="uma_startup1" data-pop="function uma_startup1&#10;sys/vm/uma_core.c:3132&#10;void uma_startup1(vm_offset_t virtual_avail)">uma_startup1</a>()</code> in <code><a class="ref file-ref" href="file/sys/vm/uma_core.c.html">sys/vm/uma_core.c</a></code>, and sets up <code><a class="ref sym-ref" href="file/sys/kern/subr_vmem.c.html#L176" title="vmem" data-pop="struct vmem&#10;sys/kern/subr_vmem.c:176&#10;struct vmem { ... }">vmem</a></code>, <code><a class="ref sym-ref" href="file/sys/vm/vm_object.h.html#L96" title="vm_object" data-pop="struct vm_object&#10;sys/vm/vm_object.h:96&#10;struct vm_object { ... }">vm_object</a></code>, <code><a class="ref sym-ref" href="file/sys/vm/vm_map.h.html#L203" title="vm_map" data-pop="struct vm_map&#10;sys/vm/vm_map.h:203&#10;struct vm_map { ... }">vm_map</a></code> and <code><a class="ref sym-ref" href="file/sys/arm64/include/pmap.h.html#L81" title="pmap" data-pop="struct pmap&#10;sys/arm64/include/pmap.h:81&#10;struct pmap { ... }">pmap</a></code>. UMA completes in later steps: <code><a class="ref sym-ref" href="file/sys/vm/uma_core.c.p6.html#fn-3216" title="uma_startup2" data-pop="function uma_startup2&#10;sys/vm/uma_core.c:3216&#10;void uma_startup2(void)">uma_startup2</a>()</code> runs from <code><a class="ref sym-ref" href="file/sys/vm/vm_kern.c.html#fn-867" title="kmem_init" data-pop="function kmem_init&#10;sys/vm/vm_kern.c:867&#10;void kmem_init(vm_offset_t start, vm_offset_t end)">kmem_init</a>()</code>, while <code><a class="ref sym-ref" href="file/sys/vm/uma_core.c.p6.html#fn-3241" title="uma_startup_pcpu" data-pop="function uma_startup_pcpu&#10;sys/vm/uma_core.c:3241&#10;static void uma_startup_pcpu(void *arg __unused)">uma_startup_pcpu</a>()</code>, <code><a class="ref sym-ref" href="file/sys/vm/uma_core.c.p6.html#fn-3253" title="uma_startup3" data-pop="function uma_startup3&#10;sys/vm/uma_core.c:3253&#10;static void uma_startup3(void *arg __unused)">uma_startup3</a>()</code> and <code><a class="ref sym-ref" href="file/sys/vm/uma_core.c.p6.html#fn-3270" title="uma_startup4" data-pop="function uma_startup4&#10;sys/vm/uma_core.c:3270&#10;static void uma_startup4(void *arg __unused)">uma_startup4</a>()</code> are SYSINITs at <code>SI_SUB_COUNTER</code>, <code>SI_SUB_VM_CONF</code> and <code>SI_SUB_TASKQ</code>.</li>
+<li><strong>Kernel linker</strong> — <code><a class="ref file-ref" href="file/sys/kern/kern_linker.c.html">sys/kern/kern_linker.c</a></code> initialises KLD support and preloads built-in modules; each module's own <code><a class="ref sym-ref" href="file/sys/sys/kernel.h.html#L280" title="SYSINIT" data-pop="macro SYSINIT&#10;sys/sys/kernel.h:280&#10;#define SYSINIT(uniquifier, subsystem, order, func, ident) \">SYSINIT</a></code>s are merged into the same ordered list.</li>
+<li><strong>Newbus</strong> — <code><a class="ref file-ref" href="file/sys/kern/subr_bus.c.html">sys/kern/subr_bus.c</a></code> provides the device/driver tree. Driver probes and attaches run during <code>SI_SUB_DRIVERS</code> / <code>SI_SUB_CONFIGURE</code>.</li>
+<li><strong>VFS and root mount</strong> — VFS initialises at <code>SI_SUB_VFS</code> (the vnode tables are set up by <code><a class="ref sym-ref" href="file/sys/kern/vfs_subr.c.p2.html#fn-747" title="vntblinit" data-pop="function vntblinit&#10;sys/kern/vfs_subr.c:747&#10;static void vntblinit(void *dummy __unused)">vntblinit</a>()</code> in <code><a class="ref file-ref" href="file/sys/kern/vfs_subr.c.html">sys/kern/vfs_subr.c</a></code>); <code><a class="ref sym-ref" href="file/sys/kern/init_main.c.html#fn-731" title="start_init" data-pop="function start_init&#10;sys/kern/init_main.c:731&#10;static void start_init(void *dummy)">start_init</a>()</code> calls <code><a class="ref sym-ref" href="file/sys/kern/vfs_mountroot.c.html#fn-1064" title="vfs_mountroot" data-pop="function vfs_mountroot&#10;sys/kern/vfs_mountroot.c:1064&#10;void vfs_mountroot(void)">vfs_mountroot</a>()</code> in <code><a class="ref file-ref" href="file/sys/kern/vfs_mountroot.c.html">sys/kern/vfs_mountroot.c</a></code> to find and mount the root file system.</li>
+<li><strong>Processes</strong> — <code><a class="ref file-ref" href="file/sys/kern/kern_proc.c.html">sys/kern/kern_proc.c</a></code>, <code><a class="ref file-ref" href="file/sys/kern/kern_fork.c.html">kern_fork.c</a></code>, <code><a class="ref file-ref" href="file/sys/kern/kern_exec.c.html">kern_exec.c</a></code>, and <code><a class="ref file-ref" href="file/sys/kern/kern_exit.c.html">kern_exit.c</a></code> own the <code>struct <a class="ref sym-ref" href="file/sys/sys/proc.h.html#L657" title="proc" data-pop="struct proc&#10;sys/sys/proc.h:657&#10;struct proc { ... }">proc</a></code> lifecycle that starts with <code><a class="ref sym-ref" href="file/sys/kern/init_main.c.html#L106" title="proc0" data-pop="variable proc0&#10;sys/kern/init_main.c:106&#10;struct proc proc0;">proc0</a></code> and <code><a class="ref sym-ref" href="file/sys/kern/init_main.c.html#fn-820" title="create_init" data-pop="function create_init&#10;sys/kern/init_main.c:820&#10;static void create_init(const void *udata __unused)">create_init</a>()</code>.</li>
+<li><strong>Address space</strong> — <code><a class="ref file-ref" href="file/sys/vm/vm_map.c.html">sys/vm/vm_map.c</a></code>, <code><a class="ref file-ref" href="file/sys/vm/vm_object.c.html">vm_object.c</a></code>, <code><a class="ref file-ref" href="file/sys/vm/vm_page.c.html">vm_page.c</a></code>, <code><a class="ref file-ref" href="file/sys/vm/vm_pager.c.html">vm_pager.c</a></code>, and <code><a class="ref file-ref" href="file/sys/vm/vm_fault.c.html">vm_fault.c</a></code> implement the map → object → page → pager hierarchy used by every process.</li>
+<li><strong>Scheduling</strong> — <code><a class="ref file-ref" href="file/sys/kern/kern_synch.c.html">sys/kern/kern_synch.c</a></code>, <code><a class="ref file-ref" href="file/sys/kern/sched_ule.c.html">sched_ule.c</a></code>, and <code><a class="ref file-ref" href="file/sys/kern/kern_switch.c.html">kern_switch.c</a></code> decide when a thread sleeps, which runnable thread gets a CPU, and how the register state is switched.</li>
+</ul>
+<h2>4. How to read this tree</h2>
+<p>Use the ordered sequence below as a guided tour. It first follows the arm64 boot path, then moves through process and VM fundamentals in the order the original notes recommended: start with the address-space map, then objects and pages, then faults and scheduling.</p>
+<p>Each file page shows the untouched FreeBSD source and — when available — a <strong>Side by side</strong> annotations tab generated by diffing the <code>.annotated</code> copy against the original source. The <strong>Commented code</strong> tab keeps the full commented copy as an optional view. An annotation sidecar is stored at the same path as the source with a <code>.annotated</code> suffix; the annotator adds comments and never rewrites code.</p>
+<p>Every function, symbol and file reference in the guide, source view, annotations and man pages is a link. Functions open a <strong>Functions</strong> tab card with callers, callees and section 9 man page links; the call graph is built from a tree-sitter C syntax tree and stored as a directed graph. Annotations are generated by an AI pass and should be read as a study aid alongside the original source.</p>
+
+</article>
+
+<section class="sequence" id="sequence">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">Ordered walkthrough</div>
+      <h2>Boot and reading sequence</h2>
+    </div>
+    <span class="muted">21 of 21 files annotated</span>
+  </div>
+  <ol class="sequence-list">
+    
+    <li class="seq-step" id="step-1">
+      <div class="seq-num">1</div>
+      <div class="seq-body">
+        <div class="seq-meta">
+          <span class="stage">Boot entry</span>
+          <span class="badge annotated">Annotated</span>
+          
+        </div>
+        <h3><a href="file/sys/arm64/arm64/locore.S.html#annotated">Early arm64 entry (_start)</a></h3>
+        <p class="seq-summary">_start enters the kernel exception level, builds bootstrap page tables and enables the MMU, jumps to the kernel virtual address, zeroes BSS, fills <a class="ref sym-ref" href="file/sys/arm64/include/machdep.h.html#L32" title="arm64_bootparams" data-pop="struct arm64_bootparams&#10;sys/arm64/include/machdep.h:32&#10;struct arm64_bootparams { ... }">arm64_bootparams</a>, calls <a class="ref sym-ref" href="file/sys/arm64/arm64/machdep.c.html#fn-777" title="initarm" data-pop="function initarm&#10;sys/arm64/arm64/machdep.c:777&#10;void initarm(struct arm64_bootparams *abp)">initarm</a>(), then <a class="ref sym-ref" href="file/sys/arm64/arm64/ptrauth.c.html#fn-249" title="ptrauth_start" data-pop="function ptrauth_start&#10;sys/arm64/arm64/ptrauth.c:249&#10;void ptrauth_start(void)">ptrauth_start</a>() and <a class="ref sym-ref" href="file/sys/kern/init_main.c.html#fn-259" title="mi_startup" data-pop="function mi_startup&#10;sys/kern/init_main.c:259&#10;void mi_startup(void)">mi_startup</a>().</p>
+        <div class="seq-file">
+          <code>sys/arm64/arm64/locore.S</code>
+          
+            <span class="seq-links"><a class="link" href="file/sys/arm64/arm64/locore.S.html">Read source</a><a class="link strong" href="file/sys/arm64/arm64/locore.S.html#annotated">Read annotated</a></span>
+          
+          <span class="muted">1162 lines</span>
+        </div>
+      </div>
+    </li>
+    
+    <li class="seq-step" id="step-2">
+      <div class="seq-num">2</div>
+      <div class="seq-body">
+        <div class="seq-meta">
+          <span class="stage">Boot entry</span>
+          <span class="badge annotated">Annotated</span>
+          
+        </div>
+        <h3><a href="file/sys/arm64/arm64/machdep.c.html#annotated">initarm: CPU, pmap and memory bring-up</a></h3>
+        <p class="seq-summary">Machine-dependent bring-up: parses loader/FDT/EFI boot parameters, identifies the CPU, bootstraps DMAP and pmap, probes ACPI or FDT buses, starts the console, links proc0/thread0 and sizes parameters before <a class="ref sym-ref" href="file/sys/kern/init_main.c.html#fn-259" title="mi_startup" data-pop="function mi_startup&#10;sys/kern/init_main.c:259&#10;void mi_startup(void)">mi_startup</a>().</p>
+        <div class="seq-file">
+          <code>sys/arm64/arm64/machdep.c</code>
+          
+            <span class="seq-links"><a class="link" href="file/sys/arm64/arm64/machdep.c.html">Read source</a><a class="link strong" href="file/sys/arm64/arm64/machdep.c.html#annotated">Read annotated</a></span>
+          
+          <span class="muted">1102 lines</span>
+        </div>
+      </div>
+    </li>
+    
+    <li class="seq-step" id="step-3">
+      <div class="seq-num">3</div>
+      <div class="seq-body">
+        <div class="seq-meta">
+          <span class="stage">Startup core</span>
+          <span class="badge annotated">Annotated</span>
+          
+        </div>
+        <h3><a href="file/sys/kern/init_main.c.html#annotated">mi_startup and the SYSINIT walk</a></h3>
+        <p class="seq-summary">The machine-independent entry point: sorts <a class="ref sym-ref" href="file/sys/kern/init_main.c.html#L162" title="sysinit_set" data-pop="variable sysinit_set&#10;sys/kern/init_main.c:162&#10;SET_DECLARE(sysinit_set, ...)">sysinit_set</a>, runs every SYSINIT in subsystem order, creates PID 1 with <a class="ref sym-ref" href="file/sys/kern/init_main.c.html#fn-820" title="create_init" data-pop="function create_init&#10;sys/kern/init_main.c:820&#10;static void create_init(const void *udata __unused)">create_init</a>(), and later starts it with <a class="ref sym-ref" href="file/sys/kern/init_main.c.html#fn-731" title="start_init" data-pop="function start_init&#10;sys/kern/init_main.c:731&#10;static void start_init(void *dummy)">start_init</a>().</p>
+        <div class="seq-file">
+          <code>sys/kern/init_main.c</code>
+          
+            <span class="seq-links"><a class="link" href="file/sys/kern/init_main.c.html">Read source</a><a class="link strong" href="file/sys/kern/init_main.c.html#annotated">Read annotated</a></span>
+          
+          <span class="muted">927 lines</span>
+        </div>
+      </div>
+    </li>
+    
+    <li class="seq-step" id="step-4">
+      <div class="seq-num">4</div>
+      <div class="seq-body">
+        <div class="seq-meta">
+          <span class="stage">Startup core</span>
+          <span class="badge annotated">Annotated</span>
+          
+        </div>
+        <h3><a href="file/sys/kern/subr_param.c.html#annotated">Sizing the kernel from physmem</a></h3>
+        <p class="seq-summary">Turns tunables and physical memory into core limits via <a class="ref sym-ref" href="file/sys/kern/subr_param.c.html#fn-170" title="init_param1" data-pop="function init_param1&#10;sys/kern/subr_param.c:170&#10;void init_param1(void)">init_param1</a>() and <a class="ref sym-ref" href="file/sys/kern/subr_param.c.html#fn-274" title="init_param2" data-pop="function init_param2&#10;sys/kern/subr_param.c:274&#10;void init_param2(long physpages)">init_param2</a>(): maxusers, maxproc, maxfiles, kernel stack pages, and related globals used by allocators.</p>
+        <div class="seq-file">
+          <code>sys/kern/subr_param.c</code>
+          
+            <span class="seq-links"><a class="link" href="file/sys/kern/subr_param.c.html">Read source</a><a class="link strong" href="file/sys/kern/subr_param.c.html#annotated">Read annotated</a></span>
+          
+          <span class="muted">378 lines</span>
+        </div>
+      </div>
+    </li>
+    
+    <li class="seq-step" id="step-5">
+      <div class="seq-num">5</div>
+      <div class="seq-body">
+        <div class="seq-meta">
+          <span class="stage">Memory</span>
+          <span class="badge annotated">Annotated</span>
+          
+        </div>
+        <h3><a href="file/sys/vm/vm_init.c.html#annotated">vm_mem_init at SI_SUB_VM</a></h3>
+        <p class="seq-summary">First virtual-memory SYSINIT: initialises the kernel's VM structures and starts the hierarchy that <a class="ref sym-ref" href="file/sys/vm/vm_map.h.html#L203" title="vm_map" data-pop="struct vm_map&#10;sys/vm/vm_map.h:203&#10;struct vm_map { ... }">vm_map</a>, <a class="ref sym-ref" href="file/sys/vm/vm_object.h.html#L96" title="vm_object" data-pop="struct vm_object&#10;sys/vm/vm_object.h:96&#10;struct vm_object { ... }">vm_object</a> and <a class="ref sym-ref" href="file/sys/vm/vm_page.h.html#L217" title="vm_page" data-pop="struct vm_page&#10;sys/vm/vm_page.h:217&#10;struct vm_page { ... }">vm_page</a> build on.</p>
+        <div class="seq-file">
+          <code>sys/vm/vm_init.c</code>
+          
+            <span class="seq-links"><a class="link" href="file/sys/vm/vm_init.c.html">Read source</a><a class="link strong" href="file/sys/vm/vm_init.c.html#annotated">Read annotated</a></span>
+          
+          <span class="muted">286 lines</span>
+        </div>
+      </div>
+    </li>
+    
+    <li class="seq-step" id="step-6">
+      <div class="seq-num">6</div>
+      <div class="seq-body">
+        <div class="seq-meta">
+          <span class="stage">Memory</span>
+          <span class="badge annotated">Annotated</span>
+          
+        </div>
+        <h3><a href="file/sys/vm/uma_core.c.html#annotated">Universal Memory Allocator (UMA)</a></h3>
+        <p class="seq-summary">The slab allocator behind <a class="ref sym-ref" href="file/sys/vm/uma.h.html#fn-366" title="uma_zalloc" data-pop="function uma_zalloc&#10;sys/vm/uma.h:366&#10;static __inline void * uma_zalloc(uma_zone_t zone, int flags)">uma_zalloc</a>()/<a class="ref sym-ref" href="file/sys/vm/uma.h.html#fn-407" title="uma_zfree" data-pop="function uma_zfree&#10;sys/vm/uma.h:407&#10;static __inline void uma_zfree(uma_zone_t zone, void *item)">uma_zfree</a>(). Caches typed kernel objects on top of VM pages with per-CPU magazines for low lock contention.</p>
+        <div class="seq-file">
+          <code>sys/vm/uma_core.c</code>
+          
+            <span class="seq-links"><a class="link" href="file/sys/vm/uma_core.c.html">Read source</a><a class="link strong" href="file/sys/vm/uma_core.c.html#annotated">Read annotated</a></span>
+          
+          <span class="muted">6044 lines</span>
+        </div>
+      </div>
+    </li>
+    
+    <li class="seq-step" id="step-7">
+      <div class="seq-num">7</div>
+      <div class="seq-body">
+        <div class="seq-meta">
+          <span class="stage">Startup core</span>
+          <span class="badge annotated">Annotated</span>
+          
+        </div>
+        <h3><a href="file/sys/kern/kern_linker.c.html#annotated">KLD and preloaded modules</a></h3>
+        <p class="seq-summary">Kernel linker initialisation at SI_SUB_KLD: registers linker classes, preloads modules, and merges module SYSINITs into the boot list.</p>
+        <div class="seq-file">
+          <code>sys/kern/kern_linker.c</code>
+          
+            <span class="seq-links"><a class="link" href="file/sys/kern/kern_linker.c.html">Read source</a><a class="link strong" href="file/sys/kern/kern_linker.c.html#annotated">Read annotated</a></span>
+          
+          <span class="muted">2434 lines</span>
+        </div>
+      </div>
+    </li>
+    
+    <li class="seq-step" id="step-8">
+      <div class="seq-num">8</div>
+      <div class="seq-body">
+        <div class="seq-meta">
+          <span class="stage">Devices</span>
+          <span class="badge annotated">Annotated</span>
+          
+        </div>
+        <h3><a href="file/sys/kern/subr_bus.c.html#annotated">Newbus device tree</a></h3>
+        <p class="seq-summary">Object-oriented device/driver framework: <a class="ref sym-ref" href="file/sys/sys/types.h.html#L274" title="device_t" data-pop="typedef device_t&#10;sys/sys/types.h:274&#10;typedef struct _device *device_t;">device_t</a> hierarchy, probe/attach passes, and driver registration used during SI_SUB_DRIVERS and SI_SUB_CONFIGURE.</p>
+        <div class="seq-file">
+          <code>sys/kern/subr_bus.c</code>
+          
+            <span class="seq-links"><a class="link" href="file/sys/kern/subr_bus.c.html">Read source</a><a class="link strong" href="file/sys/kern/subr_bus.c.html#annotated">Read annotated</a></span>
+          
+          <span class="muted">6372 lines</span>
+        </div>
+      </div>
+    </li>
+    
+    <li class="seq-step" id="step-9">
+      <div class="seq-num">9</div>
+      <div class="seq-body">
+        <div class="seq-meta">
+          <span class="stage">Init</span>
+          <span class="badge annotated">Annotated</span>
+          
+        </div>
+        <h3><a href="file/sys/kern/vfs_mountroot.c.html#annotated">Finding and mounting the root filesystem</a></h3>
+        <p class="seq-summary">Called by <a class="ref sym-ref" href="file/sys/kern/init_main.c.html#fn-731" title="start_init" data-pop="function start_init&#10;sys/kern/init_main.c:731&#10;static void start_init(void *dummy)">start_init</a>() through <a class="ref sym-ref" href="file/sys/kern/vfs_mountroot.c.html#fn-1064" title="vfs_mountroot" data-pop="function vfs_mountroot&#10;sys/kern/vfs_mountroot.c:1064&#10;void vfs_mountroot(void)">vfs_mountroot</a>(): discovers the root device and mounts the root filesystem before exec'ing init(8).</p>
+        <div class="seq-file">
+          <code>sys/kern/vfs_mountroot.c</code>
+          
+            <span class="seq-links"><a class="link" href="file/sys/kern/vfs_mountroot.c.html">Read source</a><a class="link strong" href="file/sys/kern/vfs_mountroot.c.html#annotated">Read annotated</a></span>
+          
+          <span class="muted">1171 lines</span>
+        </div>
+      </div>
+    </li>
+    
+    <li class="seq-step" id="step-10">
+      <div class="seq-num">10</div>
+      <div class="seq-body">
+        <div class="seq-meta">
+          <span class="stage">Process lifecycle</span>
+          <span class="badge annotated">Annotated</span>
+          
+        </div>
+        <h3><a href="file/sys/kern/kern_proc.c.html#annotated">Process bookkeeping</a></h3>
+        <p class="seq-summary">struct proc allocation and lookup: PID hash tables, process groups, sessions, and sysctl export of process state to ps(1) and friends.</p>
+        <div class="seq-file">
+          <code>sys/kern/kern_proc.c</code>
+          
+            <span class="seq-links"><a class="link" href="file/sys/kern/kern_proc.c.html">Read source</a><a class="link strong" href="file/sys/kern/kern_proc.c.html#annotated">Read annotated</a></span>
+          
+          <span class="muted">3683 lines</span>
+        </div>
+      </div>
+    </li>
+    
+    <li class="seq-step" id="step-11">
+      <div class="seq-num">11</div>
+      <div class="seq-body">
+        <div class="seq-meta">
+          <span class="stage">Process lifecycle</span>
+          <span class="badge annotated">Annotated</span>
+          
+        </div>
+        <h3><a href="file/sys/kern/kern_fork.c.html#annotated">fork1: creating a process</a></h3>
+        <p class="seq-summary">Implements <a class="ref sym-ref" href="file/lib/libc/sys/fork.c.html#fn-38" title="fork" data-pop="function fork&#10;lib/libc/sys/fork.c:38&#10;pid_t fork(void)">fork</a>(), vfork() and rfork(): duplicates the process structure, file descriptors and VM map (copy-on-write), and makes the child runnable.</p>
+        <div class="seq-file">
+          <code>sys/kern/kern_fork.c</code>
+          
+            <span class="seq-links"><a class="link" href="file/sys/kern/kern_fork.c.html">Read source</a><a class="link strong" href="file/sys/kern/kern_fork.c.html#annotated">Read annotated</a></span>
+          
+          <span class="muted">1322 lines</span>
+        </div>
+      </div>
+    </li>
+    
+    <li class="seq-step" id="step-12">
+      <div class="seq-num">12</div>
+      <div class="seq-body">
+        <div class="seq-meta">
+          <span class="stage">Process lifecycle</span>
+          <span class="badge annotated">Annotated</span>
+          
+        </div>
+        <h3><a href="file/sys/kern/kern_exec.c.html#annotated">execve: replacing the program image</a></h3>
+        <p class="seq-summary">Loads a new executable into the current process: builds arguments, selects an image activator (ELF, shebang, ...), replaces the VM space, and resets signal state.</p>
+        <div class="seq-file">
+          <code>sys/kern/kern_exec.c</code>
+          
+            <span class="seq-links"><a class="link" href="file/sys/kern/kern_exec.c.html">Read source</a><a class="link strong" href="file/sys/kern/kern_exec.c.html#annotated">Read annotated</a></span>
+          
+          <span class="muted">2225 lines</span>
+        </div>
+      </div>
+    </li>
+    
+    <li class="seq-step" id="step-13">
+      <div class="seq-num">13</div>
+      <div class="seq-body">
+        <div class="seq-meta">
+          <span class="stage">Process lifecycle</span>
+          <span class="badge annotated">Annotated</span>
+          
+        </div>
+        <h3><a href="file/sys/kern/kern_exit.c.html#annotated">exit1 and process teardown</a></h3>
+        <p class="seq-summary">Tears down a process: closes descriptors, releases VM and resources, reparents children, signals the parent, and leaves a zombie until it is reaped.</p>
+        <div class="seq-file">
+          <code>sys/kern/kern_exit.c</code>
+          
+            <span class="seq-links"><a class="link" href="file/sys/kern/kern_exit.c.html">Read source</a><a class="link strong" href="file/sys/kern/kern_exit.c.html#annotated">Read annotated</a></span>
+          
+          <span class="muted">1697 lines</span>
+        </div>
+      </div>
+    </li>
+    
+    <li class="seq-step" id="step-14">
+      <div class="seq-num">14</div>
+      <div class="seq-body">
+        <div class="seq-meta">
+          <span class="stage">Virtual memory</span>
+          <span class="badge annotated">Annotated</span>
+          
+        </div>
+        <h3><a href="file/sys/vm/vm_map.c.html#annotated">vm_map: virtual address spaces</a></h3>
+        <p class="seq-summary">Splay-tree of <a class="ref sym-ref" href="file/sys/vm/vm_map.h.html#L100" title="vm_map_entry" data-pop="struct vm_map_entry&#10;sys/vm/vm_map.h:100&#10;struct vm_map_entry { ... }">vm_map_entry</a> ranges representing a process address space; handles insert/delete, clipping, protection, and map-to-map copies for fork.</p>
+        <div class="seq-file">
+          <code>sys/vm/vm_map.c</code>
+          
+            <span class="seq-links"><a class="link" href="file/sys/vm/vm_map.c.html">Read source</a><a class="link strong" href="file/sys/vm/vm_map.c.html#annotated">Read annotated</a></span>
+          
+          <span class="muted">5503 lines</span>
+        </div>
+      </div>
+    </li>
+    
+    <li class="seq-step" id="step-15">
+      <div class="seq-num">15</div>
+      <div class="seq-body">
+        <div class="seq-meta">
+          <span class="stage">Virtual memory</span>
+          <span class="badge annotated">Annotated</span>
+          
+        </div>
+        <h3><a href="file/sys/vm/vm_object.c.html#annotated">vm_object: backing store</a></h3>
+        <p class="seq-summary">An object is the data source behind map entries — a file, swap, or anonymous memory — and implements shadow chains for copy-on-write.</p>
+        <div class="seq-file">
+          <code>sys/vm/vm_object.c</code>
+          
+            <span class="seq-links"><a class="link" href="file/sys/vm/vm_object.c.html">Read source</a><a class="link strong" href="file/sys/vm/vm_object.c.html#annotated">Read annotated</a></span>
+          
+          <span class="muted">2889 lines</span>
+        </div>
+      </div>
+    </li>
+    
+    <li class="seq-step" id="step-16">
+      <div class="seq-num">16</div>
+      <div class="seq-body">
+        <div class="seq-meta">
+          <span class="stage">Virtual memory</span>
+          <span class="badge annotated">Annotated</span>
+          
+        </div>
+        <h3><a href="file/sys/vm/vm_page.c.html#annotated">vm_page: physical RAM</a></h3>
+        <p class="seq-summary">Manages the array of physical page descriptors, free/active/inactive queues, allocation, wiring, and page replacement bookkeeping.</p>
+        <div class="seq-file">
+          <code>sys/vm/vm_page.c</code>
+          
+            <span class="seq-links"><a class="link" href="file/sys/vm/vm_page.c.html">Read source</a><a class="link strong" href="file/sys/vm/vm_page.c.html#annotated">Read annotated</a></span>
+          
+          <span class="muted">5974 lines</span>
+        </div>
+      </div>
+    </li>
+    
+    <li class="seq-step" id="step-17">
+      <div class="seq-num">17</div>
+      <div class="seq-body">
+        <div class="seq-meta">
+          <span class="stage">Virtual memory</span>
+          <span class="badge annotated">Annotated</span>
+          
+        </div>
+        <h3><a href="file/sys/vm/vm_pager.c.html#annotated">vm_pager: I/O behind objects</a></h3>
+        <p class="seq-summary">Abstracts where pages come from when they are not resident: swap pager, vnode/file pager, and device pager implementations.</p>
+        <div class="seq-file">
+          <code>sys/vm/vm_pager.c</code>
+          
+            <span class="seq-links"><a class="link" href="file/sys/vm/vm_pager.c.html">Read source</a><a class="link strong" href="file/sys/vm/vm_pager.c.html#annotated">Read annotated</a></span>
+          
+          <span class="muted">626 lines</span>
+        </div>
+      </div>
+    </li>
+    
+    <li class="seq-step" id="step-18">
+      <div class="seq-num">18</div>
+      <div class="seq-body">
+        <div class="seq-meta">
+          <span class="stage">Virtual memory</span>
+          <span class="badge annotated">Annotated</span>
+          
+        </div>
+        <h3><a href="file/sys/vm/vm_fault.c.html#annotated">vm_fault: handling page faults</a></h3>
+        <p class="seq-summary">The fault handler: validates the address against <a class="ref sym-ref" href="file/sys/vm/vm_map.h.html#L203" title="vm_map" data-pop="struct vm_map&#10;sys/vm/vm_map.h:203&#10;struct vm_map { ... }">vm_map</a>, resolves the vm_object/page, performs COW or zero-fill, and asks the pager for missing data.</p>
+        <div class="seq-file">
+          <code>sys/vm/vm_fault.c</code>
+          
+            <span class="seq-links"><a class="link" href="file/sys/vm/vm_fault.c.html">Read source</a><a class="link strong" href="file/sys/vm/vm_fault.c.html#annotated">Read annotated</a></span>
+          
+          <span class="muted">2532 lines</span>
+        </div>
+      </div>
+    </li>
+    
+    <li class="seq-step" id="step-19">
+      <div class="seq-num">19</div>
+      <div class="seq-body">
+        <div class="seq-meta">
+          <span class="stage">Scheduling</span>
+          <span class="badge annotated">Annotated</span>
+          
+        </div>
+        <h3><a href="file/sys/kern/kern_synch.c.html#annotated">Sleep queues and wakeups</a></h3>
+        <p class="seq-summary"><a class="ref sym-ref" href="file/sys/sys/systm.h.html#L465" title="msleep" data-pop="macro msleep&#10;sys/sys/systm.h:465&#10;#define msleep(chan, mtx, pri, wmesg, timo) \">msleep</a>()/<a class="ref sym-ref" href="file/sys/kern/kern_synch.c.html#fn-341" title="wakeup" data-pop="function wakeup&#10;sys/kern/kern_synch.c:341&#10;void wakeup(const void *ident)">wakeup</a>() machinery: puts waiting threads to sleep on a wait channel, handles timeouts and signals, and hands control to the scheduler.</p>
+        <div class="seq-file">
+          <code>sys/kern/kern_synch.c</code>
+          
+            <span class="seq-links"><a class="link" href="file/sys/kern/kern_synch.c.html">Read source</a><a class="link strong" href="file/sys/kern/kern_synch.c.html#annotated">Read annotated</a></span>
+          
+          <span class="muted">676 lines</span>
+        </div>
+      </div>
+    </li>
+    
+    <li class="seq-step" id="step-20">
+      <div class="seq-num">20</div>
+      <div class="seq-body">
+        <div class="seq-meta">
+          <span class="stage">Scheduling</span>
+          <span class="badge annotated">Annotated</span>
+          
+        </div>
+        <h3><a href="file/sys/kern/sched_ule.c.html#annotated">ULE scheduler policy</a></h3>
+        <p class="seq-summary">The default scheduler: per-CPU run queues, priority/interactive heuristics, load balancing, and choosing the next thread to run.</p>
+        <div class="seq-file">
+          <code>sys/kern/sched_ule.c</code>
+          
+            <span class="seq-links"><a class="link" href="file/sys/kern/sched_ule.c.html">Read source</a><a class="link strong" href="file/sys/kern/sched_ule.c.html#annotated">Read annotated</a></span>
+          
+          <span class="muted">3508 lines</span>
+        </div>
+      </div>
+    </li>
+    
+    <li class="seq-step" id="step-21">
+      <div class="seq-num">21</div>
+      <div class="seq-body">
+        <div class="seq-meta">
+          <span class="stage">Scheduling</span>
+          <span class="badge annotated">Annotated</span>
+          
+        </div>
+        <h3><a href="file/sys/kern/kern_switch.c.html#annotated">Context switch mechanism</a></h3>
+        <p class="seq-summary">Low-level switching around <a class="ref sym-ref" href="file/sys/kern/kern_synch.c.html#fn-467" title="mi_switch" data-pop="function mi_switch&#10;sys/kern/kern_synch.c:467&#10;void mi_switch(int flags)">mi_switch</a>(): run-queue locking, thread state transitions, and calling the machine-dependent cpu_switch()/cpu_throw().</p>
+        <div class="seq-file">
+          <code>sys/kern/kern_switch.c</code>
+          
+            <span class="seq-links"><a class="link" href="file/sys/kern/kern_switch.c.html">Read source</a><a class="link strong" href="file/sys/kern/kern_switch.c.html#annotated">Read annotated</a></span>
+          
+          <span class="muted">671 lines</span>
+        </div>
+      </div>
+    </li>
+    
+  </ol>
+</section>
+
+
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>FreeBSD 15.2-RELEASE kernel + bootloader + lib + libexec + sbin + ZFS + libsodium source · all machine architectures · syntax highlighting rendered in Go with Chroma</span>
+    <span>Generated by <code>freebsd-src-comment</code></span>
+  </div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search files and symbols">
+    <div class="search-input-row">
+      <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="search-input" type="search" placeholder="Jump to a file or symbol…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">Use <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open. Files are matched by path; symbols jump to their source line.</div>
+  </div>
+</div>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

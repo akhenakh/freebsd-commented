@@ -1,0 +1,602 @@
+
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">17 of 69 functions on lines 1–600</div>
+  <div class="pager-links">
+    
+    <span class="pager-num current" aria-current="page">1</span><a class="pager-num" href="libzfs_core.c.p2.html?view=functions">2</a><a class="pager-num" href="libzfs_core.c.p3.html?view=functions">3</a><a class="pager-num" href="libzfs_core.c.p4.html?view=functions">4</a>
+    <a class="pager-btn" href="libzfs_core.c.p2.html?view=functions" rel="next">Next →</a>
+  </div>
+</nav>
+
+  <div class="annotation-note">
+    <span><strong>Function call graph</strong> from the tree-sitter index. Callers and callees link to their function cards; the directed graph supports recursion and cycles. Man pages are local section 9 copies.</span>
+    <a class="btn btn-small" href="../../../../../../manpages.html">All man pages</a>
+  </div>
+  <div class="function-list">
+    
+    
+    <article class="function-card" id="fn-112">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">libzfs_core_debug_ioc</h3>
+          <div class="function-sig"><code>static void libzfs_core_debug_ioc(void)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L112">line 112</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Reads the ZFS_IOC_TEST override of the form cmd:err (for example 0x5a4d:1029) and records it in fail_ioc_cmd/fail_ioc_err. This lets a newer userland be exercised against an older kernel that lacks an ioctl or a new argument, verifying the EZFS_IOC_NOTSUPPORTED error paths without patching the module. The parse is deliberately lax: <a class="ref sym-ref" href="../../../../kern/subr_scanf.c.html#fn-86" title="sscanf" data-pop="function sscanf&#10;sys/kern/subr_scanf.c:86&#10;int sscanf(const char *ibuf, const char *fmt, ...)&#10;Attributes: UnexposedAttr">sscanf</a>() must consume exactly two integers and the command number must be below ZFS_IOC_LAST, otherwise the override is ignored.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="libzfs_core.c.html#fn-144" data-pop="int libzfs_core_init(void)">libzfs_core_init</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../../../lib/libc/stdlib/getenv.c.html#fn-415" data-pop="char * getenv(const char *name)">getenv</a> <code>lib/libc/stdlib/getenv.c</code></li><li><a href="../../../../../lib/libc/stdio/sscanf.c.html#fn-47" data-pop="int sscanf(const char * __restrict str, char const * __restrict fmt, ...)">sscanf</a> <code>lib/libc/stdio/sscanf.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-144">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">libzfs_core_init</h3>
+          <div class="function-sig"><code>int libzfs_core_init(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          <span class="pill attr-pill" title="Clang attribute">default</span>
+          <a class="pill pill-link" href="#L144">line 144</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Initialises the library and returns 0 or an errno. The whole body runs under <a class="ref sym-ref" href="libzfs_core.c.html#L102" title="g_lock" data-pop="variable g_lock&#10;sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c:102&#10;static pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;">g_lock</a> so that the refcount and the descriptor cannot race: the first caller opens <a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p3.html#L1422" title="ZFS_DEV" data-pop="macro ZFS_DEV&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:1422&#10;#define ZFS_DEV &quot;/dev/zfs&quot;">ZFS_DEV</a> with <a class="ref sym-ref" href="../../../../sys/fcntl.h.html#L74" title="O_RDWR" data-pop="macro O_RDWR&#10;sys/sys/fcntl.h:74&#10;#define O_RDWR 0x0002 /* open for reading and writing */">O_RDWR</a>|<a class="ref sym-ref" href="../../../../sys/fcntl.h.html#L130" title="O_CLOEXEC" data-pop="macro O_CLOEXEC&#10;sys/sys/fcntl.h:130&#10;#define O_CLOEXEC 0x00100000">O_CLOEXEC</a> (CLOEXEC keeps the descriptor from leaking into children such as the scripts libzfs runs), later callers just bump <a class="ref sym-ref" href="libzfs_core.c.html#L103" title="g_refcount" data-pop="variable g_refcount&#10;sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c:103&#10;static int g_refcount;">g_refcount</a>. Note that the open failure path unlocks before returning errno, and that the environment checks are done while still holding the lock so <a class="ref sym-ref" href="libzfs_core.c.html#L105" title="g_ioc_trace" data-pop="variable g_ioc_trace&#10;sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c:105&#10;static int g_ioc_trace = 0;">g_ioc_trace</a> is published consistently. Callers include <a class="ref sym-ref" href="../libzfs/libzfs_util.c.p2.html#fn-1056" title="libzfs_init" data-pop="function libzfs_init&#10;sys/contrib/openzfs/lib/libzfs/libzfs_util.c:1056&#10;libzfs_handle_t * libzfs_init(void)&#10;Attributes: default">libzfs_init</a>() in <a class="ref file-ref" href="../libzfs/libzfs_util.c.html">sys/contrib/openzfs/lib/libzfs/libzfs_util.c</a> and main() in <a class="ref file-ref" href="../../cmd/zdb/zdb.c.html">sys/contrib/openzfs/cmd/zdb/zdb.c</a>.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../include/libzfs_core.h.html#L42"><code>sys/contrib/openzfs/include/libzfs_core.h:42</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="../libzfs/libzfs_util.c.p2.html#fn-1056" data-pop="libzfs_handle_t * libzfs_init(void)">libzfs_init</a> <code>sys/contrib/openzfs/lib/libzfs/libzfs_util.c</code></li><li><a href="../../cmd/zdb/zdb.c.p16.html#fn-9515" data-pop="int main(int argc, char **argv)">main</a> <code>sys/contrib/openzfs/cmd/zdb/zdb.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../../../../lib/libc/stdlib/getenv.c.html#fn-415" data-pop="char * getenv(const char *name)">getenv</a> <code>lib/libc/stdlib/getenv.c</code></li><li><a href="libzfs_core.c.html#fn-112" data-pop="static void libzfs_core_debug_ioc(void)">libzfs_core_debug_ioc</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="../../../../../lib/libc/sys/open.c.html#fn-39" data-pop="int open(const char *path, int flags, ...)">open</a> <code>lib/libc/sys/open.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-168">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">libzfs_core_fini</h3>
+          <div class="function-sig"><code>void libzfs_core_fini(void)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          <span class="pill attr-pill" title="Clang attribute">default</span>
+          <a class="pill pill-link" href="#L168">line 168</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Releases one <a class="ref sym-ref" href="libzfs_core.c.html#fn-144" title="libzfs_core_init" data-pop="function libzfs_core_init&#10;sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c:144&#10;int libzfs_core_init(void)&#10;Attributes: default">libzfs_core_init</a>() reference. The <a class="ref sym-ref" href="../../include/os/freebsd/spl/sys/debug.h.html#L263" title="ASSERT3S" data-pop="macro ASSERT3S&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/debug.h:263&#10;#define ASSERT3S(x, y, z) \">ASSERT3S</a>() catches unbalanced fini() calls in debug builds; the descriptor is only closed when the last reference goes away, and is reset to -1 so that a subsequent <a class="ref sym-ref" href="libzfs_core.c.html#fn-219" title="lzc_ioctl" data-pop="function lzc_ioctl&#10;sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c:219&#10;static int lzc_ioctl(zfs_ioc_t ioc, const char *name, nvlist_t *source, nvlist_t **resultp)">lzc_ioctl</a>() will trip its <a class="ref sym-ref" href="../../include/os/freebsd/spl/sys/debug.h.html#L128" title="VERIFY3S" data-pop="macro VERIFY3S&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/debug.h:128&#10;#define VERIFY3S(LEFT, OP, RIGHT) do { \">VERIFY3S</a>(<a class="ref sym-ref" href="libzfs_core.c.html#L101" title="g_fd" data-pop="variable g_fd&#10;sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c:101&#10;static int g_fd = -1;">g_fd</a>, !=, -1) rather than silently reuse a stale descriptor.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../include/libzfs_core.h.html#L43"><code>sys/contrib/openzfs/include/libzfs_core.h:43</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="../libzfs/libzfs_util.c.p2.html#fn-1129" data-pop="void libzfs_fini(libzfs_handle_t *hdl)">libzfs_fini</a> <code>sys/contrib/openzfs/lib/libzfs/libzfs_util.c</code></li><li><a href="../../cmd/zdb/zdb.c.p16.html#fn-9515" data-pop="int main(int argc, char **argv)">main</a> <code>sys/contrib/openzfs/cmd/zdb/zdb.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">2</span></div>
+          <ul><li><a href="../../../../../lib/libc/sys/close.c.html#fn-39" data-pop="int close(int fd)">close</a> <code>lib/libc/sys/close.c</code></li><li><a href="../../module/os/freebsd/spl/spl_misc.c.html#fn-95" data-pop="void spl_panic(const char *file, const char *func, int line, const char *fmt, ...)">spl_panic</a> <code>sys/contrib/openzfs/module/os/freebsd/spl/spl_misc.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-183">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">lzc_ioctl_fd</h3>
+          <div class="function-sig"><code>int lzc_ioctl_fd(int <a class="ref sym-ref" href="../../../../compat/linuxkpi/common/include/linux/file.h.html#L172" title="fd" data-pop="struct fd&#10;sys/compat/linuxkpi/common/include/linux/file.h:172&#10;struct fd { ... }&#10;Layout: sizeof 8 B, align 8, 1 fields">fd</a>, unsigned long ioc, <a class="ref sym-ref" href="../../include/sys/zfs_ioctl.h.html#L562" title="zfs_cmd_t" data-pop="typedef zfs_cmd_t&#10;sys/contrib/openzfs/include/sys/zfs_ioctl.h:562&#10;typedef struct zfs_cmd { char zc_name[MAXPATHLEN]; /* name of pool or dataset */ uint64_t zc_nvlist_src; /* really (char *) */ uint64_t zc_nvlist_src_size; uint64_t zc_nvlist_dst; /* really (char *) */ uint64_t zc_nvlist_dst_size; boolea...&#10;Canonical: struct zfs_cmd (sizeof 1 B, align 1 B)">zfs_cmd_t</a> *zc)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          <span class="pill attr-pill" title="Clang attribute">default</span>
+          <a class="pill pill-link" href="#L183">line 183</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Exported ioctl entry point taking an explicit descriptor, so libzfs can drive ioctls through its own /dev/zfs handle (<a class="ref sym-ref" href="../libzfs/libzfs_util.c.p2.html#fn-794" title="zfs_ioctl" data-pop="function zfs_ioctl&#10;sys/contrib/openzfs/lib/libzfs/libzfs_util.c:794&#10;int zfs_ioctl(libzfs_handle_t *hdl, int request, zfs_cmd_t *zc)&#10;Attributes: default">zfs_ioctl</a>() in <a class="ref file-ref" href="../libzfs/libzfs_util.c.html">sys/contrib/openzfs/lib/libzfs/libzfs_util.c</a>) while the lzc_* functions pass the library's <a class="ref sym-ref" href="libzfs_core.c.html#L101" title="g_fd" data-pop="variable g_fd&#10;sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c:101&#10;static int g_fd = -1;">g_fd</a>. With tracing off this is a direct tail call to <a class="ref sym-ref" href="os/freebsd/libzfs_core_ioctl.c.html#fn-105" title="lzc_ioctl_fd_os" data-pop="function lzc_ioctl_fd_os&#10;sys/contrib/openzfs/lib/libzfs_core/os/freebsd/libzfs_core_ioctl.c:105&#10;int lzc_ioctl_fd_os(int fd, unsigned long request, zfs_cmd_t *zc)">lzc_ioctl_fd_os</a>(); with ZFS_IOC_TRACE set it unpacks and prints the source nvlist before the call and the destination nvlist after it, saving and restoring errno around the fprintf() calls so the caller still sees the ioctl's own error.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../include/libzfs_core.h.html#L46"><code>sys/contrib/openzfs/include/libzfs_core.h:46</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">7</span></div>
+          <ul><li><a href="libzfs_core.c.html#fn-514" data-pop="boolean_t lzc_exists(const char *dataset)">lzc_exists</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.html#fn-219" data-pop="static int lzc_ioctl(zfs_ioc_t ioc, const char *name, nvlist_t *source, nvlist_t **resultp)">lzc_ioctl</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.html#fn-344" data-pop="int lzc_promote(const char *fsname, char *snapnamebuf, int snapnamelen)">lzc_promote</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.html#fn-366" data-pop="int lzc_rename(const char *source, const char *target)">lzc_rename</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p2.html#fn-1047" data-pop="static int recv_impl(const char *snapname, nvlist_t *recvdprops, nvlist_t *localprops, uint8_t *wkeydata, uint_t wkeylen, const char *origin, boolean_t force, boolean_t heal, boolean_t resumable, boolean_t raw, int input_fd, const dmu_replay_record_t *begin_record, uint64_t *read_bytes, uint64_t *er...">recv_impl</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="../libzfs/libzfs_util.c.p2.html#fn-794" data-pop="int zfs_ioctl(libzfs_handle_t *hdl, int request, zfs_cmd_t *zc)">zfs_ioctl</a> <code>sys/contrib/openzfs/lib/libzfs/libzfs_util.c</code></li><li><a href="../libzfs/libzfs_dataset.c.p9.html#fn-4829" data-pop="static int zfs_smb_acl_mgmt(libzfs_handle_t *hdl, char *dataset, char *path, zfs_smb_acl_op_t cmd, char *resource1, char *resource2)">zfs_smb_acl_mgmt</a> <code>sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../module/nvpair/fnvpair.c.html#fn-60" data-pop="void fnvlist_free(nvlist_t *nvl)">fnvlist_free</a> <code>sys/contrib/openzfs/module/nvpair/fnvpair.c</code></li><li><a href="../../module/nvpair/fnvpair.c.html#fn-98" data-pop="nvlist_t * fnvlist_unpack(char *buf, size_t buflen)">fnvlist_unpack</a> <code>sys/contrib/openzfs/module/nvpair/fnvpair.c</code></li><li><a href="../../../../../lib/libc/stdio/fprintf.c.html#fn-45" data-pop="int fprintf(FILE * __restrict fp, const char * __restrict fmt, ...)">fprintf</a> <code>lib/libc/stdio/fprintf.c</code></li><li><a href="os/freebsd/libzfs_core_ioctl.c.html#fn-105" data-pop="int lzc_ioctl_fd_os(int fd, unsigned long request, zfs_cmd_t *zc)">lzc_ioctl_fd_os</a> <code>sys/contrib/openzfs/lib/libzfs_core/os/freebsd/libzfs_core_ioctl.c</code></li><li><a href="../libnvpair/libnvpair.c.html#fn-772" data-pop="void nvlist_print(FILE *fp, nvlist_t *nvl)">nvlist_print</a> <code>sys/contrib/openzfs/lib/libnvpair/libnvpair.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-219">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">lzc_ioctl</h3>
+          <div class="function-sig"><code>static int lzc_ioctl(<a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p3.html#L1590" title="zfs_ioc_t" data-pop="typedef zfs_ioc_t&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:1590&#10;typedef enum zfs_ioc { /* * Core features - 89/128 numbers reserved. */ #ifdef __FreeBSD__ ZFS_IOC_FIRST = 0, #else ZFS_IOC_FIRST = ('Z' &lt;&lt; 8), #endif ZFS_IOC = ZFS_IOC_FIRST, ZFS_IOC_POOL_CREATE = ZFS_IOC_FIRST, /* 0x5a00 */ ZFS_IOC_POO...&#10;Canonical: enum zfs_ioc (sizeof 4 B, align 4 B)">zfs_ioc_t</a> ioc, const char *name, <a class="ref sym-ref" href="../../include/sys/nvpair.h.html#L92" title="nvlist_t" data-pop="typedef nvlist_t&#10;sys/contrib/openzfs/include/sys/nvpair.h:92&#10;typedef struct nvlist { int32_t nvl_version; uint32_t nvl_nvflag; /* persistent flags */ uint64_t nvl_priv; /* ptr to private data if not packed */ uint32_t nvl_flag; int32_t nvl_pad; /* currently not used, for alignment */ } nvlist_t;&#10;Canonical: struct nvlist (sizeof 24 B, align 8 B)">nvlist_t</a> *source, <a class="ref sym-ref" href="../../include/sys/nvpair.h.html#L92" title="nvlist_t" data-pop="typedef nvlist_t&#10;sys/contrib/openzfs/include/sys/nvpair.h:92&#10;typedef struct nvlist { int32_t nvl_version; uint32_t nvl_nvflag; /* persistent flags */ uint64_t nvl_priv; /* ptr to private data if not packed */ uint32_t nvl_flag; int32_t nvl_pad; /* currently not used, for alignment */ } nvlist_t;&#10;Canonical: struct nvlist (sizeof 24 B, align 8 B)">nvlist_t</a> **resultp)</code></div>
+        </div>
+        <div class="function-meta">
+          <span class="pill">static</span>
+          
+          <a class="pill pill-link" href="#L219">line 219</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>The workhorse behind almost every lzc_* function: builds a <a class="ref sym-ref" href="../../include/sys/zfs_ioctl.h.html#L562" title="zfs_cmd_t" data-pop="typedef zfs_cmd_t&#10;sys/contrib/openzfs/include/sys/zfs_ioctl.h:562&#10;typedef struct zfs_cmd { char zc_name[MAXPATHLEN]; /* name of pool or dataset */ uint64_t zc_nvlist_src; /* really (char *) */ uint64_t zc_nvlist_src_size; uint64_t zc_nvlist_dst; /* really (char *) */ uint64_t zc_nvlist_dst_size; boolea...&#10;Canonical: struct zfs_cmd (sizeof 1 B, align 1 B)">zfs_cmd_t</a> from a dataset name and an argument nvlist, optionally allocates a destination buffer, issues the ioctl, and unpacks the result. Returns 0 or an errno and never prints. The packed source buffer and the destination buffer are both owned locally and freed at the out: label, so the caller only ever sees the unpacked nvlist in *resultp.</p></div>
+      
+      
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">39</span></div>
+          <ul><li><a href="libzfs_core.c.p3.html#fn-1427" data-pop="int lzc_bookmark(nvlist_t *bookmarks, nvlist_t **errlist)">lzc_bookmark</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p3.html#fn-1767" data-pop="int lzc_change_key(const char *fsname, uint64_t crypt_cmd, nvlist_t *props, uint8_t *wkeydata, uint_t wkeylen)">lzc_change_key</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p3.html#fn-1550" data-pop="static int lzc_channel_program_impl(const char *pool, const char *program, boolean_t sync, uint64_t instrlimit, uint64_t memlimit, nvlist_t *argnvl, nvlist_t **outnvl)">lzc_channel_program_impl</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.html#fn-328" data-pop="int lzc_clone(const char *fsname, const char *origin, nvlist_t *props)">lzc_clone</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.html#fn-303" data-pop="int lzc_create(const char *fsname, enum lzc_dataset_type type, nvlist_t *props, uint8_t *wkeydata, uint_t wkeylen)">lzc_create</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p4.html#fn-1980" data-pop="int lzc_ddt_prune(const char *pool, zpool_ddt_prune_unit_t unit, uint64_t amount)">lzc_ddt_prune</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.html#fn-382" data-pop="int lzc_destroy(const char *fsname)">lzc_destroy</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p3.html#fn-1531" data-pop="int lzc_destroy_bookmarks(nvlist_t *bmarks, nvlist_t **errlist)">lzc_destroy_bookmarks</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.html#fn-459" data-pop="int lzc_destroy_snaps(nvlist_t *snaps, boolean_t defer, nvlist_t **errlist)">lzc_destroy_snaps</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p3.html#fn-1503" data-pop="int lzc_get_bookmark_props(const char *bookmark, nvlist_t **props)">lzc_get_bookmark_props</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p3.html#fn-1482" data-pop="int lzc_get_bookmarks(const char *fsname, nvlist_t *props, nvlist_t **bmarks)">lzc_get_bookmarks</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p4.html#fn-1971" data-pop="int lzc_get_bootenv(const char *pool, nvlist_t **outnvl)">lzc_get_bootenv</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p2.html#fn-639" data-pop="int lzc_get_holds(const char *snapname, nvlist_t **holdsp)">lzc_get_holds</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p2.html#fn-645" data-pop="int lzc_get_props(const char *poolname, nvlist_t **props)">lzc_get_props</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p3.html#fn-1718" data-pop="int lzc_get_vdev_prop(const char *poolname, nvlist_t *innvl, nvlist_t **outnvl)">lzc_get_vdev_prop</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.html#fn-569" data-pop="int lzc_hold(nvlist_t *holds, int cleanup_fd, nvlist_t **errlist)">lzc_hold</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p4.html#fn-1829" data-pop="int lzc_initialize(const char *poolname, pool_initialize_func_t cmd_type, nvlist_t *vdevs, nvlist_t **errlist)">lzc_initialize</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p3.html#fn-1737" data-pop="int lzc_load_key(const char *fsname, boolean_t noop, uint8_t *wkeydata, uint_t wkeylen)">lzc_load_key</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p3.html#fn-1633" data-pop="int lzc_pool_checkpoint(const char *pool)">lzc_pool_checkpoint</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p3.html#fn-1662" data-pop="int lzc_pool_checkpoint_discard(const char *pool)">lzc_pool_checkpoint_discard</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p3.html#fn-1681" data-pop="int lzc_pool_prefetch(const char *pool, zpool_prefetch_type_t type)">lzc_pool_prefetch</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p4.html#fn-1892" data-pop="int lzc_redact(const char *snapshot, const char *bookname, nvlist_t *snapnv)">lzc_redact</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p2.html#fn-616" data-pop="int lzc_release(nvlist_t *holds, nvlist_t **errlist)">lzc_release</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p3.html#fn-1794" data-pop="int lzc_reopen(const char *pool_name, boolean_t scrub_restart)">lzc_reopen</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p3.html#fn-1372" data-pop="int lzc_rollback(const char *fsname, char *snapnamebuf, int snapnamelen)">lzc_rollback</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p3.html#fn-1397" data-pop="int lzc_rollback_to(const char *fsname, const char *snapname)">lzc_rollback_to</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.html#fn-296" data-pop="int lzc_scrub(zfs_ioc_t ioc, const char *name, nvlist_t *source, nvlist_t **resultp)">lzc_scrub</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p2.html#fn-849" data-pop="static int lzc_send_resume_redacted_cb_impl(const char *snapname, const char *from, int fd, enum lzc_send_flags flags, uint64_t resumeobj, uint64_t resumeoff, const char *redactbook)">lzc_send_resume_redacted_cb_impl</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p2.html#fn-935" data-pop="static int lzc_send_space_resume_redacted_cb_impl(const char *snapname, const char *from, enum lzc_send_flags flags, uint64_t resumeobj, uint64_t resumeoff, uint64_t resume_bytes, const char *redactbook, int fd, uint64_t *spacep)">lzc_send_space_resume_redacted_cb_impl</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p4.html#fn-1962" data-pop="int lzc_set_bootenv(const char *pool, const nvlist_t *env)">lzc_set_bootenv</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p3.html#fn-1724" data-pop="int lzc_set_vdev_prop(const char *poolname, nvlist_t *innvl, nvlist_t **outnvl)">lzc_set_vdev_prop</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.html#fn-485" data-pop="int lzc_snaprange_space(const char *firstsnap, const char *lastsnap, uint64_t *usedp)">lzc_snaprange_space</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.html#fn-407" data-pop="int lzc_snapshot(nvlist_t *snaps, nvlist_t *props, nvlist_t **errlist)">lzc_snapshot</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.html#fn-535" data-pop="int lzc_sync(const char *pool_name, nvlist_t *innvl, nvlist_t **outnvl)">lzc_sync</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p4.html#fn-1869" data-pop="int lzc_trim(const char *poolname, pool_trim_func_t cmd_type, uint64_t rate, boolean_t secure, nvlist_t *vdevs, nvlist_t **errlist)">lzc_trim</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p3.html#fn-1761" data-pop="int lzc_unload_key(const char *fsname)">lzc_unload_key</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p4.html#fn-1939" data-pop="int lzc_wait_fs(const char *fs, zfs_wait_activity_t activity, boolean_t *waited)">lzc_wait_fs</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p2.html#fn-1047" data-pop="static int recv_impl(const char *snapname, nvlist_t *recvdprops, nvlist_t *localprops, uint8_t *wkeydata, uint_t wkeylen, const char *origin, boolean_t force, boolean_t heal, boolean_t resumable, boolean_t raw, int input_fd, const dmu_replay_record_t *begin_record, uint64_t *read_bytes, uint64_t *er...">recv_impl</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="libzfs_core.c.p4.html#fn-1903" data-pop="static int wait_common(const char *pool, zpool_wait_activity_t activity, boolean_t use_tag, uint64_t tag, boolean_t *waited)">wait_common</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">10</span></div>
+          <ul><li><a href="../../module/nvpair/fnvpair.c.html#fn-399" data-pop="uint64_t fnvlist_lookup_uint64(const nvlist_t *nvl, const char *name)">fnvlist_lookup_uint64</a> <code>sys/contrib/openzfs/module/nvpair/fnvpair.c</code></li><li><a href="../../module/nvpair/fnvpair.c.html#fn-78" data-pop="char * fnvlist_pack(nvlist_t *nvl, size_t *sizep)">fnvlist_pack</a> <code>sys/contrib/openzfs/module/nvpair/fnvpair.c</code></li><li><a href="../../module/nvpair/fnvpair.c.html#fn-87" data-pop="void fnvlist_pack_free(char *pack, size_t size)">fnvlist_pack_free</a> <code>sys/contrib/openzfs/module/nvpair/fnvpair.c</code></li><li><a href="../../module/nvpair/fnvpair.c.html#fn-98" data-pop="nvlist_t * fnvlist_unpack(char *buf, size_t buflen)">fnvlist_unpack</a> <code>sys/contrib/openzfs/module/nvpair/fnvpair.c</code></li><li><a href="../../../../../libexec/rtld-elf/xmalloc.c.html#fn-146" data-pop="void free(void *cp)">free</a> <code>libexec/rtld-elf/xmalloc.c</code></li><li><a href="libzfs_core.c.html#fn-183" data-pop="int lzc_ioctl_fd(int fd, unsigned long ioc, zfs_cmd_t *zc)">lzc_ioctl_fd</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="../../../../../libexec/rtld-elf/xmalloc.c.html#fn-124" data-pop="void * malloc(size_t size)">malloc</a> <code>libexec/rtld-elf/xmalloc.c</code></li><li><a href="../../module/os/freebsd/spl/spl_misc.c.html#fn-95" data-pop="void spl_panic(const char *file, const char *func, int line, const char *fmt, ...)">spl_panic</a> <code>sys/contrib/openzfs/module/os/freebsd/spl/spl_misc.c</code></li><li><a href="../libspl/strlcpy.c.html#fn-40" data-pop="size_t strlcpy(char *dst, const char *src, size_t len)">strlcpy</a> <code>sys/contrib/openzfs/lib/libspl/strlcpy.c</code></li><li><a href="../../../../libkern/strlcpy.c.html#fn-28" data-pop="size_t strlcpy(char * __restrict dst, const char * __restrict src, size_t dsize)">strlcpy</a> <code>sys/libkern/strlcpy.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-296">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">lzc_scrub</h3>
+          <div class="function-sig"><code>int lzc_scrub(<a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p3.html#L1590" title="zfs_ioc_t" data-pop="typedef zfs_ioc_t&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:1590&#10;typedef enum zfs_ioc { /* * Core features - 89/128 numbers reserved. */ #ifdef __FreeBSD__ ZFS_IOC_FIRST = 0, #else ZFS_IOC_FIRST = ('Z' &lt;&lt; 8), #endif ZFS_IOC = ZFS_IOC_FIRST, ZFS_IOC_POOL_CREATE = ZFS_IOC_FIRST, /* 0x5a00 */ ZFS_IOC_POO...&#10;Canonical: enum zfs_ioc (sizeof 4 B, align 4 B)">zfs_ioc_t</a> ioc, const char *name, <a class="ref sym-ref" href="../../include/sys/nvpair.h.html#L92" title="nvlist_t" data-pop="typedef nvlist_t&#10;sys/contrib/openzfs/include/sys/nvpair.h:92&#10;typedef struct nvlist { int32_t nvl_version; uint32_t nvl_nvflag; /* persistent flags */ uint64_t nvl_priv; /* ptr to private data if not packed */ uint32_t nvl_flag; int32_t nvl_pad; /* currently not used, for alignment */ } nvlist_t;&#10;Canonical: struct nvlist (sizeof 24 B, align 8 B)">nvlist_t</a> *source, <a class="ref sym-ref" href="../../include/sys/nvpair.h.html#L92" title="nvlist_t" data-pop="typedef nvlist_t&#10;sys/contrib/openzfs/include/sys/nvpair.h:92&#10;typedef struct nvlist { int32_t nvl_version; uint32_t nvl_nvflag; /* persistent flags */ uint64_t nvl_priv; /* ptr to private data if not packed */ uint32_t nvl_flag; int32_t nvl_pad; /* currently not used, for alignment */ } nvlist_t;&#10;Canonical: struct nvlist (sizeof 24 B, align 8 B)">nvlist_t</a> **resultp)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          <span class="pill attr-pill" title="Clang attribute">default</span>
+          <a class="pill pill-link" href="#L296">line 296</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Thin wrapper exposing the internal <a class="ref sym-ref" href="libzfs_core.c.html#fn-219" title="lzc_ioctl" data-pop="function lzc_ioctl&#10;sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c:219&#10;static int lzc_ioctl(zfs_ioc_t ioc, const char *name, nvlist_t *source, nvlist_t **resultp)">lzc_ioctl</a>() to libzfs, which uses it for scrub control (<a class="ref sym-ref" href="../libzfs/libzfs_pool.c.p5.html#fn-2817" title="zpool_scan_range" data-pop="function zpool_scan_range&#10;sys/contrib/openzfs/lib/libzfs/libzfs_pool.c:2817&#10;int zpool_scan_range(zpool_handle_t *zhp, pool_scan_func_t func, pool_scrub_cmd_t cmd, time_t date_start, time_t date_end)&#10;Attributes: default">zpool_scan_range</a>() in <a class="ref file-ref" href="../libzfs/libzfs_pool.c.html">sys/contrib/openzfs/lib/libzfs/libzfs_pool.c</a>). The ioctl number is chosen by the caller rather than fixed here because scrub start, resume, pause and cancel share one command with different arguments.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../include/libzfs_core.h.html#L163"><code>sys/contrib/openzfs/include/libzfs_core.h:163</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../libzfs/libzfs_pool.c.p5.html#fn-2817" data-pop="int zpool_scan_range(zpool_handle_t *zhp, pool_scan_func_t func, pool_scrub_cmd_t cmd, time_t date_start, time_t date_end)">zpool_scan_range</a> <code>sys/contrib/openzfs/lib/libzfs/libzfs_pool.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="libzfs_core.c.html#fn-219" data-pop="static int lzc_ioctl(zfs_ioc_t ioc, const char *name, nvlist_t *source, nvlist_t **resultp)">lzc_ioctl</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-303">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">lzc_create</h3>
+          <div class="function-sig"><code>int lzc_create(const char *fsname, enum <a class="ref sym-ref" href="../../include/libzfs_core.h.html#L51" title="lzc_dataset_type" data-pop="enum lzc_dataset_type&#10;sys/contrib/openzfs/include/libzfs_core.h:51&#10;enum lzc_dataset_type { ... }">lzc_dataset_type</a> <a class="ref sym-ref" href="../../module/zfs/dmu_send.c.html#L156" title="type" data-pop="enum type&#10;sys/contrib/openzfs/module/zfs/dmu_send.c:156&#10;enum type { ... }">type</a>, <a class="ref sym-ref" href="../../include/sys/nvpair.h.html#L92" title="nvlist_t" data-pop="typedef nvlist_t&#10;sys/contrib/openzfs/include/sys/nvpair.h:92&#10;typedef struct nvlist { int32_t nvl_version; uint32_t nvl_nvflag; /* persistent flags */ uint64_t nvl_priv; /* ptr to private data if not packed */ uint32_t nvl_flag; int32_t nvl_pad; /* currently not used, for alignment */ } nvlist_t;&#10;Canonical: struct nvlist (sizeof 24 B, align 8 B)">nvlist_t</a> *props, uint8_t *wkeydata, uint_t wkeylen)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          
+          <a class="pill pill-link" href="#L303">line 303</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Creates a filesystem or volume atomically via ZFS_IOC_CREATE. The dataset type and properties go into the visible argument nvlist; a wrapping key, when supplied, is placed in a separate <a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p3.html#L1767" title="ZPOOL_HIDDEN_ARGS" data-pop="macro ZPOOL_HIDDEN_ARGS&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:1767&#10;#define ZPOOL_HIDDEN_ARGS &quot;hidden_args&quot;">ZPOOL_HIDDEN_ARGS</a> nvlist so that key material is never written to the pool history. Both nvlists are freed after the ioctl, and the caller's props nvlist is only referenced, not consumed.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../include/libzfs_core.h.html#L57"><code>sys/contrib/openzfs/include/libzfs_core.h:57</code></a>
+      </div>
+      
+      
+      <div class="function-man">
+        <span class="call-title">Address-taken / callbacks</span>
+        <a class="man-link" href="../libzfs/libzfs_dataset.c.p7.html#L3804"><code>sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:3804</code> · zfs_create()</a>
+      </div>
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../libzfs/libzfs_dataset.c.p7.html#fn-3682" data-pop="int zfs_create(libzfs_handle_t *hdl, const char *path, zfs_type_t type, nvlist_t *props)">zfs_create</a> <code>sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">6</span></div>
+          <ul><li><a href="../../module/nvpair/fnvpair.c.html#fn-174" data-pop="void fnvlist_add_int32(nvlist_t *nvl, const char *name, int32_t val)">fnvlist_add_int32</a> <code>sys/contrib/openzfs/module/nvpair/fnvpair.c</code></li><li><a href="../../module/nvpair/fnvpair.c.html#fn-204" data-pop="void fnvlist_add_nvlist(nvlist_t *nvl, const char *name, nvlist_t *val)">fnvlist_add_nvlist</a> <code>sys/contrib/openzfs/module/nvpair/fnvpair.c</code></li><li><a href="../../module/nvpair/fnvpair.c.html#fn-237" data-pop="void fnvlist_add_uint8_array(nvlist_t *nvl, const char *name, const uint8_t *val, uint_t n)">fnvlist_add_uint8_array</a> <code>sys/contrib/openzfs/module/nvpair/fnvpair.c</code></li><li><a href="../../module/nvpair/fnvpair.c.html#fn-52" data-pop="nvlist_t * fnvlist_alloc(void)">fnvlist_alloc</a> <code>sys/contrib/openzfs/module/nvpair/fnvpair.c</code></li><li><a href="libzfs_core.c.html#fn-219" data-pop="static int lzc_ioctl(zfs_ioc_t ioc, const char *name, nvlist_t *source, nvlist_t **resultp)">lzc_ioctl</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="../../module/nvpair/nvpair.c.p2.html#fn-874" data-pop="void nvlist_free(nvlist_t *nvl)">nvlist_free</a> <code>sys/contrib/openzfs/module/nvpair/nvpair.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-328">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">lzc_clone</h3>
+          <div class="function-sig"><code>int lzc_clone(const char *fsname, const char *origin, <a class="ref sym-ref" href="../../include/sys/nvpair.h.html#L92" title="nvlist_t" data-pop="typedef nvlist_t&#10;sys/contrib/openzfs/include/sys/nvpair.h:92&#10;typedef struct nvlist { int32_t nvl_version; uint32_t nvl_nvflag; /* persistent flags */ uint64_t nvl_priv; /* ptr to private data if not packed */ uint32_t nvl_flag; int32_t nvl_pad; /* currently not used, for alignment */ } nvlist_t;&#10;Canonical: struct nvlist (sizeof 24 B, align 8 B)">nvlist_t</a> *props)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          <span class="pill attr-pill" title="Clang attribute">default</span>
+          <a class="pill pill-link" href="#L328">line 328</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Clones a snapshot into a new dataset via ZFS_IOC_CLONE. hidden_args is declared but never populated here, so the <a class="ref sym-ref" href="../../module/nvpair/nvpair.c.p2.html#fn-874" title="nvlist_free" data-pop="function nvlist_free&#10;sys/contrib/openzfs/module/nvpair/nvpair.c:874&#10;void nvlist_free(nvlist_t *nvl)&#10;Attributes: default">nvlist_free</a>() of it is a no-op; the function exists so that a future key argument can be added without changing the call sites in <a class="ref sym-ref" href="../libzfs/libzfs_dataset.c.p7.html#fn-4019" title="zfs_clone" data-pop="function zfs_clone&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:4019&#10;int zfs_clone(zfs_handle_t *zhp, const char *target, nvlist_t *props)&#10;Attributes: default">zfs_clone</a>() in <a class="ref file-ref" href="../libzfs/libzfs_dataset.c.html">sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c</a>.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../include/libzfs_core.h.html#L59"><code>sys/contrib/openzfs/include/libzfs_core.h:59</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../libzfs/libzfs_dataset.c.p7.html#fn-4019" data-pop="int zfs_clone(zfs_handle_t *zhp, const char *target, nvlist_t *props)">zfs_clone</a> <code>sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">5</span></div>
+          <ul><li><a href="../../module/nvpair/fnvpair.c.html#fn-204" data-pop="void fnvlist_add_nvlist(nvlist_t *nvl, const char *name, nvlist_t *val)">fnvlist_add_nvlist</a> <code>sys/contrib/openzfs/module/nvpair/fnvpair.c</code></li><li><a href="../../module/nvpair/fnvpair.c.html#fn-198" data-pop="void fnvlist_add_string(nvlist_t *nvl, const char *name, const char *val)">fnvlist_add_string</a> <code>sys/contrib/openzfs/module/nvpair/fnvpair.c</code></li><li><a href="../../module/nvpair/fnvpair.c.html#fn-52" data-pop="nvlist_t * fnvlist_alloc(void)">fnvlist_alloc</a> <code>sys/contrib/openzfs/module/nvpair/fnvpair.c</code></li><li><a href="libzfs_core.c.html#fn-219" data-pop="static int lzc_ioctl(zfs_ioc_t ioc, const char *name, nvlist_t *source, nvlist_t **resultp)">lzc_ioctl</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="../../module/nvpair/nvpair.c.p2.html#fn-874" data-pop="void nvlist_free(nvlist_t *nvl)">nvlist_free</a> <code>sys/contrib/openzfs/module/nvpair/nvpair.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-344">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">lzc_promote</h3>
+          <div class="function-sig"><code>int lzc_promote(const char *fsname, char *snapnamebuf, int snapnamelen)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          <span class="pill attr-pill" title="Clang attribute">default</span>
+          <a class="pill pill-link" href="#L344">line 344</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Promotes a clone to be its own parent. This ioctl is still legacy, so the function builds a <a class="ref sym-ref" href="../../include/sys/zfs_ioctl.h.html#L562" title="zfs_cmd_t" data-pop="typedef zfs_cmd_t&#10;sys/contrib/openzfs/include/sys/zfs_ioctl.h:562&#10;typedef struct zfs_cmd { char zc_name[MAXPATHLEN]; /* name of pool or dataset */ uint64_t zc_nvlist_src; /* really (char *) */ uint64_t zc_nvlist_src_size; uint64_t zc_nvlist_dst; /* really (char *) */ uint64_t zc_nvlist_dst_size; boolea...&#10;Canonical: struct zfs_cmd (sizeof 1 B, align 1 B)">zfs_cmd_t</a> by hand instead of going through <a class="ref sym-ref" href="libzfs_core.c.html#fn-219" title="lzc_ioctl" data-pop="function lzc_ioctl&#10;sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c:219&#10;static int lzc_ioctl(zfs_ioc_t ioc, const char *name, nvlist_t *source, nvlist_t **resultp)">lzc_ioctl</a>(). On EEXIST the kernel returns the name of the conflicting snapshot in zc.zc_string, which is copied into snapnamebuf when the caller supplied one, letting <a class="ref sym-ref" href="../libzfs/libzfs_dataset.c.p7.html#fn-4102" title="zfs_promote" data-pop="function zfs_promote&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:4102&#10;int zfs_promote(zfs_handle_t *zhp)&#10;Attributes: default">zfs_promote</a>() report the exact clash.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../include/libzfs_core.h.html#L60"><code>sys/contrib/openzfs/include/libzfs_core.h:60</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../libzfs/libzfs_dataset.c.p7.html#fn-4102" data-pop="int zfs_promote(zfs_handle_t *zhp)">zfs_promote</a> <code>sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="libzfs_core.c.html#fn-183" data-pop="int lzc_ioctl_fd(int fd, unsigned long ioc, zfs_cmd_t *zc)">lzc_ioctl_fd</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="../../module/os/freebsd/spl/spl_misc.c.html#fn-95" data-pop="void spl_panic(const char *file, const char *func, int line, const char *fmt, ...)">spl_panic</a> <code>sys/contrib/openzfs/module/os/freebsd/spl/spl_misc.c</code></li><li><a href="../libspl/strlcpy.c.html#fn-40" data-pop="size_t strlcpy(char *dst, const char *src, size_t len)">strlcpy</a> <code>sys/contrib/openzfs/lib/libspl/strlcpy.c</code></li><li><a href="../../../../libkern/strlcpy.c.html#fn-28" data-pop="size_t strlcpy(char * __restrict dst, const char * __restrict src, size_t dsize)">strlcpy</a> <code>sys/libkern/strlcpy.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-366">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">lzc_rename</h3>
+          <div class="function-sig"><code>int lzc_rename(const char *source, const char *target)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          <span class="pill attr-pill" title="Clang attribute">default</span>
+          <a class="pill pill-link" href="#L366">line 366</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Renames a dataset via ZFS_IOC_RENAME, passing source in zc_name and target in zc_value. The return value is captured immediately because errno is only valid until the next library call; <a class="ref sym-ref" href="../libzfs/libzfs_sendrecv.c.p5.html#fn-2967" title="recv_rename_impl" data-pop="function recv_rename_impl&#10;sys/contrib/openzfs/lib/libzfs/libzfs_sendrecv.c:2967&#10;static int recv_rename_impl(zfs_handle_t *zhp, const char *name, const char *newname)">recv_rename_impl</a>() in <a class="ref file-ref" href="../libzfs/libzfs_sendrecv.c.html">sys/contrib/openzfs/lib/libzfs/libzfs_sendrecv.c</a> is the main caller.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../include/libzfs_core.h.html#L135"><code>sys/contrib/openzfs/include/libzfs_core.h:135</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../libzfs/libzfs_sendrecv.c.p5.html#fn-2967" data-pop="static int recv_rename_impl(zfs_handle_t *zhp, const char *name, const char *newname)">recv_rename_impl</a> <code>sys/contrib/openzfs/lib/libzfs/libzfs_sendrecv.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="libzfs_core.c.html#fn-183" data-pop="int lzc_ioctl_fd(int fd, unsigned long ioc, zfs_cmd_t *zc)">lzc_ioctl_fd</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="../../module/os/freebsd/spl/spl_misc.c.html#fn-95" data-pop="void spl_panic(const char *file, const char *func, int line, const char *fmt, ...)">spl_panic</a> <code>sys/contrib/openzfs/module/os/freebsd/spl/spl_misc.c</code></li><li><a href="../libspl/strlcpy.c.html#fn-40" data-pop="size_t strlcpy(char *dst, const char *src, size_t len)">strlcpy</a> <code>sys/contrib/openzfs/lib/libspl/strlcpy.c</code></li><li><a href="../../../../libkern/strlcpy.c.html#fn-28" data-pop="size_t strlcpy(char * __restrict dst, const char * __restrict src, size_t dsize)">strlcpy</a> <code>sys/libkern/strlcpy.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-382">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">lzc_destroy</h3>
+          <div class="function-sig"><code>int lzc_destroy(const char *fsname)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          <span class="pill attr-pill" title="Clang attribute">default</span>
+          <a class="pill pill-link" href="#L382">line 382</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Destroys a single dataset via ZFS_IOC_DESTROY. An empty argument nvlist is still allocated and passed because the ioctl path expects a source nvlist pointer; the kernel does the existence and dependency checks.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../include/libzfs_core.h.html#L136"><code>sys/contrib/openzfs/include/libzfs_core.h:136</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="../libzfs/libzfs_sendrecv.c.p6.html#fn-3123" data-pop="static int recv_destroy(libzfs_handle_t *hdl, const char *name, int baselen, char *newname, recvflags_t *flags)">recv_destroy</a> <code>sys/contrib/openzfs/lib/libzfs/libzfs_sendrecv.c</code></li><li><a href="../libzfs/libzfs_dataset.c.p7.html#fn-3857" data-pop="int zfs_destroy(zfs_handle_t *zhp, boolean_t defer)">zfs_destroy</a> <code>sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">3</span></div>
+          <ul><li><a href="../../module/nvpair/fnvpair.c.html#fn-52" data-pop="nvlist_t * fnvlist_alloc(void)">fnvlist_alloc</a> <code>sys/contrib/openzfs/module/nvpair/fnvpair.c</code></li><li><a href="libzfs_core.c.html#fn-219" data-pop="static int lzc_ioctl(zfs_ioc_t ioc, const char *name, nvlist_t *source, nvlist_t **resultp)">lzc_ioctl</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="../../module/nvpair/nvpair.c.p2.html#fn-874" data-pop="void nvlist_free(nvlist_t *nvl)">nvlist_free</a> <code>sys/contrib/openzfs/module/nvpair/nvpair.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-407">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">lzc_snapshot</h3>
+          <div class="function-sig"><code>int lzc_snapshot(<a class="ref sym-ref" href="../../include/sys/nvpair.h.html#L92" title="nvlist_t" data-pop="typedef nvlist_t&#10;sys/contrib/openzfs/include/sys/nvpair.h:92&#10;typedef struct nvlist { int32_t nvl_version; uint32_t nvl_nvflag; /* persistent flags */ uint64_t nvl_priv; /* ptr to private data if not packed */ uint32_t nvl_flag; int32_t nvl_pad; /* currently not used, for alignment */ } nvlist_t;&#10;Canonical: struct nvlist (sizeof 24 B, align 8 B)">nvlist_t</a> *snaps, <a class="ref sym-ref" href="../../include/sys/nvpair.h.html#L92" title="nvlist_t" data-pop="typedef nvlist_t&#10;sys/contrib/openzfs/include/sys/nvpair.h:92&#10;typedef struct nvlist { int32_t nvl_version; uint32_t nvl_nvflag; /* persistent flags */ uint64_t nvl_priv; /* ptr to private data if not packed */ uint32_t nvl_flag; int32_t nvl_pad; /* currently not used, for alignment */ } nvlist_t;&#10;Canonical: struct nvlist (sizeof 24 B, align 8 B)">nvlist_t</a> *props, <a class="ref sym-ref" href="../../include/sys/nvpair.h.html#L92" title="nvlist_t" data-pop="typedef nvlist_t&#10;sys/contrib/openzfs/include/sys/nvpair.h:92&#10;typedef struct nvlist { int32_t nvl_version; uint32_t nvl_nvflag; /* persistent flags */ uint64_t nvl_priv; /* ptr to private data if not packed */ uint32_t nvl_flag; int32_t nvl_pad; /* currently not used, for alignment */ } nvlist_t;&#10;Canonical: struct nvlist (sizeof 24 B, align 8 B)">nvlist_t</a> **errlist)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          <span class="pill attr-pill" title="Clang attribute">default</span>
+          <a class="pill pill-link" href="#L407">line 407</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Creates snapshots. The keys in the snaps nvlist are the snapshots to be created. They must all be in the same pool. The props nvlist is properties to set.  Currently only user properties are supported.  { user:<a class="ref sym-ref" href="../../../../arm/nvidia/tegra_pinmux.c.html#L103" title="prop_name" data-pop="struct prop_name&#10;sys/arm/nvidia/tegra_pinmux.c:103&#10;struct prop_name { ... }&#10;Layout: sizeof 16 B, align 8, 2 fields">prop_name</a> -&gt; string value } The returned results nvlist will have an entry for each snapshot that failed. The value will be the (int32) error code. The return value will be 0 if all snapshots were created, otherwise it will be the errno of a (unspecified) snapshot that failed.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../include/libzfs_core.h.html#L56"><code>sys/contrib/openzfs/include/libzfs_core.h:56</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../libzfs/libzfs_dataset.c.p7.html#fn-4186" data-pop="int zfs_snapshot_nvl(libzfs_handle_t *hdl, nvlist_t *snaps, nvlist_t *props)">zfs_snapshot_nvl</a> <code>sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">10</span></div>
+          <ul><li><a href="../../module/nvpair/fnvpair.c.html#fn-204" data-pop="void fnvlist_add_nvlist(nvlist_t *nvl, const char *name, nvlist_t *val)">fnvlist_add_nvlist</a> <code>sys/contrib/openzfs/module/nvpair/fnvpair.c</code></li><li><a href="../../module/nvpair/fnvpair.c.html#fn-52" data-pop="nvlist_t * fnvlist_alloc(void)">fnvlist_alloc</a> <code>sys/contrib/openzfs/module/nvpair/fnvpair.c</code></li><li><a href="libzfs_core.c.html#fn-219" data-pop="static int lzc_ioctl(zfs_ioc_t ioc, const char *name, nvlist_t *source, nvlist_t **resultp)">lzc_ioctl</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="../../module/nvpair/nvpair.c.p2.html#fn-874" data-pop="void nvlist_free(nvlist_t *nvl)">nvlist_free</a> <code>sys/contrib/openzfs/module/nvpair/nvpair.c</code></li><li><a href="../../module/nvpair/nvpair.c.p3.html#fn-1497" data-pop="nvpair_t * nvlist_next_nvpair(nvlist_t *nvl, const nvpair_t *nvp)">nvlist_next_nvpair</a> <code>sys/contrib/openzfs/module/nvpair/nvpair.c</code></li><li><a href="../../module/nvpair/nvpair.c.p3.html#fn-1562" data-pop="const char * nvpair_name(const nvpair_t *nvp)">nvpair_name</a> <code>sys/contrib/openzfs/module/nvpair/nvpair.c</code></li><li><a href="../../../../../lib/libc/string/strcspn.c.html#fn-37" data-pop="size_t strcspn(const char *s, const char *charset)">strcspn</a> <code>lib/libc/string/strcspn.c</code></li><li><a href="../../../../libkern/strcspn.c.html#fn-38" data-pop="size_t strcspn(const char *s, const char *charset)">strcspn</a> <code>sys/libkern/strcspn.c</code></li><li><a href="../libspl/strlcpy.c.html#fn-40" data-pop="size_t strlcpy(char *dst, const char *src, size_t len)">strlcpy</a> <code>sys/contrib/openzfs/lib/libspl/strlcpy.c</code></li><li><a href="../../../../libkern/strlcpy.c.html#fn-28" data-pop="size_t strlcpy(char * __restrict dst, const char * __restrict src, size_t dsize)">strlcpy</a> <code>sys/libkern/strlcpy.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-459">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">lzc_destroy_snaps</h3>
+          <div class="function-sig"><code>int lzc_destroy_snaps(<a class="ref sym-ref" href="../../include/sys/nvpair.h.html#L92" title="nvlist_t" data-pop="typedef nvlist_t&#10;sys/contrib/openzfs/include/sys/nvpair.h:92&#10;typedef struct nvlist { int32_t nvl_version; uint32_t nvl_nvflag; /* persistent flags */ uint64_t nvl_priv; /* ptr to private data if not packed */ uint32_t nvl_flag; int32_t nvl_pad; /* currently not used, for alignment */ } nvlist_t;&#10;Canonical: struct nvlist (sizeof 24 B, align 8 B)">nvlist_t</a> *snaps, boolean_t defer, <a class="ref sym-ref" href="../../include/sys/nvpair.h.html#L92" title="nvlist_t" data-pop="typedef nvlist_t&#10;sys/contrib/openzfs/include/sys/nvpair.h:92&#10;typedef struct nvlist { int32_t nvl_version; uint32_t nvl_nvflag; /* persistent flags */ uint64_t nvl_priv; /* ptr to private data if not packed */ uint32_t nvl_flag; int32_t nvl_pad; /* currently not used, for alignment */ } nvlist_t;&#10;Canonical: struct nvlist (sizeof 24 B, align 8 B)">nvlist_t</a> **errlist)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          <span class="pill attr-pill" title="Clang attribute">default</span>
+          <a class="pill pill-link" href="#L459">line 459</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Destroys snapshots. The keys in the snaps nvlist are the snapshots to be destroyed. They must all be in the same pool. Snapshots that do not exist will be silently ignored. If 'defer' is not set, and a snapshot has user holds or clones, the destroy operation will fail and none of the snapshots will be destroyed. If 'defer' is set, and a snapshot has user holds or clones, it will be marked for deferred destruction, and will be destroyed when the last hold or clone is removed/destroyed. The return value will be 0 if all snapshots were destroyed (or marked for later destruction if 'defer' is set) or didn't exist to begin with. Otherwise the return value will be the errno of a (unspecified) snapshot that failed, no snapshots will be destroyed, and the errlist will have an entry for each snapshot that failed.  The value in the errlist will be the (int32) error code.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../include/libzfs_core.h.html#L61"><code>sys/contrib/openzfs/include/libzfs_core.h:61</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">3</span></div>
+          <ul><li><a href="../libzfs/libzfs_sendrecv.c.p6.html#fn-3123" data-pop="static int recv_destroy(libzfs_handle_t *hdl, const char *name, int baselen, char *newname, recvflags_t *flags)">recv_destroy</a> <code>sys/contrib/openzfs/lib/libzfs/libzfs_sendrecv.c</code></li><li><a href="../libzfs/libzfs_dataset.c.p7.html#fn-3857" data-pop="int zfs_destroy(zfs_handle_t *zhp, boolean_t defer)">zfs_destroy</a> <code>sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c</code></li><li><a href="../libzfs/libzfs_dataset.c.p7.html#fn-3949" data-pop="int zfs_destroy_snaps_nvl(libzfs_handle_t *hdl, nvlist_t *snaps, boolean_t defer)">zfs_destroy_snaps_nvl</a> <code>sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">11</span></div>
+          <ul><li><a href="../../module/nvpair/fnvpair.c.html#fn-132" data-pop="void fnvlist_add_boolean(nvlist_t *nvl, const char *name)">fnvlist_add_boolean</a> <code>sys/contrib/openzfs/module/nvpair/fnvpair.c</code></li><li><a href="../../module/nvpair/fnvpair.c.html#fn-204" data-pop="void fnvlist_add_nvlist(nvlist_t *nvl, const char *name, nvlist_t *val)">fnvlist_add_nvlist</a> <code>sys/contrib/openzfs/module/nvpair/fnvpair.c</code></li><li><a href="../../module/nvpair/fnvpair.c.html#fn-52" data-pop="nvlist_t * fnvlist_alloc(void)">fnvlist_alloc</a> <code>sys/contrib/openzfs/module/nvpair/fnvpair.c</code></li><li><a href="libzfs_core.c.html#fn-219" data-pop="static int lzc_ioctl(zfs_ioc_t ioc, const char *name, nvlist_t *source, nvlist_t **resultp)">lzc_ioctl</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="../../module/nvpair/nvpair.c.p2.html#fn-874" data-pop="void nvlist_free(nvlist_t *nvl)">nvlist_free</a> <code>sys/contrib/openzfs/module/nvpair/nvpair.c</code></li><li><a href="../../module/nvpair/nvpair.c.p3.html#fn-1497" data-pop="nvpair_t * nvlist_next_nvpair(nvlist_t *nvl, const nvpair_t *nvp)">nvlist_next_nvpair</a> <code>sys/contrib/openzfs/module/nvpair/nvpair.c</code></li><li><a href="../../module/nvpair/nvpair.c.p3.html#fn-1562" data-pop="const char * nvpair_name(const nvpair_t *nvp)">nvpair_name</a> <code>sys/contrib/openzfs/module/nvpair/nvpair.c</code></li><li><a href="../../../../../lib/libc/string/strcspn.c.html#fn-37" data-pop="size_t strcspn(const char *s, const char *charset)">strcspn</a> <code>lib/libc/string/strcspn.c</code></li><li><a href="../../../../libkern/strcspn.c.html#fn-38" data-pop="size_t strcspn(const char *s, const char *charset)">strcspn</a> <code>sys/libkern/strcspn.c</code></li><li><a href="../libspl/strlcpy.c.html#fn-40" data-pop="size_t strlcpy(char *dst, const char *src, size_t len)">strlcpy</a> <code>sys/contrib/openzfs/lib/libspl/strlcpy.c</code></li><li><a href="../../../../libkern/strlcpy.c.html#fn-28" data-pop="size_t strlcpy(char * __restrict dst, const char * __restrict src, size_t dsize)">strlcpy</a> <code>sys/libkern/strlcpy.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-485">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">lzc_snaprange_space</h3>
+          <div class="function-sig"><code>int lzc_snaprange_space(const char *firstsnap, const char *lastsnap, uint64_t *usedp)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          <span class="pill attr-pill" title="Clang attribute">default</span>
+          <a class="pill pill-link" href="#L485">line 485</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Estimates the space consumed between two snapshots. The filesystem name is derived by truncating firstsnap at '@' (EINVAL if there is no '@', since a bare pool name is not meaningful here) and that filesystem is used as the ioctl target, while lastsnap is passed as the command name. The 'used' value is read out of the returned nvlist only on success.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../include/libzfs_core.h.html#L76"><code>sys/contrib/openzfs/include/libzfs_core.h:76</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="../../cmd/zfs/zfs_main.c.p3.html#fn-1540" data-pop="static int destroy_print_cb(zfs_handle_t *zhp, void *arg)">destroy_print_cb</a> <code>sys/contrib/openzfs/cmd/zfs/zfs_main.c</code></li><li><a href="../../cmd/zfs/zfs_main.c.p3.html#fn-1582" data-pop="static int destroy_print_snapshots(zfs_handle_t *fs_zhp, destroy_cbdata_t *cb)">destroy_print_snapshots</a> <code>sys/contrib/openzfs/cmd/zfs/zfs_main.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">10</span></div>
+          <ul><li><a href="../../module/nvpair/fnvpair.c.html#fn-198" data-pop="void fnvlist_add_string(nvlist_t *nvl, const char *name, const char *val)">fnvlist_add_string</a> <code>sys/contrib/openzfs/module/nvpair/fnvpair.c</code></li><li><a href="../../module/nvpair/fnvpair.c.html#fn-52" data-pop="nvlist_t * fnvlist_alloc(void)">fnvlist_alloc</a> <code>sys/contrib/openzfs/module/nvpair/fnvpair.c</code></li><li><a href="../../module/nvpair/fnvpair.c.html#fn-60" data-pop="void fnvlist_free(nvlist_t *nvl)">fnvlist_free</a> <code>sys/contrib/openzfs/module/nvpair/fnvpair.c</code></li><li><a href="../../module/nvpair/fnvpair.c.html#fn-399" data-pop="uint64_t fnvlist_lookup_uint64(const nvlist_t *nvl, const char *name)">fnvlist_lookup_uint64</a> <code>sys/contrib/openzfs/module/nvpair/fnvpair.c</code></li><li><a href="libzfs_core.c.html#fn-219" data-pop="static int lzc_ioctl(zfs_ioc_t ioc, const char *name, nvlist_t *source, nvlist_t **resultp)">lzc_ioctl</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="../../module/nvpair/nvpair.c.p2.html#fn-874" data-pop="void nvlist_free(nvlist_t *nvl)">nvlist_free</a> <code>sys/contrib/openzfs/module/nvpair/nvpair.c</code></li><li><a href="../../../../../lib/libc/string/strchr.c.html#fn-30" data-pop="char * (strchr)(const char *s, int c)">strchr</a> <code>lib/libc/string/strchr.c</code></li><li><a href="../../../../libkern/strchr.c.html#fn-36" data-pop="char * strchr(const char *cp, int ch)">strchr</a> <code>sys/libkern/strchr.c</code></li><li><a href="../libspl/strlcpy.c.html#fn-40" data-pop="size_t strlcpy(char *dst, const char *src, size_t len)">strlcpy</a> <code>sys/contrib/openzfs/lib/libspl/strlcpy.c</code></li><li><a href="../../../../libkern/strlcpy.c.html#fn-28" data-pop="size_t strlcpy(char * __restrict dst, const char * __restrict src, size_t dsize)">strlcpy</a> <code>sys/libkern/strlcpy.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-514">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">lzc_exists</h3>
+          <div class="function-sig"><code>boolean_t lzc_exists(const char *dataset)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          <span class="pill attr-pill" title="Clang attribute">default</span>
+          <a class="pill pill-link" href="#L514">line 514</a>
+        </div>
+      </header>
+      <div class="function-comment function-annotation"><div class="function-annotation-label">AI annotation</div><p>Existence test implemented as a ZFS_IOC_OBJSET_STATS whose result is discarded; success means the dataset exists. This is the legacy ioctl path rather than <a class="ref sym-ref" href="libzfs_core.c.html#fn-219" title="lzc_ioctl" data-pop="function lzc_ioctl&#10;sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c:219&#10;static int lzc_ioctl(zfs_ioc_t ioc, const char *name, nvlist_t *source, nvlist_t **resultp)">lzc_ioctl</a>(), and it is used by <a class="ref sym-ref" href="libzfs_core.c.p2.html#fn-1047" title="recv_impl" data-pop="function recv_impl&#10;sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c:1047&#10;static int recv_impl(const char *snapname, nvlist_t *recvdprops, nvlist_t *localprops, uint8_t *wkeydata, uint_t wkeylen, const char *origin, boolean_t force, boolean_t heal, boolean_t resumable, boolean_t raw, int input_fd, const dmu_re...">recv_impl</a>() to decide whether to create the target or its parent, and by libzfs helpers such as <a class="ref sym-ref" href="../libzfs/libzfs_dataset.c.p7.html#fn-3903" title="zfs_check_snap_cb" data-pop="function zfs_check_snap_cb&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:3903&#10;static int zfs_check_snap_cb(zfs_handle_t *zhp, void *arg)">zfs_check_snap_cb</a>() and <a class="ref sym-ref" href="../libzfs/libzfs_dataset.c.p9.html#fn-4964" title="zfs_hold_one" data-pop="function zfs_hold_one&#10;sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c:4964&#10;static int zfs_hold_one(zfs_handle_t *zhp, void *arg)">zfs_hold_one</a>() in <a class="ref file-ref" href="../libzfs/libzfs_dataset.c.html">sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c</a>.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../include/libzfs_core.h.html#L130"><code>sys/contrib/openzfs/include/libzfs_core.h:130</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">5</span></div>
+          <ul><li><a href="libzfs_core.c.p2.html#fn-1047" data-pop="static int recv_impl(const char *snapname, nvlist_t *recvdprops, nvlist_t *localprops, uint8_t *wkeydata, uint_t wkeylen, const char *origin, boolean_t force, boolean_t heal, boolean_t resumable, boolean_t raw, int input_fd, const dmu_replay_record_t *begin_record, uint64_t *read_bytes, uint64_t *er...">recv_impl</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="../libzfs/libzfs_dataset.c.p7.html#fn-3903" data-pop="static int zfs_check_snap_cb(zfs_handle_t *zhp, void *arg)">zfs_check_snap_cb</a> <code>sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c</code></li><li><a href="../libzfs/libzfs_dataset.c.p9.html#fn-4964" data-pop="static int zfs_hold_one(zfs_handle_t *zhp, void *arg)">zfs_hold_one</a> <code>sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c</code></li><li><a href="../libzfs/libzfs_sendrecv.c.p5.html#fn-2657" data-pop="static int zfs_send_one_cb_impl(zfs_handle_t *zhp, const char *from, int fd, sendflags_t *flags, const char *redactbook)">zfs_send_one_cb_impl</a> <code>sys/contrib/openzfs/lib/libzfs/libzfs_sendrecv.c</code></li><li><a href="../libzfs/libzfs_sendrecv.c.p4.html#fn-1819" data-pop="static int zfs_send_resume_impl_cb_impl(libzfs_handle_t *hdl, sendflags_t *flags, int outfd, nvlist_t *resume_nvl)">zfs_send_resume_impl_cb_impl</a> <code>sys/contrib/openzfs/lib/libzfs/libzfs_sendrecv.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">4</span></div>
+          <ul><li><a href="libzfs_core.c.html#fn-183" data-pop="int lzc_ioctl_fd(int fd, unsigned long ioc, zfs_cmd_t *zc)">lzc_ioctl_fd</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="../../module/os/freebsd/spl/spl_misc.c.html#fn-95" data-pop="void spl_panic(const char *file, const char *func, int line, const char *fmt, ...)">spl_panic</a> <code>sys/contrib/openzfs/module/os/freebsd/spl/spl_misc.c</code></li><li><a href="../libspl/strlcpy.c.html#fn-40" data-pop="size_t strlcpy(char *dst, const char *src, size_t len)">strlcpy</a> <code>sys/contrib/openzfs/lib/libspl/strlcpy.c</code></li><li><a href="../../../../libkern/strlcpy.c.html#fn-28" data-pop="size_t strlcpy(char * __restrict dst, const char * __restrict src, size_t dsize)">strlcpy</a> <code>sys/libkern/strlcpy.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-535">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">lzc_sync</h3>
+          <div class="function-sig"><code>int lzc_sync(const char *pool_name, <a class="ref sym-ref" href="../../include/sys/nvpair.h.html#L92" title="nvlist_t" data-pop="typedef nvlist_t&#10;sys/contrib/openzfs/include/sys/nvpair.h:92&#10;typedef struct nvlist { int32_t nvl_version; uint32_t nvl_nvflag; /* persistent flags */ uint64_t nvl_priv; /* ptr to private data if not packed */ uint32_t nvl_flag; int32_t nvl_pad; /* currently not used, for alignment */ } nvlist_t;&#10;Canonical: struct nvlist (sizeof 24 B, align 8 B)">nvlist_t</a> *innvl, <a class="ref sym-ref" href="../../include/sys/nvpair.h.html#L92" title="nvlist_t" data-pop="typedef nvlist_t&#10;sys/contrib/openzfs/include/sys/nvpair.h:92&#10;typedef struct nvlist { int32_t nvl_version; uint32_t nvl_nvflag; /* persistent flags */ uint64_t nvl_priv; /* ptr to private data if not packed */ uint32_t nvl_flag; int32_t nvl_pad; /* currently not used, for alignment */ } nvlist_t;&#10;Canonical: struct nvlist (sizeof 24 B, align 8 B)">nvlist_t</a> **outnvl)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          <span class="pill attr-pill" title="Clang attribute">default</span>
+          <a class="pill pill-link" href="#L535">line 535</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>outnvl is unused. It was added to preserve the function signature in case it is needed in the future.</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../include/libzfs_core.h.html#L143"><code>sys/contrib/openzfs/include/libzfs_core.h:143</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">1</span></div>
+          <ul><li><a href="../libzfs/libzfs_pool.c.p8.html#fn-4494" data-pop="int zpool_sync_one(zpool_handle_t *zhp, void *data)">zpool_sync_one</a> <code>sys/contrib/openzfs/lib/libzfs/libzfs_pool.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">1</span></div>
+          <ul><li><a href="libzfs_core.c.html#fn-219" data-pop="static int lzc_ioctl(zfs_ioc_t ioc, const char *name, nvlist_t *source, nvlist_t **resultp)">lzc_ioctl</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+    <article class="function-card" id="fn-569">
+      <header class="function-head">
+        <div>
+          <h3 class="function-name">lzc_hold</h3>
+          <div class="function-sig"><code>int lzc_hold(<a class="ref sym-ref" href="../../include/sys/nvpair.h.html#L92" title="nvlist_t" data-pop="typedef nvlist_t&#10;sys/contrib/openzfs/include/sys/nvpair.h:92&#10;typedef struct nvlist { int32_t nvl_version; uint32_t nvl_nvflag; /* persistent flags */ uint64_t nvl_priv; /* ptr to private data if not packed */ uint32_t nvl_flag; int32_t nvl_pad; /* currently not used, for alignment */ } nvlist_t;&#10;Canonical: struct nvlist (sizeof 24 B, align 8 B)">nvlist_t</a> *holds, int cleanup_fd, <a class="ref sym-ref" href="../../include/sys/nvpair.h.html#L92" title="nvlist_t" data-pop="typedef nvlist_t&#10;sys/contrib/openzfs/include/sys/nvpair.h:92&#10;typedef struct nvlist { int32_t nvl_version; uint32_t nvl_nvflag; /* persistent flags */ uint64_t nvl_priv; /* ptr to private data if not packed */ uint32_t nvl_flag; int32_t nvl_pad; /* currently not used, for alignment */ } nvlist_t;&#10;Canonical: struct nvlist (sizeof 24 B, align 8 B)">nvlist_t</a> **errlist)</code></div>
+        </div>
+        <div class="function-meta">
+          
+          <span class="pill attr-pill" title="Clang attribute">default</span>
+          <a class="pill pill-link" href="#L569">line 569</a>
+        </div>
+      </header>
+      <div class="function-comment"><p>Create "user holds" on snapshots.  If there is a hold on a snapshot, the snapshot can not be destroyed.  (However, it can be marked for deletion by <a class="ref sym-ref" href="libzfs_core.c.html#fn-459" title="lzc_destroy_snaps" data-pop="function lzc_destroy_snaps&#10;sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c:459&#10;int lzc_destroy_snaps(nvlist_t *snaps, boolean_t defer, nvlist_t **errlist)&#10;Attributes: default">lzc_destroy_snaps</a>(defer=<a class="ref sym-ref" href="../../include/os/freebsd/spl/sys/types.h.html#L100" title="B_TRUE" data-pop="macro B_TRUE&#10;sys/contrib/openzfs/include/os/freebsd/spl/sys/types.h:100&#10;#define B_TRUE 1">B_TRUE</a>).) The keys in the nvlist are snapshot names. The snapshots must all be in the same pool. The value is the name of the hold (string type). If cleanup_fd is not -1, it must be the result of open(<a class="ref sym-ref" href="../../include/sys/fs/zfs.h.p3.html#L1422" title="ZFS_DEV" data-pop="macro ZFS_DEV&#10;sys/contrib/openzfs/include/sys/fs/zfs.h:1422&#10;#define ZFS_DEV &quot;/dev/zfs&quot;">ZFS_DEV</a>, <a class="ref sym-ref" href="../../../../sys/fcntl.h.html#L103" title="O_EXCL" data-pop="macro O_EXCL&#10;sys/sys/fcntl.h:103&#10;#define O_EXCL 0x0800 /* error if already exists */">O_EXCL</a>). In this case, when the cleanup_fd is closed (including on process termination), the holds will be released.  If the system is shut down uncleanly, the holds will be released when the pool is next opened or imported. Holds for snapshots which don't exist will be skipped and have an entry added to errlist, but will not cause an overall failure. The return value will be 0 if all holds, for snapshots that existed, were successfully created. Otherwise the return value will be the errno of a (unspecified) hold that failed and no holds will be created. In all cases the errlist will have an entry for each hold that failed (name = snapshot), with its value being the error code (int32).</p></div>
+      
+      
+      
+      <div class="function-man">
+        <span class="call-title">Prototypes</span>
+        <a class="man-link" href="../../include/libzfs_core.h.html#L78"><code>sys/contrib/openzfs/include/libzfs_core.h:78</code></a>
+      </div>
+      
+      
+      <div class="function-calls">
+        <div class="call-col">
+          <div class="call-title">Callers <span class="count">2</span></div>
+          <ul><li><a href="../libzfs/libzfs_dataset.c.p9.html#fn-5016" data-pop="int zfs_hold_nvl(zfs_handle_t *zhp, int cleanup_fd, nvlist_t *holds)">zfs_hold_nvl</a> <code>sys/contrib/openzfs/lib/libzfs/libzfs_dataset.c</code></li><li><a href="../libzfs/libzfs_sendrecv.c.p8.html#fn-4420" data-pop="static int zfs_receive_one(libzfs_handle_t *hdl, int infd, const char *tosnap, const char *originsnap, recvflags_t *flags, dmu_replay_record_t *drr, dmu_replay_record_t *drr_noswap, const char *sendfs, nvlist_t *stream_nv, avl_tree_t *stream_avl, char **top_zfs, const char *finalsnap, nvlist_t *cmdp...">zfs_receive_one</a> <code>sys/contrib/openzfs/lib/libzfs/libzfs_sendrecv.c</code></li></ul>
+        </div>
+        <div class="call-col">
+          <div class="call-title">Callees <span class="count">11</span></div>
+          <ul><li><a href="../../module/nvpair/fnvpair.c.html#fn-174" data-pop="void fnvlist_add_int32(nvlist_t *nvl, const char *name, int32_t val)">fnvlist_add_int32</a> <code>sys/contrib/openzfs/module/nvpair/fnvpair.c</code></li><li><a href="../../module/nvpair/fnvpair.c.html#fn-204" data-pop="void fnvlist_add_nvlist(nvlist_t *nvl, const char *name, nvlist_t *val)">fnvlist_add_nvlist</a> <code>sys/contrib/openzfs/module/nvpair/fnvpair.c</code></li><li><a href="../../module/nvpair/fnvpair.c.html#fn-52" data-pop="nvlist_t * fnvlist_alloc(void)">fnvlist_alloc</a> <code>sys/contrib/openzfs/module/nvpair/fnvpair.c</code></li><li><a href="libzfs_core.c.html#fn-219" data-pop="static int lzc_ioctl(zfs_ioc_t ioc, const char *name, nvlist_t *source, nvlist_t **resultp)">lzc_ioctl</a> <code>sys/contrib/openzfs/lib/libzfs_core/libzfs_core.c</code></li><li><a href="../../module/nvpair/nvpair.c.p2.html#fn-874" data-pop="void nvlist_free(nvlist_t *nvl)">nvlist_free</a> <code>sys/contrib/openzfs/module/nvpair/nvpair.c</code></li><li><a href="../../module/nvpair/nvpair.c.p3.html#fn-1497" data-pop="nvpair_t * nvlist_next_nvpair(nvlist_t *nvl, const nvpair_t *nvp)">nvlist_next_nvpair</a> <code>sys/contrib/openzfs/module/nvpair/nvpair.c</code></li><li><a href="../../module/nvpair/nvpair.c.p3.html#fn-1562" data-pop="const char * nvpair_name(const nvpair_t *nvp)">nvpair_name</a> <code>sys/contrib/openzfs/module/nvpair/nvpair.c</code></li><li><a href="../../../../../lib/libc/string/strcspn.c.html#fn-37" data-pop="size_t strcspn(const char *s, const char *charset)">strcspn</a> <code>lib/libc/string/strcspn.c</code></li><li><a href="../../../../libkern/strcspn.c.html#fn-38" data-pop="size_t strcspn(const char *s, const char *charset)">strcspn</a> <code>sys/libkern/strcspn.c</code></li><li><a href="../libspl/strlcpy.c.html#fn-40" data-pop="size_t strlcpy(char *dst, const char *src, size_t len)">strlcpy</a> <code>sys/contrib/openzfs/lib/libspl/strlcpy.c</code></li><li><a href="../../../../libkern/strlcpy.c.html#fn-28" data-pop="size_t strlcpy(char * __restrict dst, const char * __restrict src, size_t dsize)">strlcpy</a> <code>sys/libkern/strlcpy.c</code></li></ul>
+        </div>
+      </div>
+    </article>
+    
+  </div>
+  
+<nav class="pager" aria-label="Pagination">
+  <div class="pager-info">17 of 69 functions on lines 1–600</div>
+  <div class="pager-links">
+    
+    <span class="pager-num current" aria-current="page">1</span><a class="pager-num" href="libzfs_core.c.p2.html?view=functions">2</a><a class="pager-num" href="libzfs_core.c.p3.html?view=functions">3</a><a class="pager-num" href="libzfs_core.c.p4.html?view=functions">4</a>
+    <a class="pager-btn" href="libzfs_core.c.p2.html?view=functions" rel="next">Next →</a>
+  </div>
+</nav>
+
